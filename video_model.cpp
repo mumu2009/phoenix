@@ -628,7 +628,26 @@ class VideoLocalOnnxModel : public VideoModel {
     }
 
     const int res = cfg_.resolution > 0 ? cfg_.resolution : kDefaultResolution;
-    if (img.rows != res || img.cols != res) {
+    if (cfg_.imagenetEvalCrop) {
+      /* timm/ImageNet eval policy — identical to tools/resnet_head_adapter.py
+         `_load_image_224` (crop_pct 0.95, bicubic, center crop) that produced
+         the measured image-adapter protocol numbers.  Variant-gated: the
+         legacy encoder keeps the historical direct-resize policy below so its
+         outputs stay bit-identical. */
+      constexpr double kCropPct = 0.95;
+      const double scale =
+          static_cast<double>(res) / kCropPct /
+          static_cast<double>(std::max(1, std::min(img.cols, img.rows)));
+      const int newW = std::max(res, static_cast<int>(std::llround(img.cols * scale)));
+      const int newH = std::max(res, static_cast<int>(std::llround(img.rows * scale)));
+      if (newW != img.cols || newH != img.rows) {
+        cv::resize(img, img, cv::Size(newW, newH), 0, 0, cv::INTER_CUBIC);
+      }
+      const int left = (img.cols - res) / 2;
+      const int top = (img.rows - res) / 2;
+      img = img(cv::Rect(left, top, res, res)).clone();
+    } else if (img.rows != res || img.cols != res) {
+      // Legacy policy: direct resize, INTER_LINEAR (unchanged behaviour).
       cv::resize(img, img, cv::Size(res, res), 0, 0, cv::INTER_LINEAR);
     }
 

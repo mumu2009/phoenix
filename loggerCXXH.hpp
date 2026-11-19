@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <fstream>
 #include <atomic>
+#include <cstdint>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -12,6 +13,27 @@
 #ifdef ERROR
 #undef ERROR
 #endif
+
+namespace phoenix
+{
+namespace logging
+{
+
+/** Pure rotation policy for the debug log (unit-testable, no I/O).
+ *
+ *  Returns true when the log file has reached `maxBytes` and the writer should
+ *  rotate it to "<file>.1" before appending the next line.  A cap of 0 keeps
+ *  the historical unbounded behaviour (rotation disabled).  The comparison is
+ *  deliberately overflow-free (it does not add current + incoming).
+ */
+inline bool shouldRotateDebugLog(std::uint64_t currentBytes,
+                                 std::uint64_t maxBytes)
+{
+    return maxBytes > 0 && currentBytes >= maxBytes;
+}
+
+} // namespace logging
+} // namespace phoenix
 
 /* C++ logging system with multiple log types and memory sampling */
 class LoggerCXX {
@@ -57,6 +79,7 @@ private:
     std::string nowIso() const; /* Get current ISO timestamp */
     std::string buildMemorySample() const; /* Build memory sample string */
     void ensureOpen(); /* Ensure log file is open */
+    void rotateLocked(); /* Rotate to "<file>.1" (caller holds mu_) */
     void startMemorySamplerLocked(); /* Start memory sampler thread */
     void stopMemorySamplerLocked(); /* Stop memory sampler thread */
     void logUnlocked(Type type, const std::string &value); /* Log without lock */
@@ -68,6 +91,8 @@ private:
     Mode mode_{Mode::Release};          /* Current logging mode */
     bool initialized_{false};           /* Initialization flag */
     int memoryIntervalSec_{0};         /* Memory sampling interval in seconds (0 = disabled by default) */
+    std::uint64_t maxBytes_{512ULL * 1024ULL * 1024ULL}; /* Rotation cap; 0 = off */
+    std::uint64_t currentBytes_{0};    /* Approximate size of the open log file */
     std::atomic<bool> memorySamplerRunning_{false}; /* Memory sampler running flag */
     std::thread memorySampler_;         /* Memory sampler thread */
 };

@@ -29,6 +29,16 @@ struct VideoModelConfig {
   std::string dataset;       /**< pretraining dataset, e.g. "IN1K" */
   std::string weightsFile = "model.safetensors"; /**< primary checkpoint filename inside localWeightsDir */
   std::string localWeightsDir; /**< directory under runtime_store/models/ijepa/; empty means "<id>/" */
+  /** Input preprocessing policy for the local ONNX encoder.
+      false (default, shipped behaviour) = direct resize to `resolution` with
+      INTER_LINEAR, which is what the legacy additive encoder was served with.
+      true = timm/ImageNet eval policy used by the measured image-adapter
+      protocol (tools/resnet_head_adapter.py `_load_image_224`):
+        scale = resolution/0.95/min(w,h); INTER_CUBIC resize to
+        (round(w*scale), round(h*scale)); center-crop resolution x resolution.
+      Per-variant on purpose: switching the legacy variant would silently
+      change an already-deployed encoder's inputs. */
+  bool imagenetEvalCrop = false;
 };
 
 /**
@@ -153,7 +163,7 @@ inline std::vector<VideoModelConfig> videoOfficialVariants() {
          Selected only when jepa.image.variant/JEPA_IMAGE_VARIANT names it; the
          default stays "video-encoder". */
       {"vision_resnet50_a1_in1k_adapter", "resnet50_adapter",
-       "runtime_store/models/additive_jepa/vision_resnet50_a1_in1k_adapter", 16, 224, 0, "adapter", "best.onnx", "vision_resnet50_a1_in1k_adapter"},
+       "runtime_store/models/additive_jepa/vision_resnet50_a1_in1k_adapter", 16, 224, 0, "adapter", "best.onnx", "vision_resnet50_a1_in1k_adapter", true},
       {"ijepa_vith14_1k",  "vit_h14",
        "facebook/ijepa_vith14_1k",  14, 224, 632000000LL, "IN1K"},
       {"ijepa_vith16_448", "vit_h16",

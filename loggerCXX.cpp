@@ -71,6 +71,14 @@ void LoggerCXX::initialize(const std::string &mode, const std::filesystem::path 
         if (interval < 0)
             interval = 0;
         memoryIntervalSec_ = interval;
+        /* v10.2 log rotation: the debug log used to grow without bound (37.8 GB
+           observed).  Cap it (config logging.debugMaxMB, env override
+           AI_LOGGING_DEBUG_MAX_MB, default 512 MB); rotate to "<file>.1" and
+           keep one old file.  cap 0 disables rotation (legacy behaviour). */
+        int capMb = phoenix::resolveConfig<int>("logging.debugMaxMB", 512, "AI_LOGGING_DEBUG_MAX_MB");
+        if (capMb < 0)
+            capMb = 0;
+        maxBytes_ = static_cast<std::uint64_t>(capMb) * 1024ULL * 1024ULL;
         initialized_ = true;
         needStart = (mode_ == Mode::Debug && memoryIntervalSec_ > 0);
     }
@@ -90,6 +98,38 @@ void LoggerCXX::ensureOpen()
     std::filesystem::create_directories(dir_, ec);
     std::string name = (mode_ == Mode::Debug) ? "runtime_debug.log" : "runtime_release.log";
     filePath_ = dir_ / name;
+    out_.open(filePath_, std::ios::out | std::ios::app);
+    currentBytes_ = 0;
+    if (out_.is_open())
+    {
+        const auto size = std::filesystem::file_size(filePath_, ec);
+        if (!ec)
+            currentBytes_ = static_cast<std::uint64_t>(size);
+    }
+}
+
+/* Caller holds mu_.  Renames the current log to "<file>.1" (keeping exactly one
+ * old file) and reopens a fresh file.  A same-directory rename is metadata-only
+ * on NTFS, so rotating a multi-GB log is cheap; on rename failure we truncate
+ * rather than lose subsequent writes. */
+void LoggerCXX::rotateLocked()
+{
+    if (out_.is_open())
+        out_.close();
+    if (filePath_.empty())
+        return;
+    std::error_code ec;
+    std::filesystem::path rotated = filePath_;
+    rotated += ".1";
+    std::filesystem::remove(rotated, ec);
+    ec.clear();
+    std::filesystem::rename(filePath_, rotated, ec);
+    if (ec)
+    {
+        ec.clear();
+        std::filesystem::remove(filePath_, ec);
+    }
+    currentBytes_ = 0;
     out_.open(filePath_, std::ios::out | std::ios::app);
 }
 
@@ -276,9 +316,23 @@ void LoggerCXX::logUnlocked(Type type, const std::string &value)
     ensureOpen();
     if (!out_.is_open())
         return;
-    out_ << "[" << levelToString(type) << "]"
+    /* Build the line first so the size accounting is exact without another
+       stat() per write, then rotate before appending if the cap is reached.
+       Rotation is a same-directory rename, done under mu_ (leaf lock: no other
+       lock is acquired while holding it, so no inversion). */
+    std::ostringstream line;
+    line << "[" << levelToString(type) << "]"
          << "[type=" << typeToString(type) << "]"
          << "[channel=" << channelToString(type) << "]"
          << " ts=" << nowIso() << " " << value << "\n";
+    const std::string text = line.str();
+    if (phoenix::logging::shouldRotateDebugLog(currentBytes_, maxBytes_))
+    {
+        rotateLocked();
+        if (!out_.is_open())
+            return;
+    }
+    out_ << text;
     out_.flush();
+    currentBytes_ += static_cast<std::uint64_t>(text.size());
 }

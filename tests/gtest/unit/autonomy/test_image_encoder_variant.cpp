@@ -69,6 +69,18 @@ TEST(ImageEncoderVariantTest, AdapterVariantIsRegistered) {
   EXPECT_EQ(cfg->localWeightsDir, kAdapterVariant);
   EXPECT_EQ(cfg->arch, "resnet50_adapter");
   EXPECT_EQ(cfg->resolution, 224);
+  /* The adapter was measured with the timm/ImageNet eval preprocessing policy
+     (bicubic resize-shortest-side + center-crop); it must be variant-gated. */
+  EXPECT_TRUE(cfg->imagenetEvalCrop);
+}
+
+TEST(ImageEncoderVariantTest, LegacyVariantKeepsLegacyPreprocessPolicy) {
+  /* The shipped encoder must keep its historical direct-resize policy so the
+     flag-off path stays byte-identical (verified: cosine 1.0 / max_abs_diff 0
+     for the same image before vs after this patch). */
+  const auto *cfg = phoenix::io::findVideoModelVariant(kShippedVariant);
+  ASSERT_NE(cfg, nullptr);
+  EXPECT_FALSE(cfg->imagenetEvalCrop);
 }
 
 TEST(ImageEncoderVariantTest, UnknownVariantFailsOpenToShippedEncoder) {
