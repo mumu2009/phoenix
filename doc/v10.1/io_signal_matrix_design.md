@@ -27,6 +27,9 @@
    `model_encoder_head.onnx` **再生成**；LLaVA **vision_tower + projector**（576×4096 提取所必需）仍在 stale 树中。
    唯一真正的设计损失是 `vjepa2_1_vitb_features.pt`（7 MB，时间/视频教师特征）——需要重新下载 V-JEPA2 才能再生。
 
+> **并发/多模因层**：本设计的"一帧 = 多个模因的集合"部分见 `doc/v10.1/io_decomposition_design.md`
+> （实测每模态可命名独立通道 2–3、有效维 7–42；生成 = 补 `H(X|M)` 的熵减过程）。两篇合起来是 IO 规范。
+
 ---
 
 ## 1. 信号矩阵表示：文档依据 + file:line
