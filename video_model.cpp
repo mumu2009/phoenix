@@ -455,6 +455,115 @@ class VideoRemoteModel : public VideoModel {
   mutable std::string lastError_;
 };
 
+/* ---------------------------------------------------------------------------
+   PIL-exact bicubic resampler (used ONLY by the ImageNet-eval-crop variant).
+
+   The measured image-adapter protocol preprocesses with Pillow's BICUBIC
+   resize, whose cubic kernel is a=-0.5 with Pillow's coordinate/edge
+   semantics.  OpenCV's INTER_CUBIC uses a=-0.75 and different edge handling;
+   even though the resulting pixels agree to cosine 0.99986, the 128-d adapter
+   concept moves by ~0.7% cosine.  To make the in-product pipeline match the
+   protocol reference (and keep the +25.3pp claim verifiable), this implements
+   Pillow's Resample.c precompute_coeffs + separable resample for CV_8UC3.
+   The legacy variant keeps its historical OpenCV resize path untouched.
+   --------------------------------------------------------------------------- */
+namespace {
+
+double pilCubicWeight(double x) {
+  if (x < 0.0) x = -x;
+  if (x < 1.0) return ((1.5 * x - 2.5) * x) * x + 1.0;
+  if (x < 2.0) return ((-0.5 * x + 2.5) * x - 4.0) * x + 2.0;
+  return 0.0;
+}
+
+struct PilFilter {
+  std::vector<int> starts;             /* first source index per output pixel */
+  std::vector<std::vector<double>> w;  /* normalized weights per output pixel */
+};
+
+PilFilter pilPrecompute(int inSize, int outSize) {
+  PilFilter f;
+  if (inSize <= 0 || outSize <= 0) return f;
+  constexpr double kSupport = 2.0; /* Pillow BICUBIC support */
+  const double scale = static_cast<double>(inSize) / static_cast<double>(outSize);
+  const double filterscale = std::max(1.0, scale);
+  const double support = kSupport * filterscale;
+  const double ss = 1.0 / filterscale;
+  f.starts.resize(outSize);
+  f.w.resize(outSize);
+  for (int xx = 0; xx < outSize; ++xx) {
+    const double center = (xx + 0.5) * scale;
+    int xmin = static_cast<int>(std::floor(center - support + 0.5));
+    if (xmin < 0) xmin = 0;
+    int xmax = static_cast<int>(std::floor(center + support + 0.5));
+    if (xmax > inSize) xmax = inSize;
+    const int count = xmax - xmin;
+    f.starts[xx] = xmin;
+    f.w[xx].resize(static_cast<size_t>(count));
+    double ww = 0.0;
+    for (int x = 0; x < count; ++x) {
+      const double w = pilCubicWeight((x + xmin - center + 0.5) * ss);
+      f.w[xx][static_cast<size_t>(x)] = w;
+      ww += w;
+    }
+    if (ww != 0.0) {
+      for (double &v : f.w[xx]) v /= ww;
+    }
+  }
+  return f;
+}
+
+cv::Mat pilBicubicResize(const cv::Mat &src, int outW, int outH) {
+  CV_Assert(src.type() == CV_8UC3);
+  const PilFilter fx = pilPrecompute(src.cols, outW);
+  const PilFilter fy = pilPrecompute(src.rows, outH);
+  if (fx.w.empty() || fy.w.empty())
+    return cv::Mat();
+
+  std::vector<cv::Mat> chans;
+  cv::split(src, chans);
+  std::vector<cv::Mat> tmp(3); /* horizontal pass: rows x outW, float */
+  for (int c = 0; c < 3; ++c) {
+    tmp[c].create(src.rows, outW, CV_32F);
+    for (int y = 0; y < src.rows; ++y) {
+      const uchar *row = chans[c].ptr<uchar>(y);
+      float *out = tmp[c].ptr<float>(y);
+      for (int x = 0; x < outW; ++x) {
+        double acc = 0.0;
+        const int start = fx.starts[x];
+        const auto &w = fx.w[x];
+        for (size_t i = 0; i < w.size(); ++i)
+          acc += static_cast<double>(row[start + static_cast<int>(i)]) * w[i];
+        out[x] = static_cast<float>(acc);
+      }
+    }
+  }
+  std::vector<cv::Mat> outc(3);
+  for (int c = 0; c < 3; ++c) {
+    outc[c].create(outH, outW, CV_8U);
+    for (int y = 0; y < outH; ++y) {
+      const int start = fy.starts[y];
+      const auto &w = fy.w[y];
+      for (int x = 0; x < outW; ++x) {
+        double acc = 0.0;
+        for (size_t i = 0; i < w.size(); ++i)
+          acc += static_cast<double>(
+                     tmp[c].ptr<float>(start + static_cast<int>(i))[x]) *
+                 w[i];
+        double v = std::floor(acc + 0.5);
+        if (v < 0.0) v = 0.0;
+        if (v > 255.0) v = 255.0;
+        outc[c].ptr<uchar>(y)[x] = static_cast<uchar>(v);
+      }
+    }
+  }
+  cv::Mat out;
+  cv::merge(outc, out);
+  return out;
+}
+
+}  // namespace
+
 class VideoLocalOnnxModel : public VideoModel {
  public:
   VideoLocalOnnxModel(VideoModelConfig cfg, int targetDim, bool gpu)
@@ -630,10 +739,12 @@ class VideoLocalOnnxModel : public VideoModel {
     const int res = cfg_.resolution > 0 ? cfg_.resolution : kDefaultResolution;
     if (cfg_.imagenetEvalCrop) {
       /* timm/ImageNet eval policy — identical to tools/resnet_head_adapter.py
-         `_load_image_224` (crop_pct 0.95, bicubic, center crop) that produced
-         the measured image-adapter protocol numbers.  Variant-gated: the
-         legacy encoder keeps the historical direct-resize policy below so its
-         outputs stay bit-identical. */
+         `_load_image_224` (crop_pct 0.95, Pillow BICUBIC, center crop) that
+         produced the measured image-adapter protocol numbers.  Uses the
+         Pillow-exact resampler above (not cv::INTER_CUBIC) so the adapter sees
+         the same pixels as the protocol reference.  Variant-gated: the legacy
+         encoder keeps the historical direct-resize policy below so its outputs
+         stay bit-identical. */
       constexpr double kCropPct = 0.95;
       const double scale =
           static_cast<double>(res) / kCropPct /
@@ -641,7 +752,12 @@ class VideoLocalOnnxModel : public VideoModel {
       const int newW = std::max(res, static_cast<int>(std::llround(img.cols * scale)));
       const int newH = std::max(res, static_cast<int>(std::llround(img.rows * scale)));
       if (newW != img.cols || newH != img.rows) {
-        cv::resize(img, img, cv::Size(newW, newH), 0, 0, cv::INTER_CUBIC);
+        cv::Mat resized = pilBicubicResize(img, newW, newH);
+        if (!resized.empty()) {
+          img = resized;
+        } else {
+          cv::resize(img, img, cv::Size(newW, newH), 0, 0, cv::INTER_CUBIC);
+        }
       }
       const int left = (img.cols - res) / 2;
       const int top = (img.rows - res) / 2;

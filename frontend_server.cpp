@@ -7177,18 +7177,50 @@ drogon::app().registerHandler("/world/ingest", [&worldModel](const drogon::HttpR
             }
 
             cv::Mat img;
+            /* 2026-11 io-head: keep the ORIGINAL encoded image bytes and pass
+               them to encode() directly.  The old code decoded to a Mat and then
+               re-encoded as JPEG q95, adding an avoidable lossy generation
+               (measured: that step alone moves the 128-d adapter concept by
+               cosine ~0.9916 against the protocol preprocessing). */
+            std::vector<uint8_t> originalImageBytes;
+            std::string originalImageMime = "application/octet-stream";
             if (json->isMember("imageBase64")) {
                 std::string b64 = (*json)["imageBase64"].asString();
+                originalImageMime = "image/png";
                 if (b64.rfind("data:", 0) == 0) {
                     auto pos = b64.find("base64,");
-                    if (pos != std::string::npos) b64 = b64.substr(pos + 7);
+                    if (pos != std::string::npos) {
+                        const std::string header = b64.substr(5, pos - 5);
+                        const auto semi = header.find(';');
+                        std::string mime = header.substr(0, semi == std::string::npos ? header.size() : semi);
+                        if (!mime.empty()) originalImageMime = mime;
+                        b64 = b64.substr(pos + 7);
+                    }
+                }
+                if (json->isMember("mimeType") && (*json)["mimeType"].isString()) {
+                    const std::string declared = (*json)["mimeType"].asString();
+                    if (!declared.empty()) originalImageMime = declared;
                 }
                 thread_local std::vector<uint8_t> decodeBuf;
                 base64DecodeTo(b64, decodeBuf);
+                originalImageBytes.assign(decodeBuf.begin(), decodeBuf.end());
                 img = cv::imdecode(decodeBuf, cv::IMREAD_COLOR);
             } else if (json->isMember("imagePath")) {
                 std::string path = (*json)["imagePath"].asString();
                 img = cv::imread(path, cv::IMREAD_COLOR);
+                std::ifstream in(path, std::ios::binary);
+                if (in) {
+                    originalImageBytes.assign(std::istreambuf_iterator<char>(in),
+                                              std::istreambuf_iterator<char>());
+                }
+                const auto dot = path.find_last_of('.');
+                if (dot != std::string::npos) {
+                    std::string ext = path.substr(dot + 1);
+                    for (auto &c : ext) c = (char)std::tolower((unsigned char)c);
+                    if (ext == "png") originalImageMime = "image/png";
+                    else if (ext == "jpg" || ext == "jpeg") originalImageMime = "image/jpeg";
+                    else if (ext == "webp") originalImageMime = "image/webp";
+                }
             }
 
             if (img.empty()) {
@@ -7198,18 +7230,26 @@ drogon::app().registerHandler("/world/ingest", [&worldModel](const drogon::HttpR
                 return;
             }
 
-            std::vector<uchar> encodedImage;
-            if (!cv::imencode(".jpg", img, encodedImage)) {
+            if (originalImageBytes.empty()) {
+                /* Fallback for unusual inputs (e.g. a path we could not read
+                   back): keep the previous behaviour rather than failing. */
+                std::vector<uchar> reencoded;
+                if (cv::imencode(".jpg", img, reencoded)) {
+                    originalImageBytes.assign(reencoded.begin(), reencoded.end());
+                    originalImageMime = "image/jpeg";
+                }
+            }
+            if (originalImageBytes.empty()) {
                 resp->setStatusCode(drogon::k500InternalServerError);
-                resp->setBody("Failed to encode image for JEPA analysis");
+                resp->setBody("Failed to read image bytes for JEPA analysis");
                 cb(resp);
                 return;
             }
             const auto embedding = imageWorldModel->encode(
-                std::vector<uint8_t>(encodedImage.begin(), encodedImage.end()),
+                originalImageBytes,
                 img.cols,
                 img.rows,
-                "image/jpeg");
+                originalImageMime);
             Json::Value result(Json::objectValue);
             result["ok"] = !embedding.empty();
             result["model"] = imageWorldModel->config().id;
