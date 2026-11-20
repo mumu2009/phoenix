@@ -49,6 +49,54 @@ TEST(SignalMatrixUnitTest, SemanticUnitRowsSurviveSerialization) {
   EXPECT_FLOAT_EQ(decoded.unitQuerySequence[2][4095], 0.25f + 2 * 1000 + 4095);
 }
 
+/* A1 (v10.1 io-decomp): the frame meme set round-trips exactly like the rows
+   path.  Absent from old JSON = empty set (flag-off legacy unchanged). */
+TEST(SignalMatrixUnitTest, SemanticUnitMemeSetSurvivesSerialization) {
+  phoenix::multimodal::SemanticUnit unit;
+  unit.modality = phoenix::multimodal::Modality::Audio;
+  unit.memeSet.frameIndex = 7;
+  unit.memeSet.timeMs = 280;
+  phoenix::memetic::MemeHit a;
+  a.memeId = "meme_alpha";
+  a.weight = 0.6;
+  a.confidence = 0.9;
+  a.modality = "audio";
+  a.spanBegin = 0;
+  a.spanEnd = 4;
+  a.extractorId = "asr/2";
+  phoenix::memetic::MemeHit b;
+  b.memeId = "meme_beta";
+  b.weight = 0.25;
+  b.confidence = 0.5;
+  b.modality = "audio";
+  b.spanBegin = 4;
+  b.spanEnd = 8;
+  b.extractorId = "env/1";
+  unit.memeSet.hits = {a, b};
+
+  const nlohmann::json encoded = unit.toJson();
+  ASSERT_TRUE(encoded.contains("memeSet"));
+  ASSERT_TRUE(encoded["memeSet"].contains("hits"));
+  ASSERT_EQ(encoded["memeSet"]["hits"].size(), 2u);
+  const auto decoded = phoenix::multimodal::SemanticUnit::fromJson(encoded);
+  ASSERT_EQ(decoded.memeSet.frameIndex, 7u);
+  ASSERT_EQ(decoded.memeSet.timeMs, 280);
+  ASSERT_EQ(decoded.memeSet.hits.size(), 2u);
+  EXPECT_EQ(decoded.memeSet.hits[0].memeId, "meme_alpha");
+  EXPECT_DOUBLE_EQ(decoded.memeSet.hits[0].weight, 0.6);
+  EXPECT_DOUBLE_EQ(decoded.memeSet.hits[0].confidence, 0.9);
+  EXPECT_EQ(decoded.memeSet.hits[0].extractorId, "asr/2");
+  EXPECT_EQ(decoded.memeSet.hits[1].memeId, "meme_beta");
+  EXPECT_EQ(decoded.memeSet.hits[1].spanBegin, 4);
+  EXPECT_EQ(decoded.memeSet.hits[1].spanEnd, 8);
+
+  /* Legacy JSON without the key decodes to an empty set. */
+  nlohmann::json legacy = encoded;
+  legacy.erase("memeSet");
+  EXPECT_TRUE(phoenix::multimodal::SemanticUnit::fromJson(legacy)
+                  .memeSet.empty());
+}
+
 TEST(SignalMatrixUnitTest, MediaRowsAreNotForcedThrough128) {
   const auto rows = makeRows(4, 4096, 0.5f);
   auto io = phoenix::inference::unitQueryFromRows(rows, "image");

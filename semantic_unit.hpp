@@ -5,6 +5,7 @@
 #include <nlohmann/json.hpp>
 
 #include "controller_layout.hpp"
+#include "memetic_frame.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -51,6 +52,10 @@ struct SemanticUnit {
   Modality modality{Modality::Text};
   std::vector<float> semanticVector;                  /**< Unified embedding vector (pooled unit query) */
   std::vector<std::vector<float>> unitQuerySequence;  /**< Optional per-token unit queries for media enc/dec */
+  /* v10.1 high-dim decomposition: this frame's meme set (union of channel
+     hits).  Empty by default and omitted from JSON when empty, so the legacy
+     serialisation bytes are unchanged while io.decomp.enabled=false. */
+  phoenix::memetic::FrameMemeSet memeSet;
   std::string content;                              /**< Optional payload or summary */
   float confidence{0.0f};                             /**< Confidence in [0, 1] */
   uint64_t timestampMs{0};                            /**< UTC milliseconds */

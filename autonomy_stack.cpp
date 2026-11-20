@@ -1919,16 +1919,14 @@ json CognitionAutonomyManager::iterate(const json &payload, const json &worldSta
        numeric matrix rather than an explicit action word or emotional label. */
     std::string driveWeights = json(bh.driveVector).dump();
     lastBenefitHarmBias_ = driveWeights;  /* process mirror of the latest tick */
-    /* Per-scope copy: A's appraisal must not overwrite the bias B reads back. */
+    /* Per-scope copy: A's appraisal must not overwrite the bias B reads back.
+       Guarded setter takes bucket.fieldMu.  The old direct hot() assignment
+       was a pre-existing data race with concurrent readers/writers of the
+       same bucket (fixed 2026-11-20; the race sentinel field probe fired on
+       it once under load). */
     try {
-        auto &bhHot =
-            phoenix::memory::ScopedTrainableMemory::instance().hot(iterMemScope);
-#ifdef PHOENIX_RACE_SENTINEL
-        /* Phase-2 field-level probe: written through hot() without fieldMu. */
-        race_sentinel::fieldTouch(&bhHot, "lastBenefitHarmBias", true,
-                                  "ScopedTrainableMemory::bucket");
-#endif
-        bhHot.lastBenefitHarmBias = driveWeights;
+        phoenix::memory::ScopedTrainableMemory::instance()
+            .setLastBenefitHarmBias(iterMemScope, driveWeights);
     } catch (...) {
     }
 

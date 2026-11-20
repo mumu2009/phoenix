@@ -189,6 +189,23 @@ nlohmann::json SemanticUnit::toJson() const {
   j["modality"] = modalityToString(modality);
   j["semanticVector"] = semanticVector;
   j["unitQuerySequence"] = unitQuerySequence;
+  /* v10.1 io-decomp: only emitted when non-empty, so a legacy unit (no meme
+     set) produces exactly the same JSON as before the flag existed. */
+  if (!memeSet.empty()) {
+    nlohmann::json hits = nlohmann::json::array();
+    for (const auto &h : memeSet.hits) {
+      hits.push_back(nlohmann::json{{"memeId", h.memeId},
+                                    {"weight", h.weight},
+                                    {"confidence", h.confidence},
+                                    {"modality", h.modality},
+                                    {"spanBegin", h.spanBegin},
+                                    {"spanEnd", h.spanEnd},
+                                    {"extractorId", h.extractorId}});
+    }
+    j["memeSet"] = nlohmann::json{{"frameIndex", memeSet.frameIndex},
+                                  {"timeMs", memeSet.timeMs},
+                                  {"hits", std::move(hits)}};
+  }
   j["content"] = content;
   j["confidence"] = confidence;
   j["timestampMs"] = timestampMs;
@@ -224,6 +241,39 @@ SemanticUnit SemanticUnit::fromJson(const nlohmann::json &j) {
       if (!values.empty()) sequence.push_back(std::move(values));
     }
     u.unitQuerySequence = std::move(sequence);
+  }
+  /* v10.1 io-decomp frame meme set (tolerant: old JSON without the key leaves
+     the set empty; any weights/confidence are preserved as given). */
+  if (j.contains("memeSet") && j["memeSet"].is_object()) {
+    const auto &ms = j["memeSet"];
+    phoenix::memetic::FrameMemeSet set;
+    if (ms.contains("frameIndex") && ms["frameIndex"].is_number())
+      set.frameIndex = static_cast<std::uint64_t>(ms["frameIndex"].get<double>());
+    if (ms.contains("timeMs") && ms["timeMs"].is_number())
+      set.timeMs = static_cast<std::int64_t>(ms["timeMs"].get<double>());
+    if (ms.contains("hits") && ms["hits"].is_array()) {
+      for (const auto &hit : ms["hits"]) {
+        if (!hit.is_object()) continue;
+        phoenix::memetic::MemeHit h;
+        if (hit.contains("memeId") && hit["memeId"].is_string())
+          h.memeId = hit["memeId"].get<std::string>();
+        if (h.memeId.empty()) continue;
+        if (hit.contains("weight") && hit["weight"].is_number())
+          h.weight = hit["weight"].get<double>();
+        if (hit.contains("confidence") && hit["confidence"].is_number())
+          h.confidence = hit["confidence"].get<double>();
+        if (hit.contains("modality") && hit["modality"].is_string())
+          h.modality = hit["modality"].get<std::string>();
+        if (hit.contains("spanBegin") && hit["spanBegin"].is_number())
+          h.spanBegin = static_cast<std::int64_t>(hit["spanBegin"].get<double>());
+        if (hit.contains("spanEnd") && hit["spanEnd"].is_number())
+          h.spanEnd = static_cast<std::int64_t>(hit["spanEnd"].get<double>());
+        if (hit.contains("extractorId") && hit["extractorId"].is_string())
+          h.extractorId = hit["extractorId"].get<std::string>();
+        set.hits.push_back(std::move(h));
+      }
+    }
+    u.memeSet = std::move(set);
   }
   if (j.contains("content") && j["content"].is_string()) {
     u.content = j["content"].get<std::string>();

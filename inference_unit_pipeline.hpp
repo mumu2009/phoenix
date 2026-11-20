@@ -32,6 +32,7 @@
 #include <nlohmann/json.hpp>
 
 #include "inference_backend_router.hpp"
+#include "memetic_frame.hpp"
 
 namespace phoenix {
 namespace inference {
@@ -132,6 +133,25 @@ inline UnitQueryIO unitQueryFromRows(std::vector<std::vector<float>> rows,
   p.modality = modality.empty() ? "unit" : modality;
   p.rows = std::move(rows);
   return p;
+}
+
+/* A4 (v10.1 io-decomp): meme-set -> unit-query rows fallback.
+   Precedence is strict: if the unit already has matrix rows they win and this
+   returns false (no memeSet work).  Otherwise, when the io.decomp flag is on
+   and the set is non-empty, emit the fused frame's rows exactly ONCE
+   (one row per MemeHit, `unitQueryDim` floats each) and return true.
+   Hence "one injection per fused frame, never per extractor". */
+inline bool unitRowsFromMemeSetFallback(
+    const std::vector<std::vector<float>> &existingRows,
+    const phoenix::memetic::FrameMemeSet &memeSet, bool decompEnabled,
+    std::size_t unitQueryDim, std::vector<std::vector<float>> &outRows) {
+  if (!existingRows.empty()) return false; /* rows path takes precedence */
+  if (!decompEnabled || memeSet.empty() || unitQueryDim == 0) return false;
+  std::vector<std::vector<float>> rows =
+      phoenix::memetic::memeSetToUnitQuery(memeSet, unitQueryDim);
+  if (rows.empty()) return false;
+  outRows = std::move(rows);
+  return true;
 }
 
 inline bool unitQueryEmpty(const UnitQueryIO &p) {

@@ -233,6 +233,60 @@ class ScopedTrainableMemory {
     b->gnnSummary = text;
   }
 
+  /* Thread-safe write of the per-scope benefit/harm bias.  Previously
+     autonomy_stack.cpp wrote bucket.lastBenefitHarmBias directly through
+     hot() (outside fieldMu) -> a pre-existing data race with any concurrent
+     reader/writer of the same bucket (two ticks, gateway summary).  Route it
+     through fieldMu like every other plain bucket field. */
+  void setLastBenefitHarmBias(const MemoryScope &scope,
+                              const std::string &value) {
+    TrainableMemoryBucket *b = nullptr;
+    {
+      std::lock_guard<std::mutex> lock(mu_);
+#ifdef PHOENIX_RACE_SENTINEL
+      race_sentinel::ShadowZone rs_zone_stm_bias("ScopedTrainableMemory::mu_");
+#endif
+      const std::string k = scope.key();
+      auto it = live_.find(k);
+      if (it == live_.end()) {
+        auto bucket = std::make_unique<TrainableMemoryBucket>();
+        it = live_.emplace(k, std::move(bucket)).first;
+      }
+      b = it->second.get();
+    }
+    std::lock_guard<std::mutex> fieldLock(b->fieldMu);
+#ifdef PHOENIX_RACE_SENTINEL
+    race_sentinel::ShadowZone rs_zone_stm_bias_field(
+        "ScopedTrainableMemory::fieldMu");
+    race_sentinel::fieldTouch(b, "lastBenefitHarmBias", true,
+                              "ScopedTrainableMemory::bucket");
+#endif
+    b->lastBenefitHarmBias = value;
+  }
+
+  /* Guarded read side for the same field (tests / summaries). */
+  std::string copyLastBenefitHarmBias(const MemoryScope &scope) const {
+    const TrainableMemoryBucket *b = nullptr;
+    {
+      std::lock_guard<std::mutex> lock(mu_);
+#ifdef PHOENIX_RACE_SENTINEL
+      race_sentinel::ShadowZone rs_zone_stm_bias_read(
+          "ScopedTrainableMemory::mu_");
+#endif
+      auto it = live_.find(scope.key());
+      if (it == live_.end()) return {};
+      b = it->second.get();
+    }
+    std::lock_guard<std::mutex> fieldLock(b->fieldMu);
+#ifdef PHOENIX_RACE_SENTINEL
+    race_sentinel::ShadowZone rs_zone_stm_bias_read_field(
+        "ScopedTrainableMemory::fieldMu");
+    race_sentinel::fieldTouch(b, "lastBenefitHarmBias", false,
+                              "ScopedTrainableMemory::bucket");
+#endif
+    return b->lastBenefitHarmBias;
+  }
+
   const TrainableMemoryBucket *peek(const MemoryScope &scope) const {
     const std::string k = scope.key();
     std::lock_guard<std::mutex> lock(mu_);

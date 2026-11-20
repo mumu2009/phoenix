@@ -281,5 +281,14 @@ std::vector<std::string> memeSetGraphWindow(const FrameMemeSet &set,
   return ids;
 }
 
+std::vector<std::string> selectGraphWindowSeeds(
+    const std::vector<std::string> &currentSeeds, const FrameMemeSet &memeSet,
+    bool decompEnabled, double minWeight, std::size_t maxIds) {
+  if (!decompEnabled || memeSet.empty()) return currentSeeds;
+  std::vector<std::string> ids = memeSetGraphWindow(memeSet, minWeight, maxIds);
+  if (ids.empty()) return currentSeeds; /* all hits below threshold: legacy */
+  return ids;
+}
+
 }  // namespace memetic
 }  // namespace phoenix

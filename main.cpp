@@ -36,6 +36,7 @@ using ioctl_arg_t = unsigned long;
 #include "inference_abort.hpp"
 #include "inference_backend_router.hpp"
 #include "inference_unit_pipeline.hpp"
+#include "io_decomp_config.hpp"
 #include "instance_isolation.hpp"
 #include "memory_scope.hpp"
 #include "scoped_trainable_memory.hpp"

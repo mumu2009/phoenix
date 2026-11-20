@@ -139,5 +139,13 @@ std::vector<std::string> memeSetGraphWindow(const FrameMemeSet &set,
                                             double minWeight = 0.0,
                                             std::size_t maxIds = 0);
 
+/* Flag-gated seed selection for MemeGraph::buildWindow (A5):
+   engine on + non-empty memeSet -> memeSetGraphWindow(set, minWeight, maxIds);
+   engine off, empty set, or all hits below minWeight -> `currentSeeds`
+   unchanged, so legacy weightless windows stay byte-identical. Pure. */
+std::vector<std::string> selectGraphWindowSeeds(
+    const std::vector<std::string> &currentSeeds, const FrameMemeSet &memeSet,
+    bool decompEnabled, double minWeight = 0.05, std::size_t maxIds = 0);
+
 }  // namespace memetic
 }  // namespace phoenix

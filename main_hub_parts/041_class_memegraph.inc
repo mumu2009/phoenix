@@ -3,6 +3,7 @@
    Original lines: 4248-4725 */
 
 #include "../semantic_unit.hpp"
+#include "../memetic_frame.hpp"
 
 class MemeGraph
 /* MemeGraph represents memory graph node relationships and retrieval interface */
@@ -208,6 +209,24 @@ public:
     }
     csr.rowPtr[ids.size()] = (uint32_t)csr.colIdx.size();
     return {csr, index, ids};
+  }
+
+  /* A5 (v10.1 io-decomp): build the window from a frame meme set when the
+     caller passes one.  Seeds come from memeSetGraphWindow(minWeight, maxIds)
+     and the legacy seed list is used when the flag is off / the set is empty
+     / every hit is below minWeight.  WindowInfo still has no per-seed weight
+     field (041:153-157) -> weighted edges remain a follow-up; the returned
+     window is the same weightless window as before. */
+  WindowInfo buildWindow(const phoenix::memetic::FrameMemeSet &memeSet,
+                         const std::vector<std::string> &fallbackSeedIds,
+                         bool decompEnabled, int radius,
+                         double minWeight, std::size_t maxIds) {
+    return buildWindow(
+        phoenix::memetic::selectGraphWindowSeeds(
+            fallbackSeedIds, memeSet,
+            /*minWeight/maxIds only matter when the set wins*/ decompEnabled,
+            minWeight, maxIds),
+        radius);
   }
 
   std::vector<std::vector<float>>

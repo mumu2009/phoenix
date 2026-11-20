@@ -503,11 +503,49 @@
         dst, e.text, e.modality.empty() ? "text" : e.modality);
   }
 
+  /* A4 (v10.1 io-decomp): do not consume the flag through hot-path config
+     lookups on every packet; snapshot once per process (same lifetime as the
+     option defaults, which are not hot-reloaded mid-call). */
+  static const phoenix::io::decomp::Config &ioDecompConfig() {
+    static const phoenix::io::decomp::Config cfg =
+        phoenix::io::decomp::load();
+    return cfg;
+  }
+
+  /* One banner per process so an isolated flag-on run proves the path was
+     armed, while a flag-off run emits nothing (byte-identical legacy). */
+  static void logIoDecompEnabledOnce() {
+    const auto &cfg = ioDecompConfig();
+    if (!cfg.enabled) return;
+    static std::once_flag once;
+    std::call_once(once, [&cfg]() {
+      std::cout << "[io-decomp] enabled unitQueryDim=" << cfg.unitQueryDim
+                << " maxHitsPerFrame=" << cfg.maxHitsPerFrame
+                << " minWeight=" << cfg.minWeight
+                << " graphRadius=" << cfg.graphRadius << std::endl;
+    });
+  }
+
   static phoenix::inference::UnitQueryIO
   semanticUnitToUnitQuery(const phoenix::multimodal::SemanticUnit &u) {
     const std::string mod = phoenix::multimodal::modalityToString(u.modality);
+    /* Rows path always wins (matrix channel landed first). */
     if (!u.unitQuerySequence.empty())
       return phoenix::inference::unitQueryFromRows(u.unitQuerySequence, mod);
+    logIoDecompEnabledOnce();
+    /* A4 fallback: ONE injection per fused frame, never per extractor. */
+    {
+      const auto &cfg = ioDecompConfig();
+      const std::size_t dim =
+          static_cast<std::size_t>(std::max(1, cfg.unitQueryDim));
+      std::vector<std::vector<float>> memeRows;
+      if (phoenix::inference::unitRowsFromMemeSetFallback(
+              {}, u.memeSet, cfg.enabled, dim, memeRows)) {
+        std::cout << "[io-decomp] unit-rows from memeSet n=" << u.memeSet.size()
+                  << " dim=" << cfg.unitQueryDim << std::endl;
+        return phoenix::inference::unitQueryFromRows(std::move(memeRows), mod);
+      }
+    }
     if (!u.semanticVector.empty())
       return phoenix::inference::unitQueryFromRows({u.semanticVector}, mod);
     return phoenix::inference::unitQueryFromText(u.content, mod);
@@ -521,6 +559,21 @@
       phoenix::inference::appendUnitQuery(
           dst, phoenix::inference::unitQueryFromRows(u.unitQuerySequence, mod));
       return;
+    }
+    logIoDecompEnabledOnce();
+    {
+      const auto &cfg = ioDecompConfig();
+      const std::size_t dim =
+          static_cast<std::size_t>(std::max(1, cfg.unitQueryDim));
+      std::vector<std::vector<float>> memeRows;
+      if (phoenix::inference::unitRowsFromMemeSetFallback(
+              {}, u.memeSet, cfg.enabled, dim, memeRows)) {
+        std::cout << "[io-decomp] unit-rows from memeSet n=" << u.memeSet.size()
+                  << " dim=" << cfg.unitQueryDim << std::endl;
+        phoenix::inference::appendUnitQuery(
+            dst, phoenix::inference::unitQueryFromRows(std::move(memeRows), mod));
+        return;
+      }
     }
     if (!u.semanticVector.empty()) {
       phoenix::inference::appendUnitQuery(
@@ -8912,6 +8965,24 @@ int main(int argc, char **argv) {
   std::map<std::string, std::string> args;
   try {
     args = parseArgs(argc, argv);
+
+    /* v10.1 io-decomp: one startup banner when the flag is on, silence when
+       off.  This is the isolated-run log evidence for the flag state; the
+       per-frame fallback line is emitted by the A4 path itself. */
+    {
+      const auto ioDecompCfg = phoenix::io::decomp::load();
+      if (ioDecompCfg.enabled) {
+        std::cout << "[io-decomp] enabled unitQueryDim="
+                  << ioDecompCfg.unitQueryDim
+                  << " maxHitsPerFrame=" << ioDecompCfg.maxHitsPerFrame
+                  << " minWeight=" << ioDecompCfg.minWeight
+                  << " graphRadius=" << ioDecompCfg.graphRadius
+                  << " aliasTable="
+                  << (ioDecompCfg.aliasTable.empty() ? "<identity>"
+                                                     : ioDecompCfg.aliasTable)
+                  << std::endl;
+      }
+    }
 
     int forceExitMs = [&] {
       auto it = args.find("sigint-force-exit-ms");
