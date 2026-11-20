@@ -1,0 +1,19 @@
+{
+  "capturedAt": "2026-11-21T04:52:13.5253649+08:00",
+  "gatewayPid": 59280,
+  "gatewayStartTime": "2026-11-19T22:52:48.3581788+08:00",
+  "uptimeHours": 29.99,
+  "uptimeHoursRounded": 29.99,
+  "port": "5096",
+  "healthOk": true,
+  "healthBody": "{\"ok\":true,\"service\":\"phoenix-gateway\",\"timestamp\":1795207932151}",
+  "werId1000Count": 0,
+  "fatalUnhandledCount": 0,
+  "fatalTail": [],
+  "wrapperRestartCount": 0,
+  "soakHarnessBundle": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\stability\\20261120-194605-v10.2-gcc16-adapter-S2",
+  "soakSampleCount": 546,
+  "soakLastSample": "{\"seq\":546,\"ts\":\"2026-11-21T04:51:22.4041296+08:00\",\"elapsedSec\":32700,\"up\":1,\"httpMs\":13,\"httpErr\":\"\",\"gpuOk\":true,\"gpuUtilMean\":92.0,\"gpuUtilMax\":92.0,\"gpuMemUsedMB\":5902,\"gpuTempC\":61,\"gwPid\":59280,\"gwRssMB\":1867,\"gwThreads\":75,\"gwCpuPct\":166.98,\"gwTick\":true,\"gwListenerZombie\":false,\"gwStartTime\":\"2026-11-19T22:52:48.3581788+08:00\",\"gwUptimeHours\":29.976,\"zombieCount\":9,\"llamaProcCount\":3,\"llamaRssMB\":6785,\"crashesTotal\":0,\"werCrashesTotal\":0,\"fatalRuntimeCrashesTotal\":0,\"restartsTotal\":0,\"pidChangesTotal\":0,\"slotBusyTotal\":122,\"slotBusyDelta\":0,\"logRotations\":0,\"missionRunning\":2,\"missionFinishedRecent\":64,\"missionCompletedExact\":0,\"missionCountsSource\":\"persisted(+64 finished cap)\",\"expertAgeMin\":2,\"expertChanged\":false,\"goalsRun\":45027,\"goalsRunDelta\":2062,\"sidecarActive\":false,\"sidecarUp\":null,\"lifecycleStage\":\"completed\",\"notes\":\"\"}",
+  "lambda95PerHour": 0.1,
+  "ruleOfThree": "lambda95upper = 3/exposure = 3/29.99 = 0.1 per hour (zero observed crash events)"
+}
