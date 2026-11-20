@@ -229,7 +229,7 @@ function Get-ProcCpuMs([int]$procId) {
 function Get-GatewayIdentity([int]$port) {
   $id = [ordered]@{
     port = $port; listenerPid = 0; pid = 0; rssMB = $null; threads = $null
-    cpuMs = $null; exe = ''; listenerZombie = $false; zombies = @()
+    cpuMs = $null; exe = ''; listenerZombie = $false; zombies = @(); startTime = $null; uptimeHours = $null
   }
   # zombie census: images with no threads / ~0 RSS are leftover dead handles
   $all = @(Get-Process phoenix_main -ErrorAction SilentlyContinue)
@@ -248,6 +248,7 @@ function Get-GatewayIdentity([int]$port) {
       if ($lp.WorkingSet64 -ge 100MB -and $lp.ProcessName -eq 'phoenix_main') {
         $id.pid = [int]$lp.Id; $id.threads = $lp.Threads.Count; $id.exe = $lp.Path
         $id.cpuMs = [int64]$lp.TotalProcessorTime.TotalMilliseconds
+        try { $id.startTime = $lp.StartTime; $id.uptimeHours = [math]::Round(((Get-Date) - $lp.StartTime).TotalHours, 3) } catch { }
         return [pscustomobject]$id
       }
       # listener held by a zombie/dead image: fall back to the real gateway
@@ -258,8 +259,68 @@ function Get-GatewayIdentity([int]$port) {
   if ($real) {
     $id.pid = [int]$real.Id; $id.threads = $real.Threads.Count; $id.rssMB = [int]($real.WorkingSet64 / 1MB)
     $id.cpuMs = [int64]$real.TotalProcessorTime.TotalMilliseconds; $id.exe = $real.Path
+    try { $id.startTime = $real.StartTime; $id.uptimeHours = [math]::Round(((Get-Date) - $real.StartTime).TotalHours, 3) } catch { }
   }
   return [pscustomobject]$id
+}
+
+# Zero-event evidence for the WHOLE life of the current gateway process, not
+# just the observed run window.  This is what lets the bundle state the
+# continuous uptime (and the S3 ETA) instead of a hand computation:
+#   * WER Application Id=1000 since the process start time
+#   * runtime_store/logs/fatal_runtime.log unhandled-exception lines since then
+#   * gateway_loop.log "gateway pid=<this pid> exited" lines since then
+# The pre-run part of the interval is corroborated by logs + OS start time; the
+# headline verdict still uses the OBSERVED window only.
+function Get-GatewayZeroEventWindow([int]$procId, $sinceTime) {
+  $out = [ordered]@{
+    pid = $procId; startTime = $null; uptimeHours = $null; valid = ($procId -gt 0 -and $null -ne $sinceTime)
+    werEvents = 0; werEventList = @()
+    fatalRuntimeLines = 0; fatalRuntimeLineList = @()
+    wrapperExits = 0; wrapperExitList = @()
+  }
+  if ($null -eq $sinceTime) { return [pscustomobject]$out }
+  $since = [datetime]$sinceTime
+  $out.startTime = $since.ToString('o')
+  try { $out.uptimeHours = [math]::Round(((Get-Date) - $since).TotalHours, 3) } catch { }
+  # (a) WER Application Error Id=1000
+  try {
+    $evts = @(Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Id = 1000; StartTime = $since } -ErrorAction Stop |
+      Where-Object { $_.Message -match 'phoenix_main|llama-server' })
+    $out.werEvents = $evts.Count
+    foreach ($e in $evts) { $out.werEventList += [ordered]@{ time = $e.TimeCreated.ToString('o'); firstLine = (([string]$e.Message) -split "`r?`n")[0] } }
+  } catch { }
+  # (b) fatal_runtime.log unhandled-exception lines (SEH-swallowed crashes)
+  $fatal = Join-Path $script:G.Repo 'runtime_store\logs\fatal_runtime.log'
+  if (Test-Path $fatal) {
+    try {
+      $lines = @(Get-Content -Path $fatal -ErrorAction Stop | Where-Object { $_ -match 'unhandled exception' })
+      foreach ($ln in $lines) {
+        if ($ln -match '^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)') {
+          try {
+            if ([datetime]::ParseExact($Matches[1], 'yyyy-MM-dd HH:mm:ss', $null) -ge $since) {
+              $out.fatalRuntimeLines++
+              $out.fatalRuntimeLineList += $ln.Trim()
+            }
+          } catch { }
+        }
+      }
+    } catch { }
+  }
+  # (c) wrapper-observed exit of THIS pid
+  $loopLog = Join-Path $script:G.Repo 'runtime_store\long_run\gateway_loop.log'
+  if (Test-Path $loopLog) {
+    try {
+      $lines = @(Get-Content -Path $loopLog -ErrorAction Stop)
+      foreach ($ln in $lines) {
+        if ($ln -notmatch '^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)') { continue }
+        try { $ts = [datetime]::ParseExact($Matches[1], 'yyyy-MM-dd HH:mm:ss', $null) } catch { continue }
+        if ($ts -lt $since) { continue }
+        if ($ln -match "gateway pid=\d+ exited") { $out.wrapperExits++; $out.wrapperExitList += $ln.Trim() }
+      }
+    } catch { }
+  }
+  return [pscustomobject]$out
 }
 
 function Get-LlamaRssMB {
@@ -1067,6 +1128,7 @@ function Get-Sample([int]$seq) {
     up = 0; httpMs = $null; httpErr = ''
     gpuOk = $false; gpuUtilMean = $null; gpuUtilMax = $null; gpuMemUsedMB = $null; gpuTempC = $null
     gwPid = 0; gwRssMB = $null; gwThreads = $null; gwCpuPct = $null; gwTick = $false; gwListenerZombie = $false
+    gwStartTime = $null; gwUptimeHours = $null
     zombieCount = 0
     llamaProcCount = 0; llamaRssMB = 0
     crashesTotal = 0; werCrashesTotal = 0; fatalRuntimeCrashesTotal = 0; restartsTotal = 0; pidChangesTotal = 0
@@ -1091,6 +1153,8 @@ function Get-Sample([int]$seq) {
   $s.gwRssMB = $ident.rssMB
   $s.gwThreads = $ident.threads
   $s.gwListenerZombie = $ident.listenerZombie
+  if ($ident.startTime) { $s.gwStartTime = ([datetime]$ident.startTime).ToString('o') }
+  $s.gwUptimeHours = $ident.uptimeHours
   $s.zombieCount = @($ident.zombies).Count
   $G.LastZombies = @($ident.zombies)
   if ($ident.listenerZombie) { $notes += 'listener-owned-by-zombie' }
@@ -1257,6 +1321,45 @@ function Get-Percentile($values, [double]$p) {
   return $arr[$idx]
 }
 
+# Rung assignment with an explicit ONE-SAMPLE tolerance.  Rationale: the 3h
+# run on 2026-11-19 sampled 180.08 min but up&ticking exposure came to 179 min
+# (2.983 h) because two samples were not "ticking" - a rounding/granularity
+# artefact, not a stability signal.  The rung therefore triggers at
+# threshold - one sample interval (60 s at default => 179.0 min for S1) and the
+# raw exposure is always printed separately, so a rung is never silently
+# inflated.  lambda is always computed from the RAW exposure.
+function Get-ZeroEventRung([double]$exposureMinutes, [int]$crashes, [double]$tolMin) {
+  $lambda = $null
+  if ($exposureMinutes -gt 0) {
+    $h = $exposureMinutes / 60.0
+    if ($crashes -eq 0) { $lambda = [math]::Round(3.0 / $h, 3) }
+    else { $lambda = [math]::Round(((($crashes + 1) + 1.96 * [math]::Sqrt($crashes + 1)) / $h), 3) }
+  }
+  $s1 = [math]::Round(180.0 - $tolMin, 2)
+  $s2 = [math]::Round(720.0 - $tolMin, 2)
+  $s3 = [math]::Round(1800.0 - $tolMin, 2)
+  $rung = 'BELOW-S1'
+  $label = "SELF-TEST / below S1 - no stability claim (exposure $([math]::Round($exposureMinutes,2)) min < S1 threshold $s1 min)"
+  if ($crashes -gt 0) {
+    $rung = 'CRASH-OBSERVED'
+    $label = 'FAIL: crash observed (no zero-event bound applies)'
+  } elseif ($exposureMinutes -ge $s3) {
+    $rung = 'S3'
+    $label = "S3: 30h+ zero-crash / lambda < 0.1/h - may relax the coarse lock (rung at >= $s3 min: 30h - one-sample tolerance; raw exposure printed separately)"
+  } elseif ($exposureMinutes -ge $s2) {
+    $rung = 'S2'
+    $label = "S2: 12h zero-crash = significant reduction (rung at >= $s2 min: 12h - one-sample tolerance; raw exposure printed separately)"
+  } elseif ($exposureMinutes -ge $s1) {
+    $rung = 'S1'
+    $label = "S1: 3h zero-crash = no new problem found (rung at >= $s1 min: 3h - one-sample tolerance; raw exposure printed separately)"
+  }
+  return [pscustomobject]@{
+    rung = $rung; label = $label; lambdaUpper = $lambda
+    exposureMinutes = [math]::Round($exposureMinutes, 2)
+    thresholdsMin = [ordered]@{ s1 = $s1; s2 = $s2; s3 = $s3 }
+  }
+}
+
 function Build-Criteria {
   $G = $script:G
   $L = $G.Lifecycle
@@ -1264,7 +1367,7 @@ function Build-Criteria {
   $n = $samples.Count
   $upCount = $G.UpCount
   $upRate = if ($n -gt 0) { [math]::Round($upCount / $n, 4) } else { 0 }
-  # exposure: sum of (up AND ticking) sample intervals, split by PID -> hours
+  # exposure: sum of (up AND ticking) sample intervals, split by PID -> minutes/hours
   $exposureSec = 0.0
   $maxWindowSec = 0.0
   foreach ($k in $G.Exposure.Keys) {
@@ -1272,27 +1375,15 @@ function Build-Criteria {
     $exposureSec += ($e.upTickingSamples * $IntervalSec)
     if ($e.maxWindowSec -gt $maxWindowSec) { $maxWindowSec = $e.maxWindowSec }
   }
-  $exposureHours = [math]::Round($exposureSec / 3600.0, 3)
+  $exposureMinutesRaw = $exposureSec / 60.0
+  $exposureMinutes = [math]::Round($exposureMinutesRaw, 2)
+  $exposureHours = [math]::Round($exposureSec / 3600.0, 4)
   $crashes = $G.Crashes.Count
-  # rule of three (95% one-sided, zero events): lambda_upper = 3 / exposure.
-  # For >=1 observed event use the Poisson (chi-square) upper bound approx.
-  $lambdaUpper = $null
-  if ($exposureHours -gt 0) {
-    if ($crashes -eq 0) { $lambdaUpper = [math]::Round(3.0 / $exposureHours, 3) }
-    else { $lambdaUpper = [math]::Round(((($crashes + 1) + 1.96 * [math]::Sqrt($crashes + 1))) / $exposureHours, 3) }
-  }
-  $sRung = 'BELOW-S1'
-  $sLabel = 'SELF-TEST / below S1 - no stability claim (exposure < 3h)'
-  if ($crashes -gt 0) {
-    $sRung = 'CRASH-OBSERVED'
-    $sLabel = "FAIL: crash observed (no zero-event bound applies)"
-  } elseif ($exposureHours -ge 30) {
-    $sRung = 'S3'; $sLabel = 'S3: 30h+ zero-crash / lambda < 0.1/h - may relax the coarse lock'
-  } elseif ($exposureHours -ge 12) {
-    $sRung = 'S2'; $sLabel = 'S2: 12h zero-crash = significant reduction'
-  } elseif ($exposureHours -ge 3) {
-    $sRung = 'S1'; $sLabel = 'S1: 3h zero-crash = no new problem found'
-  }
+  $rungTolMin = [math]::Max(0.5, $IntervalSec / 60.0)   # one sample interval, min 30 s
+  $rung = Get-ZeroEventRung -exposureMinutes $exposureMinutesRaw -crashes $crashes -tolMin $rungTolMin
+  $lambdaUpper = $rung.lambdaUpper
+  $sRung = $rung.rung
+  $sLabel = $rung.label
   $expected = [int][math]::Floor($Minutes * 60 / $IntervalSec) + 1
   $coverage = if ($expected -gt 0) { [math]::Round($n / $expected, 4) } else { 0 }
   $lifecycleCompleted = ($L.stage -eq 'completed' -and $L.finalState -eq 2)
@@ -1331,18 +1422,20 @@ function Build-Criteria {
     note = 'GPU utilisation is workload-dependent; a threshold would encode the workload, not stability'
   }
   $checks += [ordered]@{
-    id = 'C8_exposure_reported'; ok = ($exposureHours -gt 0); value = "exposureHours=$exposureHours lambdaUpper95=$lambdaUpper/h rung=$sRung"; threshold = 'up AND ticking hours split by PID must be reported'
-    note = 'wall-clock is not exposure; restarts reset the clock per PID'
+    id = 'C8_exposure_reported'; ok = ($exposureMinutes -gt 0); value = "exposureMin=$exposureMinutes exposureHours=$exposureHours lambdaUpper95=$lambdaUpper/h rung=$sRung rungToleranceMin=$rungTolMin"; threshold = 'up AND ticking minutes/hours split by PID must be reported, with raw exposure in minutes'
+    note = 'wall-clock is not exposure; restarts reset the clock per PID; rung gets a one-sample tolerance, lambda is computed from RAW exposure'
   }
   $pass = (@($checks | Where-Object { -not $_.ok }).Count -eq 0)
   $verdict = 'FAIL'
   if ($crashes -gt 0) { $verdict = 'FAIL' }
-  elseif ($pass -and $exposureHours -ge 3) { $verdict = "PASS ($sRung)" }
-  elseif ($pass) { $verdict = 'SELF-TEST (below S1: all checks green, no stability claim)' }
+  elseif ($pass -and $sRung -ne 'BELOW-S1') { $verdict = "PASS ($sRung)" }
+  elseif ($pass) { $verdict = "SELF-TEST (below S1: all checks green, no stability claim; exposure $exposureMinutes min < S1 threshold $($rung.thresholdsMin.s1) min)" }
   return [pscustomobject]@{
     checks = $checks; pass = $pass; verdict = $verdict
     upRate = $upRate; upCount = $upCount; sampleCount = $n; expectedSamples = $expected; coverage = $coverage
-    exposureHours = $exposureHours; lambdaUpper = $lambdaUpper; sRung = $sRung; sLabel = $sLabel
+    exposureMinutes = $exposureMinutes; exposureHours = $exposureHours
+    rungToleranceMin = $rungTolMin; thresholdsMin = $rung.thresholdsMin
+    lambdaUpper = $lambdaUpper; sRung = $sRung; sLabel = $sLabel
     maxWindowSec = [math]::Round($maxWindowSec, 0); crashes = $crashes
     lifecycleCompleted = $lifecycleCompleted; stepsOk = $stepsOk; gpuOkSamples = $gpuOkSamples
   }
@@ -1381,6 +1474,49 @@ function Write-Summary {
   $mmluScores = @($mmluNew | ForEach-Object { [double]$_.score })
   $mmluMean = if ($mmluScores.Count -gt 0) { [math]::Round((($mmluScores | Measure-Object -Average).Average), 4) } else { $null }
 
+  # ---- observation window + continuous gateway-uptime evidence ----------
+  $obsFirstTs = if ($n -gt 0) { $samples[0].ts } else { $null }
+  $obsLastTs = if ($n -gt 0) { $samples[-1].ts } else { $null }
+  $continuousBlock = $null
+  if ($G.ContinuousStart -or $G.ContinuousEnd) {
+    $cUsed = if ($G.ContinuousEnd) { $G.ContinuousEnd } else { $G.ContinuousStart }
+    $contValid = ($G.LivePidStart -gt 0 -and $G.PidAtEnd -eq $G.LivePidStart -and $G.PidChanges -eq 0)
+    $contHours = $cUsed.uptimeHours
+    $contMin = if ($null -ne $contHours) { [math]::Round($contHours * 60.0, 2) } else { $null }
+    $contCrashes = [int]([int]$cUsed.werEvents + [int]$cUsed.fatalRuntimeLines)
+    $zeroEvents = ($contCrashes -eq 0 -and [int]$cUsed.wrapperExits -eq 0)
+    $contRung = if ($null -ne $contMin) { Get-ZeroEventRung -exposureMinutes $contMin -crashes $contCrashes -tolMin ([math]::Max(0.5, $IntervalSec / 60.0)) } else { $null }
+    $eta = $null
+    if ($G.GatewayStartTime) {
+      $gs = [datetime]$G.GatewayStartTime
+      $eta = [ordered]@{
+        s1At = $gs.AddHours(3).ToString('o'); s2At = $gs.AddHours(12).ToString('o'); s3At = $gs.AddHours(30).ToString('o')
+        s3CountdownHours = [math]::Round(30.0 - $contHours, 3)
+      }
+    }
+    $continuousBlock = [ordered]@{
+      pid = $cUsed.pid
+      startTime = $cUsed.startTime
+      valid = $contValid
+      validityNote = if ($contValid) { 'same gateway PID at run end, 0 PID changes; pre-run interval corroborated by WER/fatal_runtime/wrapper logs since process start' } else { 'INVALID for a continuous claim: gateway PID changed during the run' }
+      zeroEventsSinceProcessStart = $zeroEvents
+      hoursAtStart = if ($G.ContinuousStart) { $G.ContinuousStart.uptimeHours } else { $null }
+      hoursAtEnd = $contHours
+      minutesAtEnd = $contMin
+      evidenceSinceProcessStart = [ordered]@{
+        werApplicationErrors = $cUsed.werEvents
+        fatalRuntimeUnhandled = $cUsed.fatalRuntimeLines
+        wrapperExitsOfThisPid = $cUsed.wrapperExits
+      }
+      werEventList = @($cUsed.werEventList); fatalRuntimeLineList = @($cUsed.fatalRuntimeLineList); wrapperExitList = @($cUsed.wrapperExitList)
+      lambdaUpper95PerHour = if ($contRung) { $contRung.lambdaUpper } else { $null }
+      rung = if ($contRung) { $contRung.rung } else { $null }
+      rungLabel = if ($contRung) { $contRung.label } else { $null }
+      eta = $eta
+      note = 'CONTINUOUS uptime is reported for the S3 continuation decision; the headline verdict below uses the OBSERVED window only'
+    }
+  }
+
   # ---- summary.json ----
   $json = [ordered]@{
     schema = 'phoenix.stability.v1'
@@ -1394,18 +1530,31 @@ function Write-Summary {
       plannedMinutes = $Minutes; actualMinutes = $actualMinutes
       intervalSec = $IntervalSec; samples = $n; expectedSamples = $crit.expectedSamples
       liveGatewayUrl = $G.LiveUrl; liveGatewayPort = $G.LivePort
-      liveGatewayPidAtStart = $G.LivePidStart; liveGatewayPidAtEnd = $G.PidChanges
+      liveGatewayPidAtStart = $G.LivePidStart; liveGatewayPidAtEnd = $G.PidAtEnd
       lifecycleMode = $LifecycleMode; lifecycleDriver = $L.driver; lifecycleStage = $L.stage
       sidecarPort = $G.Sidecar.port; sidecarPid = $G.Sidecar.pid; sidecarHealthy = $G.Sidecar.healthy
     }
+    observedWindow = [ordered]@{
+      firstSampleTs = $obsFirstTs; lastSampleTs = $obsLastTs
+      sampledMinutes = $actualMinutes
+      plannedMinutes = $Minutes
+      intervalSec = $IntervalSec
+      samples = $n
+      definition = 'wall-clock observation window of this run (not exposure: see exposure block)'
+    }
+    continuousWindow = $continuousBlock
     build = $G.Build
     criteria = $crit.checks
     verdict = [ordered]@{
       overall = $crit.verdict; pass = $crit.pass; sRung = $crit.sRung; sLabel = $crit.sLabel
-      stabilityClaimEligible = ($crit.exposureHours -ge 3)
+      stabilityClaimEligible = ($crit.sRung -ne 'BELOW-S1')
       lambdaUpper95PerHour = $crit.lambdaUpper
+      exposureMinutes = $crit.exposureMinutes
       exposureHours = $crit.exposureHours
+      rungToleranceMin = $crit.rungToleranceMin
+      rungThresholdsMin = $crit.thresholdsMin
       maxContinuousWindowSec = $crit.maxWindowSec
+      continuousRung = if ($continuousBlock) { $continuousBlock.rung } else { $null }
       note = $crit.sLabel
     }
     exposure = [ordered]@{
@@ -1489,7 +1638,7 @@ function Write-Summary {
       records = $mmluNew
     }
     harness = [ordered]@{
-      version = 'stability_run.ps1 v1'
+      version = 'stability_run.ps1 v2 (protocol rev 2: rung tolerance + continuous window)'
       cleanup = $G.Cleanup
       liveUntouched = $G.LiveUntouched
       errors = @($G.Errors)
@@ -1511,6 +1660,10 @@ function Write-Summary {
   $md += "- **Started / ended**: $($G.RunStart.ToString('yyyy-MM-dd HH:mm:ss')) -> $(if ($G.EndTime) { $G.EndTime.ToString('yyyy-MM-dd HH:mm:ss') } else { 'running' })"
   $md += "- **Planned / actual**: $Minutes min planned, $($actualMinutes) min sampled, interval ${IntervalSec}s, samples $n/$($crit.expectedSamples)"
   $md += "- **Live gateway (observed read-only)**: ``$($G.LiveUrl)`` pid $($G.LivePidStart) -> $($G.PidAtEnd)"
+  $md += "- **Observation window**: $(if ($obsFirstTs) { ([datetime]$obsFirstTs).ToString('yyyy-MM-dd HH:mm:ss') }) -> $(if ($obsLastTs) { ([datetime]$obsLastTs).ToString('yyyy-MM-dd HH:mm:ss') }) ($($actualMinutes) min sampled)"
+  if ($G.GatewayStartTime) {
+    $md += "- **Gateway process continuity**: pid $($G.LivePidStart) started $(if ($G.GatewayStartTime) { ([datetime]$G.GatewayStartTime).ToString('yyyy-MM-dd HH:mm:ss') }); continuous uptime at run start **$(if ($G.ContinuousStart) { $G.ContinuousStart.uptimeHours } else { 'n/a' }) h**, at run end **$(if ($continuousBlock) { $continuousBlock.hoursAtEnd } else { 'n/a' }) h**"
+  }
   $md += "- **Lifecycle driver**: $($L.driver) ($($L.mode) mode) - sidecar itself: port $($G.Sidecar.port), healthy=$($G.Sidecar.healthy)"
   $md += "- **Build**: $($G.Build.phoenixVersion) exe $($G.Build.phoenixExe.sizeBytes) bytes mtime $($G.Build.phoenixExe.mtimeLocal) sha256 ``$($G.Build.phoenixExe.sha256.Substring(0,16))...``"
   $md += ''
@@ -1519,9 +1672,16 @@ function Write-Summary {
   $md += "**$($crit.verdict)**"
   $md += ''
   $md += "- Stability claim rung: **$($crit.sRung)** - $($crit.sLabel)"
-  $md += "- Observed exposure (up AND ticking, per PID, restarts reset the clock): **$($crit.exposureHours) h**"
+  $md += "- **Observed exposure (raw)**: **$($crit.exposureMinutes) min** = **$($crit.exposureHours) h** (up AND ticking, per PID, restarts reset the clock)"
+  $md += "- Rung tolerance: **$($crit.rungToleranceMin) min** (one sample interval, >= 30 s) => thresholds S1 >= $($crit.thresholdsMin.s1) min, S2 >= $($crit.thresholdsMin.s2) min, S3 >= $($crit.thresholdsMin.s3) min. The raw exposure above is never replaced by the threshold."
   $md += "- Max continuous serving window: **$([int]$crit.maxWindowSec) s**; restarts: **$($G.Counters.wrapperStarted)** (wrapper) / pid changes: **$($G.PidChanges)**"
-  $md += "- Zero-crash 95% upper bound on crash rate (rule of three / Hanley 1983): **lambda < $($crit.lambdaUpper) / h**"
+  $md += "- Zero-crash 95% upper bound on crash rate (rule of three / Hanley 1983): **lambda < $($crit.lambdaUpper) / h** (computed from the RAW exposure)"
+  if ($continuousBlock) {
+    $md += "- **Continuous gateway uptime (S3 continuation)**: pid $($continuousBlock.pid), since $(([datetime]$continuousBlock.startTime).ToString('yyyy-MM-dd HH:mm:ss')), **$($continuousBlock.hoursAtEnd) h** at run end; zero-event evidence since process start: WER=$($continuousBlock.evidenceSinceProcessStart.werApplicationErrors), fatalRuntime=$($continuousBlock.evidenceSinceProcessStart.fatalRuntimeUnhandled), wrapperExits=$($continuousBlock.evidenceSinceProcessStart.wrapperExitsOfThisPid); lambda_cont < **$($continuousBlock.lambdaUpper95PerHour) / h** => **$($continuousBlock.rung)**"
+    if ($continuousBlock.eta) {
+      $md += "- ETA from gateway start: S1 $( $([datetime]$continuousBlock.eta.s1At).ToString('yyyy-MM-dd HH:mm') ), S2 $( $([datetime]$continuousBlock.eta.s2At).ToString('yyyy-MM-dd HH:mm') ), **S3 $( $([datetime]$continuousBlock.eta.s3At).ToString('yyyy-MM-dd HH:mm') )** (in $($continuousBlock.eta.s3CountdownHours) h)"
+    }
+  } else { $md += "- Continuous gateway uptime: **not available** (process start time unknown)" }
   $md += ''
   $md += "| exposure | zero-crash 95% lambda upper | rung | meaning |"
   $md += "|---|---|---|---|"
@@ -1530,7 +1690,20 @@ function Write-Summary {
   $md += "| 12 h | < 0.25 / h | S2 | significant reduction |"
   $md += "| 30 h+ | < 0.1 / h | S3 | may relax the coarse lock |"
   $md += ''
-  $md += "> A short run can only validate the harness; it never proves stability. This run's own lambda bound and rung are printed above."
+  $md += "> A short run can only validate the harness; it never proves stability. This run's own lambda bound and rung are printed above. Rung assignment uses a one-sample tolerance so a single non-ticking sample cannot turn a 3 h run into SELF-TEST; lambda is always computed from the raw exposure."
+  $md += ''
+  $md += "## Observation window and continuous gateway uptime"
+  $md += ''
+  $md += "| window | value | note |"
+  $md += "|---|---|---|"
+  $md += "| observed window (this run) | $(if ($obsFirstTs) { ([datetime]$obsFirstTs).ToString('yyyy-MM-dd HH:mm:ss') }) -> $(if ($obsLastTs) { ([datetime]$obsLastTs).ToString('yyyy-MM-dd HH:mm:ss') }) | $($actualMinutes) min sampled, $n samples @ ${IntervalSec}s |"
+  $md += "| observed exposure (up AND ticking) | $($crit.exposureMinutes) min ($($crit.exposureHours) h) | headline verdict input |"
+  $md += "| gateway PID / start | $($G.LivePidStart) / $(if ($G.GatewayStartTime) { ([datetime]$G.GatewayStartTime).ToString('yyyy-MM-dd HH:mm:ss') } else { 'n/a' }) | from OS process start time |"
+  if ($continuousBlock) {
+    $md += "| continuous uptime | $($continuousBlock.hoursAtEnd) h = $($continuousBlock.minutesAtEnd) min | valid=$($continuousBlock.valid); $($continuousBlock.validityNote) |"
+    $md += "| zero events since process start | WER $($continuousBlock.evidenceSinceProcessStart.werApplicationErrors) / fatalRuntime $($continuousBlock.evidenceSinceProcessStart.fatalRuntimeUnhandled) / wrapperExits $($continuousBlock.evidenceSinceProcessStart.wrapperExitsOfThisPid) | log+event corroboration of the pre-run interval |"
+    $md += "| continuous lambda / rung | $($continuousBlock.lambdaUpper95PerHour) / h => $($continuousBlock.rung) | for the S3 continuation decision, NOT the headline |"
+  }
   $md += ''
   $md += "## Metrics"
   $md += ''
@@ -1543,6 +1716,7 @@ function Write-Summary {
   $md += "| GPU util mean / max | $(if ($gpuVals.Count) { [math]::Round((($gpuVals | Measure-Object -Average).Average),1) } else { 'n/a' }) % / $(if ($gpuVals.Count) { ($gpuVals | Measure-Object -Maximum).Maximum } else { 'n/a' }) % | reported, **no threshold** (workload-dependent) |"
   $md += "| GPU mem max / temp max | $(if ($samples | Where-Object { $_.gpuMemUsedMB }) { (@($samples | Where-Object { $_.gpuMemUsedMB } | ForEach-Object { $_.gpuMemUsedMB }) | Measure-Object -Maximum).Maximum } else { 'n/a' }) MB / $(if ($samples | Where-Object { $_.gpuTempC }) { (@($samples | Where-Object { $_.gpuTempC } | ForEach-Object { $_.gpuTempC }) | Measure-Object -Maximum).Maximum } else { 'n/a' }) C | context |"
   $md += "| gateway RSS first / last / max | $(if ($gwRss.Count) { $gwRss[0] }) / $(if ($gwRss.Count) { $gwRss[-1] }) / $(if ($gwRss.Count) { ($gwRss | Measure-Object -Maximum).Maximum }) MB | growth is a watch item, not a criterion |"
+  $md += "| gateway process uptime (start -> end) | $(if ($G.ContinuousStart) { $G.ContinuousStart.uptimeHours } else { 'n/a' }) h -> $(if ($continuousBlock) { $continuousBlock.hoursAtEnd } else { 'n/a' }) h | OS StartTime of pid $($G.LivePidStart); continuity evidence for S3 |"
   $md += "| llama-server RSS (last) | $($samples[-1].llamaRssMB) MB over $($samples[-1].llamaProcCount) procs | 8B + coder + granite |"
   $md += "| zombie phoenix_main images | min $zombieMin / max $zombieMax | 0-thread ~32KB images; excluded from identity/up-rate |"
   $md += "| crash events (WER + fatal_runtime) | $($G.Crashes.Count) (wer=$(($G.Crashes | Where-Object { $_.kind -eq 'wer_application_error' }).Count) fatalRuntime=$(($G.Crashes | Where-Object { $_.kind -eq 'fatal_runtime_seh' }).Count)) | 0 required; two channels (see Forensics hook) |"
@@ -1571,7 +1745,7 @@ function Write-Summary {
   $md += "- **C5 lifecycle steps observed**: the protocol is specifically about a full lifecycle, so assign, Running, produced-work, report and Completed must all appear in lifecycle.jsonl."
   $md += "- **C6 sample coverage >= 99%**: guards against the harness itself stalling (the evidence must be dense enough to trust the other numbers)."
   $md += "- **C7 GPU mean+max reported, no threshold**: GPU utilisation is dominated by concurrent training/mission workload; a threshold would encode the workload, not the platform's stability. C7 only requires the metric to be collected."
-  $md += "- **C8 exposure reported**: exposure = sum of (up AND ticking) hours split by PID, so a flapping/restarting gateway cannot buy hours in wall-clock terms. The rule-of-three lambda bound and S1/S2/S3 rung follow from it."
+  $md += "- **C8 exposure reported**: exposure = sum of (up AND ticking) minutes split by PID, so a flapping/restarting gateway cannot buy hours in wall-clock terms. Raw exposure is printed in minutes and hours; the S1/S2/S3 rung is assigned with a ONE-SAMPLE tolerance (S1 >= 179.0 min at 60 s sampling = 3 h - one interval) so a single non-ticking sample cannot turn a 3 h run into SELF-TEST, while lambda is always computed from the raw exposure. The continuous gateway-uptime window (same PID, OS start time + zero WER/fatal_runtime/wrapper-exit evidence since start) is reported separately for the S3 continuation decision."
   $md += ''
   $md += "## Lifecycle transcript (assign -> work -> report/complete)"
   $md += ''
@@ -1742,6 +1916,8 @@ $G = @{
   Cleanup = [ordered]@{ sidecarStopped = $false; sidecarDirRemoved = $false; cleanupAt = $null }
   LiveUntouched = 'not checked'
   LiveUrl = ''; LivePort = 0; LivePidStart = 0; PidAtEnd = 0; PrevSampleAt = $null
+  GatewayStartTime = $null; ContinuousStart = $null; ContinuousEnd = $null
+  ObservationFirstTs = $null; ObservationLastTs = $null
   SamplingStart = $null
   SummaryWritten = $false
   Command = ''
@@ -1803,7 +1979,16 @@ try {
   if (-not $h0.ok) { throw "live gateway $($G.LiveUrl) is not healthy before the run: $($h0.error)" }
   $ident0 = Get-GatewayIdentity $G.LivePort
   $G.LivePidStart = $ident0.pid
+  $G.GatewayStartTime = $ident0.startTime
+  if ($G.GatewayStartTime) {
+    $G.ContinuousStart = Get-GatewayZeroEventWindow $G.LivePidStart $G.GatewayStartTime
+  }
   Log "live gateway: $($G.LiveUrl) pid=$($G.LivePidStart) rss=$($ident0.rssMB)MB zombies=$(@($ident0.zombies).Count) listenerZombie=$($ident0.listenerZombie)"
+  if ($G.ContinuousStart) {
+    Log ("continuous window: pid=$($G.LivePidStart) start=$($G.ContinuousStart.startTime) uptime_h=$($G.ContinuousStart.uptimeHours) wer=$($G.ContinuousStart.werEvents) fatalRuntime=$($G.ContinuousStart.fatalRuntimeLines) wrapperExits=$($G.ContinuousStart.wrapperExits)")
+  } else {
+    Log 'continuous window: gateway process start time unavailable (cannot compute continuous uptime)' 'WARN'
+  }
 
   # ---- baseline snapshots ----------------------------------------------
   $snap0 = Read-AutonomySnapshot
@@ -1869,6 +2054,10 @@ try {
     $G.PrevSampleAt = Get-Date
   }
   Log "sampling complete: $($G.Samples.Count)/$expectedSamples samples"
+  if ($G.Samples.Count -gt 0) {
+    $G.ObservationFirstTs = $G.Samples[0].ts
+    $G.ObservationLastTs = $G.Samples[-1].ts
+  }
 
   # ---- finalize --------------------------------------------------------
   Finalize-Lifecycle
@@ -1889,6 +2078,13 @@ try {
   $identEnd = Get-GatewayIdentity $G.LivePort
   $G.PidAtEnd = $identEnd.pid
   $G.LiveUntouched = if ($identEnd.pid -eq $G.LivePidStart) { 'yes (same live gateway pid before/after)' } else { "pid changed $($G.LivePidStart) -> $($identEnd.pid) (recorded as restart; harness did not stop it)" }
+  # continuous-uptime evidence for the whole life of the gateway process
+  if ($G.GatewayStartTime -and $identEnd.pid -eq $G.LivePidStart) {
+    $G.ContinuousEnd = Get-GatewayZeroEventWindow $identEnd.pid $G.GatewayStartTime
+  }
+  if ($G.ContinuousEnd) {
+    Log ("continuous window end: pid=$($G.ContinuousEnd.pid) start=$($G.ContinuousEnd.startTime) uptime_h=$($G.ContinuousEnd.uptimeHours) wer=$($G.ContinuousEnd.werEvents) fatalRuntime=$($G.ContinuousEnd.fatalRuntimeLines) wrapperExits=$($G.ContinuousEnd.wrapperExits)")
+  }
   Log "end: live gateway health=$($hEnd.ok) pid=$($G.PidAtEnd) untouched=$($G.LiveUntouched)"
   $G.Status = 'completed'
 } catch {

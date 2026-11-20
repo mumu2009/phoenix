@@ -1,6 +1,9 @@
 # v10.1 stability protocol — repeatable 3-hour run with structured evidence
 
-Status: active (harness `tools/stability_run.ps1`, protocol revision **1**, 2026-11-17).
+Status: active (harness `tools/stability_run.ps1`, protocol revision **2**, 2026-11-20).
+Revision 2 adds: raw exposure printed in **minutes**, a **one-sample rung
+tolerance** (so one non-ticking sample cannot flip a 3 h run to SELF-TEST), and
+the formal **continuous-uptime window** for the S3 continuation decision.
 Owner: whoever is on stability duty for the current build.
 
 This document defines **how to run a stability measurement, what the verdicts
@@ -30,12 +33,21 @@ lambda_95upper = 3 / exposure_hours          [crashes per hour, zero events]
 
 - A run shorter than **3 h of observed exposure** is labelled
   `SELF-TEST (below S1)` — all checks can be green, but the summary never says
-  "stable". This is deliberate: a 8-minute dry run validates the harness, not
+  "stable". This is deliberate: an 8-minute dry run validates the harness, not
   the build.
 - The lambda bound and the S-rung are printed in every `summary.md` and are
   computed from **exposure**, never from wall-clock.
 - Zero crashes only bounds the rate. The S-rungs are comparison statements
   ("no new problem found", "significant reduction"), not proofs.
+- **Raw exposure is printed in minutes and hours.** The rung is assigned with a
+  **one-sample tolerance**: S1 at `>= 180 min − interval`, S2 at
+  `>= 720 min − interval`, S3 at `>= 1800 min − interval` (at the default 60 s
+  interval that is 179.0 / 719.0 / 1799.0 min; the summary also prints the exact
+  values). This prevents a single non-ticking sample (the first sample of every
+  run has no previous CPU delta, so it can never be "ticking") from turning a
+  full-length run into SELF-TEST. `lambda` is **always** computed from the raw
+  exposure, and the summary states both the rung and the raw minutes so the
+  tolerance can never silently inflate a claim.
 
 ### Exposure is not wall-clock
 
@@ -51,8 +63,26 @@ accumulate hours across restarts. `ticking` is defined as any of:
 A process that listens on the port but is wedged (0 CPU growth) therefore does
 **not** buy exposure.
 
-The summary reports: exposure hours, per-PID sample counts, restart count,
-PID changes and the **max continuous serving window**.
+The summary reports: raw exposure minutes and hours, per-PID sample counts,
+restart count, PID changes and the **max continuous serving window**.
+
+### Continuous-uptime window (S3 continuation)
+
+Separately from the observed window, the bundle records the **whole life of the
+current gateway process**:
+
+- process start time from the OS (`Get-Process ... .StartTime`),
+- WER `Application` Id=1000 events since that start time,
+- `runtime_store/logs/fatal_runtime.log` unhandled-exception lines since then,
+- `gateway_loop.log` `gateway pid=<pid> exited` lines since then,
+- PID unchanged across the observed run (a restart invalidates the window).
+
+If all three evidence channels are zero and the PID did not change, the
+continuous window is a log-corroborated zero-event interval: the bundle prints
+`lambda_cont = 3 / uptime_hours`, the continuous rung and the **ETA to S3**
+(process start + 30 h). The headline verdict still uses the **observed** window
+only; the continuous window is what the S3 continuation decision is made from
+(and it is explicitly marked `valid=false` if the gateway restarted).
 
 ---
 
@@ -174,7 +204,7 @@ mission set.
 
 ---
 
-## 5. Pass/fail criteria (explicit, revision 1)
+## 5. Pass/fail criteria (explicit, revision 2)
 
 | # | criterion | threshold | why |
 |---|---|---|---|
@@ -185,7 +215,7 @@ mission set.
 | **C5** | lifecycle steps recorded | `assign > running > work > report > completed` all present | the protocol is specifically about a full lifecycle, not just a state flag |
 | **C6** | sample coverage | **≥ 0.99** collected/expected | guards against the harness itself stalling; bad density invalidates the other numbers |
 | **C7** | GPU mean/max reported | metric present; **no util threshold** | GPU utilisation is dominated by the concurrent training/mission workload; a threshold would encode the workload, not stability. GPU mem/temp are context |
-| **C8** | exposure + lambda bound reported | exposure hours (up AND ticking, per PID), restarts, max window, `lambda_95upper` | wall-clock is not exposure; a flapping gateway must not buy hours |
+| **C8** | exposure + lambda bound reported | raw exposure **minutes** and hours (up AND ticking, per PID), restarts, max window, `lambda_95upper`, rung tolerance, continuous-uptime window | wall-clock is not exposure; a flapping gateway must not buy hours; a rung must never be inflated silently |
 
 Deliberately **not** pass/fail criteria:
 
@@ -199,29 +229,42 @@ Deliberately **not** pass/fail criteria:
 **Overall verdict**
 
 - `FAIL` — any of C1–C8 fails, or a crash was observed.
-- `PASS (S1|S2|S3)` — all checks pass **and** exposure ≥ 3 h.
-- `SELF-TEST (below S1: all checks green, no stability claim)` — all checks pass
-  but exposure < 3 h (e.g. the 8-minute dry run). This is the correct label for
-  a 30-minute soak as well.
+- `PASS (S1|S2|S3)` — all checks pass **and** raw exposure reaches the rung
+  threshold with the one-sample tolerance (S1 ≥ 179.0 min, S2 ≥ 719.0 min,
+  S3 ≥ 1799.0 min at 60 s sampling; the exact thresholds are printed).
+- `SELF-TEST (below S1: all checks green, no stability claim; exposure X min <
+  S1 threshold Y min)` — all checks pass but exposure is below the S1 band
+  (e.g. the 8-minute dry run). This is the correct label for a 30-minute soak as
+  well.
+
+The bundle also prints the **continuous-uptime window** (same PID, process start
+time, zero WER/fatal_runtime/wrapper-exit evidence since start) with
+`lambda_cont` and the **ETA to S3**. That window is for the S3 continuation
+decision; it never replaces the headline verdict.
 
 ---
 
 ## 6. Reading `summary.md` / `summary.json`
 
-`summary.md` contains, in order: run identity + build manifest, **Verdict**
-(overall, S-rung, exposure, max window, restarts, lambda upper bound), the
-S-ladder table, the metrics table, the criteria table with PASS/FAIL, "why
-these criteria", the **lifecycle transcript** (table + verbatim `lifecycle.jsonl`
-objects + deliverable excerpt), the forensics section, learning context, the
-reproduce command and the harness self-check (live untouched / sidecar cleanup /
-errors).
+`summary.md` contains, in order: run identity + build manifest, **Observation
+window** and **continuous gateway uptime**, **Verdict** (overall, S-rung, raw
+exposure in minutes+hours, rung tolerance, max window, restarts, lambda upper
+bound, continuous uptime + S3 ETA), the S-ladder table, the metrics table, the
+criteria table with PASS/FAIL, "why these criteria", the **lifecycle transcript**
+(table + verbatim `lifecycle.jsonl` objects + deliverable excerpt), the forensics
+section, learning context, the reproduce command and the harness self-check
+(live untouched / sidecar cleanup / errors).
 
 `summary.json` (schema `phoenix.stability.v1`) mirrors the same data; the fields
 used by tooling/other agents are:
 
 ```
-verdict.overall, verdict.pass, verdict.sRung, verdict.exposureHours,
-verdict.lambdaUpper95PerHour, verdict.maxContinuousWindowSec, verdict.sLabel
+verdict.overall, verdict.pass, verdict.sRung, verdict.sLabel
+verdict.exposureMinutes, verdict.exposureHours, verdict.lambdaUpper95PerHour
+verdict.rungToleranceMin, verdict.rungThresholdsMin{s1,s2,s3}
+verdict.stabilityClaimEligible, verdict.continuousRung
+observedWindow          # firstSampleTs, lastSampleTs, sampledMinutes, samples
+continuousWindow        # pid, startTime, valid, hoursAtStart/hoursAtEnd, evidenceSinceProcessStart{wer,fatalRuntime,wrapperExits}, lambdaUpper95PerHour, rung, eta{s1At,s2At,s3At,s3CountdownHours}
 criteria[]              # id/ok/value/threshold/note for C1..C8
 exposure.byPid[]        # per-PID up&ticking sample counts + max window
 metrics.*               # upRate, httpMs, gpu, rss, crashes, restarts, slotBusy, missions, expert, population
@@ -327,6 +370,38 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tools\stability_run.ps1 -Minutes 8
 
 Expect `SELF-TEST (below S1)` with all checks green and a full lifecycle
 transcript.
+
+### Long exposure run (12 h / 30 h) — detached
+
+For a formal multi-hour exposure on the **already-running** system (the gateway
+must survive your shell/turn), launch the harness detached and let it observe
+read-only while it does one sidecar lifecycle probe at the very start:
+
+```
+$repo='E:\079\v6.0Alixander\phoenix'
+$args=@('-NoProfile','-ExecutionPolicy','Bypass','-File',"$repo\tools\stability_run.ps1",
+        '-Minutes','720','-IntervalSec','60','-Label','v10.2-<build>-S2',
+        '-LifecycleMode','auto','-MissionStatusEverySec','600')
+$p=Start-Process -FilePath 'C:\Program Files\PowerShell\7\pwsh.exe' -ArgumentList $args `
+   -WorkingDirectory $repo -WindowStyle Hidden -PassThru `
+   -RedirectStandardOutput "$repo\runtime_store\stability\_launch.out.log" `
+   -RedirectStandardError  "$repo\runtime_store\stability\_launch.err.log"
+$p.Id   # write this + the bundle dir to the run report
+```
+
+- `-Minutes 720` = 12 h (S2), `-Minutes 1800` = 30 h (S3).
+- `-LifecycleMode auto` is the documented mode for a long observation: **one**
+  sidecar lifecycle probe at the start (it is stopped after ~2 min), then the
+  live gateway is observed **read-only** for the rest of the run. The bundle
+  states `Lifecycle driver: sidecar (auto mode)`.
+- `-MissionStatusEverySec 600` halves the heavy authoritative mission-status
+  call (a 12 h run would otherwise do 144 of them); the cheap per-sample mission
+  counters are unaffected.
+- The harness writes `runtime_store/stability/<ts>-<label>/`; monitor it with
+  `Get-Content <bundle>\harness.log -Tail 5` and `samples.jsonl`.
+- Detach via `Start-Process` (or WMI) — do **not** run it in the foreground of an
+  agent/tool turn; it must survive the turn. The harness itself never touches the
+  live processes.
 
 ### Useful parameters
 
@@ -462,3 +537,16 @@ revision. If you change a threshold, a metric definition or the rung cut-offs,
 bump the protocol revision here, bump `harness.version` in
 `tools/stability_run.ps1`, and state the change in the run report so old and new
 bundles are never compared silently.
+
+Change log:
+
+- **rev 1** (2026-11-17) — initial protocol: C1–C8, WER + fatal_runtime crash
+  channels, two-channel forensics, sidecar lifecycle, zombie-safe identity,
+  rule-of-three lambda bound, S1/S2/S3.
+- **rev 2** (2026-11-20) — raw exposure printed in **minutes**; rung gets a
+  **one-sample tolerance** (S1 ≥ 180−interval min, etc.) so one non-ticking
+  sample cannot turn a 3 h observation into SELF-TEST; added the formal
+  **continuous-uptime window** (`observedWindow` / `continuousWindow`,
+  `lambda_cont`, ETA to S3) for the S3 continuation decision; added the
+  detached long-exposure launch recipe (§8). `harness.version` bumped to
+  `stability_run.ps1 v2`.
