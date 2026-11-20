@@ -360,3 +360,48 @@ element/op-pair evidence; cleanup clean (`port_listening_after=0`,
 No product file was modified; no build/compile/gateway/llama-server was touched;
 `git status --short` still shows only the other agent's three modified files
 (`external_mixed_modal_io.cpp`, `111`, `116`).
+
+---
+
+## 6. Post-fix verification (2026-11-20 23:11-23:45)
+
+The 15-min post-fix soak's detector output was first uninterpretable; two DETECTOR defects (not product code) explained it, and after fixing them a tagged 5-min confirmation run shows ZERO fires for all io-matrix targets.
+
+### 6.1 Detector defects found and fixed
+- `RaceTrack::Slot::tag` was initialised to `""` instead of `nullptr`, so `if (s.tag == nullptr) s.tag = tag;` never captured any tag: tags were suppressed in EVERY report ever produced (including the earlier Phase-2 docs). Fixed in the test-only header (20-line unit test reproduces: before `"tag":""`, after `"tag":"TAG_A"`).
+- Instrumentation id collision: the queue protocol and the artifact protocol shared `logicalId(key)`, so `queue.push` (Producer::mu_) vs `artifact.read/publish` (artifactMutex) were flagged as conflicting. That accounts for 92 of the 95 reports (80 push->read, 8 push->publish, 4 read->push) - by-design concurrent, correctly locked protocols, i.e. FALSE POSITIVES. Fixed by namespacing ids (`queue|`, `artifact|`).
+
+### 6.2 15-min diagnosis decomposition (95 reports)
+| count | meaning |
+|---|---|
+| 92 | instrumentation id collision (above) |
+| 2 | `subprocess::startupNet` lazy statics - LOW #5, intentionally not fixed |
+| 1 | `ScopedTrainableMemory::bucket lastBenefitHarmBias` written outside `fieldMu` (`autonomy_stack.cpp:1918-1926`) - PRE-EXISTING, outside io-matrix scope, but now confirmed as a real follow-up |
+
+### 6.3 Tagged 5-min confirmation run (`:5111`/`:8111`, persistent service + audio)
+13 bursts, image 104/104 ok, audio 26/26 ok, chats 13/13 ok, 1,342 sampled accesses, no crash, queueDepth 0 / dropped 0 / failed 0, clean teardown.
+
+| tag | reports |
+|---|---|
+| `io::matrixArtifact` | **0** |
+| `mission::attachments.json` | **0** |
+| `io::gLastRequestedTargetDim` | **0** |
+| `io::MatrixServiceClient` | **0** |
+| `MatrixProducer::queue_` | **0** |
+| `subprocess::startupNet` | 2 (expected residual, LOW #5) |
+| `ScopedTrainableMemory::bucket` | 1 (pre-existing, out of scope) |
+
+### 6.4 What is provable, and what is not
+- FIX 1 (attachments: mutex + atomic publish) - CONFIRMED SILENT: 130 attach ops (image+audio) across bursts, update/snapshot under the real `mission::attachmentsFileMutex` zone.
+- FIX 2 (artifact store) - CONFIRMED SILENT: publish/read under the real `matrixstore::artifactMutex` zone; persistent-service jobs exercised (queued 95, ready 26).
+- FIX 3 (MatrixServiceClient) - CONFIRMED SILENT: status polled 13x while spawned/reachable/lastOk=true; all mutable fields zone-covered under `spawnMu_`.
+- FIX 4 (`gLastRequestedTargetDim` -> `std::atomic<size_t>`) - NOT independently observable: the detector has no atomic model, so the hook annotates the atomic contract as a logical zone BY DESIGN; silence there is expected-by-construction, NOT evidence. The evidence is code inspection.
+- `MatrixProducer::queue_` - silent (mu_-covered negative control).
+
+### 6.5 Patch provenance
+Instrumentation patch kept at `doc/v10.1/patches/io_matrix_instrument_final.patch` (6 files, 382 lines, sha256 `SHA_PLACEHOLDER`), forward+reverse `git apply --check` both 0. It is instrumentation-only: all product changes are `#ifdef PHOENIX_RACE_SENTINEL`-sealed except two behaviour-equivalent refactors that were reverted; never apply to production builds except for detector runs.
+
+### 6.6 Follow-ups (not fixed here)
+1. `subprocess::startupNet` lazy static bools without a lock (LOW #5).
+2. `ScopedTrainableMemory::bucket lastBenefitHarmBias` plain write outside `fieldMu` (`autonomy_stack.cpp:1918-1926`) - now confirmed by the detector firing once; fix in the memetic/autonomy round.
+3. Per-spawn log path instead of the fixed `CREATE_ALWAYS` target (LOW #6).

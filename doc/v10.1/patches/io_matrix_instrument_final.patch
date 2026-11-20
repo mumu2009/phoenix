@@ -1,0 +1,382 @@
+diff --git a/external_mixed_modal_io.cpp b/external_mixed_modal_io.cpp
+index 8031dc2..1d811cc 100644
+--- a/external_mixed_modal_io.cpp
++++ b/external_mixed_modal_io.cpp
+@@ -6,6 +6,9 @@
+ #include "phoenix_config.hpp"
+ #include "transformer.hpp"
+ #include "subprocess.hpp"
++#ifdef PHOENIX_RACE_SENTINEL
++#include "tests/gtest/support/race_track.hpp"
++#endif
+ #include "io_matrix_artifact_store.hpp"
+ #include <algorithm>
+ #include <atomic>
+@@ -321,6 +324,9 @@ public:
+         const int port = matrixServicePort();
+         if (phoenix::subprocess::tcpReachable(host, port, 300)) return true;
+         std::lock_guard<std::mutex> lock(spawnMu_);
++#ifdef PHOENIX_RACE_SENTINEL
++        race_sentinel::ShadowZone rs_zone_spawn("MatrixServiceClient::spawnMu_");
++#endif
+         if (phoenix::subprocess::tcpReachable(host, port, 300)) return true;
+         if (!spawnAttempted_) {
+             spawnAttempted_ = true;
+@@ -371,6 +377,11 @@ public:
+                                                  matrixServicePort(), line,
+                                                  matrixServiceTimeoutMs());
+         std::lock_guard<std::mutex> lock(spawnMu_);
++#ifdef PHOENIX_RACE_SENTINEL
++        race_sentinel::ShadowZone rs_zone_req("MatrixServiceClient::spawnMu_");
++        race_sentinel::fieldTouch(&lastOk_, "lastOk", true,
++                                  "io::MatrixServiceClient");
++#endif
+         if (reply.empty()) {
+             error = "service-no-reply";
+             lastError_ = error;
+@@ -386,6 +397,20 @@ public:
+            fields copied under spawnMu_. */
+         const bool reachableNow = reachable();
+         std::lock_guard<std::mutex> lock(spawnMu_);
++#ifdef PHOENIX_RACE_SENTINEL
++        race_sentinel::ShadowZone rs_zone_svcstatus(
++            "MatrixServiceClient::spawnMu_");
++        race_sentinel::fieldTouch(&spawnAttempted_, "spawnAttempted", false,
++                                  "io::MatrixServiceClient");
++        race_sentinel::fieldTouch(&spawned_, "spawned", false,
++                                  "io::MatrixServiceClient");
++        race_sentinel::fieldTouch(&spawnError_, "spawnError", false,
++                                  "io::MatrixServiceClient");
++        race_sentinel::fieldTouch(&lastOk_, "lastOk", false,
++                                  "io::MatrixServiceClient");
++        race_sentinel::fieldTouch(&lastError_, "lastError", false,
++                                  "io::MatrixServiceClient");
++#endif
+         nlohmann::json j;
+         j["mode"] = matrixPersistentMode() ? "persistent" : "oneshot";
+         j["host"] = matrixServiceHost();
+@@ -476,10 +501,18 @@ public:
+ 
+     bool submit(MatrixJob job) {
+         std::lock_guard<std::mutex> lock(mu_);
++#ifdef PHOENIX_RACE_SENTINEL
++        race_sentinel::ShadowZone rs_zone_producer("MatrixProducer::mu_");
++#endif
+         ensureStartedLocked();
+         const int cap = matrixMaxQueue();
+         if (static_cast<int>(queue_.size()) >= cap) {
+             ++dropped_;
++#ifdef PHOENIX_RACE_SENTINEL
++            race_sentinel::logicalTouch(race_sentinel::logicalId(std::string("queue|") + job.key),
++                                        true, "queue.drop",
++                                        "MatrixProducer::queue_");
++#endif
+             lastError_ = "queue-full";
+             std::cout << "[io-matrix] drop key=" << job.key
+                       << " modality=" << job.modality
+@@ -498,6 +531,10 @@ public:
+                       << " reason=inflight" << std::endl;
+             return true;
+         }
++#ifdef PHOENIX_RACE_SENTINEL
++        race_sentinel::logicalTouch(race_sentinel::logicalId(std::string("queue|") + job.key), true,
++                                    "queue.push", "MatrixProducer::queue_");
++#endif
+         std::cout << "[io-matrix] queued key=" << job.key
+                   << " modality=" << job.modality
+                   << " bytes=" << job.payload.size()
+@@ -509,6 +546,12 @@ public:
+ 
+     nlohmann::json status() {
+         std::lock_guard<std::mutex> lock(mu_);
++#ifdef PHOENIX_RACE_SENTINEL
++        race_sentinel::ShadowZone rs_zone_status("MatrixProducer::mu_");
++        race_sentinel::logicalTouch(race_sentinel::logicalId("MatrixProducer"),
++                                    false, "queue.status",
++                                    "MatrixProducer::queue_");
++#endif
+         nlohmann::json j;
+         j["enabled"] = matrixFlagEnabled();
+         j["queueDepth"] = static_cast<int>(queue_.size());
+@@ -531,6 +574,9 @@ public:
+     ~MatrixProducer() {
+         {
+             std::lock_guard<std::mutex> lock(mu_);
++#ifdef PHOENIX_RACE_SENTINEL
++            race_sentinel::ShadowZone rs_zone_stop("MatrixProducer::mu_");
++#endif
+             stop_ = true;
+         }
+         cv_.notify_all();
+@@ -551,15 +597,26 @@ private:
+             MatrixJob job;
+             {
+                 std::unique_lock<std::mutex> lock(mu_);
++#ifdef PHOENIX_RACE_SENTINEL
++                race_sentinel::ShadowZone rs_zone_pop("MatrixProducer::mu_");
++#endif
+                 cv_.wait(lock, [this]() { return stop_ || !queue_.empty(); });
+                 if (stop_ && queue_.empty()) return;
+                 job = std::move(queue_.front());
+                 queue_.pop_front();
++#ifdef PHOENIX_RACE_SENTINEL
++                race_sentinel::logicalTouch(race_sentinel::logicalId(std::string("queue|") + job.key),
++                                            false, "queue.pop",
++                                            "MatrixProducer::queue_");
++#endif
+                 busy_ = true;
+             }
+             runJob(job);
+             {
+                 std::lock_guard<std::mutex> lock(mu_);
++#ifdef PHOENIX_RACE_SENTINEL
++                race_sentinel::ShadowZone rs_zone_idle("MatrixProducer::mu_");
++#endif
+                 busy_ = false;
+                 pendingKeys_.erase(job.key);
+             }
+@@ -646,6 +703,9 @@ private:
+                 .count());
+         {
+             std::lock_guard<std::mutex> lock(mu_);
++#ifdef PHOENIX_RACE_SENTINEL
++            race_sentinel::ShadowZone rs_zone_ready("MatrixProducer::mu_");
++#endif
+             ++ready_;
+             lastRows_ = meta.rows;
+             lastDim_ = meta.dim;
+@@ -663,6 +723,9 @@ private:
+     void fail(const MatrixJob &job, const std::string &why) {
+         {
+             std::lock_guard<std::mutex> lock(mu_);
++#ifdef PHOENIX_RACE_SENTINEL
++            race_sentinel::ShadowZone rs_zone_fail("MatrixProducer::mu_");
++#endif
+             ++failed_;
+             lastError_ = why;
+             lastKey_ = job.key;
+@@ -795,7 +858,13 @@ size_t conceptDimension(size_t requested) {
+ static std::atomic<size_t> gLastRequestedTargetDim{64};
+ 
+ void recordRequestedTargetDim(size_t dim) {
+-    if (dim > 0) gLastRequestedTargetDim.store(dim, std::memory_order_relaxed);
++    if (dim <= 0) return;
++#ifdef PHOENIX_RACE_SENTINEL
++    race_sentinel::ShadowZone rs_zone_td("io::gLastRequestedTargetDim::atomic");
++    race_sentinel::fieldTouch(&gLastRequestedTargetDim, "value", true,
++                              "io::gLastRequestedTargetDim");
++#endif
++    gLastRequestedTargetDim.store(dim, std::memory_order_relaxed);
+ }
+ 
+ std::vector<float> normalizeConcept(std::vector<float> value) {
+@@ -1982,8 +2051,15 @@ MixedModalPacket MixedModalConceptBridge::decode(const phoenix::multimodal::Sema
+  */
+ nlohmann::json MixedModalConceptBridge::status() {
+     nlohmann::json j;
++#ifdef PHOENIX_RACE_SENTINEL
++    race_sentinel::ShadowZone rs_zone_td("io::gLastRequestedTargetDim::atomic");
++    race_sentinel::fieldTouch(&gLastRequestedTargetDim, "value", false,
++                              "io::gLastRequestedTargetDim");
++#endif
++    const size_t statusTargetDim =
++        gLastRequestedTargetDim.load(std::memory_order_relaxed);
+     try {
+-        auto imgStatus = videoEncoder(gLastRequestedTargetDim.load(std::memory_order_relaxed)).status();
++        auto imgStatus = videoEncoder(statusTargetDim).status();
+         if (!imgStatus.contains("dimension") && imgStatus.contains("targetDim")) {
+             imgStatus["dimension"] = imgStatus["targetDim"];
+         }
+@@ -1992,7 +2068,7 @@ nlohmann::json MixedModalConceptBridge::status() {
+         j["videoWorldModel"] = {{"error", "video world model not available"}};
+     }
+     try {
+-        auto spkStatus = audioEncoder(gLastRequestedTargetDim.load(std::memory_order_relaxed)).status();
++        auto spkStatus = audioEncoder(statusTargetDim).status();
+         if (!spkStatus.contains("dimension") && spkStatus.contains("targetDim")) {
+             spkStatus["dimension"] = spkStatus["targetDim"];
+         }
+diff --git a/io_matrix_artifact_store.hpp b/io_matrix_artifact_store.hpp
+index 5cf78b0..b9885d7 100644
+--- a/io_matrix_artifact_store.hpp
++++ b/io_matrix_artifact_store.hpp
+@@ -26,6 +26,9 @@
+ #include <vector>
+ 
+ #include <nlohmann/json.hpp>
++#ifdef PHOENIX_RACE_SENTINEL
++#include "tests/gtest/support/race_track.hpp"
++#endif
+ 
+ #ifdef _WIN32
+ #ifndef WIN32_LEAN_AND_MEAN
+@@ -83,6 +86,11 @@ inline bool publishArtifact(const std::string &dir, const std::string &key,
+     std::error_code ec;
+     std::filesystem::create_directories(dir, ec);
+     std::lock_guard<std::mutex> lock(artifactMutex());
++#ifdef PHOENIX_RACE_SENTINEL
++    race_sentinel::ShadowZone rs_zone_art("matrixstore::artifactMutex");
++    race_sentinel::logicalTouch(race_sentinel::logicalId(std::string("artifact|") + key), true,
++                                "artifact.publish", "io::matrixArtifact");
++#endif
+     const std::string finalF32 = artifactPath(dir, key, ".f32");
+     const std::string finalMeta = artifactPath(dir, key, ".json");
+ #ifdef _WIN32
+@@ -109,6 +117,11 @@ inline bool readArtifact(const std::string &dir, const std::string &key,
+     rows.clear();
+     dim = 0;
+     std::lock_guard<std::mutex> lock(artifactMutex());
++#ifdef PHOENIX_RACE_SENTINEL
++    race_sentinel::ShadowZone rs_zone_art("matrixstore::artifactMutex");
++    race_sentinel::logicalTouch(race_sentinel::logicalId(std::string("artifact|") + key), false,
++                                "artifact.read", "io::matrixArtifact");
++#endif
+     Meta meta;
+     const std::string metaPath = artifactPath(dir, key, ".json");
+     const std::string f32Path = artifactPath(dir, key, ".f32");
+diff --git a/main_hub_parts/116_section_tail.inc b/main_hub_parts/116_section_tail.inc
+index db5f884..d7d6a5b 100644
+--- a/main_hub_parts/116_section_tail.inc
++++ b/main_hub_parts/116_section_tail.inc
+@@ -4999,6 +4999,23 @@
+         {drogon::Post});
+ #endif
+ 
++#ifdef PHOENIX_RACE_SENTINEL
++    /* io-matrix status probe for the soak: producer counters + concept bridge
++       status; drives the status() path (R3/R4) that has no production route. */
++    drogon::app().registerHandler(
++        "/api/debug/race/io_status",
++        [this](const drogon::HttpRequestPtr &,
++               std::function<void(const drogon::HttpResponsePtr &)> &&cb) {
++          race_sentinel::logicalTouch(race_sentinel::logicalId("io_status"),
++                                      false, "status.read", "io::status");
++          json j;
++          j["signalMatrix"] = phoenix::io::matrixProducerStatus();
++          j["matrixService"] = phoenix::io::MixedModalConceptBridge::status();
++          respondJson(cb, j);
++        },
++        {drogon::Get});
++#endif
++
+     drogon::app().registerHandler(
+         "/api/mission/status",
+         [this](const drogon::HttpRequestPtr &req,
+diff --git a/mission_attachments.hpp b/mission_attachments.hpp
+index 7807dc8..3fd5670 100644
+--- a/mission_attachments.hpp
++++ b/mission_attachments.hpp
+@@ -22,6 +22,9 @@
+ #include <nlohmann/json.hpp>
+ 
+ #include "mission_workspace.hpp"
++#ifdef PHOENIX_RACE_SENTINEL
++#include "tests/gtest/support/race_track.hpp"
++#endif
+ 
+ #ifdef _WIN32
+ #ifndef WIN32_LEAN_AND_MEAN
+@@ -99,6 +102,13 @@ template <class Fn>
+ bool attachmentsUpdate(const std::string &workspaceRoot,
+                        const std::string &missionId, Fn &&fn) {
+     std::lock_guard<std::mutex> lock(attachmentsFileMutex());
++#ifdef PHOENIX_RACE_SENTINEL
++    race_sentinel::ShadowZone rs_zone_att("mission::attachmentsFileMutex");
++    race_sentinel::logicalTouch(
++        race_sentinel::logicalId(workspaceRoot + "|" + missionId +
++                                 "|attachments.json"),
++        true, "attachments.update", "mission::attachments.json");
++#endif
+     nlohmann::json doc = attachmentsLoad(workspaceRoot, missionId);
+     fn(doc);
+     return attachmentsStoreAtomic(workspaceRoot, missionId, doc);
+@@ -108,6 +118,13 @@ bool attachmentsUpdate(const std::string &workspaceRoot,
+ inline nlohmann::json attachmentsSnapshot(const std::string &workspaceRoot,
+                                           const std::string &missionId) {
+     std::lock_guard<std::mutex> lock(attachmentsFileMutex());
++#ifdef PHOENIX_RACE_SENTINEL
++    race_sentinel::ShadowZone rs_zone_att("mission::attachmentsFileMutex");
++    race_sentinel::logicalTouch(
++        race_sentinel::logicalId(workspaceRoot + "|" + missionId +
++                                 "|attachments.json"),
++        false, "attachments.snapshot", "mission::attachments.json");
++#endif
+     return attachmentsLoad(workspaceRoot, missionId);
+ }
+ 
+diff --git a/subprocess.cpp b/subprocess.cpp
+index f65f0df..638b77d 100644
+--- a/subprocess.cpp
++++ b/subprocess.cpp
+@@ -1,6 +1,10 @@
+ /* subprocess.cpp - Implementation, see header. */
+ #include "subprocess.hpp"
+ 
++#ifdef PHOENIX_RACE_SENTINEL
++#include "tests/gtest/support/race_track.hpp"
++#endif
++
+ #include <cerrno>
+ #include <chrono>
+ #include <thread>
+@@ -318,8 +322,16 @@ struct SocketHold {
+ bool startupNet() {
+   static bool once = false;
+   static bool ok = false;
++#ifdef PHOENIX_RACE_SENTINEL
++  race_sentinel::fieldTouch(&once, "once", false, "subprocess::startupNet");
++  race_sentinel::fieldTouch(&ok, "ok", false, "subprocess::startupNet");
++#endif
+   if (!once) {
+     WSADATA data{};
++#ifdef PHOENIX_RACE_SENTINEL
++    race_sentinel::fieldTouch(&once, "once", true, "subprocess::startupNet");
++    race_sentinel::fieldTouch(&ok, "ok", true, "subprocess::startupNet");
++#endif
+     ok = WSAStartup(MAKEWORD(2, 2), &data) == 0;
+     once = true;
+   }
+diff --git a/tests/gtest/support/race_track.hpp b/tests/gtest/support/race_track.hpp
+index 19212c7..eeae310 100644
+--- a/tests/gtest/support/race_track.hpp
++++ b/tests/gtest/support/race_track.hpp
+@@ -110,7 +110,7 @@ struct Report {
+     const char* label_b = "";       ///< thread label, current accessor
+     const char* op_a = "";          ///< operation, previous accessor
+     const char* op_b = "";          ///< operation, current accessor
+-    const char* tag = "";           ///< instrumented container/field label
++    const char* tag = nullptr;           ///< instrumented container/field label
+     double since_reset_ms = 0.0;    ///< ms since last resetAll()
+ };
+ 
+@@ -137,7 +137,7 @@ struct AccessRec {
+ struct Slot {
+     AccessRec writer{};
+     AccessRec reader{};
+-    const char* tag = "";
++    const char* tag = nullptr;
+     bool reported = false;
+ };
+ 
+@@ -477,6 +477,21 @@ inline std::uint64_t reportCount() {
+ /// Snapshot of the reports as a JSON object (Phase-2 soak driver / debug route).
+ inline std::string reportsJsonSnapshot() { return detail::reportsJson(); }
+ 
++/// Logical-element touch: identity from a content hash (content key, workspace
++/// file path, status field) rather than an object address.  Used by the
++/// io-matrix instrumentation for protocols whose state is a file or a scalar.
++inline void logicalTouch(std::uint64_t id, bool write, const char *op,
++                         const char *tag) {
++    if (!active()) return;
++    detail::touch(detail::mix64(id * 0x9E3779B97F4A7C15ull + 1), write, op, tag);
++}
++
++/// FNV-1a helper for building logical element ids in product code.
++inline std::uint64_t logicalId(const char *s) { return detail::fnv1a(s); }
++inline std::uint64_t logicalId(const std::string &s) {
++    return detail::fnv1a(s.c_str());
++}
++
+ /// Phase-2 field-level annotation: two writes to the same (object, field) by
+ /// different threads without a common annotated lock are a race.  Used for the
+ /// plain struct fields inside ScopedTrainableMemory buckets, which are not
