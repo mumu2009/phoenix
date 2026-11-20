@@ -6,16 +6,24 @@
 #include "phoenix_config.hpp"
 #include "transformer.hpp"
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cmath>
+#include <condition_variable>
 #include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <deque>
 #include <filesystem>
+#include <iostream>
 #include <limits>
 #include <numeric>
 #include <fstream>
 #include <memory>
+#include <mutex>
 #include <random>
 #include <sstream>
+#include <thread>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -25,6 +33,485 @@
 
 namespace phoenix {
 namespace io {
+
+/* ===========================================================================
+   v10.1 SIGNAL-MATRIX BRIDGE (io.matrix.*, default OFF)
+   ===========================================================================
+   The 128-d concept vector stays the legacy view; the per-patch matrix
+   ([576,4096] image, [F,4096] audio @ 40 ms) is produced out of band by
+   tools/matrix_runner.py (the validated tools/llava_signal_matrix.py and
+   tools/audio_signal_matrix.py pipelines).  Production is asynchronous with a
+   bounded queue + drop-with-log so a 20-25 s one-shot matrix job can never
+   block a mission tick.  Rows land in runtime_store/matrices/<key>.f32 and are
+   NOT forced through 128-d (io.matrix.maxRows caps only the pipeline view).
+   =========================================================================== */
+namespace {
+
+constexpr uint64_t kFnvOffset = 1469598103934665603ULL;
+constexpr uint64_t kFnvPrime = 1099511628211ULL;
+
+uint64_t fnv1a(const uint8_t *data, size_t n, uint64_t seed) {
+    uint64_t h = kFnvOffset ^ seed;
+    for (size_t i = 0; i < n; ++i) {
+        h ^= static_cast<uint64_t>(data[i]);
+        h *= kFnvPrime;
+    }
+    return h;
+}
+
+std::string hex16(uint64_t v) {
+    static const char *digits = "0123456789abcdef";
+    std::string out(16, '0');
+    for (int i = 15; i >= 0; --i) {
+        out[static_cast<size_t>(i)] = digits[v & 0xF];
+        v >>= 4;
+    }
+    return out;
+}
+
+bool matrixFlagEnabled() {
+    return phoenix::resolveConfig<bool>("io.matrix.enabled", false,
+                                        "AI_IO_MATRIX_ENABLED");
+}
+
+int matrixInt(const char *dotPath, const char *envName, int fallback) {
+    int v = phoenix::resolveConfig<int>(dotPath, fallback, envName);
+    return v < 0 ? 0 : v;
+}
+
+std::string matrixStr(const char *dotPath, const char *envName,
+                      const std::string &fallback) {
+    return phoenix::resolveConfig<std::string>(dotPath, fallback, envName);
+}
+
+std::string matrixDirPath() {
+    std::string dir = matrixStr("io.matrix.dir", "AI_IO_MATRIX_DIR",
+                                "./runtime_store/matrices");
+    if (dir.empty()) dir = "./runtime_store/matrices";
+    return dir;
+}
+
+int matrixMaxQueue() {
+    int v = matrixInt("io.matrix.maxQueue", "AI_IO_MATRIX_MAX_QUEUE", 2);
+    return v < 1 ? 1 : v;
+}
+
+int matrixMaxRows() { /* pipeline view cap; 0 = all */
+    return matrixInt("io.matrix.maxRows", "AI_IO_MATRIX_MAX_ROWS", 64);
+}
+
+int matrixThreads() {
+    int v = matrixInt("io.matrix.threads", "AI_IO_MATRIX_THREADS", 8);
+    return v < 1 ? 1 : v;
+}
+
+int matrixTimeoutMs() {
+    int v = matrixInt("io.matrix.timeoutMs", "AI_IO_MATRIX_TIMEOUT_MS", 180000);
+    return v < 1000 ? 1000 : v;
+}
+
+std::string matrixPythonFor(const std::string &modality) {
+    if (modality == "audio") {
+        /* Qwen2-Audio path needs onnxruntime + transformers in one env. */
+        return matrixStr("io.matrix.pythonAudio", "AI_IO_MATRIX_PY_AUDIO",
+                         "./runtime_store/venvs/vision-cu111/Scripts/python.exe");
+    }
+    /* LLaVA vision_tower + projector path needs torch + transformers. */
+    return matrixStr("io.matrix.pythonImage", "AI_IO_MATRIX_PY_IMAGE",
+                     "./runtime_store/venv_lve_cpu/Scripts/python.exe");
+}
+
+std::string matrixMimeExt(const std::string &mime, const std::string &modality) {
+    std::string m = mime;
+    for (auto &c : m) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    if (m.find("png") != std::string::npos) return ".png";
+    if (m.find("jpeg") != std::string::npos || m.find("jpg") != std::string::npos) return ".jpg";
+    if (m.find("webp") != std::string::npos) return ".webp";
+    if (m.find("bmp") != std::string::npos) return ".bmp";
+    if (m.find("gif") != std::string::npos) return ".gif";
+    if (m.find("wav") != std::string::npos) return ".wav";
+    return modality == "audio" ? ".wav" : ".img";
+}
+
+std::string matrixKeyFor(MixedModalModality modality,
+                         const std::vector<uint8_t> &payload) {
+    const uint8_t modByte = static_cast<uint8_t>(modality);
+    const uint64_t a = fnv1a(payload.data(), payload.size(), modByte + 0x9E3779B97F4A7C15ULL);
+    const uint64_t b = fnv1a(payload.data(), payload.size(), a ^ 0xC2B2AE3D27D4EB4FULL);
+    return hex16(a) + hex16(b);
+}
+
+struct MatrixJob {
+    std::string modality = "image";
+    std::vector<uint8_t> payload;
+    std::string mime;
+    std::string key;
+    uint64_t submittedMs = 0;
+};
+
+std::string matrixArtifactPath(const std::string &key, const char *ext) {
+    return (std::filesystem::path(matrixDirPath()) / (key + ext)).string();
+}
+
+struct MatrixMeta {
+    bool ok = false;
+    int rows = 0;
+    int dim = 0;
+    int sourceRows = 0;
+    std::string error;
+    std::string source;
+};
+
+bool readMatrixMeta(const std::string &metaPath, MatrixMeta &out) {
+    std::ifstream in(metaPath);
+    if (!in) return false;
+    try {
+        nlohmann::json j;
+        in >> j;
+        out.ok = j.value("ok", false);
+        out.rows = j.value("rows", 0);
+        out.dim = j.value("dim", 0);
+        out.sourceRows = j.value("sourceRows", out.rows);
+        out.error = j.value("error", std::string());
+        out.source = j.value("source", std::string());
+        return true;
+    } catch (...) {
+        return false;
+    }
+}
+
+/* Same-directory _popen capture, mirroring video_model.cpp::runLocalOnnx. */
+bool runMatrixCommand(const std::string &cmd, std::string &output) {
+#ifdef _WIN32
+    FILE *pipe = _popen(cmd.c_str(), "r");
+    if (!pipe) return false;
+    char buf[4096];
+    output.clear();
+    while (fgets(buf, sizeof(buf), pipe)) output += buf;
+    return _pclose(pipe) == 0;
+#else
+    FILE *pipe = popen(cmd.c_str(), "r");
+    if (!pipe) return false;
+    char buf[4096];
+    output.clear();
+    while (fgets(buf, sizeof(buf), pipe)) output += buf;
+    return pclose(pipe) == 0;
+#endif
+}
+
+std::string matrixQuoteIfNeeded(const std::string &s) {
+    if (s.find_first_of(" \t\"&|<>^%;") == std::string::npos) return s;
+    std::string out;
+    out.push_back('"');
+    for (char c : s) {
+        if (c == '"') out.push_back('"');
+        out.push_back(c);
+    }
+    out.push_back('"');
+    return out;
+}
+
+/* Mirror video_model.cpp::runLocalOnnx exactly: the python executable is NOT
+   quoted (must not contain spaces - validated by the caller) and arguments are
+   quoted only when needed.  A leading quoted token breaks _popen's cmd /c
+   parsing ("The system cannot find the path specified"). */
+std::string matrixBuildCommand(const std::string &python,
+                               const std::string &modality,
+                               const std::string &inPath,
+                               const std::string &f32Path,
+                               const std::string &metaPath) {
+    std::ostringstream cmd;
+    cmd << python
+        << " tools/matrix_runner.py"
+        << " --modality " << modality
+        << " --input " << matrixQuoteIfNeeded(inPath)
+        << " --out-f32 " << matrixQuoteIfNeeded(f32Path)
+        << " --out-meta " << matrixQuoteIfNeeded(metaPath)
+        << " --max-rows 0"
+        << " --threads " << matrixThreads()
+        << " 2>&1";
+    return cmd.str();
+}
+
+/* Runtime -> pipeline view: read the raw f32 artifact and cap rows.
+   Accepts ANY row dim (>0) - the matrix path is never forced through 128-d. */
+bool readMatrixRows(const std::string &key, std::vector<std::vector<float>> &rows,
+                    int &dim, bool capRows) {
+    rows.clear();
+    dim = 0;
+    MatrixMeta meta;
+    const std::string metaPath = matrixArtifactPath(key, ".json");
+    const std::string f32Path = matrixArtifactPath(key, ".f32");
+    if (!readMatrixMeta(metaPath, meta) || !meta.ok || meta.rows <= 0 || meta.dim <= 0)
+        return false;
+    std::error_code ec;
+    const auto size = std::filesystem::file_size(f32Path, ec);
+    if (ec) return false;
+    if (size != static_cast<uintmax_t>(meta.rows) * static_cast<uintmax_t>(meta.dim) *
+                      sizeof(float)) {
+        return false;
+    }
+    std::ifstream in(f32Path, std::ios::binary);
+    if (!in) return false;
+    std::vector<float> flat(static_cast<size_t>(meta.rows) * static_cast<size_t>(meta.dim));
+    in.read(reinterpret_cast<char *>(flat.data()),
+            static_cast<std::streamsize>(flat.size() * sizeof(float)));
+    if (!in) return false;
+    int keep = meta.rows;
+    const int maxRows = capRows ? matrixMaxRows() : 0;
+    if (maxRows > 0 && keep > maxRows) keep = maxRows;
+    std::vector<int> idx;
+    idx.reserve(static_cast<size_t>(keep));
+    if (keep == meta.rows) {
+        for (int i = 0; i < keep; ++i) idx.push_back(i);
+    } else {
+        for (int i = 0; i < keep; ++i) {
+            idx.push_back(static_cast<int>(std::llround(
+                static_cast<double>(i) * (meta.rows - 1) / std::max(1, keep - 1))));
+        }
+    }
+    rows.reserve(static_cast<size_t>(keep));
+    for (int r : idx) {
+        const float *base = flat.data() + static_cast<size_t>(r) * static_cast<size_t>(meta.dim);
+        rows.emplace_back(base, base + meta.dim);
+    }
+    dim = meta.dim;
+    return true;
+}
+
+/* Bounded async producer: one worker thread, queue cap io.matrix.maxQueue,
+   drop-with-log on overflow.  Never joined on the calling thread. */
+class MatrixProducer {
+public:
+    static MatrixProducer &instance() {
+        static MatrixProducer inst;
+        return inst;
+    }
+
+    bool submit(MatrixJob job) {
+        std::lock_guard<std::mutex> lock(mu_);
+        ensureStartedLocked();
+        const int cap = matrixMaxQueue();
+        if (static_cast<int>(queue_.size()) >= cap) {
+            ++dropped_;
+            lastError_ = "queue-full";
+            std::cout << "[io-matrix] drop key=" << job.key
+                      << " modality=" << job.modality
+                      << " reason=queue-full depth=" << queue_.size()
+                      << " cap=" << cap << std::endl;
+            return false;
+        }
+        ++queued_;
+        lastKey_ = job.key;
+        std::cout << "[io-matrix] queued key=" << job.key
+                  << " modality=" << job.modality
+                  << " bytes=" << job.payload.size()
+                  << " depth=" << (queue_.size() + 1) << std::endl;
+        queue_.push_back(std::move(job));
+        cv_.notify_one();
+        return true;
+    }
+
+    nlohmann::json status() {
+        std::lock_guard<std::mutex> lock(mu_);
+        nlohmann::json j;
+        j["enabled"] = matrixFlagEnabled();
+        j["queueDepth"] = static_cast<int>(queue_.size());
+        j["maxQueue"] = matrixMaxQueue();
+        j["maxRows"] = matrixMaxRows();
+        j["queued"] = queued_;
+        j["ready"] = ready_;
+        j["failed"] = failed_;
+        j["dropped"] = dropped_;
+        j["busy"] = busy_;
+        j["lastKey"] = lastKey_;
+        j["lastRows"] = lastRows_;
+        j["lastDim"] = lastDim_;
+        j["lastReadyMs"] = lastReadyMs_;
+        j["lastError"] = lastError_;
+        j["dir"] = matrixDirPath();
+        return j;
+    }
+
+    ~MatrixProducer() {
+        {
+            std::lock_guard<std::mutex> lock(mu_);
+            stop_ = true;
+        }
+        cv_.notify_all();
+        if (worker_.joinable()) worker_.join();
+    }
+
+private:
+    MatrixProducer() = default;
+
+    void ensureStartedLocked() {
+        if (started_) return;
+        started_ = true;
+        worker_ = std::thread([this]() { loop(); });
+    }
+
+    void loop() {
+        for (;;) {
+            MatrixJob job;
+            {
+                std::unique_lock<std::mutex> lock(mu_);
+                cv_.wait(lock, [this]() { return stop_ || !queue_.empty(); });
+                if (stop_ && queue_.empty()) return;
+                job = std::move(queue_.front());
+                queue_.pop_front();
+                busy_ = true;
+            }
+            runJob(job);
+            {
+                std::lock_guard<std::mutex> lock(mu_);
+                busy_ = false;
+            }
+        }
+    }
+
+    void runJob(const MatrixJob &job) {
+        namespace fs = std::filesystem;
+        std::error_code ec;
+        const auto started = std::chrono::steady_clock::now();
+        const std::string dir = matrixDirPath();
+        const std::string tmpDir = (fs::path(dir) / "tmp").string();
+        fs::create_directories(tmpDir, ec);
+        const std::string ext = matrixMimeExt(job.mime, job.modality);
+        const std::string inPath = (fs::path(tmpDir) / (job.key + ext)).string();
+        const std::string f32Path = (fs::path(tmpDir) / (job.key + ".f32")).string();
+        const std::string metaPath = (fs::path(tmpDir) / (job.key + ".json")).string();
+        {
+            std::ofstream out(inPath, std::ios::binary | std::ios::trunc);
+            if (!out) {
+                fail(job, "cannot write temp input");
+                return;
+            }
+            out.write(reinterpret_cast<const char *>(job.payload.data()),
+                      static_cast<std::streamsize>(job.payload.size()));
+            if (!out) {
+                fail(job, "cannot write temp input bytes");
+                return;
+            }
+        }
+        const std::string python = matrixPythonFor(job.modality);
+        if (!fs::is_regular_file(python, ec)) {
+            fs::remove(inPath, ec);
+            fail(job, "python not found: " + python);
+            return;
+        }
+        const std::string cmd =
+            matrixBuildCommand(python, job.modality, inPath, f32Path, metaPath);
+        std::string out;
+        const bool rc = runMatrixCommand(cmd, out);
+        MatrixMeta meta;
+        const bool haveMeta = readMatrixMeta(metaPath, meta);
+        if (!rc || !haveMeta || !meta.ok) {
+            fs::remove(inPath, ec);
+            fs::remove(f32Path, ec);
+            std::string why = !haveMeta ? "no-meta"
+                                       : (meta.error.empty() ? "runner-failed" : meta.error);
+            if (out.size() > 400) out = out.substr(out.size() - 400);
+            fail(job, why + (out.empty() ? std::string() : (" | " + out)));
+            return;
+        }
+        const auto finalF32 = matrixArtifactPath(job.key, ".f32");
+        const auto finalMeta = matrixArtifactPath(job.key, ".json");
+        {
+            std::lock_guard<std::mutex> lock(mu_);
+            fs::remove(finalF32, ec);
+            fs::remove(finalMeta, ec);
+        }
+        fs::rename(f32Path, finalF32, ec);
+        if (ec) {
+            fs::remove(inPath, ec);
+            fs::remove(f32Path, ec);
+            fail(job, "rename f32 failed: " + ec.message());
+            return;
+        }
+        std::error_code ec2;
+        fs::rename(metaPath, finalMeta, ec2);
+        fs::remove(inPath, ec);
+        const auto elapsedMs = static_cast<uint64_t>(
+            std::chrono::duration_cast<std::chrono::milliseconds>(
+                std::chrono::steady_clock::now() - started)
+                .count());
+        {
+            std::lock_guard<std::mutex> lock(mu_);
+            ++ready_;
+            lastRows_ = meta.rows;
+            lastDim_ = meta.dim;
+            lastReadyMs_ = elapsedMs;
+            lastKey_ = job.key;
+        }
+        std::cout << "[io-matrix] ready key=" << job.key
+                  << " modality=" << job.modality
+                  << " rows=" << meta.rows << " dim=" << meta.dim
+                  << " sourceRows=" << meta.sourceRows
+                  << " elapsedMs=" << elapsedMs << std::endl;
+    }
+
+    void fail(const MatrixJob &job, const std::string &why) {
+        {
+            std::lock_guard<std::mutex> lock(mu_);
+            ++failed_;
+            lastError_ = why;
+            lastKey_ = job.key;
+        }
+        std::cout << "[io-matrix] fail key=" << job.key
+                  << " modality=" << job.modality << " reason=" << why
+                  << std::endl;
+    }
+
+    std::mutex mu_;
+    std::condition_variable cv_;
+    std::deque<MatrixJob> queue_;
+    std::thread worker_;
+    bool started_ = false;
+    bool stop_ = false;
+    bool busy_ = false;
+    uint64_t queued_ = 0;
+    uint64_t ready_ = 0;
+    uint64_t failed_ = 0;
+    uint64_t dropped_ = 0;
+    uint64_t lastRows_ = 0;
+    uint64_t lastDim_ = 0;
+    uint64_t lastReadyMs_ = 0;
+    std::string lastKey_;
+    std::string lastError_;
+};
+
+bool matrixSubmitInternal(MixedModalModality modality,
+                          const std::vector<uint8_t> &payload,
+                          const std::string &mime, const std::string &key) {
+    if (payload.empty() || key.empty()) return false;
+    MatrixJob job;
+    job.modality = (modality == MixedModalModality::Audio) ? "audio" : "image";
+    job.payload = payload;
+    job.mime = mime;
+    job.key = key;
+    job.submittedMs = static_cast<uint64_t>(
+        std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::system_clock::now().time_since_epoch())
+            .count());
+    return MatrixProducer::instance().submit(std::move(job));
+}
+
+}  // namespace
+
+bool matrixEnabled() { return matrixFlagEnabled(); }
+
+std::string matrixContentKey(MixedModalModality modality,
+                             const std::vector<uint8_t> &payload) {
+    return matrixKeyFor(modality, payload);
+}
+
+bool matrixArtifactRows(const std::string &key,
+                        std::vector<std::vector<float>> &rows, int &dim) {
+    return readMatrixRows(key, rows, dim, /*capRows=*/true);
+}
+
+nlohmann::json matrixProducerStatus() { return MatrixProducer::instance().status(); }
 
 std::string MixedModalPacket::modalityToString(MixedModalModality m) {
     switch (m) {
@@ -1031,6 +1518,38 @@ phoenix::multimodal::SemanticUnit MixedModalConceptBridge::encode(const MixedMod
         unit.metadata["conceptEncoder"] = "structured-concept-adapter";
     }
 
+    /* v10.1 signal-matrix bridge (io.matrix.enabled, default off).
+       The 128-d concept stays the legacy view; the per-patch matrix goes to
+       unitQuerySequence out of band (async, bounded queue, fail-open).  A
+       cache hit attaches rows immediately; otherwise the job is queued and the
+       unit records matrixKey/matrixStatus so downstream readers can pick the
+       rows up on a later tick (unit pipeline: unitQueryFromRows). */
+    if (matrixEnabled() &&
+        (packet.modality == MixedModalModality::Image ||
+         packet.modality == MixedModalModality::Video ||
+         packet.modality == MixedModalModality::Audio)) {
+        const std::string key = matrixContentKey(packet.modality, packet.payload);
+        unit.metadata["matrixKey"] = key;
+        std::vector<std::vector<float>> rows;
+        int rowDim = 0;
+        if (matrixArtifactRows(key, rows, rowDim)) {
+            unit.unitQuerySequence = std::move(rows);
+            unit.metadata["matrixStatus"] = "ready";
+            unit.metadata["matrixRows"] = std::to_string(unit.unitQuerySequence.size());
+            unit.metadata["matrixDim"] = std::to_string(rowDim);
+            std::cout << "[io-matrix] unit rows attached key=" << key
+                      << " modality="
+                      << phoenix::multimodal::modalityToString(unit.modality)
+                      << " rows=" << unit.unitQuerySequence.size()
+                      << " dim=" << rowDim << std::endl;
+        } else if (matrixSubmitInternal(packet.modality, packet.payload,
+                                        packet.mimeType, key)) {
+            unit.metadata["matrixStatus"] = "pending";
+        } else {
+            unit.metadata["matrixStatus"] = "dropped";
+        }
+    }
+
     // Concept-matrix reasoning: residual to nearest prototype decides whether
     // to add a new concept or refine an existing one.  The returned vector is
     // the (possibly corrected) matrix prototype.
@@ -1270,6 +1789,8 @@ nlohmann::json MixedModalConceptBridge::status() {
     }
     j["textEncoder"] = textEncoderStatus();
     j["conceptMatrix"] = gConceptMatrix.status();
+    /* v10.1: signal-matrix bridge queue/worker counters (flag-gated). */
+    j["signalMatrix"] = matrixProducerStatus();
     return j;
 }
 

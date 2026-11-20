@@ -9,7 +9,7 @@
   },
   "collection": {
     "lastAdded": 660,
-    "lastCollectAt": "2026-11-13T23:16:46",
+    "lastCollectAt": "2026-11-18T01:28:19",
     "lastSources": [
       "tests",
       "robots",
@@ -36,8 +36,8 @@
   ],
   "internalCorpus": {
     "robotsDir": "robots",
-    "sampleCount": 124780,
+    "sampleCount": 125440,
     "testsDir": "tests"
   },
-  "updatedAt": "2026-11-13T23:16:46"
+  "updatedAt": "2026-11-18T01:28:19"
 }

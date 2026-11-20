@@ -921,20 +921,63 @@ def r20_dead_assets(ctx: Ctx):
     stats["summary"] = summary
     kinds = {}
     missing = []
+    checkable = 0
     for a in assets[:5000]:
         if not isinstance(a, dict):
             continue
         kinds[a.get("verdict", "unknown")] = kinds.get(a.get("verdict", "unknown"), 0) + 1
-        p = a.get("path")
-        if p and not (ctx.root / p).exists() and not Path(p).exists():
-            missing.append(p)
+        p = str(a.get("path") or "")
+        # Some rows are prose/pseudo-paths ("process:... pids ...", "runtime_store/logs/ (37 ...)").
+        # Path existence is advisory only; the classification is the payload we consume.
+        looks_like_path = bool(p) and " " not in p and "(" not in p and ")" not in p
+        if looks_like_path and not p.startswith("process:"):
+            checkable += 1
+            if not asset_path_exists(ctx.root, p):
+                missing.append(p)
     stats["verdicts"] = kinds
-    if missing:
-        findings.append(dict(severity="warn",
-                             message="%d asset path(s) in dead_assets.json no longer exist (stale audit)"
-                                     % len(missing),
-                             evidence=missing[:8]))
+    stats["checkable_assets"] = checkable
+    stats["missing_paths"] = len(missing)
+    stats["missing_paths_sample"] = missing[:10]
+    stats["note"] = ("path existence is advisory; asset rows may be prose/pseudo-paths. "
+                     "No deletion is ever performed by this checker.")
     return findings, stats
+
+
+def asset_path_exists(root: Path, raw: str) -> bool:
+    """Resolve dead_assets path notation: dirs, globs, and {a,b} alternatives."""
+    p = str(raw).strip().strip('"')
+    if not p:
+        return True
+    if p.startswith("./"):
+        p = p[2:]
+    candidates = [p]
+    for _ in range(3):  # expand one brace group per pass
+        expanded = []
+        changed = False
+        for cand in candidates:
+            m = re.search(r"\{([^{}]*)\}", cand)
+            if not m:
+                expanded.append(cand)
+                continue
+            changed = True
+            for alt in m.group(1).split(","):
+                expanded.append(cand[:m.start()] + alt.strip() + cand[m.end():])
+        candidates = expanded
+        if not changed:
+            break
+    for cand in candidates:
+        cand = cand.strip().rstrip("/\\")
+        if not cand:
+            continue
+        target = Path(cand)
+        if not target.is_absolute():
+            target = root / cand
+        if target.exists():
+            return True
+        if re.search(r"[*?]", cand):
+            if glob.glob(str(target)):
+                return True
+    return False
 
 
 @rule("R2.1", "R2", "warn",

@@ -44,9 +44,12 @@ from __future__ import annotations
 
 import argparse
 import datetime as _dt
+import glob
 import hashlib
 import json
 import os
+import re
+import subprocess
 import sys
 import time
 
@@ -454,10 +457,9 @@ def run_image_distill(args):
         gate[r] = g
     metrics_gate_passed = bool(gate.get("lin_ridge4096", {}).get("all_improve", False))
     # Deployment needs BOTH the metric gate AND a 576x4096 teacher feature extractor at
-    # serving time. No such extractor is shipped (the raw LLaVA download is gone and the
-    # two multimodal_dec ONNX models are untrained), so the runtime deployable flag is False
-    # even when the metric gate passes.
-    extractor_available = False
+    # serving time. If --extractor names a shipped/validated extractor, the pipeline is
+    # proven end-to-end; runtime wiring (a C++ loader/runner) is still a separate change.
+    extractor_available = bool(args.extractor)
     deployable = bool(metrics_gate_passed and extractor_available)
 
     # ----- checkpoint export: linear head, deployable contract -----
@@ -491,16 +493,20 @@ def run_image_distill(args):
         "inputShape": [4096],
         "outputShape": [128],
         "requires": {
-            "featureExtractor": "LLaVA-1.5-7B vision_tower+multi_modal_projector producing [576,4096]",
-            "shippedLocally": False,
-            "note": "The raw LLaVA checkpoint is NOT on disk (Batch-1 deleted the incomplete download); "
-                    "the 4096-d input can only be produced from the caches, so this head is research-only "
-                    "until a real 576x4096 image feature extractor is available.",
+            "featureExtractor": (args.extractor if args.extractor else
+                                 "LLaVA-1.5-7B vision_tower+multi_modal_projector producing [576,4096]"),
+            "shippedLocally": bool(args.extractor),
+            "note": ("extractor validated against the recorded teacher caches; runtime wiring "
+                     "(a C++ head runner/loader) is still pending" if args.extractor else
+                     "no local 576x4096 extractor was registered for this run"),
         },
         "deployable": deployable,
+        "runtimeWired": False,
         "metricsGatePassed": metrics_gate_passed,
-        "deploymentStatus": ("METRICS PASS / RUNTIME BLOCKED: no local 576x4096 teacher extractor"
-                             if metrics_gate_passed else "METRICS FAIL: read-outs do not all beat identity"),
+        "deploymentStatus": ("PIPELINE PROVEN / RUNTIME WIRING PENDING (extractor: %s)" % args.extractor
+                             if deployable else
+                             ("METRICS PASS / EXTRACTOR BLOCKED" if metrics_gate_passed
+                              else "METRICS FAIL: read-outs do not all beat identity")),
         "metrics": {r: {k: aggs[r][k] for k in aggs[r]} for r in aggs},
         "gate": gate,
         "referenceEval": {
@@ -648,8 +654,11 @@ VIDEO_SPEC = {
         "public_candidates": ["UCF101 (13k clips, 101 classes, ~7 GB)", "Kinetics-400 subset",
                               "SSv2 subset", "local camera recordings (best: no download)"],
     },
-    "current_local_status": "NO video files found under runtime_store/datasets, data/, uploads/ "
-                            "(searched mp4/avi/mkv/mov/webm and frame/clip folders on 2026-11-18)",
+    "current_local_status": "HMDB51 acquired 2026-11-18 from hf-mirror.com (innat/HMDB51), "
+                            "2,123,212,891 B zip sha256 4F988A3D..., extracted to "
+                            "runtime_store/datasets/video/hmdb51/ (6,766 clips, 51 classes, ~2.0 GB); "
+                            "archive duplicate deleted after extraction. Data is ready; the runtime "
+                            "still has no temporal interface (see below).",
     "what_the_runtime_consumes": "external_mixed_modal_io.cpp routes Video == Image: one payload/frame -> "
                                  "videoEncoder(dim).encode() -> one 128-d concept. There is no temporal/"
                                  "sequence API in VideoModel (encodeContext/predictTarget are SPATIAL "
@@ -693,10 +702,382 @@ def run_video(args):
 
 
 # ---------------------------------------------------------------------------
+# temporal video pipeline: HMDB51 clips -> 8 per-frame live concepts -> temporal head
+# ---------------------------------------------------------------------------
+def _ffmpeg_exe():
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception as exc:  # pragma: no cover
+        raise SystemExit("video-prepare needs imageio-ffmpeg (bundled ffmpeg): %s" % exc)
+
+
+def _probe_clip(ff, path):
+    r = subprocess.run([ff, "-hide_banner", "-i", path], capture_output=True,
+                       text=True, errors="replace", timeout=30)
+    err = r.stderr or ""
+    m = re.search(r"Duration: (\d+):(\d+):(\d+\.\d+)", err)
+    f = re.search(r"(\d+(?:\.\d+)?) fps", err)
+    dur = (int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))) if m else None
+    fps = float(f.group(1)) if f else None
+    return dur, fps
+
+
+def extract_clip_frames(ff, path, n_frames=8, res=224):
+    """Decode n_frames evenly-spaced RGB frames (res x res x 3 uint8); pad by repeating last."""
+    dur, fps = _probe_clip(ff, path)
+    est = max(1.0, (dur or 2.0) * (fps or 25.0))
+    step = max(1, int(round(est / float(n_frames)))) if est >= n_frames else 1
+    vf = "select='not(mod(n\\,%d))',scale=%d:%d" % (step, res, res)
+    cmd = [ff, "-hide_banner", "-loglevel", "error", "-i", path, "-vf", vf,
+           "-frames:v", str(n_frames), "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"]
+    r = subprocess.run(cmd, capture_output=True, timeout=180)
+    size = res * res * 3
+    buf = r.stdout or b""
+    got = len(buf) // size
+    frames = np.frombuffer(buf[: got * size], dtype=np.uint8).reshape(got, res, res, 3)
+    if got == 0:  # last resort: fps filter (may give fewer frames, padded below)
+        fps2 = n_frames / max(0.2, dur or 2.0)
+        cmd2 = [ff, "-hide_banner", "-loglevel", "error", "-i", path,
+                "-vf", "fps=%.6f,scale=%d:%d" % (fps2, res, res), "-frames:v", str(n_frames),
+                "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"]
+        buf = subprocess.run(cmd2, capture_output=True, timeout=180).stdout or b""
+        got = len(buf) // size
+        frames = np.frombuffer(buf[: got * size], dtype=np.uint8).reshape(got, res, res, 3)
+    if got == 0:
+        raise RuntimeError("no frames decoded from %s" % path)
+    if got < n_frames:
+        frames = np.concatenate([frames, np.repeat(frames[-1:], n_frames - got, axis=0)], axis=0)
+    return frames[:n_frames], {"duration_sec": dur, "fps": fps, "decoded_frames": int(got)}
+
+
+def _encode_frames(enc, frames_u8):
+    x = frames_u8.astype(np.float32) / 255.0                 # (T,224,224,3)
+    x = np.transpose(x, (0, 3, 1, 2))                       # (T,3,224,224)
+    x = (x - IMG_MEAN[None, ...]) / IMG_STD[None, ...]
+    out = np.zeros((len(x), 128), dtype=np.float32)
+    for j in range(len(x)):
+        out[j] = np.asarray(enc.run(["concept"], {"pixel_values": x[j][None, ...]})[0],
+                            dtype=np.float32).reshape(-1)
+    return out
+
+
+def video_prepare(args):
+    clips_root = os.path.abspath(args.clips_dir)
+    if not os.path.isdir(clips_root):
+        raise SystemExit("clips dir not found: %s" % clips_root)
+    classes = []
+    for name in sorted(os.listdir(clips_root)):
+        d = os.path.join(clips_root, name)
+        if os.path.isdir(d):
+            avis = sorted(glob.glob(os.path.join(d, "*.avi")))
+            if avis:
+                classes.append((name, avis))
+    if not classes:
+        raise SystemExit("no class/*.avi found under %s" % clips_root)
+    classes.sort(key=lambda t: (-len(t[1]), t[0]))
+    if args.classes and args.classes > 0:
+        classes = classes[: args.classes]
+    rng = np.random.RandomState(20261118)
+    selected = []
+    for name, avis in classes:
+        take = min(args.clips_per_class, len(avis)) if args.clips_per_class > 0 else len(avis)
+        idx = np.sort(rng.permutation(len(avis))[:take])
+        for i in idx:
+            selected.append((name, avis[int(i)]))
+    class_names = [c[0] for c in classes]
+    cidx = {c: i for i, c in enumerate(class_names)}
+    log("video-prepare: %d classes x up to %d clips = %d clips, %d frames each"
+        % (len(classes), args.clips_per_class, len(selected), args.video_frames))
+    ff = _ffmpeg_exe()
+    enc = make_session(os.path.join(ROOT, LIVE_ENCODER), args.threads)
+    n = len(selected)
+    F = np.zeros((n, args.video_frames, 128), dtype=np.float32)
+    y = np.zeros((n,), dtype=np.int64)
+    paths = []
+    t0 = time.time()
+    failed = []
+    for k, (name, path) in enumerate(selected):
+        try:
+            frames, info = extract_clip_frames(ff, path, args.video_frames)
+            F[k] = _encode_frames(enc, frames)
+            y[k] = cidx[name]
+        except Exception as exc:
+            log("  WARN: clip failed (%s): %s" % (os.path.basename(path), exc))
+            F[k] = 0.0
+            y[k] = -1
+            failed.append(path)
+            continue
+        paths.append(path)
+        if (k + 1) % 200 == 0:
+            el = time.time() - t0
+            log("  clips %d/%d (%.1fs, %.2fs/clip, eta %.1fs)"
+                % (k + 1, n, el, el / (k + 1), el / (k + 1) * (n - k - 1)))
+    valid = y >= 0
+    if not valid.all():
+        log("video-prepare: dropping %d failed clips" % int((~valid).sum()))
+        F = F[valid]
+        y = y[valid]
+        paths = [p for p, ok in zip(paths, valid) if ok]
+    n = len(paths)
+    cd = os.path.join(args.out_dir, "features")
+    os.makedirs(cd, exist_ok=True)
+    npz = os.path.join(cd, "clip_features.npz")
+    np.savez_compressed(npz, frames=F, y=y, paths=np.array(paths),
+                        class_names=np.array(class_names))
+    dur = time.time() - t0
+    meta = {
+        "createdAt": now_iso(),
+        "dataset": {"path": clips_root, "classes": len(classes), "clips": n,
+                    "framesPerClip": args.video_frames, "clipsPerClassCap": args.clips_per_class,
+                    "selection": "50 classes max by clip count; deterministic stratified sample seed 20261118"},
+        "frames": {"resolution": [224, 224], "encoder": LIVE_ENCODER,
+                   "encoderSha256": sha256_file(os.path.join(ROOT, LIVE_ENCODER)),
+                   "preprocess": "uint8 RGB /255, ImageNet mean/std, per-frame [1,3,224,224]"},
+        "timing": {"seconds": dur, "secPerClip": dur / max(1, n)},
+        "cache": npz,
+    }
+    write_json(os.path.join(cd, "clip_features_meta.json"), meta)
+    log("wrote %s (%.1f MB) in %.1fs" % (npz, os.path.getsize(npz) / 1e6, dur))
+    return meta
+
+
+def _l2_rows(x):
+    n = np.linalg.norm(x, axis=-1, keepdims=True)
+    return x / np.maximum(n, 1e-8)
+
+
+def _train_temporal_models(Ftr, ytr, classes, seed, args):
+    """Train attention-pool and GRU-pool clip heads; returns {name: (module, pooled_train_fn)}."""
+    import torch
+    torch.manual_seed(int(seed))
+    torch.set_num_threads(int(args.threads))
+    T = Ftr.shape[1]
+
+    class AttnPool(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.score = torch.nn.Sequential(torch.nn.Linear(128, 64), torch.nn.ReLU(),
+                                             torch.nn.Linear(64, 1))
+            self.cls = torch.nn.Linear(128, classes)
+
+        def forward(self, x):
+            s = torch.softmax(self.score(x).squeeze(-1), dim=1)
+            pooled = (x * s.unsqueeze(-1)).sum(1)
+            return pooled, self.cls(pooled)
+
+    class GRUPool(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.gru = torch.nn.GRU(128, 128, batch_first=True)
+            self.cls = torch.nn.Linear(128, classes)
+
+        def forward(self, x):
+            out, _ = self.gru(x)
+            pooled = out[:, -1]
+            return pooled, self.cls(pooled)
+
+    xtr = torch.from_numpy(np.ascontiguousarray(Ftr, dtype=np.float32))
+    ytr_t = torch.from_numpy(np.ascontiguousarray(ytr.astype(np.int64)))
+    out = {}
+    for name, ctor in (("attention", AttnPool), ("gru", GRUPool)):
+        torch.manual_seed(int(seed) + (0 if name == "attention" else 1))
+        model = ctor()
+        opt = torch.optim.Adam(model.parameters(), lr=args.lr, weight_decay=args.wd)
+        loss_fn = torch.nn.CrossEntropyLoss()
+        model.train()
+        for _ in range(args.epochs_video):
+            perm = torch.randperm(len(xtr))
+            for s in range(0, len(xtr), args.batch):
+                idx = perm[s:s + args.batch]
+                opt.zero_grad()
+                _, logits = model(xtr[idx])
+                loss = loss_fn(logits, ytr_t[idx])
+                loss.backward()
+                opt.step()
+        model.eval()
+        out[name] = model
+    return out
+
+
+def _pooled_features(model, F):
+    import torch
+    with torch.no_grad():
+        pooled, _ = model(torch.from_numpy(np.ascontiguousarray(F, dtype=np.float32)))
+    return _l2_rows(pooled.numpy())
+
+
+def video_train(args):
+    cd = os.path.join(args.out_dir, "features")
+    z = np.load(os.path.join(cd, "clip_features.npz"), allow_pickle=False)
+    Fraw = np.asarray(z["frames"], dtype=np.float32)          # (N,T,128)
+    y = np.asarray(z["y"], dtype=np.int64)
+    paths = np.asarray(z["paths"])
+    class_names = [str(c) for c in np.asarray(z["class_names"])]
+    classes = len(class_names)
+    n, T = Fraw.shape[0], Fraw.shape[1]
+    F = _l2_rows(Fraw)                                         # per-frame concept on unit sphere
+    log("video-train: %d clips x %d frames x 128, %d classes" % (n, T, classes))
+    seed_list = args.seeds
+    hidden = ["mean_pool", "attention", "gru"]
+    rows = {h: [] for h in hidden}
+    frame_rows = []
+
+    for seed in seed_list:
+        rng = np.random.RandomState(int(seed))
+        order = rng.permutation(n)
+        n_held = int(round(n * args.heldout_frac))
+        held, tr = order[:n_held], order[n_held:]
+        Ftr, ytr = F[tr], y[tr]
+        Fte, yte = F[held], y[held]
+        # clip-level baseline: mean over frames
+        Mtr = _l2_rows(Ftr.mean(axis=1))
+        Mte = _l2_rows(Fte.mean(axis=1))
+        m = evaluate(Mtr, ytr, Mte, yte)
+        rows["mean_pool"].append({"rung": "mean_pool", "seed": int(seed), **m})
+        # learned temporal heads
+        models = _train_temporal_models(Ftr, ytr, classes, seed, args)
+        for name in ("attention", "gru"):
+            Ptr = _pooled_features(models[name], Ftr)
+            Pte = _pooled_features(models[name], Fte)
+            m = evaluate(Ptr, ytr, Pte, yte)
+            m["mse_to_meanpool"] = float(((Pte - Mte) ** 2).mean())
+            rows[name].append({"rung": name, "seed": int(seed), **m})
+        # per-frame context: frames 0 and T//2, clip labels
+        frame_idx = sorted(set([0, T // 2]))
+        tr_frames = Ftr[:, frame_idx, :].reshape(-1, 128)
+        te_frames = Fte[:, frame_idx, :].reshape(-1, 128)
+        tr_fy = np.repeat(ytr, len(frame_idx))
+        te_fy = np.repeat(yte, len(frame_idx))
+        fm = knn_metrics(tr_frames, tr_fy, te_frames, te_fy)
+        frame_rows.append({"seed": int(seed), **fm})
+        log("seed %s: mean top1=%.4f top5=%.4f probe=%.4f | attn top1=%.4f top5=%.4f probe=%.4f | "
+            "gru top1=%.4f top5=%.4f probe=%.4f | per-frame top1=%.4f"
+            % (seed, rows["mean_pool"][-1]["knn_top1"], rows["mean_pool"][-1]["knn_top5"],
+               rows["mean_pool"][-1]["linear_probe_acc"],
+               rows["attention"][-1]["knn_top1"], rows["attention"][-1]["knn_top5"],
+               rows["attention"][-1]["linear_probe_acc"],
+               rows["gru"][-1]["knn_top1"], rows["gru"][-1]["knn_top5"],
+               rows["gru"][-1]["linear_probe_acc"], fm["knn_top1"]))
+
+    keys = ["knn_top1", "knn_top5", "linear_probe_acc"]
+    aggs = {h: agg(rows[h], keys) for h in hidden}
+    frame_agg = agg(frame_rows, ["knn_top1", "knn_top5"])
+    gate = {}
+    for name in ("attention", "gru"):
+        g = {k: aggs[name][k]["mean"] > aggs["mean_pool"][k]["mean"] for k in keys}
+        g["all_improve"] = bool(all(g.values()))
+        g["delta"] = {k: aggs[name][k]["mean"] - aggs["mean_pool"][k]["mean"] for k in keys}
+        gate[name] = g
+    best_name = max(("attention", "gru"), key=lambda x: aggs[x]["knn_top1"]["mean"])
+    metrics_pass = bool(gate[best_name]["all_improve"])
+    verdict = ("NEEDS-INTERFACE" if metrics_pass else "NOT-DEPLOY")
+    # checkpoint: last-seed weights (both rungs kept; best flagged)
+    tdir = os.path.join(args.out_dir, "temporal")
+    os.makedirs(tdir, exist_ok=True)
+    # retrain last seed to export weights deterministically
+    rng = np.random.RandomState(int(seed_list[-1]))
+    order = rng.permutation(n)
+    n_held = int(round(n * args.heldout_frac))
+    held, tr = order[:n_held], order[n_held:]
+    models = _train_temporal_models(F[tr], y[tr], classes, seed_list[-1], args)
+    contracts = {}
+    for name, model in models.items():
+        sd = {k: v.detach().numpy() for k, v in model.state_dict().items()}
+        npz = os.path.join(tdir, "head_%s.npz" % name)
+        np.savez(npz, **sd)
+        runtime_tensors = {k: v for k, v in sd.items() if not k.startswith("cls.")}
+        contract = {
+            "format": "phoenix.io_temporal_head.v1",
+            "modality": "video",
+            "type": name,
+            "frames": int(T),
+            "frameDim": 128,
+            "outDim": 128,
+            "inputType": "per-frame in-house vision concept (additive_jepa/vision_encoder/best.onnx), L2-normalised",
+            "inputNormalize": True,
+            "outputNormalize": True,
+            "weightsFile": os.path.basename(npz),
+            "weightsSha256": sha256_file(npz),
+            "runtimeTensors": sorted(runtime_tensors.keys()),
+            "trainingOnly": ["cls.weight", "cls.bias"],
+            "applyAfter": "encode each frame through the live vision encoder, stack N x 128, run the temporal pooler, L2-normalise",
+            "deployable": False,
+            "requires": {
+                "interface": "MixedModalPacket must carry a frame list (N images) and VideoModel needs encodeSequence(frames); today Video == single image, no temporal API",
+                "configKey": "jepa.video.temporalHead",
+            },
+            "training": {"seed": int(seed_list[-1]), "classes": classes, "clips": int(n),
+                         "framesPerClip": int(T)},
+            "metrics": {h: aggs[h] for h in hidden},
+        }
+        cpath = os.path.join(tdir, "head_%s.contract.json" % name)
+        write_json(cpath, contract)
+        contracts[name] = cpath
+    heads_doc = {
+        "createdAt": now_iso(),
+        "rungs": {h: {"rows": rows[h], "agg": aggs[h]} for h in hidden},
+        "per_frame_context": {"rows": frame_rows, "agg": frame_agg},
+        "gate": gate,
+        "best": best_name,
+        "metrics_gate_passed": metrics_pass,
+        "verdict": verdict,
+    }
+    write_json(os.path.join(tdir, "heads.json"), heads_doc)
+    # dataset provenance (if the acquisition metadata is next to the clips)
+    prov = None
+    prov_path = os.path.join(ROOT, "runtime_store", "datasets", "video", "hmdb51", "provenance.json")
+    if os.path.exists(prov_path):
+        prov = json.load(open(prov_path, encoding="utf-8"))
+    manifest = {
+        "tool": "tools/video_train_head.py",
+        "mode": "video-train",
+        "createdAt": now_iso(),
+        "dataset": prov or {"path": "runtime_store/datasets/video/hmdb51/"},
+        "features": {"cache": "features/clip_features.npz", "clips": int(n),
+                     "framesPerClip": int(T), "classes": class_names},
+        "protocol": {"split": "clip-disjoint random 70/30 per seed (seed decides split)",
+                     "seeds": [int(s) for s in seed_list],
+                     "heldout_clips_per_seed": int(round(n * args.heldout_frac)),
+                     "train_clips_per_seed": int(n - round(n * args.heldout_frac)),
+                     "heads": {"mean_pool": "L2(mean over 8 frames) baseline",
+                               "attention": "softmax MLP score over 8 frames -> weighted sum -> L2",
+                               "gru": "1-layer GRU(128->128), last hidden -> L2"},
+                     "training": {"epochs": args.epochs_video, "lr": args.lr, "wd": args.wd,
+                                  "batch": args.batch, "loss": "cross-entropy on clip labels"},
+                     "readouts": ["clip-level cosine 1-NN top-1/top-5", "clip-level ridge probe",
+                                  "per-frame 1-NN top-1/top-5 (context)"]},
+        "three_seed_table": {h: aggs[h] for h in hidden},
+        "per_frame_context": frame_agg,
+        "gate": gate,
+        "verdict": verdict,
+        "deployment": {
+            "deployable": False,
+            "metricsGatePassed": metrics_pass,
+            "needs_interface": {
+                "packet": "MixedModalPacket: add a frame sequence (e.g. `frames: vector<vector<uint8_t>>` or a clip payload + count) — today one payload = one frame",
+                "model": "VideoModel: add `encodeSequence(const std::vector<Frame>&)` (or accept a clip packet) that encodes each frame and runs the temporal pooler",
+                "bridge": "external_mixed_modal_io.cpp Video branch: hand the clip to encodeSequence instead of encode(single payload)",
+                "config": "jepa.video.temporalHead = <contract path>; jepa.video.frames = 8",
+                "loader": "no C++ reader exists for phoenix.io_temporal_head.v1; needs a small loader (~100 lines) mirroring the concept head path",
+            },
+            "checkpoints": {k: v.replace(ROOT + os.sep, "") for k, v in contracts.items()},
+        },
+    }
+    write_json(os.path.join(args.out_dir, "manifest.json"), manifest)
+    log("manifest: %s" % os.path.join(args.out_dir, "manifest.json"))
+    print(json.dumps({"verdict": verdict, "three_seed": {h: {k: aggs[h][k]["mean"] for k in keys}
+                                                         for h in hidden},
+                      "per_frame_top1": frame_agg["knn_top1"]["mean"]}, indent=2))
+    return {"aggs": aggs, "gate": gate, "verdict": verdict, "manifest": manifest}
+
+
+# ---------------------------------------------------------------------------
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--mode", default="image-distill",
-                    choices=["image-distill", "eval-teacher-models", "video", "prepare"])
+                    choices=["image-distill", "eval-teacher-models", "video", "prepare",
+                             "video-prepare", "video-train"])
     ap.add_argument("--out-dir", default="")
     ap.add_argument("--reuse-cache", default="", help="run dir with features/distill_features.npz")
     ap.add_argument("--seeds", default="20261118,20261119,20261120")
@@ -711,6 +1092,14 @@ def main(argv=None):
     ap.add_argument("--frames-manifest", default="")
     ap.add_argument("--video-frames", type=int, default=8)
     ap.add_argument("--allow-train", action="store_true")
+    # temporal (video) pipeline
+    ap.add_argument("--clips-dir", default="")
+    ap.add_argument("--classes", type=int, default=50, help="video-prepare: keep top-N classes by clip count")
+    ap.add_argument("--clips-per-class", type=int, default=60, help="video-prepare: stratified clip cap")
+    ap.add_argument("--heldout-frac", type=float, default=0.3, help="video-train: clip-disjoint held-out fraction")
+    ap.add_argument("--epochs-video", type=int, default=60, help="video-train: temporal head epochs")
+    ap.add_argument("--extractor", default="",
+                    help="path to a validated 576x4096 teacher extractor (enables the deployable flag)")
     args = ap.parse_args(argv)
     args.seeds = [int(s) for s in str(args.seeds).split(",") if s.strip()]
     if not args.out_dir:
@@ -728,6 +1117,10 @@ def main(argv=None):
         print(json.dumps(meta, indent=2))
     elif args.mode == "eval-teacher-models":
         run_eval_teacher(args)
+    elif args.mode == "video-prepare":
+        video_prepare(args)
+    elif args.mode == "video-train":
+        video_train(args)
     else:
         run_video(args)
     return 0

@@ -77,6 +77,34 @@ public:
 };
 
 /**
+ * @brief Signal-matrix bridge (v10.1 io_signal_matrix_design).
+ *
+ * Produces the per-patch unit-query matrix ([576,4096] for images,
+ * [F,4096] @ 40 ms for audio) out of band through tools/matrix_runner.py,
+ * because matrix extraction is ~2 s/frame and must never block a mission
+ * tick.  The 128-d concept view stays the legacy path; the matrix path is
+ * NOT forced through 128-d.
+ *
+ * Flag: io.matrix.enabled (default off, env AI_IO_MATRIX_ENABLED).
+ * Matrix rows land in runtime_store/matrices/<key>.f32 (+ .json meta) and
+ * can be loaded with matrixArtifactRows(); production is asynchronous with a
+ * bounded queue and drop-with-log policy.
+ */
+bool matrixEnabled();
+
+/** Deterministic content key for one media payload (16 hex chars). */
+std::string matrixContentKey(MixedModalModality modality,
+                             const std::vector<uint8_t> &payload);
+
+/** Load produced matrix rows for a key.  Caps rows to io.matrix.maxRows
+ *  (0 = all).  False when the artifact is absent/unreadable (fail-open). */
+bool matrixArtifactRows(const std::string &key,
+                        std::vector<std::vector<float>> &rows, int &dim);
+
+/** Queue / worker statistics for status endpoints and debugging. */
+nlohmann::json matrixProducerStatus();
+
+/**
  * @brief Thread-safe inbound packet buffer.
  */
 class MixedModalInputBuffer {

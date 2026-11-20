@@ -2409,11 +2409,45 @@ public:
                       att.contains("images") && att["images"].is_array() &&
                       !att["images"].empty()) {
                     std::string blob;
+                    int matrixUnits = 0;
                     for (const auto &img : att["images"]) {
+                      /* v10.1 signal matrix: a produced matrix becomes a
+                         media UnitQueryIO (rows N x 4096, NOT forced through
+                         128-d); only images whose matrix is not ready yet fall
+                         back to the text concept note. */
+                      const std::string matrixKey =
+                          img.value("matrixKey", std::string());
+                      bool rowsAttached = false;
+                      if (!matrixKey.empty()) {
+                        std::vector<std::vector<float>> rows;
+                        int dim = 0;
+                        if (phoenix::io::matrixArtifactRows(matrixKey, rows,
+                                                            dim)) {
+                          if (!opts.contains("context_units") ||
+                              !opts["context_units"].is_array())
+                            opts["context_units"] = nlohmann::json::array();
+                          const size_t rowCount = rows.size();
+                          opts["context_units"].push_back(
+                              phoenix::inference::unitQueryIOToJson(
+                                  phoenix::inference::unitQueryFromRows(
+                                      std::move(rows), "image")));
+                          ++matrixUnits;
+                          std::cout << "[io-matrix] context-unit rows="
+                                    << rowCount << " dim=" << dim
+                                    << " key=" << matrixKey << std::endl;
+                          rowsAttached = true;
+                        }
+                      }
+                      if (rowsAttached) continue;
                       if (!blob.empty()) blob += "\n";
                       blob += img.value("file", std::string()) + ": " +
                               img.value("concept", std::string());
                     }
+                    if (matrixUnits > 0)
+                      std::cout << "[io-matrix] context-units matrix="
+                                << matrixUnits << " scope=" << scope
+                                << " total=" << opts["context_units"].size()
+                                << std::endl;
                     if (!blob.empty()) {
                       const auto pkt = phoenix::inference::unitQueryIOToJson(
                           phoenix::inference::unitQueryFromText(blob, "text"));

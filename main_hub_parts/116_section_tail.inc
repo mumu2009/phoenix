@@ -635,6 +635,17 @@
         opts["context_units"] = arr;
       else
         opts.erase("context_units");
+      /* v10.1: proves media unit rows reached the unit-pipeline assembly. */
+      size_t matrixRows = 0;
+      size_t matrixDim = 0;
+      for (const auto &p : mem) {
+        matrixRows += p.rows.size();
+        if (!p.rows.empty()) matrixDim = p.rows.front().size();
+      }
+      if (matrixRows > 0)
+        std::cout << "[unit-pipeline] context_units packets=" << arr.size()
+                  << " rows=" << matrixRows << " dim=" << matrixDim
+                  << std::endl;
     } else {
       opts.erase("context_units");
     }
@@ -5236,8 +5247,31 @@
                 att["images"] = nlohmann::json::array();
               if (att["images"].size() >= 8)
                 att["images"].erase(att["images"].begin());
-              att["images"].push_back(nlohmann::json{{"file", fileName},
-                                                      {"concept", note}});
+              /* v10.1 signal matrix: record the deterministic matrix key and
+                 its artifact status.  The rows are produced asynchronously
+                 (tools/matrix_runner.py) and consumed on a later tick by the
+                 deliberator through unitQueryFromRows. */
+              nlohmann::json imageEntry = nlohmann::json{{"file", fileName},
+                                                         {"concept", note}};
+              if (phoenix::io::matrixEnabled()) {
+                const std::string matrixKey =
+                    phoenix::io::matrixContentKey(pkt.modality, pkt.payload);
+                std::vector<std::vector<float>> matrixRows;
+                int matrixDim = 0;
+                imageEntry["matrixKey"] = matrixKey;
+                if (phoenix::io::matrixArtifactRows(matrixKey, matrixRows,
+                                                    matrixDim)) {
+                  imageEntry["matrixStatus"] = "ready";
+                  imageEntry["matrixRows"] = matrixRows.size();
+                  imageEntry["matrixDim"] = matrixDim;
+                } else {
+                  imageEntry["matrixStatus"] = "pending";
+                }
+                std::cout << "[io-matrix] attach key=" << matrixKey
+                          << " status=" << imageEntry["matrixStatus"].get<std::string>()
+                          << " file=" << fileName << std::endl;
+              }
+              att["images"].push_back(std::move(imageEntry));
               respondJson(cb, phoenix::mission::workspaceExecute(
                                    workspaceRoot, missionId,
                                    nlohmann::json{{"action", "write"},

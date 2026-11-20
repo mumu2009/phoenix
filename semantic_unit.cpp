@@ -209,6 +209,22 @@ SemanticUnit SemanticUnit::fromJson(const nlohmann::json &j) {
   if (j.contains("semanticVector") && j["semanticVector"].is_array()) {
     u.semanticVector = j["semanticVector"].get<std::vector<float>>();
   }
+  /* v10.1 signal matrix: per-token/patch rows must survive the consumer
+     round-trip (116 unitQueryFromRows).  Rows of ANY dim are accepted; the
+     matrix path is not forced through 128-d. */
+  if (j.contains("unitQuerySequence") && j["unitQuerySequence"].is_array()) {
+    std::vector<std::vector<float>> sequence;
+    for (const auto &row : j["unitQuerySequence"]) {
+      if (!row.is_array()) continue;
+      std::vector<float> values;
+      values.reserve(row.size());
+      for (const auto &value : row) {
+        if (value.is_number()) values.push_back(value.get<float>());
+      }
+      if (!values.empty()) sequence.push_back(std::move(values));
+    }
+    u.unitQuerySequence = std::move(sequence);
+  }
   if (j.contains("content") && j["content"].is_string()) {
     u.content = j["content"].get<std::string>();
   }
