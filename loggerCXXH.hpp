@@ -79,7 +79,8 @@ private:
     std::string nowIso() const; /* Get current ISO timestamp */
     std::string buildMemorySample() const; /* Build memory sample string */
     void ensureOpen(); /* Ensure log file is open */
-    void rotateLocked(); /* Rotate to "<file>.1" (caller holds mu_) */
+    bool rotateLocked(); /* Rotate to "<file>.1" (caller holds mu_); false = external holder blocks it */
+    void writeRotationNoteLocked(const std::string &note); /* Raw [logger] line into the current file */
     void startMemorySamplerLocked(); /* Start memory sampler thread */
     void stopMemorySamplerLocked(); /* Stop memory sampler thread */
     void logUnlocked(Type type, const std::string &value); /* Log without lock */
@@ -93,6 +94,7 @@ private:
     int memoryIntervalSec_{0};         /* Memory sampling interval in seconds (0 = disabled by default) */
     std::uint64_t maxBytes_{512ULL * 1024ULL * 1024ULL}; /* Rotation cap; 0 = off */
     std::uint64_t currentBytes_{0};    /* Approximate size of the open log file */
+    std::uint64_t rotationRetryAtMs_{0}; /* Throttle when an external process holds the log */
     std::atomic<bool> memorySamplerRunning_{false}; /* Memory sampler running flag */
     std::thread memorySampler_;         /* Memory sampler thread */
 };

@@ -1,7 +1,9 @@
 /* subprocess.cpp - Implementation, see header. */
 #include "subprocess.hpp"
 
+#include <atomic>
 #include <cerrno>
+#include <cstdio>
 #include <chrono>
 #include <thread>
 
@@ -78,6 +80,80 @@ std::string capString(std::string s, size_t maxBytes) {
 }
 
 #ifdef _WIN32
+/* Create a child inheriting ONLY the three std handles (PROC_THREAD_ATTRIBUTE_
+   HANDLE_LIST).  The old plain STARTUPINFOA + bInheritHandles=TRUE path leaked
+   every inheritable parent handle into detached children; a spawned python then
+   held LoggerCXX's runtime_debug.log append handle, which blocked the log
+   rotation rename forever and let the "capped" debug log grow unbounded
+   (2026-11-21 incident).  The explicit handle list makes the three std handles
+   the ONLY inherited handles. */
+bool createChildWithHandleList(const std::string &cmdline, HANDLE hIn,
+                               HANDLE hOut, HANDLE hErr, DWORD extraFlags,
+                               PROCESS_INFORMATION &pi, std::string &error) {
+  /* The HANDLE_LIST attribute rejects duplicate handles (ERROR_INVALID_PARAMETER
+     = 87), and stdout/stderr often share one handle.  Pass the unique set. */
+  HANDLE inheritHandles[3] = {nullptr, nullptr, nullptr};
+  DWORD handleCount = 0;
+  auto addHandle = [&](HANDLE h) {
+    if (h == nullptr || h == INVALID_HANDLE_VALUE) return;
+    for (DWORD i = 0; i < handleCount; ++i)
+      if (inheritHandles[i] == h) return;
+    inheritHandles[handleCount++] = h;
+  };
+  addHandle(hIn);
+  addHandle(hOut);
+  addHandle(hErr);
+  if (handleCount == 0) {
+    error = "no valid std handles to inherit";
+    return false;
+  }
+  SIZE_T attrSize = 0;
+  InitializeProcThreadAttributeList(nullptr, 1, 0, &attrSize);
+  std::vector<char> attrBuffer(attrSize ? attrSize : 1);
+  auto attrs = reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(attrBuffer.data());
+  if (!InitializeProcThreadAttributeList(attrs, 1, 0, &attrSize)) {
+    error = "InitializeProcThreadAttributeList failed (" +
+            std::to_string(GetLastError()) + ")";
+    return false;
+  }
+  bool ok = false;
+  if (!UpdateProcThreadAttribute(attrs, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST,
+                                 inheritHandles,
+                                 handleCount * sizeof(HANDLE), nullptr,
+                                 nullptr)) {
+    error = "UpdateProcThreadAttribute(HANDLE_LIST) failed (" +
+            std::to_string(GetLastError()) + ")";
+  } else {
+    STARTUPINFOEXA si{};
+    si.StartupInfo.cb = sizeof(STARTUPINFOEXA);
+    si.StartupInfo.dwFlags = STARTF_USESTDHANDLES;
+    si.StartupInfo.hStdInput = hIn;
+    si.StartupInfo.hStdOutput = hOut;
+    si.StartupInfo.hStdError = hErr;
+    si.lpAttributeList = attrs; /* REQUIRED: otherwise the list is ignored */
+    std::vector<char> cmd(cmdline.begin(), cmdline.end());
+    cmd.push_back('\0');
+    std::string childEnv = envBlockForChild();
+    const BOOL created = CreateProcessA(
+        nullptr, cmd.data(), nullptr, nullptr, TRUE,
+        EXTENDED_STARTUPINFO_PRESENT | extraFlags,
+        childEnv.empty() ? nullptr : childEnv.data(), nullptr,
+        &si.StartupInfo, &pi);
+    if (created) {
+      ok = true;
+    } else {
+      error = "CreateProcessA failed (" + std::to_string(GetLastError()) + ")";
+    }
+  }
+  DeleteProcThreadAttributeList(attrs);
+  if (!ok) {
+    std::fprintf(stderr, "[subprocess] child create failed: %s\n", error.c_str());
+  }
+  return ok;
+}
+#endif
+
+#ifdef _WIN32
 RunResult runWindows(const RunRequest &req) {
   RunResult r;
   HANDLE childOutRead = nullptr, childOutWrite = nullptr;
@@ -97,26 +173,15 @@ RunResult runWindows(const RunRequest &req) {
   std::string cmdline = quoteArg(req.command);
   for (const auto &a : req.args) cmdline += " " + quoteArg(a);
 
-  STARTUPINFOA si{};
-  si.cb = sizeof(si);
-  si.dwFlags = STARTF_USESTDHANDLES;
-  si.hStdInput = childInRead;
-  si.hStdOutput = childOutWrite;
-  si.hStdError = childErrWrite;
   PROCESS_INFORMATION pi{};
-  std::vector<char> cmd(cmdline.begin(), cmdline.end());
-  cmd.push_back('\0');
-#ifdef _WIN32
-  std::string childEnv = envBlockForChild();
-#endif
-  if (!CreateProcessA(nullptr, cmd.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW,
-#ifdef _WIN32
-                      childEnv.empty() ? nullptr : childEnv.data(),
-#else
-                      nullptr,
-#endif
-                      nullptr, &si, &pi)) {
-    r.error = "CreateProcessA failed (" + std::to_string(GetLastError()) + ")";
+  std::string createError;
+  if (!createChildWithHandleList(cmdline, childInRead, childOutWrite,
+                                 childErrWrite, CREATE_NO_WINDOW, pi,
+                                 createError)) {
+    r.error = createError.empty()
+                  ? ("CreateProcessA failed (" +
+                     std::to_string(GetLastError()) + ")")
+                  : createError;
     CloseHandle(childOutRead); CloseHandle(childOutWrite);
     CloseHandle(childErrRead); CloseHandle(childErrWrite);
     CloseHandle(childInRead); CloseHandle(childInWrite);
@@ -430,42 +495,40 @@ bool spawnDetached(const std::string &command, const std::vector<std::string> &a
     return false;
 #ifdef _WIN32
   std::string cmdline = detail::detachedCommand(command, args);
-  std::vector<char> cmd(cmdline.begin(), cmdline.end());
-  cmd.push_back('\0');
+  CreateDirectoryA("runtime_store", nullptr);
   SECURITY_ATTRIBUTES sa{sizeof(SECURITY_ATTRIBUTES), nullptr, TRUE};
-  HANDLE log = CreateFileA("runtime_store\\cond_resident.log", GENERIC_WRITE,
-                           FILE_SHARE_READ, &sa, CREATE_ALWAYS,
-                           FILE_ATTRIBUTE_NORMAL, nullptr);
+  /* Per-spawn log file (parent pid + sequence).  The old fixed
+     runtime_store\cond_resident.log was opened GENERIC_WRITE/FILE_SHARE_READ/
+     CREATE_ALWAYS, so a previously spawned resident child still holding it made
+     every later spawnDetached fail with ERROR_SHARING_VIOLATION (silent respawn
+     failure).  A unique path per spawn removes the sharing hazard entirely and
+     keeps each child's log separate. */
+  static std::atomic<unsigned long long> spawnSeq{0};
+  char spawnLogName[160];
+  std::snprintf(spawnLogName, sizeof(spawnLogName),
+                "runtime_store\\cond_resident_%lu_%llu.log",
+                (unsigned long)GetCurrentProcessId(),
+                (unsigned long long)(++spawnSeq));
+  HANDLE log = CreateFileA(spawnLogName, FILE_APPEND_DATA,
+                           FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                           &sa, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
   HANDLE nul = CreateFileA("NUL", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
                            &sa, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
-  STARTUPINFOA si{};
-  si.cb = sizeof(si);
-  if (log != INVALID_HANDLE_VALUE && nul != INVALID_HANDLE_VALUE) {
-    si.dwFlags = STARTF_USESTDHANDLES;
-    si.hStdInput = nul;
-    si.hStdOutput = log;
-    si.hStdError = log;
-  }
   PROCESS_INFORMATION pi{};
-#ifdef _WIN32
-  std::string childEnv = envBlockForChild();
-#endif
-  const BOOL ok = CreateProcessA(
-      nullptr, cmd.data(), nullptr, nullptr,
-      si.dwFlags == STARTF_USESTDHANDLES ? TRUE : FALSE,
-      CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP,
-#ifdef _WIN32
-      childEnv.empty() ? nullptr : childEnv.data(),
-#else
-      nullptr,
-#endif
-      nullptr, &si, &pi);
+  std::string createError;
+  const bool ok =
+      (log != INVALID_HANDLE_VALUE && nul != INVALID_HANDLE_VALUE) &&
+      createChildWithHandleList(cmdline, nul, log, log,
+                                CREATE_NEW_PROCESS_GROUP, pi, createError);
   if (log != INVALID_HANDLE_VALUE)
     CloseHandle(log);
   if (nul != INVALID_HANDLE_VALUE)
     CloseHandle(nul);
-  if (!ok)
+  if (!ok) {
+    std::fprintf(stderr, "[subprocess] spawnDetached failed: %s (log=%p nul=%p)\n",
+                 createError.c_str(), (void *)log, (void *)nul);
     return false;
+  }
   CloseHandle(pi.hProcess);
   CloseHandle(pi.hThread);
   return true;

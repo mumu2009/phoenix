@@ -26,6 +26,16 @@ LoggerCXX &LoggerCXX::instance()
     return inst;
 }
 
+namespace
+{
+std::uint64_t steadyNowMs()
+{
+    using namespace std::chrono;
+    return static_cast<std::uint64_t>(
+        duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count());
+}
+} // namespace
+
 LoggerCXX::~LoggerCXX()
 {
     stopMemorySamplerLocked();
@@ -105,32 +115,76 @@ void LoggerCXX::ensureOpen()
         const auto size = std::filesystem::file_size(filePath_, ec);
         if (!ec)
             currentBytes_ = static_cast<std::uint64_t>(size);
+        /* Defensive guard (2026-11-21 incident): a legacy child process can hold
+           the debug log open with an inherited handle, so rotation-by-rename can
+           be blocked forever and the file grows unbounded.  If the file is
+           already more than 2x the cap when we open it, rotate immediately
+           (cheap metadata rename) or truncate it in place. */
+        if (maxBytes_ > 0 && currentBytes_ > 2 * maxBytes_)
+        {
+            const std::uint64_t before = currentBytes_;
+            const bool rotated = rotateLocked();
+            writeRotationNoteLocked(
+                std::string("[logger] oversized-on-open bytes=") +
+                std::to_string(before) + " cap=" + std::to_string(maxBytes_) +
+                (rotated ? " rotated=1" : " rotated=0(external-holder-truncated-in-place)"));
+        }
     }
 }
 
-/* Caller holds mu_.  Renames the current log to "<file>.1" (keeping exactly one
- * old file) and reopens a fresh file.  A same-directory rename is metadata-only
- * on NTFS, so rotating a multi-GB log is cheap; on rename failure we truncate
- * rather than lose subsequent writes. */
-void LoggerCXX::rotateLocked()
+/* Caller holds mu_.  Move the current log over "<file>.1" (keeping exactly one
+ * old file) and reopen a fresh file.  The old .1 is replaced only when the move
+ * SUCCEEDS (MoveFileEx REPLACE_EXISTING) - the previous remove-then-rename
+ * order deleted forensic evidence whenever an external process held the log.
+ * On failure (external holder) truncate the oversized current file in place so
+ * it can never grow without bound; returns false for that case. */
+bool LoggerCXX::rotateLocked()
 {
+    if (filePath_.empty())
+        return false;
     if (out_.is_open())
         out_.close();
-    if (filePath_.empty())
-        return;
-    std::error_code ec;
     std::filesystem::path rotated = filePath_;
     rotated += ".1";
-    std::filesystem::remove(rotated, ec);
-    ec.clear();
+    bool ok = false;
+#ifdef _WIN32
+    ok = MoveFileExA(filePath_.string().c_str(), rotated.string().c_str(),
+                     MOVEFILE_REPLACE_EXISTING) != 0;
+#else
+    std::error_code ec;
     std::filesystem::rename(filePath_, rotated, ec);
-    if (ec)
+    ok = !ec;
+#endif
+    if (!ok)
     {
-        ec.clear();
-        std::filesystem::remove(filePath_, ec);
+        std::error_code truncEc;
+        std::filesystem::resize_file(filePath_, 0, truncEc);
     }
     currentBytes_ = 0;
     out_.open(filePath_, std::ios::out | std::ios::app);
+    if (out_.is_open())
+    {
+        std::error_code sizeEc;
+        const auto size = std::filesystem::file_size(filePath_, sizeEc);
+        if (!sizeEc)
+            currentBytes_ = static_cast<std::uint64_t>(size);
+    }
+    return ok;
+}
+
+void LoggerCXX::writeRotationNoteLocked(const std::string &note)
+{
+    if (!out_.is_open())
+        return;
+    std::ostringstream line;
+    line << "[" << levelToString(Type::LOG) << "]"
+         << "[type=" << typeToString(Type::LOG) << "]"
+         << "[channel=" << channelToString(Type::LOG) << "]"
+         << " ts=" << nowIso() << " " << note << "\n";
+    const std::string text = line.str();
+    out_ << text;
+    out_.flush();
+    currentBytes_ += static_cast<std::uint64_t>(text.size());
 }
 
 std::string LoggerCXX::typeToString(Type type) const
@@ -328,9 +382,36 @@ void LoggerCXX::logUnlocked(Type type, const std::string &value)
     const std::string text = line.str();
     if (phoenix::logging::shouldRotateDebugLog(currentBytes_, maxBytes_))
     {
-        rotateLocked();
-        if (!out_.is_open())
-            return;
+        /* Throttle retries when an external process holds the log: rotation and
+           truncation can both be blocked, and attempting every write would burn
+           CPU and spam the file.  The oversized guard still forces an attempt
+           when the file drifts past 2x cap. */
+        const std::uint64_t nowMs = steadyNowMs();
+        const bool oversized = maxBytes_ > 0 && currentBytes_ > 2 * maxBytes_;
+        if (nowMs >= rotationRetryAtMs_ || oversized)
+        {
+            const std::uint64_t before = currentBytes_;
+            const bool rotated = rotateLocked();
+            if (!out_.is_open())
+                return;
+            if (rotated)
+            {
+                writeRotationNoteLocked(
+                    std::string("[logger] rotate ok bytes=") +
+                    std::to_string(before) + " cap=" + std::to_string(maxBytes_) +
+                    " file=" + filePath_.filename().string());
+                rotationRetryAtMs_ = 0;
+            }
+            else
+            {
+                writeRotationNoteLocked(
+                    std::string("[logger] rotate failed bytes=") +
+                    std::to_string(before) + " cap=" + std::to_string(maxBytes_) +
+                    " reason=external-holder-keep-old-.1 truncate=" +
+                    (currentBytes_ == 0 ? "ok" : "blocked"));
+                rotationRetryAtMs_ = nowMs + 10000;
+            }
+        }
     }
     out_ << text;
     out_.flush();
