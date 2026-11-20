@@ -104,6 +104,10 @@ bool matrixArtifactRows(const std::string &key,
 /** Queue / worker statistics for status endpoints and debugging. */
 nlohmann::json matrixProducerStatus();
 
+/** Coherent persistent-service snapshot (mode/host/port/reachable/spawn state);
+ *  all mutable fields are copied under the client's lock. */
+nlohmann::json matrixServiceStatus();
+
 /**
  * @brief Thread-safe inbound packet buffer.
  */

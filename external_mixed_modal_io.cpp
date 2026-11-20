@@ -5,6 +5,8 @@
 #include "audio_model.hpp"
 #include "phoenix_config.hpp"
 #include "transformer.hpp"
+#include "subprocess.hpp"
+#include "io_matrix_artifact_store.hpp"
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -233,50 +235,234 @@ std::string matrixBuildCommand(const std::string &python,
     return cmd.str();
 }
 
+/* ---------------------------------------------------------------------------
+   Persistent matrix service (io.matrix.mode=persistent, default oneshot).
+   tools/matrix_service.py loads the LLaVA tower+projector (and Qwen audio
+   connector on demand) once and serves matrices over localhost TCP line-JSON,
+   removing the ~12-15 s one-shot model load from every image request.  The C++
+   side spawns it detached on first use, applies a request timeout, and fails
+   open: if the service is unavailable the old one-shot runner is used for that
+   job (and if that fails too the unit simply carries no rows).
+   --------------------------------------------------------------------------- */
+bool matrixPersistentMode() {
+    std::string mode = matrixStr("io.matrix.mode", "AI_IO_MATRIX_MODE", "oneshot");
+    for (auto &c : mode) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return mode == "persistent" || mode == "service";
+}
+std::string matrixServiceHost() {
+    return matrixStr("io.matrix.serviceHost", "AI_IO_MATRIX_SERVICE_HOST", "127.0.0.1");
+}
+int matrixServicePort() {
+    int v = matrixInt("io.matrix.servicePort", "AI_IO_MATRIX_SERVICE_PORT", 8110);
+    return v < 1 || v > 65535 ? 8110 : v;
+}
+std::string matrixServicePython() {
+    return matrixStr("io.matrix.servicePython", "AI_IO_MATRIX_SERVICE_PYTHON",
+                     "./runtime_store/venvs/vision-cu111/Scripts/python.exe");
+}
+std::string matrixServiceScript() {
+    return matrixStr("io.matrix.serviceScript", "AI_IO_MATRIX_SERVICE_SCRIPT",
+                     "tools/matrix_service.py");
+}
+std::string matrixServiceModelDir() {
+    return matrixStr("io.matrix.serviceModelDir", "AI_IO_MATRIX_SERVICE_MODEL_DIR", "");
+}
+int matrixServiceStartMs() {
+    int v = matrixInt("io.matrix.serviceStartMs", "AI_IO_MATRIX_SERVICE_START_MS", 60000);
+    return v < 1000 ? 1000 : v;
+}
+int matrixServiceTimeoutMs() {
+    int v = matrixInt("io.matrix.serviceTimeoutMs", "AI_IO_MATRIX_SERVICE_TIMEOUT_MS", 180000);
+    return v < 1000 ? 1000 : v;
+}
+
+std::string matrixBase64Encode(const std::vector<uint8_t> &data) {
+    static const char *table =
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    std::string out;
+    out.reserve(((data.size() + 2) / 3) * 4);
+    size_t i = 0;
+    for (; i + 2 < data.size(); i += 3) {
+        const uint32_t v = (static_cast<uint32_t>(data[i]) << 16) |
+                           (static_cast<uint32_t>(data[i + 1]) << 8) |
+                           static_cast<uint32_t>(data[i + 2]);
+        out.push_back(table[(v >> 18) & 0x3F]);
+        out.push_back(table[(v >> 12) & 0x3F]);
+        out.push_back(table[(v >> 6) & 0x3F]);
+        out.push_back(table[v & 0x3F]);
+    }
+    if (i < data.size()) {
+        const uint32_t v = static_cast<uint32_t>(data[i]) << 16 |
+                           (i + 1 < data.size() ? static_cast<uint32_t>(data[i + 1]) << 8 : 0);
+        out.push_back(table[(v >> 18) & 0x3F]);
+        out.push_back(table[(v >> 12) & 0x3F]);
+        out.push_back(i + 1 < data.size() ? table[(v >> 6) & 0x3F] : '=');
+        out.push_back('=');
+    }
+    return out;
+}
+
+class MatrixServiceClient {
+public:
+    static MatrixServiceClient &instance() {
+        static MatrixServiceClient inst;
+        return inst;
+    }
+
+    bool reachable() {
+        return phoenix::subprocess::tcpReachable(matrixServiceHost(),
+                                                 matrixServicePort(), 300);
+    }
+
+    /* Spawn the service detached once, then wait for the TCP port.  A spawn
+       failure is remembered so a dead python env does not spawn per request. */
+    bool ensureStarted() {
+        const std::string host = matrixServiceHost();
+        const int port = matrixServicePort();
+        if (phoenix::subprocess::tcpReachable(host, port, 300)) return true;
+        std::lock_guard<std::mutex> lock(spawnMu_);
+        if (phoenix::subprocess::tcpReachable(host, port, 300)) return true;
+        if (!spawnAttempted_) {
+            spawnAttempted_ = true;
+            const std::string python = matrixServicePython();
+            std::error_code ec;
+            if (!std::filesystem::is_regular_file(python, ec)) {
+                spawnError_ = "python not found: " + python;
+                std::cout << "[io-matrix] service spawn skipped reason="
+                          << spawnError_ << std::endl;
+                return false;
+            }
+            std::vector<std::string> args{
+                matrixServiceScript(),
+                "--port", std::to_string(port),
+                "--threads", std::to_string(matrixThreads()),
+                "--max-concurrent", "1",
+                "--max-queue", std::to_string(matrixMaxQueue())};
+            const std::string modelDir = matrixServiceModelDir();
+            if (!modelDir.empty()) {
+                args.push_back("--model-dir");
+                args.push_back(modelDir);
+            }
+            spawned_ = phoenix::subprocess::spawnDetached(python, args);
+            std::cout << "[io-matrix] service spawn python=" << python
+                      << " port=" << port << " spawned=" << spawned_ << std::endl;
+        }
+        const auto deadline = std::chrono::steady_clock::now() +
+                              std::chrono::milliseconds(matrixServiceStartMs());
+        while (std::chrono::steady_clock::now() < deadline) {
+            if (phoenix::subprocess::tcpReachable(host, port, 300)) {
+                std::cout << "[io-matrix] service ready host=" << host
+                          << " port=" << port << std::endl;
+                return true;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(300));
+        }
+        spawnError_ = "service-start-timeout";
+        std::cout << "[io-matrix] service start TIMEOUT host=" << host
+                  << " port=" << port << std::endl;
+        return false;
+    }
+
+    bool request(const std::string &line, std::string &reply, std::string &error) {
+        /* Network call outside the lock; the mutable state writes below are
+           under spawnMu_ (race-review R3: unprotected std::string read/write is
+           the 0xC0000374 class). */
+        reply = phoenix::subprocess::tcpExchange(matrixServiceHost(),
+                                                 matrixServicePort(), line,
+                                                 matrixServiceTimeoutMs());
+        std::lock_guard<std::mutex> lock(spawnMu_);
+        if (reply.empty()) {
+            error = "service-no-reply";
+            lastError_ = error;
+            lastOk_ = false;
+            return false;
+        }
+        lastOk_ = true;
+        return true;
+    }
+
+    nlohmann::json status() {
+        /* Coherent snapshot: reachability probed outside the lock, all mutable
+           fields copied under spawnMu_. */
+        const bool reachableNow = reachable();
+        std::lock_guard<std::mutex> lock(spawnMu_);
+        nlohmann::json j;
+        j["mode"] = matrixPersistentMode() ? "persistent" : "oneshot";
+        j["host"] = matrixServiceHost();
+        j["port"] = matrixServicePort();
+        j["reachable"] = reachableNow;
+        j["spawnAttempted"] = spawnAttempted_;
+        j["spawned"] = spawned_;
+        j["spawnError"] = spawnError_;
+        j["lastOk"] = lastOk_;
+        j["lastError"] = lastError_;
+        j["python"] = matrixServicePython();
+        j["script"] = matrixServiceScript();
+        return j;
+    }
+
+private:
+    MatrixServiceClient() = default;
+    std::mutex spawnMu_;
+    bool spawnAttempted_ = false;
+    bool spawned_ = false;
+    bool lastOk_ = false;
+    std::string spawnError_;
+    std::string lastError_;
+};
+
+/* Send one matrix job to the persistent service.  Returns true when the service
+   wrote the requested f32+meta files (the caller then uses the normal artifact
+   path).  Any failure is reported and the caller falls back to one-shot. */
+bool runMatrixServiceJob(const MatrixJob &job, const std::string &f32Path,
+                         const std::string &metaPath, std::string &reason) {
+    MatrixServiceClient &client = MatrixServiceClient::instance();
+    if (!client.ensureStarted()) {
+        reason = "service-unavailable";
+        return false;
+    }
+    try {
+        nlohmann::json req;
+        req["op"] = "matrix";
+        req["modality"] = job.modality;
+        req["key"] = job.key;
+        req["mime"] = job.mime;
+        req["payload_b64"] = matrixBase64Encode(job.payload);
+        req["out_f32"] = f32Path;
+        req["out_meta"] = metaPath;
+        const std::string line = req.dump() + "\n";
+        std::string reply;
+        std::string error;
+        if (!client.request(line, reply, error)) {
+            reason = error;
+            return false;
+        }
+        const auto parsed = nlohmann::json::parse(reply, nullptr, false);
+        if (parsed.is_discarded() || !parsed.is_object()) {
+            reason = "service-bad-reply";
+            return false;
+        }
+        if (!parsed.value("ok", false)) {
+            reason = parsed.value("error", std::string("service-error"));
+            return false;
+        }
+        return true;
+    } catch (const std::exception &exc) {
+        reason = std::string("service-exception: ") + exc.what();
+        return false;
+    }
+}
+
 /* Runtime -> pipeline view: read the raw f32 artifact and cap rows.
-   Accepts ANY row dim (>0) - the matrix path is never forced through 128-d. */
+   Accepts ANY row dim (>0) - the matrix path is never forced through 128-d.
+   The read takes the artifact-store mutex, so publication (see
+   io_matrix_artifact_store.hpp::publishArtifact) can never be observed as a
+   mixed meta/f32 pair. */
 bool readMatrixRows(const std::string &key, std::vector<std::vector<float>> &rows,
                     int &dim, bool capRows) {
-    rows.clear();
-    dim = 0;
-    MatrixMeta meta;
-    const std::string metaPath = matrixArtifactPath(key, ".json");
-    const std::string f32Path = matrixArtifactPath(key, ".f32");
-    if (!readMatrixMeta(metaPath, meta) || !meta.ok || meta.rows <= 0 || meta.dim <= 0)
-        return false;
-    std::error_code ec;
-    const auto size = std::filesystem::file_size(f32Path, ec);
-    if (ec) return false;
-    if (size != static_cast<uintmax_t>(meta.rows) * static_cast<uintmax_t>(meta.dim) *
-                      sizeof(float)) {
-        return false;
-    }
-    std::ifstream in(f32Path, std::ios::binary);
-    if (!in) return false;
-    std::vector<float> flat(static_cast<size_t>(meta.rows) * static_cast<size_t>(meta.dim));
-    in.read(reinterpret_cast<char *>(flat.data()),
-            static_cast<std::streamsize>(flat.size() * sizeof(float)));
-    if (!in) return false;
-    int keep = meta.rows;
     const int maxRows = capRows ? matrixMaxRows() : 0;
-    if (maxRows > 0 && keep > maxRows) keep = maxRows;
-    std::vector<int> idx;
-    idx.reserve(static_cast<size_t>(keep));
-    if (keep == meta.rows) {
-        for (int i = 0; i < keep; ++i) idx.push_back(i);
-    } else {
-        for (int i = 0; i < keep; ++i) {
-            idx.push_back(static_cast<int>(std::llround(
-                static_cast<double>(i) * (meta.rows - 1) / std::max(1, keep - 1))));
-        }
-    }
-    rows.reserve(static_cast<size_t>(keep));
-    for (int r : idx) {
-        const float *base = flat.data() + static_cast<size_t>(r) * static_cast<size_t>(meta.dim);
-        rows.emplace_back(base, base + meta.dim);
-    }
-    dim = meta.dim;
-    return true;
+    return phoenix::io::matrixstore::readArtifact(matrixDirPath(), key, rows, dim,
+                                                  maxRows);
 }
 
 /* Bounded async producer: one worker thread, queue cap io.matrix.maxQueue,
@@ -303,6 +489,15 @@ public:
         }
         ++queued_;
         lastKey_ = job.key;
+        /* Race-review R2: in-flight dedupe for the same content key.  Two
+           attaches of identical bytes before the first job finishes used to
+           queue duplicate jobs that then raced to publish the same artifact. */
+        if (!pendingKeys_.insert(job.key).second) {
+            std::cout << "[io-matrix] dedupe key=" << job.key
+                      << " modality=" << job.modality
+                      << " reason=inflight" << std::endl;
+            return true;
+        }
         std::cout << "[io-matrix] queued key=" << job.key
                   << " modality=" << job.modality
                   << " bytes=" << job.payload.size()
@@ -366,6 +561,7 @@ private:
             {
                 std::lock_guard<std::mutex> lock(mu_);
                 busy_ = false;
+                pendingKeys_.erase(job.key);
             }
         }
     }
@@ -394,19 +590,37 @@ private:
                 return;
             }
         }
-        const std::string python = matrixPythonFor(job.modality);
-        if (!fs::is_regular_file(python, ec)) {
-            fs::remove(inPath, ec);
-            fail(job, "python not found: " + python);
-            return;
+        // Produce the matrix: persistent service first (io.matrix.mode), then
+        // the one-shot python runner as fallback.  Both write metaPath/f32Path.
+        std::string modeUsed = "oneshot";
+        bool produced = false;
+        if (matrixPersistentMode()) {
+            std::string svcReason;
+            if (runMatrixServiceJob(job, f32Path, metaPath, svcReason)) {
+                produced = true;
+                modeUsed = "persistent";
+            } else {
+                std::cout << "[io-matrix] service fallback key=" << job.key
+                          << " reason=" << svcReason << " -> one-shot" << std::endl;
+            }
         }
-        const std::string cmd =
-            matrixBuildCommand(python, job.modality, inPath, f32Path, metaPath);
         std::string out;
-        const bool rc = runMatrixCommand(cmd, out);
+        if (!produced) {
+            const std::string python = matrixPythonFor(job.modality);
+            if (!fs::is_regular_file(python, ec)) {
+                fs::remove(inPath, ec);
+                fail(job, "python not found: " + python);
+                return;
+            }
+            const std::string cmd =
+                matrixBuildCommand(python, job.modality, inPath, f32Path, metaPath);
+            const bool rc = runMatrixCommand(cmd, out);
+            produced = rc;
+            if (produced) modeUsed = matrixPersistentMode() ? "oneshot-fallback" : "oneshot";
+        }
         MatrixMeta meta;
         const bool haveMeta = readMatrixMeta(metaPath, meta);
-        if (!rc || !haveMeta || !meta.ok) {
+        if (!produced || !haveMeta || !meta.ok) {
             fs::remove(inPath, ec);
             fs::remove(f32Path, ec);
             std::string why = !haveMeta ? "no-meta"
@@ -415,22 +629,16 @@ private:
             fail(job, why + (out.empty() ? std::string() : (" | " + out)));
             return;
         }
-        const auto finalF32 = matrixArtifactPath(job.key, ".f32");
-        const auto finalMeta = matrixArtifactPath(job.key, ".json");
-        {
-            std::lock_guard<std::mutex> lock(mu_);
-            fs::remove(finalF32, ec);
-            fs::remove(finalMeta, ec);
-        }
-        fs::rename(f32Path, finalF32, ec);
-        if (ec) {
+        /* Race-review R2: publish the pair atomically INSIDE the artifact-store
+           lock (write-temp already done by the runner/service), so readers can
+           never observe old meta + new f32. */
+        if (!phoenix::io::matrixstore::publishArtifact(matrixDirPath(), job.key,
+                                                       f32Path, metaPath)) {
             fs::remove(inPath, ec);
             fs::remove(f32Path, ec);
-            fail(job, "rename f32 failed: " + ec.message());
+            fail(job, "artifact publish failed");
             return;
         }
-        std::error_code ec2;
-        fs::rename(metaPath, finalMeta, ec2);
         fs::remove(inPath, ec);
         const auto elapsedMs = static_cast<uint64_t>(
             std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -446,6 +654,7 @@ private:
         }
         std::cout << "[io-matrix] ready key=" << job.key
                   << " modality=" << job.modality
+                  << " mode=" << modeUsed
                   << " rows=" << meta.rows << " dim=" << meta.dim
                   << " sourceRows=" << meta.sourceRows
                   << " elapsedMs=" << elapsedMs << std::endl;
@@ -466,6 +675,7 @@ private:
     std::mutex mu_;
     std::condition_variable cv_;
     std::deque<MatrixJob> queue_;
+    std::unordered_set<std::string> pendingKeys_; /* in-flight dedupe (R2) */
     std::thread worker_;
     bool started_ = false;
     bool stop_ = false;
@@ -512,6 +722,8 @@ bool matrixArtifactRows(const std::string &key,
 }
 
 nlohmann::json matrixProducerStatus() { return MatrixProducer::instance().status(); }
+
+nlohmann::json matrixServiceStatus() { return MatrixServiceClient::instance().status(); }
 
 std::string MixedModalPacket::modalityToString(MixedModalModality m) {
     switch (m) {
@@ -579,10 +791,11 @@ size_t conceptDimension(size_t requested) {
     return requested == 0 ? 64 : std::min<size_t>(requested, 4096);
 }
 
-static size_t gLastRequestedTargetDim = 64;
+/* Race-review R4: written by concurrent encode()/pretrain threads, read by status(). */
+static std::atomic<size_t> gLastRequestedTargetDim{64};
 
 void recordRequestedTargetDim(size_t dim) {
-    if (dim > 0) gLastRequestedTargetDim = dim;
+    if (dim > 0) gLastRequestedTargetDim.store(dim, std::memory_order_relaxed);
 }
 
 std::vector<float> normalizeConcept(std::vector<float> value) {
@@ -1770,7 +1983,7 @@ MixedModalPacket MixedModalConceptBridge::decode(const phoenix::multimodal::Sema
 nlohmann::json MixedModalConceptBridge::status() {
     nlohmann::json j;
     try {
-        auto imgStatus = videoEncoder(gLastRequestedTargetDim).status();
+        auto imgStatus = videoEncoder(gLastRequestedTargetDim.load(std::memory_order_relaxed)).status();
         if (!imgStatus.contains("dimension") && imgStatus.contains("targetDim")) {
             imgStatus["dimension"] = imgStatus["targetDim"];
         }
@@ -1779,7 +1992,7 @@ nlohmann::json MixedModalConceptBridge::status() {
         j["videoWorldModel"] = {{"error", "video world model not available"}};
     }
     try {
-        auto spkStatus = audioEncoder(gLastRequestedTargetDim).status();
+        auto spkStatus = audioEncoder(gLastRequestedTargetDim.load(std::memory_order_relaxed)).status();
         if (!spkStatus.contains("dimension") && spkStatus.contains("targetDim")) {
             spkStatus["dimension"] = spkStatus["targetDim"];
         }
@@ -1791,6 +2004,7 @@ nlohmann::json MixedModalConceptBridge::status() {
     j["conceptMatrix"] = gConceptMatrix.status();
     /* v10.1: signal-matrix bridge queue/worker counters (flag-gated). */
     j["signalMatrix"] = matrixProducerStatus();
+    j["matrixService"] = MatrixServiceClient::instance().status();
     return j;
 }
 

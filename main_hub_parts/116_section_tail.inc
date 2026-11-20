@@ -2,6 +2,7 @@
 // Segment: section_tail
 // Original lines: 14142-21164
 
+#include "mission_attachments.hpp"
 
   static double tokenOverlapJaccard(const std::vector<std::string> &a,
                                     const std::vector<std::string> &b) {
@@ -5231,22 +5232,6 @@
               }
               const std::string fileName =
                   payload.value("path", std::string("image.bin"));
-              nlohmann::json att = nlohmann::json::object();
-              const auto existing = phoenix::mission::workspaceExecute(
-                  workspaceRoot, missionId,
-                  nlohmann::json{{"action", "read"},
-                                 {"path", "attachments.json"}});
-              if (existing.value("ok", false)) {
-                att = nlohmann::json::parse(
-                    existing.value("content", std::string("{}")), nullptr,
-                    false);
-                if (att.is_discarded() || !att.is_object())
-                  att = nlohmann::json::object();
-              }
-              if (!att.contains("images") || !att["images"].is_array())
-                att["images"] = nlohmann::json::array();
-              if (att["images"].size() >= 8)
-                att["images"].erase(att["images"].begin());
               /* v10.1 signal matrix: record the deterministic matrix key and
                  its artifact status.  The rows are produced asynchronously
                  (tools/matrix_runner.py) and consumed on a later tick by the
@@ -5271,17 +5256,104 @@
                           << " status=" << imageEntry["matrixStatus"].get<std::string>()
                           << " file=" << fileName << std::endl;
               }
-              att["images"].push_back(std::move(imageEntry));
-              respondJson(cb, phoenix::mission::workspaceExecute(
-                                   workspaceRoot, missionId,
-                                   nlohmann::json{{"action", "write"},
-                                                  {"path", "attachments.json"},
-                                                  {"content", att.dump()}}));
+              /* Race-review R1: read-modify-write under the process-wide
+                 attachments lock with an atomic replace, so burst attaches
+                 cannot lose entries or hand readers a torn JSON. */
+              const bool stored = phoenix::mission::attachmentsUpdate(
+                  workspaceRoot, missionId, [&](nlohmann::json &att) {
+                    if (!att.contains("images") || !att["images"].is_array())
+                      att["images"] = nlohmann::json::array();
+                    if (att["images"].size() >= 8)
+                      att["images"].erase(att["images"].begin());
+                    att["images"].push_back(std::move(imageEntry));
+                  });
+              respondJson(cb, nlohmann::json{{"ok", stored}, {"bytes", 0}});
               return;
             } catch (const std::exception &e) {
               return badRequest(cb, std::string("image encode failed: ") +
                                         e.what());
             }
+          }
+          /* v10.1: audio attachment -> 128-d concept note + async [F,4096]
+             matrix (same producer as images).  A ready matrix becomes a media
+             context unit on a later deliberator tick. */
+          if (payload.value("action", std::string()) == "attachAudio") {
+            const std::string contentB64 = payload.value("content", std::string());
+            const std::string mime =
+                payload.value("mimeType", std::string("audio/wav"));
+            if (contentB64.empty())
+              return badRequest(cb, "content (base64 wav) required");
+            try {
+              std::vector<uint8_t> bytes =
+                  phoenix::deployment::RemoteModelClient::base64Decode(contentB64);
+              phoenix::io::MixedModalPacket pkt;
+              pkt.modality = phoenix::io::MixedModalModality::Audio;
+              pkt.payload = std::move(bytes);
+              pkt.mimeType = mime;
+              pkt.metadata["sampleRate"] = payload.value("sampleRate", 16000);
+              const auto unit =
+                  phoenix::io::MixedModalConceptBridge::encode(pkt, 64, "");
+              std::string note;
+              const size_t dims =
+                  std::min<size_t>(16, unit.semanticVector.size());
+              for (size_t d = 0; d < dims; ++d) {
+                if (d) note += ",";
+                char buf[32];
+                std::snprintf(buf, sizeof(buf), "%.3f",
+                              unit.semanticVector[d]);
+                note += buf;
+              }
+              const std::string fileName =
+                  payload.value("path", std::string("audio.wav"));
+              nlohmann::json audioEntry = nlohmann::json{{"file", fileName},
+                                                         {"concept", note}};
+              if (phoenix::io::matrixEnabled()) {
+                const std::string matrixKey =
+                    phoenix::io::matrixContentKey(pkt.modality, pkt.payload);
+                std::vector<std::vector<float>> matrixRows;
+                int matrixDim = 0;
+                audioEntry["matrixKey"] = matrixKey;
+                if (phoenix::io::matrixArtifactRows(matrixKey, matrixRows,
+                                                    matrixDim)) {
+                  audioEntry["matrixStatus"] = "ready";
+                  audioEntry["matrixRows"] = matrixRows.size();
+                  audioEntry["matrixDim"] = matrixDim;
+                } else {
+                  audioEntry["matrixStatus"] = "pending";
+                }
+                std::cout << "[io-matrix] attach-audio key=" << matrixKey
+                          << " status="
+                          << audioEntry["matrixStatus"].get<std::string>()
+                          << " file=" << fileName << std::endl;
+              }
+              const bool storedAudio = phoenix::mission::attachmentsUpdate(
+                  workspaceRoot, missionId, [&](nlohmann::json &att) {
+                    if (!att.contains("audio") || !att["audio"].is_array())
+                      att["audio"] = nlohmann::json::array();
+                    if (att["audio"].size() >= 8)
+                      att["audio"].erase(att["audio"].begin());
+                    att["audio"].push_back(std::move(audioEntry));
+                  });
+              respondJson(cb, nlohmann::json{{"ok", storedAudio},
+                                             {"bytes", 0}});
+              return;
+            } catch (const std::exception &e) {
+              return badRequest(cb, std::string("audio encode failed: ") +
+                                        e.what());
+            }
+          }
+          /* Race-review R1: the generic file channel can also write
+             attachments.json (console); share the same lock/atomic replace. */
+          const std::string genericAction = payload.value("action", std::string());
+          const std::string genericPath = payload.value("path", std::string());
+          if (genericPath == "attachments.json" &&
+              (genericAction == "write" || genericAction == "append" ||
+               genericAction == "replace" || genericAction == "delete")) {
+            std::lock_guard<std::mutex> attLock(
+                phoenix::mission::attachmentsFileMutex());
+            respondJson(cb, phoenix::mission::workspaceExecute(
+                                workspaceRoot, missionId, payload));
+            return;
           }
           respondJson(cb, phoenix::mission::workspaceExecute(
                                workspaceRoot, missionId, payload));

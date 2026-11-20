@@ -3,6 +3,7 @@
 // Original lines: 13037-13883
 
 #include "peer_hot_update.hpp"
+#include "mission_attachments.hpp"
 
 class GatewayServer : public IGatewayServer {
 public:
@@ -2397,14 +2398,12 @@ public:
               /* Image concept notes and helper-box ids are units, not
                  a second text dump on the causal document. */
               {
-                const auto attRes = phoenix::mission::workspaceExecute(
-                    workspaceRoot, scope,
-                    nlohmann::json{{"action", "read"},
-                                   {"path", "attachments.json"}});
-                if (attRes.value("ok", false)) {
-                  const auto att = nlohmann::json::parse(
-                      attRes.value("content", std::string("{}")), nullptr,
-                      false);
+                /* Race-review R1: read a locked snapshot (same mutex as the
+                   attach writers, which publish atomically) so no torn JSON and
+                   no lost-update window is observable here. */
+                const auto att =
+                    phoenix::mission::attachmentsSnapshot(workspaceRoot, scope);
+                {
                   if (!att.is_discarded() && att.is_object() &&
                       att.contains("images") && att["images"].is_array() &&
                       !att["images"].empty()) {
@@ -2456,6 +2455,63 @@ public:
                         opts["context_units"] = nlohmann::json::array();
                       opts["context_units"].push_back(pkt);
                     }
+                  }
+                }
+              }
+              /* v10.1: audio attachments behave like images - a ready
+                 [F,4096] matrix becomes a media context unit (rows, not text);
+                 the concept note is only the fallback while pending. */
+              {
+                /* Race-review R1: same locked snapshot as the image reader. */
+                const auto att2 =
+                    phoenix::mission::attachmentsSnapshot(workspaceRoot, scope);
+                {
+                  if (!att2.is_discarded() && att2.is_object() &&
+                      att2.contains("audio") && att2["audio"].is_array() &&
+                      !att2["audio"].empty()) {
+                    std::string blob;
+                    int audioUnits = 0;
+                    for (const auto &aud : att2["audio"]) {
+                      const std::string matrixKey =
+                          aud.value("matrixKey", std::string());
+                      bool rowsAttached = false;
+                      if (!matrixKey.empty()) {
+                        std::vector<std::vector<float>> rows;
+                        int dim = 0;
+                        if (phoenix::io::matrixArtifactRows(matrixKey, rows,
+                                                            dim)) {
+                          if (!opts.contains("context_units") ||
+                              !opts["context_units"].is_array())
+                            opts["context_units"] = nlohmann::json::array();
+                          const size_t rowCount = rows.size();
+                          opts["context_units"].push_back(
+                              phoenix::inference::unitQueryIOToJson(
+                                  phoenix::inference::unitQueryFromRows(
+                                      std::move(rows), "audio")));
+                          ++audioUnits;
+                          std::cout << "[io-matrix] context-unit modality=audio rows="
+                                    << rowCount << " dim=" << dim
+                                    << " key=" << matrixKey << std::endl;
+                          rowsAttached = true;
+                        }
+                      }
+                      if (rowsAttached) continue;
+                      if (!blob.empty()) blob += "\n";
+                      blob += aud.value("file", std::string()) + ": " +
+                              aud.value("concept", std::string());
+                    }
+                    if (!blob.empty()) {
+                      const auto pkt = phoenix::inference::unitQueryIOToJson(
+                          phoenix::inference::unitQueryFromText(blob, "text"));
+                      if (!opts.contains("context_units") ||
+                          !opts["context_units"].is_array())
+                        opts["context_units"] = nlohmann::json::array();
+                      opts["context_units"].push_back(pkt);
+                    }
+                    if (audioUnits > 0)
+                      std::cout << "[io-matrix] context-units audio="
+                                << audioUnits << " scope=" << scope
+                                << std::endl;
                   }
                 }
               }
