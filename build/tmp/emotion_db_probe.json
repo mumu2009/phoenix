@@ -1,0 +1,28 @@
+{
+  "db": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\emotion_states.db",
+  "exists": true,
+  "bytes": 12288,
+  "mtime_utc": "2026-07-19T15:48:12Z",
+  "age_days": 124.93,
+  "objects": [
+    {
+      "name": "emotion_states",
+      "type": "table",
+      "sql": "CREATE TABLE emotion_states (session_id TEXT PRIMARY KEY,valence REAL,arousal REAL,dominance REAL,trust REAL,joy REAL,fear REAL,anger REAL,surprise REAL,baseline_valence REAL,baseline_arousal REAL,baseline_dominance REAL,baseline_trust REAL,baseline_joy REAL,baseline_fear REAL,baseline_anger REAL,baseline_surprise REAL,timestamp INTEGER,turn_number INTEGER)"
+    },
+    {
+      "name": "sqlite_autoindex_emotion_states_1",
+      "type": "index",
+      "sql": null
+    }
+  ],
+  "tables": [
+    "emotion_states"
+  ],
+  "row_counts": {
+    "emotion_states": 0
+  },
+  "history_tables": [],
+  "total_rows": 0,
+  "verdict": "EMPTY"
+}
