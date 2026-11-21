@@ -1,0 +1,191 @@
+{
+ "source_1": {
+  "corpus": "ModelScope public aggregate hot-search events (Apache-2.0)",
+  "sample": {
+   "n_items": 2200,
+   "years": [
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "sampling": "stratified by year, seed 20261121"
+  },
+  "replication": {
+   "n": 2200,
+   "near_dup_pair_fraction": 0.0,
+   "replication_ratio": 0.0055,
+   "mean_pair_hamming": 31.52,
+   "template_reuse_groups": 6,
+   "max_group": 2,
+   "exact_skeleton_dups": 19
+  },
+  "template_reuse": {
+   "exact_skeleton_dups": 19
+  },
+  "cascade": {
+   "chain_stats": {
+    "n_chains": 40668,
+    "median_chain": 1.0,
+    "mean_followers": 0.182
+   },
+   "chain_size_quantiles": {
+    "p10": 1.0,
+    "p50": 1.0,
+    "p90": 1.0,
+    "n": 40668
+   },
+   "n_units": 49156
+  },
+  "burstiness": {
+   "daily_counts_full_corpus": {
+    "B": -0.7337,
+    "mean": 98.827,
+    "sd": 15.18,
+    "n_bins": 1101
+   },
+   "daily_counts_sample": {
+    "B": -0.2476,
+    "mean": 2.373,
+    "sd": 1.431,
+    "n_bins": 927
+   }
+  },
+  "decay": {
+   "lambda_per_min": {
+    "p10": 0.002,
+    "p50": 0.006,
+    "p90": 0.0138,
+    "n": 106862
+   },
+   "half_life_min": {
+    "p10": 49.8045,
+    "p50": 113.4985,
+    "p90": 289.1958,
+    "n": 104192
+   },
+   "peak_display": {
+    "p10": 419382.1,
+    "p50": 786292.5,
+    "p90": 2035553.9,
+    "n": 106862
+   }
+  },
+  "emotional_lexicon_density_per100": {
+   "mean": 0.0702,
+   "p50": 0.0,
+   "lexicon": "2026-11-21 small public cue list (46 emotion terms, etc.)"
+  },
+  "r0_chain": 0.1815,
+  "transmission_proxy": {
+   "calibration": {
+    "w": [
+     0.7,
+     0.6,
+     0.5,
+     0.35,
+     0.25,
+     0.2,
+     0.8
+    ],
+    "r0_chain": 0.18154322809088227,
+    "c": 0.05256661157743516,
+    "formula": "R_i = R0_chain * exp(w.z_i - c), mean_i R_i = R0_chain"
+   },
+   "R": {
+    "n": 2200,
+    "p10": 0.172,
+    "p50": 0.172,
+    "p90": 0.203,
+    "mean": 0.182,
+    "fraction_ge_1": 0.0
+   },
+   "interpretation": "R_i relative to corpus mean; >=1 means at/above the corpus-average branching regime, NOT a real R0"
+  }
+ },
+ "source_2": {
+  "corpus": "public RSS headlines (Xinhua / People's Daily / China News)",
+  "feeds": [
+   {
+    "id": "xinhua_politics",
+    "url": "http://www.xinhuanet.com/politics/news_politics.xml",
+    "robots": {
+     "robots_url": "http://www.xinhuanet.com/robots.txt",
+     "user_agent": "phoenix-defensive-memetics-research/1.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-21T12:08:39.345618Z",
+     "http_status": 200,
+     "content_type": "text/plain; charset=utf-8",
+     "bytes": 74,
+     "is_html_not_robots": false,
+     "decision": "allowed",
+     "crawl_delay_sec": null
+    },
+    "http_status": 200,
+    "bytes": 174092,
+    "n_items": 300
+   },
+   {
+    "id": "people_politics",
+    "url": "http://www.people.com.cn/rss/politics.xml",
+    "robots": {
+     "robots_url": "http://www.people.com.cn/robots.txt",
+     "user_agent": "phoenix-defensive-memetics-research/1.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-21T12:08:40.106876Z",
+     "http_status": 200,
+     "content_type": "text/plain",
+     "bytes": 90,
+     "is_html_not_robots": false,
+     "decision": "allowed",
+     "crawl_delay_sec": 120
+    },
+    "http_status": 200,
+    "bytes": 382202,
+    "n_items": 100
+   },
+   {
+    "id": "chinanews_scroll",
+    "url": "https://www.chinanews.com.cn/rss/scroll-news.xml",
+    "robots": {
+     "robots_url": "https://www.chinanews.com.cn/robots.txt",
+     "user_agent": "phoenix-defensive-memetics-research/1.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-21T12:08:43.381416Z",
+     "http_status": 200,
+     "content_type": "text/plain",
+     "bytes": 858,
+     "is_html_not_robots": false,
+     "decision": "allowed",
+     "crawl_delay_sec": null
+    },
+    "http_status": 200,
+    "bytes": 19745,
+    "n_items": 30
+   }
+  ],
+  "n_items": 430,
+  "replication": {
+   "n": 430,
+   "near_dup_pair_fraction": 0.0002,
+   "replication_ratio": 0.0698,
+   "mean_pair_hamming": 31.6,
+   "template_reuse_groups": 14,
+   "max_group": 3,
+   "exact_skeleton_dups": 15
+  },
+  "burstiness_publish_intervals": {
+   "B": 0.3529,
+   "mean": 158896.6,
+   "sd": 332234.4,
+   "n_intervals": 29
+  },
+  "sources_skipped_documented": [
+   "weibo_hot_search_page",
+   "weibo_robots",
+   "zhihu_hot_api",
+   "bilibili_popular_api",
+   "bilibili_robots"
+  ]
+ },
+ "hotsearch_rows_full": 108809,
+ "unit_chain_rows": 49156,
+ "runtime_seconds": 20.0
+}

@@ -1,0 +1,114 @@
+{
+ "tool": "tools/memetic_corpus_collect.py",
+ "purpose": "DEFENSIVE memetics: public, legal, aggregate-only sample. Nothing was posted. No usernames/personal data stored.",
+ "createdUtc": "2026-11-21T12:08:45Z",
+ "dataset": {
+  "page": "https://modelscope.cn/datasets/xys12356/weibo-hotsearch-decay-corpus",
+  "licence": "Apache-2.0",
+  "upstream": "xiaomo/weibo-hotband-final (ModelScope)",
+  "files": [
+   {
+    "key": "lifecycle",
+    "path_in_repo": "data/生命周期_合并v2.parquet",
+    "url": "https://modelscope.cn/api/v1/datasets/xys12356/weibo-hotsearch-decay-corpus/repo?Revision=master&FilePath=data/%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F_%E5%90%88%E5%B9%B6v2.parquet",
+    "http_status": 200,
+    "content_type": "application/octet-stream",
+    "bytes": 8118265,
+    "sha256": "031a5bcad4e94b260844a346bd3cc78364adef430382efb1b2aa4d2993a6eb5b",
+    "fetched_utc": "2026-11-21T12:08:27.429177Z",
+    "local_file": "tmp\\memetic_raw\\生命周期_合并v2.parquet"
+   },
+   {
+    "key": "units",
+    "path_in_repo": "data/L49_单位与链_合并v2.parquet",
+    "url": "https://modelscope.cn/api/v1/datasets/xys12356/weibo-hotsearch-decay-corpus/repo?Revision=master&FilePath=data/L49_%E5%8D%95%E4%BD%8D%E4%B8%8E%E9%93%BE_%E5%90%88%E5%B9%B6v2.parquet",
+    "http_status": 200,
+    "content_type": "application/octet-stream",
+    "bytes": 1413653,
+    "sha256": "2cdf5777dc19d66d8c665d1ab742fead0e37868ba61c586bfd222df18663529d",
+    "fetched_utc": "2026-11-21T12:08:28.080982Z",
+    "local_file": "tmp\\memetic_raw\\L49_单位与链_合并v2.parquet"
+   }
+  ],
+  "raw_deleted_after_extraction": true
+ },
+ "rss": {
+  "sources": [
+   {
+    "id": "xinhua_politics",
+    "url": "http://www.xinhuanet.com/politics/news_politics.xml",
+    "robots": "http://www.xinhuanet.com/robots.txt",
+    "site": "xinhuanet.com"
+   },
+   {
+    "id": "people_politics",
+    "url": "http://www.people.com.cn/rss/politics.xml",
+    "robots": "http://www.people.com.cn/robots.txt",
+    "site": "people.com.cn"
+   },
+   {
+    "id": "chinanews_scroll",
+    "url": "https://www.chinanews.com.cn/rss/scroll-news.xml",
+    "robots": "https://www.chinanews.com.cn/robots.txt",
+    "site": "chinanews.com.cn"
+   }
+  ],
+  "note": "robots.txt parsed before each fetch; single request per feed; people.com.cn crawl-delay honoured by request spacing"
+ },
+ "skipped_sources": [
+  {
+   "id": "weibo_hot_search_page",
+   "url": "https://s.weibo.com/top/summary",
+   "error": "HTTPError: HTTP Error 432: ",
+   "http_status": 432
+  },
+  {
+   "id": "weibo_robots",
+   "url": "https://s.weibo.com/robots.txt",
+   "error": "HTTPError: HTTP Error 432: ",
+   "http_status": 432
+  },
+  {
+   "id": "zhihu_hot_api",
+   "url": "https://www.zhihu.com/api/v3/feed/topstory/hot-lists/total?limit=20",
+   "error": "HTTPError: HTTP Error 401: Authorization Required",
+   "http_status": 401
+  },
+  {
+   "id": "bilibili_popular_api",
+   "url": "https://api.bilibili.com/x/web-interface/popular?ps=20&pn=1",
+   "http_status": 200,
+   "bytes": 34092,
+   "content_type": "application/json; charset=utf-8",
+   "looks_like_visitor_gate": false
+  },
+  {
+   "id": "bilibili_robots",
+   "url": "https://www.bilibili.com/robots.txt",
+   "http_status": 200,
+   "bytes": 430,
+   "content_type": "text/plain; charset=utf-8",
+   "looks_like_visitor_gate": false
+  }
+ ],
+ "collection_method": "GET only; no login; no cookies; no writes",
+ "stored_fields": "hashed item ids + numeric features only (chars, cue densities, template hash, simhash, dates/peak/decay)",
+ "privacy": "no usernames, no user ids, no raw text, no personal identifiers",
+ "robots_checks": [
+  {
+   "source": "xinhua_politics",
+   "url": "http://www.xinhuanet.com/politics/news_politics.xml",
+   "robots": "{\"robots_url\": \"http://www.xinhuanet.com/robots.txt\", \"user_agent\": \"phoenix-defensive-memetics-research/1.0 (public aggregate analysis; no crawler)\", \"checked_utc\": \"2026-11-21T12:08:39.345618Z\", \"http_status\": 200, \"content_type\": \"text/plain; charset=utf-8\", \"bytes\": 74, \"is_html_not_robots\": false, \"decision\": \"allowed\", \"crawl_delay_sec\": null}"
+  },
+  {
+   "source": "people_politics",
+   "url": "http://www.people.com.cn/rss/politics.xml",
+   "robots": "{\"robots_url\": \"http://www.people.com.cn/robots.txt\", \"user_agent\": \"phoenix-defensive-memetics-research/1.0 (public aggregate analysis; no crawler)\", \"checked_utc\": \"2026-11-21T12:08:40.106876Z\", \"http_status\": 200, \"content_type\": \"text/plain\", \"bytes\": 90, \"is_html_not_robots\": false, \"decision\": \"allowed\", \"crawl_delay_sec\": 120}"
+  },
+  {
+   "source": "chinanews_scroll",
+   "url": "https://www.chinanews.com.cn/rss/scroll-news.xml",
+   "robots": "{\"robots_url\": \"https://www.chinanews.com.cn/robots.txt\", \"user_agent\": \"phoenix-defensive-memetics-research/1.0 (public aggregate analysis; no crawler)\", \"checked_utc\": \"2026-11-21T12:08:43.381416Z\", \"http_status\": 200, \"content_type\": \"text/plain\", \"bytes\": 858, \"is_html_not_robots\": false, \"decision\": \"allowed\", \"crawl_delay_sec\": null}"
+  }
+ ]
+}

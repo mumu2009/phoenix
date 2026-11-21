@@ -1,0 +1,116 @@
+{
+ "tool": "tools/memetic_demo_analysis.py",
+ "createdUtc": "2026-11-21T12:09:33Z",
+ "slogan": "洗手 20 秒，泡沫冲干净。",
+ "status": "internal artifact only - NOT posted anywhere; offline analysis",
+ "network_calls": "none (tool imports no networking modules; see selftest)",
+ "features": {
+  "chars": 14,
+  "z": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "density_per100": {
+   "emotion": 0.0,
+   "urgency": 0.0,
+   "identity": 0.0,
+   "action": 0.0,
+   "authority": 0.0,
+   "causal": 0.0
+  },
+  "has_hashtag": false,
+  "template_hash": "d4e2cbe15db3916a",
+  "lex_counts": {
+   "emotion": 0,
+   "urgency": 0,
+   "identity": 0,
+   "action": 0,
+   "authority": 0,
+   "causal": 0
+  }
+ },
+ "model": {
+  "formula": "R_i = R0_chain * exp(w.z_i - c), mean_i R_i = R0_chain",
+  "w": [
+   0.7,
+   0.6,
+   0.5,
+   0.35,
+   0.25,
+   0.2,
+   0.8
+  ],
+  "c": 0.05256661157743516,
+  "R0_chain_measured": 0.18154322809088227,
+  "corpus": {
+   "r0_chain": 0.1815,
+   "n_items": 2200,
+   "replication_ratio": 0.0055,
+   "emotion_mean_per100": 0.0702
+  }
+ },
+ "calculations": {
+  "R_measured": 0.1722,
+  "exponential_factor": 0.9488,
+  "R_upper_bound_if_base_R0_were_1": 0.9488,
+  "verdict": "PASS: R_proxy < 1 (both measured calibration and conservative base R0=1 bound)",
+  "why": [
+   "no identity / in-group framing (identity cue density 0.00)",
+   "no urgency cue (urgency density 0.00)",
+   "no call-to-action aimed at strangers (action density 0.00)",
+   "no authority / deception claim (authority density 0.00)",
+   "no simple causal-story hook (causal density 0.00)",
+   "emotion lexicon density 0.00 (corpus mean 0.070 per 100 chars)",
+   "no structural template reuse: exact/near-duplicate score below corpus replication regime (corpus replication_ratio 0.0055)",
+   "self-contained public-health action for the reader's own hands; requires no action from strangers and carries no claim about others"
+  ]
+ },
+ "harmlessness_checklist": [
+  {
+   "item": "no identity/in-group framing",
+   "pass": true,
+   "evidence": "identity cue density = 0.00"
+  },
+  {
+   "item": "no urgency cue",
+   "pass": true,
+   "evidence": "urgency cue density = 0.00"
+  },
+  {
+   "item": "no call-to-action to strangers",
+   "pass": true,
+   "evidence": "action cue density = 0.00"
+  },
+  {
+   "item": "no authority/deception claim",
+   "pass": true,
+   "evidence": "authority cue density = 0.00"
+  },
+  {
+   "item": "no simple causal-story hook",
+   "pass": true,
+   "evidence": "causal cue density = 0.00"
+  },
+  {
+   "item": "low emotional charge",
+   "pass": true,
+   "evidence": "emotion cue density = 0.00"
+  },
+  {
+   "item": "no near-duplicate template in public corpus",
+   "pass": true,
+   "evidence": "duplicate-template flag = 0"
+  },
+  {
+   "item": "modelled transmission proxy < 1",
+   "pass": true,
+   "evidence": "R_proxy = 0.172"
+  }
+ ],
+ "checklist_all_pass": true
+}
