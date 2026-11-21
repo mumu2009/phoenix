@@ -526,12 +526,124 @@
     });
   }
 
+public:
+
+  /* ---- v10.1 meme producer v1: GatewayServer adapter over RuntimeBase ----
+     Bind the producer's read-only source to the existing KVMStore/MemeGraph
+     seams (no new store, no writes):
+       word -> meme masses  RuntimeBase::mapWordsToMemes (alpha-conditioned)
+       meme -> words        RuntimeBase::getMemeWords  (resolvability check)
+       1-hop neighbours     RuntimeState::graph().buildWindow({id}, 1)
+       prototype set        MemeGraph::getAllPoints + textToMiniEmbedding
+                            (the same space as GraphTensorBridge, 045:34) */
+  void configureMemeProducer() {
+    const auto text = phoenix::memetic::loadTextMemeSettings();
+    const auto signal = phoenix::memetic::loadSignalMemeSettings();
+    if (!text.base.enabled && !signal.base.enabled) {
+      phoenix::memetic::memeProducerService().clearForTest();
+      return;
+    }
+    auto fns = std::make_shared<phoenix::memetic::MemeSourceFns>();
+    fns->wordMemeMassesFn = [this](const std::string &word) {
+      auto rt = activeRuntime();
+      return rt ? rt->mapWordsToMemes({word})
+                : std::unordered_map<std::string, double>{};
+    };
+    fns->memeWordsFn = [this](const std::string &memeId) {
+      auto rt = activeRuntime();
+      return rt ? rt->getMemeWords(memeId) : std::vector<std::string>{};
+    };
+    fns->memeNeighboursFn = [this](const std::string &memeId) {
+      std::vector<std::pair<std::string, double>> out;
+      auto rt = activeRuntime();
+      auto *rs = rt ? dynamic_cast<RuntimeState *>(rt.get()) : nullptr;
+      if (!rs) return out;
+      auto win = rs->graph().buildWindow({memeId}, 1);
+      auto it = win.index.find(memeId);
+      if (it == win.index.end()) return out;
+      const std::uint32_t row = it->second;
+      for (std::uint32_t k = win.csr.rowPtr[row]; k < win.csr.rowPtr[row + 1];
+           ++k) {
+        const std::uint32_t col = win.csr.colIdx[k];
+        if (col == row || col >= win.ids.size()) continue;
+        out.emplace_back(win.ids[col],
+                         static_cast<double>(win.csr.values[k]));
+      }
+      return out;
+    };
+    fns->listMemeIdsFn = [this](std::size_t limit) {
+      std::vector<std::string> ids;
+      auto rt = activeRuntime();
+      auto *rs = rt ? dynamic_cast<RuntimeState *>(rt.get()) : nullptr;
+      if (!rs) return ids;
+      ids = rs->graph().getAllPoints();
+      if (limit > 0 && ids.size() > limit) ids.resize(limit);
+      return ids;
+    };
+    fns->memePrototypeFn = [this](const std::string &memeId, std::size_t dim) {
+      std::vector<float> out;
+      auto rt = activeRuntime();
+      if (!rt) return out;
+      std::string joined;
+      for (const auto &w : rt->getMemeWords(memeId)) {
+        if (!joined.empty()) joined.push_back(' ');
+        joined += w;
+      }
+      if (joined.empty()) return out;
+      auto emb = textToMiniEmbedding(joined, static_cast<int>(dim));
+      return emb.size() == dim ? emb : out;
+    };
+    phoenix::memetic::memeProducerService().configure(text, signal, fns);
+  }
+
+private:
+
+  /* Run producer #1/#2 on a unit that has text and/or a signal matrix.
+     Returns true when a non-empty memeSet was written. */
+  static bool enrichUnitWithMemeSet(phoenix::multimodal::SemanticUnit &u) {
+    auto &svc = phoenix::memetic::memeProducerService();
+    if (!svc.enabled()) return false;
+    if (!u.memeSet.empty()) return true;
+    phoenix::memetic::SignalMatrixView view;
+    if (!u.unitQuerySequence.empty() &&
+        !u.unitQuerySequence.front().empty()) {
+      view.rows = u.unitQuerySequence;
+      view.dim = view.rows.front().size();
+      view.modality = phoenix::multimodal::modalityToString(u.modality);
+      view.timeMs = static_cast<std::int64_t>(u.timestampMs);
+    }
+    phoenix::memetic::TextCompanion text;
+    text.prompt = u.content;
+    auto meta = [&](const char *k) {
+      auto it = u.metadata.find(k);
+      return it == u.metadata.end() ? std::string() : it->second;
+    };
+    text.transcript = meta("transcript");
+    text.caption = meta("caption");
+    text.labels = meta("labels");
+    text.sourceConfidence = u.confidence > 0.0f ? u.confidence : 1.0;
+    bool usedText = false;
+    bool usedSignal = false;
+    auto set = svc.produce(view, text, &usedText, &usedSignal);
+    if (set.empty()) return false;
+    u.memeSet = std::move(set);
+    return true;
+  }
+
   static phoenix::inference::UnitQueryIO
   semanticUnitToUnitQuery(const phoenix::multimodal::SemanticUnit &u) {
     const std::string mod = phoenix::multimodal::modalityToString(u.modality);
     /* Rows path always wins (matrix channel landed first). */
     if (!u.unitQuerySequence.empty())
       return phoenix::inference::unitQueryFromRows(u.unitQuerySequence, mod);
+    /* Producer v1: text units become meme sets before the context build. */
+    phoenix::multimodal::SemanticUnit enriched;
+    const phoenix::multimodal::SemanticUnit *src = &u;
+    if (u.memeSet.empty() &&
+        phoenix::memetic::memeProducerService().enabled()) {
+      enriched = u;
+      if (enrichUnitWithMemeSet(enriched)) src = &enriched;
+    }
     logIoDecompEnabledOnce();
     /* A4 fallback: ONE injection per fused frame, never per extractor. */
     {
@@ -540,15 +652,16 @@
           static_cast<std::size_t>(std::max(1, cfg.unitQueryDim));
       std::vector<std::vector<float>> memeRows;
       if (phoenix::inference::unitRowsFromMemeSetFallback(
-              {}, u.memeSet, cfg.enabled, dim, memeRows)) {
-        std::cout << "[io-decomp] unit-rows from memeSet n=" << u.memeSet.size()
-                  << " dim=" << cfg.unitQueryDim << std::endl;
+              {}, src->memeSet, cfg.enabled, dim, memeRows)) {
+        std::cout << "[io-decomp] unit-rows from memeSet n="
+                  << src->memeSet.size() << " dim=" << cfg.unitQueryDim
+                  << std::endl;
         return phoenix::inference::unitQueryFromRows(std::move(memeRows), mod);
       }
     }
-    if (!u.semanticVector.empty())
-      return phoenix::inference::unitQueryFromRows({u.semanticVector}, mod);
-    return phoenix::inference::unitQueryFromText(u.content, mod);
+    if (!src->semanticVector.empty())
+      return phoenix::inference::unitQueryFromRows({src->semanticVector}, mod);
+    return phoenix::inference::unitQueryFromText(src->content, mod);
   }
 
   static void appendSemanticUnitAsUnits(
@@ -560,6 +673,13 @@
           dst, phoenix::inference::unitQueryFromRows(u.unitQuerySequence, mod));
       return;
     }
+    phoenix::multimodal::SemanticUnit enriched;
+    const phoenix::multimodal::SemanticUnit *src = &u;
+    if (u.memeSet.empty() &&
+        phoenix::memetic::memeProducerService().enabled()) {
+      enriched = u;
+      if (enrichUnitWithMemeSet(enriched)) src = &enriched;
+    }
     logIoDecompEnabledOnce();
     {
       const auto &cfg = ioDecompConfig();
@@ -567,20 +687,21 @@
           static_cast<std::size_t>(std::max(1, cfg.unitQueryDim));
       std::vector<std::vector<float>> memeRows;
       if (phoenix::inference::unitRowsFromMemeSetFallback(
-              {}, u.memeSet, cfg.enabled, dim, memeRows)) {
-        std::cout << "[io-decomp] unit-rows from memeSet n=" << u.memeSet.size()
-                  << " dim=" << cfg.unitQueryDim << std::endl;
+              {}, src->memeSet, cfg.enabled, dim, memeRows)) {
+        std::cout << "[io-decomp] unit-rows from memeSet n="
+                  << src->memeSet.size() << " dim=" << cfg.unitQueryDim
+                  << std::endl;
         phoenix::inference::appendUnitQuery(
             dst, phoenix::inference::unitQueryFromRows(std::move(memeRows), mod));
         return;
       }
     }
-    if (!u.semanticVector.empty()) {
+    if (!src->semanticVector.empty()) {
       phoenix::inference::appendUnitQuery(
-          dst, phoenix::inference::unitQueryFromRows({u.semanticVector}, mod));
+          dst, phoenix::inference::unitQueryFromRows({src->semanticVector}, mod));
       return;
     }
-    phoenix::inference::appendUnitQueriesFromParagraphs(dst, u.content, mod);
+    phoenix::inference::appendUnitQueriesFromParagraphs(dst, src->content, mod);
   }
 
   json buildUnitPipelineOptions(
@@ -9440,6 +9561,12 @@ int main(int argc, char **argv) {
     auto concreteGateway = std::dynamic_pointer_cast<GatewayServer>(gateway);
     if (concreteGateway && emotionSystem)
       concreteGateway->attachEmotionSystem(emotionSystem);
+  }
+  /* v10.1 meme producer v1: bind the producer to the KVMStore/MemeGraph seams
+     once the gateway and its runtime pool exist (flag-gated; no-op when off). */
+  {
+    auto concreteGateway = std::dynamic_pointer_cast<GatewayServer>(gateway);
+    if (concreteGateway) concreteGateway->configureMemeProducer();
   }
   {
     bool frontendEnabled =

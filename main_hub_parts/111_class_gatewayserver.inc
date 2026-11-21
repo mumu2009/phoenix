@@ -2395,6 +2395,27 @@ public:
                   }
                 }
               }
+              /* v10.1 meme producer v1: the mission prompt is itself a
+                 text-attached unit.  When the producer is on, its memeSet is
+                 converted by A4 into one context-unit packet (one injection
+                 per fused frame); when off this block is a no-op. */
+              {
+                auto &memeSvc = phoenix::memetic::memeProducerService();
+                if (memeSvc.enabled() && !goal.empty()) {
+                  phoenix::multimodal::SemanticUnit promptUnit;
+                  promptUnit.modality = phoenix::multimodal::Modality::Text;
+                  promptUnit.content = goal;
+                  const auto promptPacket =
+                      semanticUnitToUnitQuery(promptUnit);
+                  if (!promptPacket.rows.empty()) {
+                    if (!opts.contains("context_units") ||
+                        !opts["context_units"].is_array())
+                      opts["context_units"] = nlohmann::json::array();
+                    opts["context_units"].push_back(
+                        phoenix::inference::unitQueryIOToJson(promptPacket));
+                  }
+                }
+              }
               /* Image concept notes and helper-box ids are units, not
                  a second text dump on the causal document. */
               {

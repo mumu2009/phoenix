@@ -7,6 +7,7 @@
 #include "transformer.hpp"
 #include "subprocess.hpp"
 #include "io_matrix_artifact_store.hpp"
+#include "meme_producer.hpp"
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -1766,6 +1767,34 @@ phoenix::multimodal::SemanticUnit MixedModalConceptBridge::encode(const MixedMod
     // Concept-matrix reasoning: residual to nearest prototype decides whether
     // to add a new concept or refine an existing one.  The returned vector is
     // the (possibly corrected) matrix prototype.
+    /* v10.1 meme producer v1: attach a FrameMemeSet alongside the matrix.
+       Text side = transcript/caption/labels when present; signal side =
+       pooled statistics of the just-attached rows.  Both producers are
+       flag-gated inside the service (no-op when off). */
+    if (phoenix::memetic::memeProducerService().enabled() &&
+        !unit.unitQuerySequence.empty()) {
+        phoenix::memetic::SignalMatrixView view;
+        view.rows = unit.unitQuerySequence;
+        view.dim = unit.unitQuerySequence.front().size();
+        view.modality = phoenix::multimodal::modalityToString(unit.modality);
+        view.timeMs = static_cast<std::int64_t>(unit.timestampMs);
+        phoenix::memetic::TextCompanion text;
+        text.prompt = unit.content;
+        auto meta = [&](const char *k) {
+            auto it = unit.metadata.find(k);
+            return it == unit.metadata.end() ? std::string() : it->second;
+        };
+        text.transcript = meta("transcript");
+        text.caption = meta("caption");
+        text.labels = meta("labels");
+        text.sourceConfidence = unit.confidence > 0.0f ? unit.confidence : 1.0;
+        bool usedText = false;
+        bool usedSignal = false;
+        auto set = phoenix::memetic::memeProducerService().produce(
+            view, text, &usedText, &usedSignal);
+        if (!set.empty()) unit.memeSet = std::move(set);
+    }
+
     auto matrixResult = gConceptMatrix.addOrUpdate(unit, false);
     unit.semanticVector = std::move(matrixResult.unit.semanticVector);
     unit.metadata["conceptMatrixResidual"] = std::to_string(matrixResult.residual);
