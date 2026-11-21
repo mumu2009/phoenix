@@ -1,0 +1,15 @@
+{
+ "prompt": "The capital of France is",
+ "plain": {
+  "text": " a city of grandeur and beauty, with iconic landmarks like the Eiffel",
+  "sha256": "88edc32381d878db51e19916f9286cc62922027de127eb996f46222ead492a70",
+  "context_units_used": 0
+ },
+ "with_units": {
+  "text": " the city of Paris, the largest city in France, the most visited city in",
+  "sha256": "2ad8e68dc81818428785cbae831582e668b4a0ba15105803dd32a7e14f6f065a",
+  "context_units_used": 16
+ },
+ "identical": false,
+ "first_diff_index": 1
+}

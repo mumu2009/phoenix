@@ -1,0 +1,186 @@
+=== WINDOW4 CONTEXT_UNITS FINAL ISOLATED PROOF ===
+gateway exe sha256 = E371DE3E0BD898B567AB671066192D32E80D1D0D6E237BDBDC784BEEE65EC001
+isolated gateway pid = 50596 ; mission = mission-3447724 ; gateway exited = False
+1) gateway prepared unit rows and patched server consumed them:
+   [io-decomp] unit_soft_positions=16 line = 22
+   server response: [io-decomp] context_units_used=16 skipped=0
+
+2) identical-prompt control pair (patched server :8101, temp 0, same content):
+{
+ "prompt": "The capital of France is",
+ "plain": {
+  "text": " a city of grandeur and beauty, with iconic landmarks like the Eiffel",
+  "sha256": "88edc32381d878db51e19916f9286cc62922027de127eb996f46222ead492a70",
+  "context_units_used": 0
+ },
+ "with_units": {
+  "text": " the city of Paris, the largest city in France, the most visited city in",
+  "sha256": "2ad8e68dc81818428785cbae831582e668b4a0ba15105803dd32a7e14f6f065a",
+  "context_units_used": 16
+ },
+ "identical": false,
+ "first_diff_index": 1
+}
+3) unit path taken: [llama] pack_prompt lines = 8 ; budget-error lines = 0
+   [llama] pack_prompt=true group_n=2 n_parallel=4 parallel_mode=jacobi speculative=1 budget_ngram=2 ngram_merge=2 loop_mode=unit causal_chars=2599 self_kernel=0
+4) fatal_runtime lines = 0 ; :8101 log tail:
+llama_set_inputs: 'lctx.inp_out_ids' is not created
+[phx] pack_prompt=0 group_n=1 packed_groups=0 pack_l2=0.000000 protect=16 parallel_mode= n_parallel=1 speculative=0 jacobi=0 jacobi_rounds=0 jacobi_accepted=0 jacobi_rejected=0 speculative_draft=0 speculative_accepted=0 speculative_rejected=0
+srv  log_server_r: request: POST /tok
+eni
+ze
+ 1
+2
+7
+.0
+.
+0
+.
+1 
+2
+00
+llama_
+se
+t_i
+np
+uts: 'lctx.in
+p_ou
+t_ids' is 
+not crea
+ted
+s
+rv 
+ l
+og
+_s
+er
+v
+er
+_
+r:
+ r
+eq
+u
+e
+s
+t:
+ POST
+ /tokenize 127.0.0.1 200
+srv  l
+og
+_s
+er
+ve
+r_
+r
+: 
+re
+q
+ue
+st
+: POST
+ /tokenize
+ 12
+7.
+0
+.0
+.
+1
+ 2
+00
+s
+rv 
+ l
+og
+_s
+er
+ve
+r_
+r:
+ r
+eq
+ue
+s
+t: 
+POS
+T 
+/to
+k
+e
+ni
+z
+e 1
+27
+.0
+.
+0.1 
+20
+0
+
+sr
+v
+  l
+og_ser
+ve
+r
+_r
+: 
+r
+eq
+u
+est
+: 
+PO
+ST
+ /t
+ok
+en
+iz
+e 127.0.0
+.1 200
+sr
+v  lo
+g_se
+rver_
+r:
+ request: POS
+T 
+/t
+ok
+en
+i
+z
+e 127.0
+.0
+.1 20
+0
+llama_
+set_
+inputs: 'lctx.inp
+_out_ids' is not c
+reat
+ed
+llama
+_set_inputs: 'lc
+tx.inp_
+out_
+ids' is not created
+llama_set_inputs: 'lctx.inp_out_ids' is not cr
+eated
+l
+la
+ma_set
+_i
+nputs: 'l
+ctx.inp
+_out_ids' 
+is not cr
+eated
+llama_set_inputs: 'l
+ct
+x.
+i
+n
+p_
+o
+u
