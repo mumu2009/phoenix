@@ -1,0 +1,12 @@
+{
+  "negative_128d": {
+    "context_units_used": 0,
+    "context_units_skipped": 8,
+    "text": " a city of Poland?\nAnswer: Warsaw"
+  },
+  "positive_4096d_norm055": {
+    "context_units_used": 8,
+    "context_units_skipped": 0,
+    "text": " Paris. The official language of France is"
+  }
+}

@@ -385,18 +385,13 @@
        Unit rows only matter when the server can consume them as positions. */
     const bool splitWhenUnits = phoenix::resolveConfig<bool>(
         "main.inference.splitWhenUnits", false, "AI_SPLIT_WHEN_UNITS");
-    bool unitsPresent = false;
-    if (inferenceOptions.is_object()) {
-      for (const char *uk : {"context_units", "memory_units", "gnn_units"}) {
-        if (inferenceOptions.contains(uk) && inferenceOptions[uk].is_array() &&
-            !inferenceOptions[uk].empty()) {
-          unitsPresent = true;
-          break;
-        }
-      }
-    }
-    const bool useSplitPath =
-        splitBackend || (splitWhenUnits && unitsPresent);
+    /* A1: "unit rows exist" means at least one packet carries rows, not just a
+       non-empty unit array (missions also attach text-only packets).  Routing
+       rule is the pure, unit-tested helper in inference_unit_pipeline.hpp. */
+    const bool unitsPresent =
+        phoenix::inference::unitOptionsHaveRows(inferenceOptions);
+    const bool useSplitPath = phoenix::inference::shouldRouteUnitsToSplit(
+        splitBackend, splitWhenUnits, unitsPresent);
     int timeoutMs = config_.llamaCppRequestTimeoutMs;
     if (inferenceOptions.is_object() &&
         inferenceOptions.contains("timeoutMs") &&

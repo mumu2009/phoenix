@@ -1050,5 +1050,20 @@
       "threadCap": 4,
       "neverTuneLlama": true
     }
+  },
+  "io": {
+    "matrix": {
+      "softPositions": 8,
+      "poolMode": "gist",
+      "rowNormTarget": 0.55,
+      "dedupCos": 0.99,
+      "unitPosition": "instruction_head",
+      "requireDelivery": false
+    },
+    "decomp": {
+      "softPositions": 16,
+      "send128": false,
+      "projPath": "config/io/unit_proj_128_4096.f32"
+    }
   }
 }

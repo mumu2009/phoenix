@@ -16,8 +16,13 @@
 #include "phoenix_config.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <cctype>
 #include <chrono>
+#include <cstdint>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <cmath>
 #include <cstdlib>
@@ -62,6 +67,7 @@ namespace phoenix {
 namespace v7 {
 
 using nlohmann::json;
+namespace fs = std::filesystem;
 
 namespace {
 
@@ -654,9 +660,17 @@ bool isUnsafeGenerateFallback(const std::string &err) {
      A finished HTTP 500 / llama_phx_* has already released the lock;
      /completion is then the heal path (stock decode resets a dirty
      phx stage that kv_clear alone does not). */
-  return err.find("aborted") != std::string::npos ||
-         err.find("timeout") != std::string::npos ||
-         err.find("status 0") != std::string::npos;
+  if (err.find("aborted") != std::string::npos ||
+      err.find("timeout") != std::string::npos ||
+      err.find("status 0") != std::string::npos)
+    return true;
+  /* A1: budget rejections and delivery-gate failures are deterministic.
+     /completion cannot consume unit rows, so falling back would silently
+     turn a "rows" arm into a no-rows run with a 200-looking answer - the
+     exact failure mode that made the memetic A/B untestable. */
+  return err.find("context_units do not fit") != std::string::npos ||
+         err.find("do not fit the context budget") != std::string::npos ||
+         err.find("unit-delivery-gate") != std::string::npos;
 }
 
 json runPhxGenerate(const std::string &host, int port, json payload,
@@ -825,6 +839,14 @@ static int unitSoftCfgInt(const char *dot, int fallback, const char *env) {
 static bool unitSoftCfgBool(const char *dot, bool fallback, const char *env) {
   return phoenix::resolveConfig<bool>(dot, fallback, env);
 }
+static double unitSoftCfgDouble(const char *dot, double fallback,
+                                const char *env) {
+  return phoenix::resolveConfig<double>(dot, fallback, env);
+}
+static std::string unitSoftCfgStr(const char *dot, const std::string &fallback,
+                                  const char *env) {
+  return phoenix::resolveConfig<std::string>(dot, fallback, env);
+}
 static bool jsonUnitsPresent(const json &opts) {
   if (!opts.is_object()) return false;
   for (const char *key : {"context_units", "memory_units", "gnn_units"}) {
@@ -836,16 +858,111 @@ static bool jsonUnitsPresent(const json &opts) {
 
 /* Positions the current unit payload would occupy after pooling (for prompt
    budgeting, before the actual pool happens). */
+static bool fileReadable(const std::string &p) {
+  if (p.empty()) return false;
+  std::ifstream f(p, std::ios::binary);
+  return f.good();
+}
+
+/* Resolve a configured artifact path.  The gateway's cwd is normally the
+   project root; an isolated sidecar may run elsewhere, so also walk up from
+   the cwd and from AI_BASE_DIR the way getProjectRoot does. */
+static std::string resolveReadablePath(const std::string &raw) {
+  if (raw.empty()) return std::string();
+  if (fileReadable(raw)) return raw;
+  std::vector<fs::path> starts;
+  std::error_code ec;
+  starts.push_back(fs::current_path(ec));
+  if (const char *base = std::getenv("AI_BASE_DIR")) {
+    if (base[0] != '\0') starts.push_back(fs::path(base));
+  }
+  for (const auto &start : starts) {
+    if (start.empty()) continue;
+    fs::path cur = start;
+    for (int i = 0; i < 5; ++i) {
+      const fs::path cand = cur / raw;
+      if (fileReadable(cand.string())) return cand.string();
+      if (!cur.has_parent_path()) break;
+      const fs::path parent = cur.parent_path();
+      if (parent == cur) break;
+      cur = parent;
+    }
+  }
+  return std::string();
+}
+
+/* A4 width bridge: load the 128->n_embd projection artifact once.
+   Binary layout: "PHXPROJ1" | int32 inDim | int32 outDim |
+   outDim*inDim f32 row-major (out rows) | outDim f32 bias.
+   Missing/invalid file => not ready, and 128-d rows keep being dropped. */
+static phoenix::inference::UnitProjector &unitProjectorCached() {
+  static phoenix::inference::UnitProjector proj;
+  static std::once_flag once;
+  std::call_once(once, []() {
+    const std::string rel = phoenix::resolveConfig<std::string>(
+        "io.decomp.projPath",
+        std::string("config/io/unit_proj_128_4096.f32"),
+        "AI_IO_DECOMP_PROJ_PATH");
+    const std::string path = resolveReadablePath(rel);
+    if (path.empty()) {
+      std::cerr << "[io-matrix] projector-missing path=" << rel
+                << " action=drop-128d-rows" << std::endl;
+      return;
+    }
+    std::ifstream f(path, std::ios::binary);
+    char magic[8] = {0};
+    std::int32_t inDim = 0, outDim = 0;
+    phoenix::inference::UnitProjector loaded;
+    if (!f.read(magic, 8) || std::memcmp(magic, "PHXPROJ1", 8) != 0 ||
+        !f.read(reinterpret_cast<char *>(&inDim), sizeof(inDim)) ||
+        !f.read(reinterpret_cast<char *>(&outDim), sizeof(outDim)) ||
+        inDim <= 0 || outDim <= 0 || inDim > 65536 || outDim > 65536) {
+      std::cerr << "[io-matrix] projector-invalid path=" << path << std::endl;
+      return;
+    }
+    loaded.inDim = static_cast<std::size_t>(inDim);
+    loaded.outDim = static_cast<std::size_t>(outDim);
+    loaded.w.resize(loaded.inDim * loaded.outDim);
+    loaded.bias.resize(loaded.outDim);
+    if (!f.read(reinterpret_cast<char *>(loaded.w.data()),
+                static_cast<std::streamsize>(loaded.w.size() * sizeof(float))) ||
+        !f.read(reinterpret_cast<char *>(loaded.bias.data()),
+                static_cast<std::streamsize>(loaded.bias.size() *
+                                             sizeof(float))) ||
+        !phoenix::inference::unitProjectorShapeOk(
+            loaded.inDim, loaded.outDim, loaded.w.size(),
+            loaded.bias.size())) {
+      std::cerr << "[io-matrix] projector-truncated path=" << path << std::endl;
+      return;
+    }
+    std::cerr << "[io-matrix] projector loaded in=" << loaded.inDim
+              << " out=" << loaded.outDim << " path=" << path << std::endl;
+    proj = std::move(loaded);
+  });
+  return proj;
+}
+
+/* True when the loaded projector's output width is the model width. */
+static bool unitProjectorReadyFor(int nEmbd) {
+  const auto &p = unitProjectorCached();
+  return p.ready() &&
+         static_cast<int>(p.outDim) == nEmbd &&
+         static_cast<int>(p.inDim) > 0;
+}
+
+/* Positions the current unit payload would occupy after pooling (for prompt
+   budgeting, before the actual pool happens). */
 static int estimateUnitSoftPositions(const json &opts) {
   if (!jsonUnitsPresent(opts)) return 0;
   const int nEmbd = unitSoftCfgInt("main.inference.llamaEmbDim", 4096,
                                    "AI_LLAMA_EMB_DIM");
-  const int kNembd = unitSoftCfgInt("io.matrix.softPositions", 16,
+  const int kNembd = unitSoftCfgInt("io.matrix.softPositions", 8,
                                     "AI_IO_MATRIX_SOFT_POSITIONS");
   const int kOther = unitSoftCfgInt("io.decomp.softPositions", 16,
                                     "AI_IO_DECOMP_SOFT_POSITIONS");
   const bool sendOther = unitSoftCfgBool("io.decomp.send128", false,
                                          "AI_IO_DECOMP_SEND128");
+  const bool projReady = unitProjectorReadyFor(nEmbd);
   int total = 0;
   for (const char *key : {"context_units", "memory_units", "gnn_units"}) {
     if (!opts.contains(key) || !opts[key].is_array()) continue;
@@ -856,21 +973,32 @@ static int estimateUnitSoftPositions(const json &opts) {
       const auto &first = u["rows"][0];
       const std::size_t dim = first.is_array() ? first.size() : 0;
       total += inference::unitSoftPositionsForRows(
-          u["rows"].size(), dim, (std::size_t)nEmbd, kNembd, kOther, sendOther);
+          u["rows"].size(), dim, (std::size_t)nEmbd, kNembd, kOther, sendOther,
+          projReady);
     }
   }
   return total;
 }
 
-/* Pool every unit's rows to soft positions in place. Rows whose width is not
-   n_embd are dropped unless io.decomp.send128 is enabled (no 128->n_embd
-   projector ships yet, so the default keeps them OUT of the server path).
-   Returns the number of positions actually emitted after the slot budget. */
+/* Pool every unit's rows to soft positions in place.
+
+   Width (A4): rows of exactly n_embd go straight in.  Rows of any other width
+   are only usable when io.decomp.send128 is on AND a 128->n_embd projector is
+   loaded (io.decomp.projPath); they are projected into the hidden space first,
+   then pooled like matrix rows.  Without a projector they are dropped and the
+   reason is logged - shipping them would only make the server report
+   context_units_skipped while the model saw nothing.
+
+   Budget (A1/A6): unitSoftPositionBudget() returns -1 for "no room".  A
+   negative budget drops ALL row-bearing packets and sends none: the old
+   `budget > 0` guard treated 0 as "unlimited" and pushed over-budget payloads
+   to the server, which answered HTTP 500 and the request silently fell back to
+   /completion.  Returns the number of positions actually emitted. */
 static int poolPayloadUnitRows(json &payload, int promptChars,
                                int maxTokens) {
   const int nEmbd = unitSoftCfgInt("main.inference.llamaEmbDim", 4096,
                                    "AI_LLAMA_EMB_DIM");
-  const int kNembd = unitSoftCfgInt("io.matrix.softPositions", 16,
+  const int kNembd = unitSoftCfgInt("io.matrix.softPositions", 8,
                                     "AI_IO_MATRIX_SOFT_POSITIONS");
   const int kOther = unitSoftCfgInt("io.decomp.softPositions", 16,
                                     "AI_IO_DECOMP_SOFT_POSITIONS");
@@ -878,11 +1006,56 @@ static int poolPayloadUnitRows(json &payload, int promptChars,
                                          "AI_IO_DECOMP_SEND128");
   const int slotCtx = unitSoftCfgInt("main.inference.slotCtxTokens", 682,
                                      "AI_SLOT_CTX_TOKENS");
+  /* unit_rows_signal_tracing: rows arrive at norm ~24.6 while llama token
+     embeddings are ~0.55; scale each soft position to the embedding norm.
+     target<=0 disables (legacy). */
+  const double rowNormTarget = unitSoftCfgDouble(
+      "io.matrix.rowNormTarget", 0.55, "AI_IO_MATRIX_ROW_NORM_TARGET");
+  /* Redundant rows buy nothing and eat the slot budget. */
+  const double dedupCos = unitSoftCfgDouble("io.matrix.dedupCos", 0.99,
+                                            "AI_IO_MATRIX_DEDUP_COS");
+  /* "gist" = 1 mean position + (K-1) block means (sigtrace recommendation);
+     "block" = legacy K block means. */
+  const std::string poolMode = unitSoftCfgStr(
+      "io.matrix.poolMode", "gist", "AI_IO_MATRIX_POOL_MODE");
+  const std::string placement = unitSoftCfgStr(
+      "io.matrix.unitPosition", "instruction_head",
+      "AI_IO_MATRIX_UNIT_POSITION");
   const int promptEstimate = std::max(1, promptChars / 3);
-  int budget = inference::unitSoftPositionBudget(
-      slotCtx, promptEstimate, std::max(1, maxTokens) + 8);
-  if (budget > 0) budget = std::min(budget, 256);
+  const int genReserve = std::max(1, maxTokens) + 8;
+  int budget = inference::unitSoftPositionBudget(slotCtx, promptEstimate,
+                                                 genReserve);
+  payload.erase("unit_soft_positions");
+  if (!inference::unitBudgetHasRoom(budget)) {
+    /* No room: drop row-bearing packets, keep content-only packets (they are
+       not positions and the server ignores them). */
+    int dropped = 0;
+    for (const char *key : {"context_units", "memory_units", "gnn_units"}) {
+      if (!payload.contains(key) || !payload[key].is_array()) continue;
+      json kept = json::array();
+      for (auto &u : payload[key]) {
+        const bool hasRows = u.is_object() && u.contains("rows") &&
+                             u["rows"].is_array() && !u["rows"].empty();
+        if (hasRows) {
+          dropped += (int)u["rows"].size();
+          continue;
+        }
+        kept.push_back(u);
+      }
+      payload[key] = std::move(kept);
+    }
+    std::cerr << "[io-matrix] budget-none slot_ctx=" << slotCtx
+              << " prompt_tokens_est=" << promptEstimate
+              << " gen_reserve=" << genReserve
+              << " dropped_rows=" << dropped << " action=drop-do-not-send"
+              << std::endl;
+    return 0;
+  }
+  budget = std::min(budget, 256);
+  const bool projReady = unitProjectorReadyFor(nEmbd);
   int used = 0;
+  int projectedRows = 0;
+  int widthDropped = 0;
   for (const char *key : {"context_units", "memory_units", "gnn_units"}) {
     if (!payload.contains(key) || !payload[key].is_array()) continue;
     json kept = json::array();
@@ -895,24 +1068,90 @@ static int poolPayloadUnitRows(json &payload, int promptChars,
       auto rows = inference::jsonToUnitRows(u["rows"]);
       if (rows.empty()) continue;
       const std::size_t dim = rows.front().size();
+      const auto action = inference::unitWidthAction(
+          dim, (std::size_t)nEmbd, sendOther, projReady);
+      if (action == inference::UnitWidthAction::Drop) {
+        widthDropped += (int)rows.size();
+        std::cerr << "[io-matrix] width-none dim=" << dim
+                  << " rows=" << rows.size() << " send128="
+                  << (sendOther ? "true" : "false")
+                  << " projector=" << (projReady ? "ready" : "missing")
+                  << " action=drop" << std::endl;
+        continue;
+      }
+      const auto &proj = unitProjectorCached();
+      std::vector<std::vector<float>> sendRows;
       int k = 0;
-      if ((int)dim == nEmbd)
-        k = std::min(kNembd, (int)rows.size());
-      else if (sendOther)
-        k = std::min(kOther, (int)rows.size());
-      if (k <= 0) continue; /* rows width unsupported -> keep out of the path */
-      if (budget > 0) k = std::min(k, budget - used);
-      if (k <= 0) break;
-      auto pooled = inference::poolUnitRowsToSoftPositions(rows, (std::size_t)k);
+      if (action == inference::UnitWidthAction::Keep) {
+        sendRows = std::move(rows);
+        k = std::min(kNembd, (int)sendRows.size());
+      } else {
+        sendRows.reserve(rows.size());
+        for (const auto &r : rows) {
+          auto y = inference::applyUnitProjector(proj, r);
+          if ((int)y.size() == nEmbd) sendRows.push_back(std::move(y));
+        }
+        projectedRows += (int)sendRows.size();
+        k = std::min(kOther, (int)sendRows.size());
+      }
+      if (k <= 0) continue; /* nothing usable in this packet */
+      k = std::min(k, budget - used);
+      if (k <= 0) {
+        std::cerr << "[io-matrix] budget-exhausted budget=" << budget
+                  << " used=" << used << " action=stop-pooling" << std::endl;
+        break;
+      }
+      /* Dedup near-identical rows before they consume positions. */
+      const std::size_t beforeDedup = sendRows.size();
+      const std::size_t droppedDup = inference::dedupUnitRows(
+          sendRows, static_cast<float>(dedupCos));
+      if (droppedDup > 0)
+        std::cerr << "[io-matrix] dedup before=" << beforeDedup
+                  << " after=" << sendRows.size()
+                  << " cos=" << dedupCos << std::endl;
+      k = std::min(k, (int)sendRows.size());
+      if (k <= 0) continue;
+      auto pooled = poolMode == "gist"
+                        ? inference::poolUnitRowsWithGist(sendRows,
+                                                          (std::size_t)k)
+                        : inference::poolUnitRowsToSoftPositions(
+                              sendRows, (std::size_t)k);
       if (pooled.empty()) continue;
+      /* Row-norm calibration: match the serving model's token-embedding norm. */
+      const double rawNorm = inference::meanUnitRowNorm(pooled);
+      const std::size_t normScaled = inference::scaleUnitRowsToNorm(
+          pooled, static_cast<float>(rowNormTarget));
+      const double scaledNorm = inference::meanUnitRowNorm(pooled);
+      std::cerr << "[io-matrix] row-norm raw=" << rawNorm
+                << " target=" << rowNormTarget << " scaled=" << scaledNorm
+                << " positions=" << pooled.size()
+                << " scaled_count=" << normScaled << std::endl;
       u["rows"] = inference::unitRowsToJson(pooled);
       u["softPositions"] = (int)pooled.size();
+      if (action == inference::UnitWidthAction::Project) {
+        u["projected"] = true;
+        u["srcDim"] = (int)dim;
+      }
       kept.push_back(std::move(u));
       used += (int)pooled.size();
+      std::cerr << "[io-matrix] pool mode=" << poolMode << " k=" << k
+                << " rows_in=" << sendRows.size()
+                << " placement=" << placement << std::endl;
     }
     payload[key] = std::move(kept);
   }
   if (used > 0) payload["unit_soft_positions"] = used;
+  /* Requested placement (the current patched /phx/generate prepends rows;
+     "instruction_head" is what doc/v10.1/unit_rows_signal_tracing.md asks the
+     vendor patch to honour.  Sending the field is plumbing only - the server
+     ignores unknown keys, so the actual placement stays prepend until the
+     vendor patch consumes it). */
+  payload["unit_position"] = placement;
+  std::cerr << "[io-matrix] unit-soft sent=" << used
+            << " projected_rows=" << projectedRows
+            << " width_dropped=" << widthDropped << " budget=" << budget
+            << " placement=" << placement
+            << " row_norm_target=" << rowNormTarget << std::endl;
   return used;
 }
 
@@ -937,6 +1176,9 @@ json unitIterationPipeline(const std::string &host, int port,
         topP = inferenceOptions["top_p"].get<double>();
     }
 
+    /* A1 delivery gate state: how many soft positions the prepared payload
+       actually carried.  Kept across the dec_enc retry (last build wins). */
+    int positionsSent = 0;
     auto buildPayload = [&](const std::string &feedbackMode) {
       json payload = {{"content", formattedPrompt},
                       {"max_tokens",
@@ -990,8 +1232,11 @@ json unitIterationPipeline(const std::string &host, int port,
         const int unitPos = poolPayloadUnitRows(
             payload, (int)formattedPrompt.size(),
             (int)payload.value("max_tokens", effectiveMaxTokens));
+        positionsSent = unitPos;
         std::cerr << "[io-decomp] unit_soft_positions=" << unitPos
                   << " prompt_chars=" << formattedPrompt.size() << std::endl;
+      } else {
+        positionsSent = 0;
       }
       return payload;
     };
@@ -1018,6 +1263,16 @@ json unitIterationPipeline(const std::string &host, int port,
     /* v10.2: server-side proof that unit rows were consumed as positions.
        runPhxGenerate keeps the full server JSON under "raw". */
     const json &raw = attempt.contains("raw") ? attempt["raw"] : attempt;
+    const int unitsUsed =
+        raw.contains("context_units_used") &&
+                raw["context_units_used"].is_number_integer()
+            ? raw["context_units_used"].get<int>()
+            : -1; /* missing proof: treated as "did not reach the model" */
+    const int unitsSkipped =
+        raw.contains("context_units_skipped") &&
+                raw["context_units_skipped"].is_number_integer()
+            ? raw["context_units_skipped"].get<int>()
+            : -1;
     if (raw.contains("context_units_used")) {
       out["context_units_used"] = raw["context_units_used"];
       if (raw.contains("context_units_skipped"))
@@ -1026,6 +1281,36 @@ json unitIterationPipeline(const std::string &host, int port,
                 << raw.value("context_units_used", 0)
                 << " skipped="
                 << raw.value("context_units_skipped", 0) << std::endl;
+    }
+    /* A1 hard delivery gate: a tick that prepared soft positions but whose
+       response proves the model consumed none did NOT test "rows".  With
+       io.matrix.requireDelivery=true it fails loudly; otherwise it always
+       logs a counter line so no A/B can silently be a no-rows run. */
+    const bool requireDelivery = phoenix::resolveConfig<bool>(
+        "io.matrix.requireDelivery", false, "AI_IO_MATRIX_REQUIRE_DELIVERY");
+    const auto gate =
+        inference::unitDeliveryGate(requireDelivery, positionsSent, unitsUsed);
+    static std::atomic<long> deliveryMisses{0};
+    std::cerr << "[io-matrix] delivery sent=" << positionsSent
+              << " used=" << unitsUsed << " skipped=" << unitsSkipped
+              << " require_delivery="
+              << (requireDelivery ? "true" : "false") << std::endl;
+    if (gate != inference::UnitDeliveryGate::Off) {
+      const long misses = deliveryMisses.fetch_add(1) + 1;
+      std::cerr << "[io-matrix] delivery-gate "
+                << (gate == inference::UnitDeliveryGate::Fail ? "FAIL"
+                                                              : "miss")
+                << " sent=" << positionsSent << " used=" << unitsUsed
+                << " misses_total=" << misses << " scope=unit-pipeline"
+                << std::endl;
+    }
+    if (gate == inference::UnitDeliveryGate::Fail) {
+      out["ok"] = false;
+      out["error"] = "unit-delivery-gate: sent=" +
+                     std::to_string(positionsSent) +
+                     " used=" + std::to_string(unitsUsed);
+      out["context_units_used"] = unitsUsed;
+      return out;
     }
     return out;
   } catch (const std::exception &e) {
@@ -1180,6 +1465,10 @@ json hiddenStatePipeline(const std::string &host, int port,
         return unit;
       const std::string unitErr = unit.value("error", std::string());
       if (isAbortErr(unit) || isUnsafeGenerateFallback(unitErr)) {
+        if (!isAbortErr(unit))
+          std::cerr << "[io-matrix] fallback-blocked reason="
+                    << (unitErr.empty() ? std::string("empty reply") : unitErr)
+                    << std::endl;
         out["ok"] = false;
         out["error"] = isAbortErr(unit) ? std::string("aborted")
                                         : (unitErr.empty() ? "phx/generate failed"

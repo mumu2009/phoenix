@@ -1,0 +1,265 @@
+{
+  "kind": "unit-projector-128-to-4096",
+  "createdAt": "2026-11-21",
+  "purpose": "A4 width bridge: 128-d memeSet rows -> n_embd hidden rows",
+  "method": "ridge regression, clip-grouped 5-fold CV, per-feature std, global norm rescale",
+  "inDim": 128,
+  "outDim": 4096,
+  "params": 528384,
+  "pairs": 320,
+  "clips": 40,
+  "framesPerClip": 8,
+  "lambda": 100.0,
+  "normScale": 1.006468,
+  "cv": [
+    {
+      "lambda": 0.01,
+      "cv_row_cosine_mean": 0.9629538415277006,
+      "cv_row_cosine_folds": [
+        0.9674,
+        0.9628,
+        0.9651,
+        0.9607,
+        0.9587
+      ],
+      "cv_centered_cosine_mean": 0.18584533011010496,
+      "cv_centered_cosine_folds": [
+        0.1775,
+        0.2518,
+        0.2087,
+        0.2456,
+        0.0457
+      ],
+      "cv_residual_r2_mean": -0.5125108907860462,
+      "cv_clip_cosine_mean": 0.963717774511321,
+      "cv_clip_cosine_folds": [
+        0.9678,
+        0.963,
+        0.9676,
+        0.9611,
+        0.959
+      ],
+      "cv_norm_ratio_mean": 0.9982014382635762,
+      "shuffled_row_cosine": 0.9477636092769547
+    },
+    {
+      "lambda": 0.1,
+      "cv_row_cosine_mean": 0.9630344928476537,
+      "cv_row_cosine_folds": [
+        0.9675,
+        0.9629,
+        0.9652,
+        0.9608,
+        0.9588
+      ],
+      "cv_centered_cosine_mean": 0.1860996117672723,
+      "cv_centered_cosine_folds": [
+        0.1777,
+        0.252,
+        0.2086,
+        0.246,
+        0.0463
+      ],
+      "cv_residual_r2_mean": -0.5097086546196893,
+      "cv_clip_cosine_mean": 0.9637961389831512,
+      "cv_clip_cosine_folds": [
+        0.9678,
+        0.9631,
+        0.9677,
+        0.9612,
+        0.9591
+      ],
+      "cv_norm_ratio_mean": 0.9981072346562749,
+      "shuffled_row_cosine": 0.9471206849040597
+    },
+    {
+      "lambda": 1.0,
+      "cv_row_cosine_mean": 0.9637172967253447,
+      "cv_row_cosine_folds": [
+        0.9677,
+        0.9635,
+        0.9658,
+        0.9617,
+        0.9598
+      ],
+      "cv_centered_cosine_mean": 0.18825907161779357,
+      "cv_centered_cosine_folds": [
+        0.1796,
+        0.2536,
+        0.2083,
+        0.249,
+        0.0508
+      ],
+      "cv_residual_r2_mean": -0.48598609379500746,
+      "cv_clip_cosine_mean": 0.9644593272296907,
+      "cv_clip_cosine_folds": [
+        0.9681,
+        0.9638,
+        0.9682,
+        0.9622,
+        0.9601
+      ],
+      "cv_norm_ratio_mean": 0.997317003922842,
+      "shuffled_row_cosine": 0.9475012306617281
+    },
+    {
+      "lambda": 10.0,
+      "cv_row_cosine_mean": 0.9663267815214771,
+      "cv_row_cosine_folds": [
+        0.9691,
+        0.9663,
+        0.9679,
+        0.9648,
+        0.9635
+      ],
+      "cv_centered_cosine_mean": 0.19588818690645676,
+      "cv_centered_cosine_folds": [
+        0.1905,
+        0.2582,
+        0.2038,
+        0.2562,
+        0.0707
+      ],
+      "cv_residual_r2_mean": -0.39375085351250644,
+      "cv_clip_cosine_mean": 0.966990724005982,
+      "cv_clip_cosine_folds": [
+        0.9694,
+        0.9664,
+        0.9701,
+        0.9652,
+        0.9638
+      ],
+      "cv_norm_ratio_mean": 0.9944530840934508,
+      "shuffled_row_cosine": 0.94879328229499
+    },
+    {
+      "lambda": 100.0,
+      "cv_row_cosine_mean": 0.9703293957212971,
+      "cv_row_cosine_folds": [
+        0.972,
+        0.9706,
+        0.9712,
+        0.9694,
+        0.9685
+      ],
+      "cv_centered_cosine_mean": 0.20601646564618217,
+      "cv_centered_cosine_folds": [
+        0.2207,
+        0.259,
+        0.2049,
+        0.2481,
+        0.0974
+      ],
+      "cv_residual_r2_mean": -0.22474011608975455,
+      "cv_clip_cosine_mean": 0.9708840641144668,
+      "cv_clip_cosine_folds": [
+        0.9723,
+        0.9707,
+        0.9731,
+        0.9696,
+        0.9687
+      ],
+      "cv_norm_ratio_mean": 0.9895650321057221,
+      "shuffled_row_cosine": 0.9541893734597056
+    },
+    {
+      "lambda": 1000.0,
+      "cv_row_cosine_mean": 0.9745923105512488,
+      "cv_row_cosine_folds": [
+        0.975,
+        0.9753,
+        0.9746,
+        0.9741,
+        0.974
+      ],
+      "cv_centered_cosine_mean": 0.19710935594225687,
+      "cv_centered_cosine_folds": [
+        0.2304,
+        0.246,
+        0.1886,
+        0.1986,
+        0.122
+      ],
+      "cv_residual_r2_mean": -0.026408185181949807,
+      "cv_clip_cosine_mean": 0.9750356893315241,
+      "cv_clip_cosine_folds": [
+        0.9752,
+        0.9754,
+        0.9761,
+        0.9742,
+        0.9742
+      ],
+      "cv_norm_ratio_mean": 0.9807163937548603,
+      "shuffled_row_cosine": 0.9665275548615628
+    }
+  ],
+  "best": {
+    "lambda": 100.0,
+    "cv_row_cosine_mean": 0.9703293957212971,
+    "cv_row_cosine_folds": [
+      0.972,
+      0.9706,
+      0.9712,
+      0.9694,
+      0.9685
+    ],
+    "cv_centered_cosine_mean": 0.20601646564618217,
+    "cv_centered_cosine_folds": [
+      0.2207,
+      0.259,
+      0.2049,
+      0.2481,
+      0.0974
+    ],
+    "cv_residual_r2_mean": -0.22474011608975455,
+    "cv_clip_cosine_mean": 0.9708840641144668,
+    "cv_clip_cosine_folds": [
+      0.9723,
+      0.9707,
+      0.9731,
+      0.9696,
+      0.9687
+    ],
+    "cv_norm_ratio_mean": 0.9895650321057221,
+    "shuffled_row_cosine": 0.9541893734597056
+  },
+  "final_train_row_cosine": 0.9989,
+  "final_train_centered_cosine": 0.9841,
+  "final_train_residual_r2": 0.9578,
+  "mean_row_cosine": 0.9735,
+  "commonMeanNormShare": 0.9742,
+  "informative": false,
+  "sourceNpz": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\video_meme_seg\\matrix_T8_40\\l2_shard_0.npz",
+  "sourceClasses": [
+    "catch",
+    "dribble",
+    "eat",
+    "golf",
+    "handstand",
+    "hit",
+    "hug",
+    "jump",
+    "kick_ball",
+    "pullup",
+    "pushup",
+    "ride_horse",
+    "run",
+    "shake_hands",
+    "shoot_bow",
+    "shoot_gun",
+    "smile",
+    "smoke",
+    "somersault",
+    "stand",
+    "throw",
+    "turn",
+    "walk"
+  ],
+  "artifact": {
+    "path": "unit_proj_128_4096.f32",
+    "bytes": 2113552,
+    "sha256": "9e61554f5f9843169a48251295b0d01f6e8dd8af85836183a53f24673cda6cc1",
+    "layout": "magic PHXPROJ1 | int32 inDim | int32 outDim | outDim*inDim f32 row-major (out x in) | outDim f32 bias"
+  },
+  "honestCaveat": "320 pairs vs 524,288 parameters: the linear map is underdetermined; CV cosine is a lower bound on what the 128-d view carries, not a quality claim.  Rows are delivery plumbing until the A2/A4 rig shows a benefit."
+}

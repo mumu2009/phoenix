@@ -1,0 +1,47 @@
+=== A1 / :5117 ISOLATED DELIVERY PROOF (2026-11-21) ===
+gateway exe sha256 = 060F63A87B9BC55C93830BADEDE29B8184E806B6FBBEC688C43FA64E50D1A881
+gateway build      = build\tmp\compile_a1.bat -> build\tmp\a1_build\phoenix_a1.exe (47,711,395 B, EXIT=0)
+isolated cwd       = build\tmp\a1_iso ; port 5117 ; profile config/research/a1_units_gate.json
+model server       = patched llama-server-units.exe :8102 (n_ctx=2048, slots=1) - NOT started/stopped by this run
+production         = :5096 / :8082 untouched; no compile.bat; no server restart
+
+1) MEDIA-ROW ARM (4096-d matrix rows, K=8 gist pooling, row-norm 0.55, dedup 0.99):
+   [io-matrix] context-unit rows=64 dim=4096 key=a1seed-media64
+   [io-matrix] dedup before=64 after=8 cos=0.99
+   [io-matrix] row-norm raw=24.3603 target=0.55 scaled=0.55 positions=8 scaled_count=8
+   [io-matrix] pool mode=gist k=8 rows_in=8 placement=instruction_head
+   [io-matrix] unit-soft sent=8 projected_rows=0 width_dropped=23 budget=256 placement=instruction_head row_norm_target=0.55
+   [io-decomp] unit_soft_positions=8 prompt_chars=298
+   [io-decomp] context_units_used=8 skipped=0
+   [io-matrix] delivery sent=8 used=8 skipped=0 require_delivery=true
+
+2) TEXT-MEME ARM (128-d memeSet rows, send128=false -> dropped by width policy, LABELLED separate arm):
+   [io-decomp] unit-rows from memeSet n=23 dim=128
+   [io-matrix] width-none dim=128 rows=23 send128=false projector=ready action=drop
+
+3) SERVER ARM PROBES (direct /phx/generate on :8102, repeated after the run):
+{
+  "negative_128d": {
+    "context_units_used": 0,
+    "context_units_skipped": 8,
+    "text": " a city of Poland?\nAnswer: Warsaw"
+  },
+  "positive_4096d_norm055": {
+    "context_units_used": 8,
+    "context_units_skipped": 0,
+    "text": " Paris. The official language of France is"
+  }
+}
+
+4) COUNTS (from a1_delivery_evidence.json): ticks=19 sent>0=19 used>=8=19 ratio=1.0 skipped>0=0
+   budget-none=0 ; budget-exhausted=0 ; delivery-gate FAIL=0 ; delivery-gate miss=0 ; fallback-blocked=0
+   text_path=completion=0 ; fatalSignals=0 ; verdict=PASS
+   row-norm raw avg=24.36 target=0.55 scaled=0.55 ; used p50/p95/min/max = 8/8/8/8
+   per-tick CSV: ticks.csv (all 19 rows: sent=8 used=8 skipped=0 raw=24.3603 target=0.55 scaled=0.55)
+
+5) PLACEMENT (honest): [io-matrix] pool ... placement=instruction_head is a PAYLOAD FIELD only.
+   The current vendor patch prepends unit rows to the hidden stream and ignores unit_position, so the
+   effective placement is prepend until the vendor patch consumes it (server rebuild, out of scope).
+6) PORT NOTE: the first attempt on :5101 was contaminated by another agent's gateway (pid 30232,
+   phoenix_main_iso.exe --port=5101); this proof is the clean rerun on private port :5117.
+

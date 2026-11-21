@@ -415,24 +415,228 @@ inline std::vector<std::vector<float>> poolUnitRowsToSoftPositions(
   return out;
 }
 
+/** Width policy for one unit's rows (A1/A4).
+    Keep    - width == n_embd (matrix artifact): pool and send as-is.
+    Project - width != n_embd, io.decomp.send128 on AND a 128->n_embd
+              projector is loaded: project into the hidden space first.
+    Drop    - no projector (or flag off): the rows must NOT go on the wire.
+              Shipping them only increments the server's
+              context_units_skipped and the model sees nothing. */
+enum class UnitWidthAction { Keep, Project, Drop };
+
+inline UnitWidthAction unitWidthAction(std::size_t rowDim, std::size_t nEmbd,
+                                       bool sendOther, bool projectorReady) {
+  if (rowDim == 0 || nEmbd == 0) return UnitWidthAction::Drop;
+  if (rowDim == nEmbd) return UnitWidthAction::Keep;
+  if (!sendOther) return UnitWidthAction::Drop;
+  return projectorReady ? UnitWidthAction::Project : UnitWidthAction::Drop;
+}
+
+/** Gateway-side 128->n_embd projector (A4 width bridge).  `w` is outDim rows
+    of inDim floats (row-major), so y = P x + bias.  The artifact is loaded
+    from io.decomp.projPath (binary: magic "PHXPROJ1", int32 inDim, int32
+    outDim, outDim*inDim f32, outDim f32 bias); see tools/train_unit_projector.py.
+    Never a per-request multi-MB JSON field. */
+struct UnitProjector {
+  std::size_t inDim{0};
+  std::size_t outDim{0};
+  std::vector<float> w;     // outDim x inDim, row-major
+  std::vector<float> bias;  // outDim
+  bool ready() const {
+    return inDim > 0 && outDim > 0 && w.size() == inDim * outDim &&
+           bias.size() == outDim;
+  }
+};
+
+inline bool unitProjectorShapeOk(std::size_t inDim, std::size_t outDim,
+                                 std::size_t wSize, std::size_t biasSize) {
+  return inDim > 0 && outDim > 0 && wSize == inDim * outDim &&
+         biasSize == outDim;
+}
+
+/** y = P x + b.  A wrong-width input yields {} (never garbage rows). */
+inline std::vector<float> applyUnitProjector(const UnitProjector &p,
+                                             const std::vector<float> &x) {
+  std::vector<float> y;
+  if (!p.ready() || x.size() != p.inDim) return y;
+  y.assign(p.outDim, 0.f);
+  for (std::size_t o = 0; o < p.outDim; ++o) {
+    const float *row = p.w.data() + o * p.inDim;
+    double acc = static_cast<double>(p.bias[o]);
+    for (std::size_t i = 0; i < p.inDim; ++i)
+      acc += static_cast<double>(row[i]) * static_cast<double>(x[i]);
+    y[o] = static_cast<float>(acc);
+  }
+  return y;
+}
+
+/** Mean L2 norm over the rows (0 when empty). */
+inline double meanUnitRowNorm(const std::vector<std::vector<float>> &rows) {
+  if (rows.empty()) return 0.0;
+  double acc = 0.0;
+  std::size_t n = 0;
+  for (const auto &r : rows) {
+    double s = 0.0;
+    for (float v : r) s += static_cast<double>(v) * static_cast<double>(v);
+    acc += std::sqrt(s);
+    ++n;
+  }
+  return n ? acc / static_cast<double>(n) : 0.0;
+}
+
+/** Scale every row to L2 norm == target.  target<=0 disables (returns 0).
+    Rows with norm <= 1e-6 are left untouched (never amplify noise).
+    Why: llama token embeddings live at norm ~0.34-0.81 (mean ~0.55) while our
+    matrix/unit rows arrive at ~24.6 (doc/v10.1/unit_rows_signal_tracing.md);
+    feeding that ~45x mismatch makes rows decode as noise.  Returns the number
+    of rows that were actually scaled. */
+inline std::size_t scaleUnitRowsToNorm(std::vector<std::vector<float>> &rows,
+                                       float target) {
+  if (rows.empty() || !(target > 0.f)) return 0;
+  std::size_t scaled = 0;
+  for (auto &r : rows) {
+    double s = 0.0;
+    for (float v : r) s += static_cast<double>(v) * static_cast<double>(v);
+    const double n = std::sqrt(s);
+    if (n <= 1e-6) continue;
+    const float f = static_cast<float>(static_cast<double>(target) / n);
+    for (float &v : r) v *= f;
+    ++scaled;
+  }
+  return scaled;
+}
+
+/** Drop rows whose cosine to an already-kept row exceeds cosThreshold
+    (keep-first order; cosThreshold<=0 disables).  Redundant rows buy nothing
+    and eat the slot budget.  Returns the number of rows dropped. */
+inline std::size_t dedupUnitRows(std::vector<std::vector<float>> &rows,
+                                 float cosThreshold) {
+  if (rows.size() < 2 || !(cosThreshold > 0.f)) return 0;
+  std::vector<std::vector<float>> kept;
+  kept.reserve(rows.size());
+  std::size_t dropped = 0;
+  for (auto &r : rows) {
+    double rn = 0.0;
+    for (float v : r) rn += static_cast<double>(v) * static_cast<double>(v);
+    const double rnorm = std::sqrt(rn);
+    bool dup = false;
+    if (rnorm > 1e-9) {
+      for (const auto &k : kept) {
+        if (k.size() != r.size()) continue;
+        double dot = 0.0;
+        double kn = 0.0;
+        for (std::size_t i = 0; i < r.size(); ++i) {
+          dot += static_cast<double>(r[i]) * static_cast<double>(k[i]);
+          kn += static_cast<double>(k[i]) * static_cast<double>(k[i]);
+        }
+        const double knorm = std::sqrt(kn);
+        if (knorm <= 1e-9) continue;
+        if (dot / (rnorm * knorm) > static_cast<double>(cosThreshold)) {
+          dup = true;
+          break;
+        }
+      }
+    }
+    if (dup) {
+      ++dropped;
+      continue;
+    }
+    kept.push_back(std::move(r));
+  }
+  rows.swap(kept);
+  return dropped;
+}
+
+/** "1 gist + (K-1) detail" soft positions (unit_rows_signal_tracing):
+    position 0 is the mean of every row (gist), positions 1..K-1 are contiguous
+    block means (detail).  K==1 -> the gist only; K>=rows -> rows unchanged. */
+inline std::vector<std::vector<float>> poolUnitRowsWithGist(
+    const std::vector<std::vector<float>> &rows, std::size_t K) {
+  std::vector<std::vector<float>> out;
+  if (rows.empty() || K == 0) return out;
+  if (K == 1) {
+    auto gist = poolUnitRows(rows);
+    if (!gist.empty()) out.push_back(std::move(gist));
+    return out;
+  }
+  if (K >= rows.size()) return rows;
+  auto gist = poolUnitRows(rows);
+  if (!gist.empty()) out.push_back(std::move(gist));
+  auto detail = poolUnitRowsToSoftPositions(rows, K - 1);
+  out.insert(out.end(), detail.begin(), detail.end());
+  return out;
+}
+
+/** A1 hard delivery gate.  A tick that sends soft positions but whose server
+    response reports context_units_used == 0 (or omits it, coded -1) did NOT
+    reach the model; such an arm must not be reported as "rows were tested".
+      Off     - nothing was sent, or the server consumed the rows.
+      Counter - would fail, but io.matrix.requireDelivery=false: log only
+                (so even default runs cannot be silently counted as ON).
+      Fail    - io.matrix.requireDelivery=true: fail the request loudly. */
+enum class UnitDeliveryGate { Off, Counter, Fail };
+
+inline UnitDeliveryGate unitDeliveryGate(bool requireDelivery,
+                                         int positionsSent, int unitsUsed) {
+  if (positionsSent <= 0) return UnitDeliveryGate::Off;
+  if (unitsUsed > 0) return UnitDeliveryGate::Off;
+  return requireDelivery ? UnitDeliveryGate::Fail : UnitDeliveryGate::Counter;
+}
+
+/** True when `opts` carries at least one unit packet that actually has rows.
+    Missions inject rows through context_units / memory_units / gnn_units;
+    text-only packets (tool feedback, concept notes) are units too but carry
+    no positions.  This is the trigger for main.inference.splitWhenUnits: the
+    split /phx path only buys anything when there are rows for it to consume. */
+inline bool unitOptionsHaveRows(const nlohmann::json &opts) {
+  if (!opts.is_object()) return false;
+  for (const char *key : {"context_units", "memory_units", "gnn_units"}) {
+    if (!opts.contains(key) || !opts[key].is_array()) continue;
+    for (const auto &u : opts[key]) {
+      if (u.is_object() && u.contains("rows") && u["rows"].is_array() &&
+          !u["rows"].empty())
+        return true;
+    }
+  }
+  return false;
+}
+
 /** Positions a unit's rows would occupy after pooling.
     Width==n_embd (matrix artifacts) -> min(kNembd, rows).
-    Width!=n_embd (A4 128-d) -> kOther if sendOther else 0 (dropped: no projector
-    is shipped yet, so 128-d rows never reach the server path). */
+    Width!=n_embd (A4 128-d) -> 0 unless io.decomp.send128 is on AND a
+    128->n_embd projector is loaded (unitRowWidthAction == Project); then the
+    projected rows are n_embd wide and pool like matrix rows (min(kOther, rows)).
+    Without a projector the rows are dropped: shipping them would only make the
+    server count context_units_skipped and the model would see nothing. */
 inline int unitSoftPositionsForRows(std::size_t rows, std::size_t rowDim,
                                     std::size_t n_embd, int kNembd,
-                                    int kOther, bool sendOther) {
+                                    int kOther, bool sendOther,
+                                    bool projectorReady = false) {
   if (rows == 0 || n_embd == 0) return 0;
-  if (rowDim == n_embd) return (int)std::min<std::size_t>((std::size_t)std::max(1, kNembd), rows);
-  if (sendOther) return (int)std::min<std::size_t>((std::size_t)std::max(1, kOther), rows);
+  const UnitWidthAction action =
+      unitWidthAction(rowDim, n_embd, sendOther, projectorReady);
+  if (action == UnitWidthAction::Keep)
+    return (int)std::min<std::size_t>((std::size_t)std::max(1, kNembd), rows);
+  if (action == UnitWidthAction::Project)
+    return (int)std::min<std::size_t>((std::size_t)std::max(1, kOther), rows);
   return 0;
 }
 
-/** Soft positions that fit: slotCtx - promptTokens - genReserve (>=0). */
-inline int unitSoftPositionBudget(int slotCtx, int promptTokens, int genReserve) {
+/** Soft positions that fit: slotCtx - promptTokens - genReserve.
+    Positive = room.  **-1 = NO ROOM**: callers must DROP the rows and must NOT
+    send them.  This used to return 0 for "no room" while callers treated 0 as
+    "unlimited", so over-budget payloads were sent, the server answered HTTP 500
+    ("context_units do not fit the context budget") and the request silently
+    fell back to /completion (arch_backlog A1/A6). */
+inline int unitSoftPositionBudget(int slotCtx, int promptTokens,
+                                  int genReserve) {
   const int avail = slotCtx - promptTokens - genReserve;
-  return avail > 0 ? avail : 0;
+  return avail > 0 ? avail : -1;
 }
+
+/** Explicit "the budget has room" test; keeps the negative sentinel from
+    leaking into min()/clamp() call sites as if it were a position count. */
+inline bool unitBudgetHasRoom(int budget) { return budget > 0; }
 
 /** v10.2 routing rule: use the /phx/generate split path when units are present
     and the dedicated flag is on, even if the profile disabled llamaUseSplitBackend. */
