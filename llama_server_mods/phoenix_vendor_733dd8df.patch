@@ -1,5 +1,5 @@
 diff --git a/examples/server/server.cpp b/examples/server/server.cpp
-index 809bfe0e..4a4f087e 100644
+index 809bfe0e..c2976aff 100644
 --- a/examples/server/server.cpp
 +++ b/examples/server/server.cpp
 @@ -18,12 +18,15 @@
@@ -35,7 +35,7 @@ index 809bfe0e..4a4f087e 100644
      // Necessary similarity of prompt for slot selection
      float slot_prompt_similarity = 0.0f;
  
-@@ -4121,6 +4134,674 @@ int main(int argc, char ** argv) {
+@@ -4121,6 +4134,726 @@ int main(int argc, char ** argv) {
          res_ok(res, data);
      };
  
@@ -276,6 +276,8 @@ index 809bfe0e..4a4f087e 100644
 +
 +        // --- encode prompt into hidden states ---
 +        int32_t n_prompt_tokens = 0;
++        int32_t context_units_used = 0;   // PHOENIX: unit rows injected as extra positions
++        int32_t context_units_skipped = 0;
 +        std::vector<float> prompt_hidden;
 +
 +        if (body.contains("hidden")) {
@@ -332,6 +334,54 @@ index 809bfe0e..4a4f087e 100644
 +        } else {
 +            res_error(res, format_error_response("\"hidden\", \"tokens\" or \"content\" must be provided", ERROR_TYPE_INVALID_REQUEST));
 +            return;
++        }
++
++        /* PHOENIX_CONTEXT_UNITS: unit-query rows are a second tokenizer stream.
++           The gateway's trained projectors (matrix artifacts = n_embd rows) emit
++           one row per "soft token"; prepend them so the causal text stays at the
++           tail (the next-token tip).  Same shape as UnitQueryIO JSON:
++             "context_units": [ { "modality": "...", "rows": [[f32 x n_embd], ...] }, ... ]
++           memory_units / gnn_units are accepted with the same loop.  Rows whose
++           width != n_embd are skipped (128-d A4 rows need a trained projector).
++           The whole prompt (units + text) + generated tokens must fit n_ctx. */
++        {
++            const char * unit_keys[] = {"context_units", "memory_units", "gnn_units"};
++            std::vector<float> unit_rows;
++            for (const char * key : unit_keys) {
++                if (!body.contains(key) || !body.at(key).is_array()) {
++                    continue;
++                }
++                for (const auto & u : body.at(key)) {
++                    if (!u.is_object() || !u.contains("rows") || !u.at("rows").is_array()) {
++                        continue;
++                    }
++                    for (const auto & row : u.at("rows")) {
++                        if (!row.is_array() || (int32_t) row.size() != n_embd) {
++                            context_units_skipped++;
++                            continue;
++                        }
++                        for (const auto & v : row) {
++                            unit_rows.push_back((float) v.get<double>());
++                        }
++                        context_units_used++;
++                    }
++                }
++            }
++            if (context_units_used > 0) {
++                if ((int64_t) context_units_used + n_prompt_tokens + max_tokens > (int64_t) n_ctx) {
++                    res_error(res, format_error_response(
++                        "context_units do not fit the context budget",
++                        ERROR_TYPE_INVALID_REQUEST));
++                    return;
++                }
++                const size_t unit_floats = (size_t) context_units_used * (size_t) n_embd;
++                std::vector<float> merged(unit_floats + prompt_hidden.size());
++                std::copy(unit_rows.begin(), unit_rows.end(), merged.begin());
++                std::copy(prompt_hidden.begin(), prompt_hidden.end(),
++                          merged.begin() + unit_floats);
++                prompt_hidden.swap(merged);
++                n_prompt_tokens += context_units_used;
++            }
 +        }
 +
 +        /* PHOENIX_PHX_PACK_JACOBI
@@ -686,6 +736,8 @@ index 809bfe0e..4a4f087e 100644
 +            {"speculative_draft", speculative_draft},
 +            {"speculative_accepted", speculative_accepted},
 +            {"speculative_rejected", speculative_rejected},
++            {"context_units_used", context_units_used},
++            {"context_units_skipped", context_units_skipped},
 +        };
 +
 +        if (decode_text) {
@@ -710,7 +762,7 @@ index 809bfe0e..4a4f087e 100644
      const auto handle_embeddings_impl = [&ctx_server, &res_error, &res_ok](const httplib::Request & req, httplib::Response & res, oaicompat_type oaicompat) {
          const json body = json::parse(req.body);
  
-@@ -4394,6 +5075,10 @@ int main(int argc, char ** argv) {
+@@ -4394,6 +5127,10 @@ int main(int argc, char ** argv) {
      svr->Post("/embeddings",          handle_embeddings);
      svr->Post("/v1/embeddings",       handle_embeddings_oai);
      svr->Post("/rerank",              handle_rerank);

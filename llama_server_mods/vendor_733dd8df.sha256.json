@@ -10,8 +10,8 @@
   "files": [
     {
       "path": "examples/server/server.cpp",
-      "sha256": "dd16e6ff792868847f1512bc4278dd70fe94a0ca6ee04a29268e797114257361",
-      "bytes": 216874
+      "sha256": "bbc1b1883b863d3d30018f925b0096919e12eefc4ef4545f66f16e9de4823b8c",
+      "bytes": 219722
     },
     {
       "path": "ggml/src/ggml-cpu/ggml-cpu.c",

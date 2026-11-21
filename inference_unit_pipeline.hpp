@@ -380,6 +380,67 @@ inline nlohmann::json unitRowsToJson(
   return arr;
 }
 
+/* ---- v10.2 soft-position pooling (unit rows -> tokenizer-like positions) ----
+   Unit rows from the matrix bridge are n_embd-wide "soft tokens"; they are fed
+   to /phx/generate as hidden positions. The 8B slot context is small
+   (--ctx-size 2048 --parallel 3 => 682 tokens/slot), so N rows are block-mean
+   pooled to K positions (partition of unity over the rows). Pure functions so
+   the pooling + budgeting contract is unit-tested. */
+
+/** Block-mean pool rows -> at most K positions; every position is the mean of
+    a contiguous, near-equal block of rows. K >= rows.size() returns rows. */
+inline std::vector<std::vector<float>> poolUnitRowsToSoftPositions(
+    const std::vector<std::vector<float>> &rows, std::size_t K) {
+  std::vector<std::vector<float>> out;
+  if (rows.empty() || K == 0) return out;
+  if (K >= rows.size()) return rows;
+  const std::size_t dim = rows.front().size();
+  out.reserve(K);
+  for (std::size_t k = 0; k < K; ++k) {
+    const std::size_t a = (std::size_t)((double)k * (double)rows.size() / (double)K);
+    std::size_t b = (std::size_t)((double)(k + 1) * (double)rows.size() / (double)K);
+    if (b <= a) b = a + 1;
+    if (b > rows.size()) b = rows.size();
+    std::vector<float> acc(dim, 0.0f);
+    std::size_t n = 0;
+    for (std::size_t i = a; i < b; ++i) {
+      if (rows[i].size() != dim) continue;
+      for (std::size_t d = 0; d < dim; ++d) acc[d] += rows[i][d];
+      ++n;
+    }
+    if (n == 0) continue;
+    for (float &v : acc) v /= (float)n;
+    out.push_back(std::move(acc));
+  }
+  return out;
+}
+
+/** Positions a unit's rows would occupy after pooling.
+    Width==n_embd (matrix artifacts) -> min(kNembd, rows).
+    Width!=n_embd (A4 128-d) -> kOther if sendOther else 0 (dropped: no projector
+    is shipped yet, so 128-d rows never reach the server path). */
+inline int unitSoftPositionsForRows(std::size_t rows, std::size_t rowDim,
+                                    std::size_t n_embd, int kNembd,
+                                    int kOther, bool sendOther) {
+  if (rows == 0 || n_embd == 0) return 0;
+  if (rowDim == n_embd) return (int)std::min<std::size_t>((std::size_t)std::max(1, kNembd), rows);
+  if (sendOther) return (int)std::min<std::size_t>((std::size_t)std::max(1, kOther), rows);
+  return 0;
+}
+
+/** Soft positions that fit: slotCtx - promptTokens - genReserve (>=0). */
+inline int unitSoftPositionBudget(int slotCtx, int promptTokens, int genReserve) {
+  const int avail = slotCtx - promptTokens - genReserve;
+  return avail > 0 ? avail : 0;
+}
+
+/** v10.2 routing rule: use the /phx/generate split path when units are present
+    and the dedicated flag is on, even if the profile disabled llamaUseSplitBackend. */
+inline bool shouldRouteUnitsToSplit(bool splitBackend, bool splitWhenUnits,
+                                    bool unitsPresent) {
+  return splitBackend || (splitWhenUnits && unitsPresent);
+}
+
 /** Plugin / module exchange is this packet: text content (enc payload)
     or already-encoded rows. No third protocol. */
 inline void appendUnitQueryFromJson(std::vector<UnitQueryIO> &dst,

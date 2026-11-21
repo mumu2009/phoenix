@@ -13,6 +13,7 @@
 
 #include "inference_abort.hpp"
 #include "inference_unit_pipeline.hpp"
+#include "phoenix_config.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -817,6 +818,104 @@ json textCompletionFallback(const std::string &host, int port,
   return out;
 }
 
+// ---- v10.2 unit soft positions: config + pooling (see inference_unit_pipeline.hpp)
+static int unitSoftCfgInt(const char *dot, int fallback, const char *env) {
+  return phoenix::resolveConfig<int>(dot, fallback, env);
+}
+static bool unitSoftCfgBool(const char *dot, bool fallback, const char *env) {
+  return phoenix::resolveConfig<bool>(dot, fallback, env);
+}
+static bool jsonUnitsPresent(const json &opts) {
+  if (!opts.is_object()) return false;
+  for (const char *key : {"context_units", "memory_units", "gnn_units"}) {
+    if (opts.contains(key) && opts[key].is_array() && !opts[key].empty())
+      return true;
+  }
+  return false;
+}
+
+/* Positions the current unit payload would occupy after pooling (for prompt
+   budgeting, before the actual pool happens). */
+static int estimateUnitSoftPositions(const json &opts) {
+  if (!jsonUnitsPresent(opts)) return 0;
+  const int nEmbd = unitSoftCfgInt("main.inference.llamaEmbDim", 4096,
+                                   "AI_LLAMA_EMB_DIM");
+  const int kNembd = unitSoftCfgInt("io.matrix.softPositions", 16,
+                                    "AI_IO_MATRIX_SOFT_POSITIONS");
+  const int kOther = unitSoftCfgInt("io.decomp.softPositions", 16,
+                                    "AI_IO_DECOMP_SOFT_POSITIONS");
+  const bool sendOther = unitSoftCfgBool("io.decomp.send128", false,
+                                         "AI_IO_DECOMP_SEND128");
+  int total = 0;
+  for (const char *key : {"context_units", "memory_units", "gnn_units"}) {
+    if (!opts.contains(key) || !opts[key].is_array()) continue;
+    for (const auto &u : opts[key]) {
+      if (!u.is_object() || !u.contains("rows") || !u["rows"].is_array() ||
+          u["rows"].empty())
+        continue;
+      const auto &first = u["rows"][0];
+      const std::size_t dim = first.is_array() ? first.size() : 0;
+      total += inference::unitSoftPositionsForRows(
+          u["rows"].size(), dim, (std::size_t)nEmbd, kNembd, kOther, sendOther);
+    }
+  }
+  return total;
+}
+
+/* Pool every unit's rows to soft positions in place. Rows whose width is not
+   n_embd are dropped unless io.decomp.send128 is enabled (no 128->n_embd
+   projector ships yet, so the default keeps them OUT of the server path).
+   Returns the number of positions actually emitted after the slot budget. */
+static int poolPayloadUnitRows(json &payload, int promptChars,
+                               int maxTokens) {
+  const int nEmbd = unitSoftCfgInt("main.inference.llamaEmbDim", 4096,
+                                   "AI_LLAMA_EMB_DIM");
+  const int kNembd = unitSoftCfgInt("io.matrix.softPositions", 16,
+                                    "AI_IO_MATRIX_SOFT_POSITIONS");
+  const int kOther = unitSoftCfgInt("io.decomp.softPositions", 16,
+                                    "AI_IO_DECOMP_SOFT_POSITIONS");
+  const bool sendOther = unitSoftCfgBool("io.decomp.send128", false,
+                                         "AI_IO_DECOMP_SEND128");
+  const int slotCtx = unitSoftCfgInt("main.inference.slotCtxTokens", 682,
+                                     "AI_SLOT_CTX_TOKENS");
+  const int promptEstimate = std::max(1, promptChars / 3);
+  int budget = inference::unitSoftPositionBudget(
+      slotCtx, promptEstimate, std::max(1, maxTokens) + 8);
+  if (budget > 0) budget = std::min(budget, 256);
+  int used = 0;
+  for (const char *key : {"context_units", "memory_units", "gnn_units"}) {
+    if (!payload.contains(key) || !payload[key].is_array()) continue;
+    json kept = json::array();
+    for (auto &u : payload[key]) {
+      if (!u.is_object() || !u.contains("rows") || !u["rows"].is_array() ||
+          u["rows"].empty()) {
+        kept.push_back(u);
+        continue;
+      }
+      auto rows = inference::jsonToUnitRows(u["rows"]);
+      if (rows.empty()) continue;
+      const std::size_t dim = rows.front().size();
+      int k = 0;
+      if ((int)dim == nEmbd)
+        k = std::min(kNembd, (int)rows.size());
+      else if (sendOther)
+        k = std::min(kOther, (int)rows.size());
+      if (k <= 0) continue; /* rows width unsupported -> keep out of the path */
+      if (budget > 0) k = std::min(k, budget - used);
+      if (k <= 0) break;
+      auto pooled = inference::poolUnitRowsToSoftPositions(rows, (std::size_t)k);
+      if (pooled.empty()) continue;
+      u["rows"] = inference::unitRowsToJson(pooled);
+      u["softPositions"] = (int)pooled.size();
+      kept.push_back(std::move(u));
+      used += (int)pooled.size();
+    }
+    payload[key] = std::move(kept);
+  }
+  if (used > 0) payload["unit_soft_positions"] = used;
+  return used;
+}
+
 // Unified unit iteration: I/O enc -> memory/gnn UQ -> infer -> I/O dec.
 json unitIterationPipeline(const std::string &host, int port,
                            const std::string &formattedPrompt,
@@ -884,6 +983,16 @@ json unitIterationPipeline(const std::string &host, int port,
         payload.erase("gnn_content");
         payload.erase("gnn_units");
       }
+      /* v10.2: unit rows are a tokenizer-like stream; pool them to soft
+         positions that fit this slot (682 tokens on the 8B --parallel 3
+         server) before the payload leaves the process. */
+      if (jsonUnitsPresent(payload)) {
+        const int unitPos = poolPayloadUnitRows(
+            payload, (int)formattedPrompt.size(),
+            (int)payload.value("max_tokens", effectiveMaxTokens));
+        std::cerr << "[io-decomp] unit_soft_positions=" << unitPos
+                  << " prompt_chars=" << formattedPrompt.size() << std::endl;
+      }
       return payload;
     };
 
@@ -906,6 +1015,18 @@ json unitIterationPipeline(const std::string &host, int port,
     out["reply"] = attempt.value("reply", std::string());
     if (attempt.contains("feedbackFallback"))
       out["feedbackFallback"] = attempt["feedbackFallback"];
+    /* v10.2: server-side proof that unit rows were consumed as positions.
+       runPhxGenerate keeps the full server JSON under "raw". */
+    const json &raw = attempt.contains("raw") ? attempt["raw"] : attempt;
+    if (raw.contains("context_units_used")) {
+      out["context_units_used"] = raw["context_units_used"];
+      if (raw.contains("context_units_skipped"))
+        out["context_units_skipped"] = raw["context_units_skipped"];
+      std::cerr << "[io-decomp] context_units_used="
+                << raw.value("context_units_used", 0)
+                << " skipped="
+                << raw.value("context_units_skipped", 0) << std::endl;
+    }
     return out;
   } catch (const std::exception &e) {
     out["ok"] = false;
@@ -1012,6 +1133,8 @@ json hiddenStatePipeline(const std::string &host, int port,
     const bool packOn = genOpts.value("pack_prompt", false);
     const int ngramCfg = genOpts.value("ngram_merge", 2);
     const int ngramFit = phoenix::inference::causalBudgetNgram(packOn, ngramCfg);
+    /* v10.2: reserve the pooled unit soft positions in the prompt budget. */
+    const int unitPositions = estimateUnitSoftPositions(genOpts);
     /* Short asks fit in ctx; an extra /tokenize (or worse /phx/enc)
        on --parallel 1 races the generate we are about to run. */
     if (formattedPrompt.size() > 2048) {
@@ -1023,7 +1146,7 @@ json hiddenStatePipeline(const std::string &host, int port,
       }
       formattedPrompt = fitPromptToTokenBudget(
           host, port, std::move(formattedPrompt), ctxBudget,
-          effectiveMaxTokens + 64, fitMs, ngramFit);
+          effectiveMaxTokens + 64 + unitPositions, fitMs, ngramFit);
     } else {
       (void)ctxBudget;
       (void)ngramFit;

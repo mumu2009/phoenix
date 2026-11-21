@@ -379,6 +379,24 @@
        this branch was always meant to be. */
     const bool splitBackend =
         phoenix::cfgOr<bool>("main.inference.llamaUseSplitBackend", true);
+    /* v10.2: when unit rows are present, route through the /phx/generate split
+       path even if the active research profile disabled llamaUseSplitBackend
+       (main.inference.splitWhenUnits; default false = unchanged behaviour).
+       Unit rows only matter when the server can consume them as positions. */
+    const bool splitWhenUnits = phoenix::resolveConfig<bool>(
+        "main.inference.splitWhenUnits", false, "AI_SPLIT_WHEN_UNITS");
+    bool unitsPresent = false;
+    if (inferenceOptions.is_object()) {
+      for (const char *uk : {"context_units", "memory_units", "gnn_units"}) {
+        if (inferenceOptions.contains(uk) && inferenceOptions[uk].is_array() &&
+            !inferenceOptions[uk].empty()) {
+          unitsPresent = true;
+          break;
+        }
+      }
+    }
+    const bool useSplitPath =
+        splitBackend || (splitWhenUnits && unitsPresent);
     int timeoutMs = config_.llamaCppRequestTimeoutMs;
     if (inferenceOptions.is_object() &&
         inferenceOptions.contains("timeoutMs") &&
@@ -401,7 +419,7 @@
       return json{{"ok", false}, {"error", "llamaCppBaseUrl not configured"},
                   {"provider", "llamacpp"}};
     }
-    if (!splitBackend) {
+    if (!useSplitPath) {
       json rt = phoenix::v7::llamaTextChat(
           config_.llamaCppBaseUrl, timeoutMs, config_.llamaCppModel, text,
           graphContext, maxTokens, inferenceOptions);
