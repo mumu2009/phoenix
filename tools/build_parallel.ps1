@@ -1,330 +1,613 @@
 # tools/build_parallel.ps1
 #
-# Sidecar-only parallel build driver for the two expensive Phoenix builds:
-#   -Target next   : main.cpp + build/compile_sources.txt  (production-equivalent sidecar)
-#   -Target gtest  : tests/gtest + test/gtest + COMMON_SOURCES (production-equivalent sidecar)
+# SIDECAR parallel build driver for the two expensive Phoenix builds.  It never
+# runs compile.bat / compile_gtest.bat, never touches phoenix_main.exe,
+# gtest_runner.exe or the live gateway, and writes only under build\tmp\w_buildspeed
+# by default.  -InstallTo copies the finished exe to an EXPLICIT path only; the
+# tool never overwrites the shared root binaries on its own.
 #
-# Modes:
-#   -Mode baseline : ONE g++ invocation for all sources + link (mirrors compile*.bat,
-#                    the wall-clock baseline; CPU-sampled)
-#   -Mode serial   : compile every TU to an object serially with g++ -c, then link once
-#   -Mode parallel : compile TU objects in parallel (-Jobs N, rolling queue), then link once
+#   -Target gtest : tests/gtest + test/gtest + COMMON_SOURCES (the gtest_runner build)
+#   -Target next  : main.cpp + build/compile_sources.txt (the phoenix_main sidecar build)
 #
-# It NEVER runs compile.bat / compile_gtest.bat, never touches phoenix_main.exe or
-# gtest_runner.exe, and never stops the live gateway.  Outputs go to build\tmp\speedup.
+#   -Mode parallel (default)
+#       Compile every translation unit as its own g++ -c job, N jobs at a time
+#       (rolling queue, longest source first, RAM guard), then ONE link.
+#       Object cache is incremental by default: objects are reused while their
+#       command signature matches and no header named in the -MMD dep file is
+#       newer than the object.  -Clean forces a full rebuild.
+#   -Mode baseline
+#       ONE g++ invocation over all sources + link, i.e. the shape of
+#       compile_gtest.bat / compile_next.bat, for an apples-to-apples wall-clock
+#       comparison.  CPU utilisation is sampled.
 #
-# Examples:
-#   pwsh -File tools\build_parallel.ps1 -Target gtest -Mode baseline
-#   pwsh -File tools\build_parallel.ps1 -Target gtest -Mode parallel -Jobs 12
-#   pwsh -File tools\build_parallel.ps1 -Target next  -Mode parallel -Jobs 12
+# Examples
+#   pwsh -File tools\build_parallel.ps1 -Target gtest -Mode parallel -Jobs 24
+#   pwsh -File tools\build_parallel.ps1 -Target gtest -Mode baseline -OutExe build\tmp\speedup\gtest.baseline.exe
+#   pwsh -File tools\build_parallel.ps1 -Target gtest -Mode parallel -InstallTo build\tmp\w_buildspeed\gtest_runner.local.exe
+#   pwsh -File tools\build_parallel.ps1 -Target next  -Mode parallel -Jobs 24
 [CmdletBinding()]
 param(
-    [ValidateSet('next', 'gtest')][string]$Target = 'gtest',
-    [ValidateSet('baseline', 'serial', 'parallel')][string]$Mode = 'parallel',
+    [ValidateSet('gtest', 'next')][string]$Target = 'gtest',
+    [ValidateSet('baseline', 'parallel')][string]$Mode = 'parallel',
     [int]$Jobs = 0,
-    [string]$OutDir = 'build\tmp\speedup',
+    [string]$OutDir = 'build\tmp\w_buildspeed',
+    [string]$OutExe = '',
+    [switch]$Clean,
+    [switch]$Incremental,
     [switch]$NoLink,
-    [switch]$KeepObjects,
-    [int]$Limit = 0,
-    [int]$TimeoutMin = 180
+    [string]$InstallTo = '',
+    [int]$TimeoutMin = 240,
+    # ---- ccache (opt-in; sidecar/test builds only) -------------------------
+    [switch]$UseCcache,
+    [string]$CcacheExe = '',
+    [string]$CcacheDir = '',
+    [switch]$ClearCache,
+    # ---- diagnostics -------------------------------------------------------
+    [int]$LimitSources = 0
 )
 
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
-if (-not [IO.Path]::IsPathRooted($OutDir)) { $OutDir = Join-Path $Root $OutDir }
+
+function Join-Root([string]$p) {
+    if ([IO.Path]::IsPathRooted($p)) { return [IO.Path]::GetFullPath($p) }
+    return [IO.Path]::GetFullPath((Join-Path $Root $p))
+}
+function To-Slash([string]$p) { return $p.Replace('\', '/') }
+
+$OutDir = Join-Root $OutDir
 New-Item -ItemType Directory -Force $OutDir | Out-Null
+if (-not $OutExe) { $OutExe = Join-Path $OutDir ("{0}.parallel.exe" -f $Target) }
+$OutExe = Join-Root $OutExe
 
 $GXX = 'C:\msys64\mingw64\bin\g++.exe'
-if (-not (Test-Path $GXX)) { throw "g++ not found: $GXX" }
-$PKGCONFIG = 'C:\msys64\mingw64\bin\pkg-config.exe'
-if (-not (Test-Path $PKGCONFIG)) { throw "pkg-config not found: $PKGCONFIG" }
-if ($Jobs -le 0) { $Jobs = [Math]::Max(2, [Math]::Min(16, [Environment]::ProcessorCount - 1)) }
+if (-not (Test-Path $GXX)) { $GXX = (Get-Command g++ -ErrorAction Stop).Source }
 
-$PcPath = (Join-Path $Root 'build').Replace('\', '/')
-$Pkgs = @('drogon', 'trantor', 'opencv', 'sqlite3', 'lmdb', 'hiredis',
-          'redis++', 'nlohmann_json', 'jwt-cpp', 'jsoncpp')
-if ($Target -eq 'gtest') { $Pkgs += 'gtest' }
-
-function Invoke-PkgConfig([string[]]$ArgsIn) {
-    $out = & $PKGCONFIG "--with-path=$PcPath" @ArgsIn 2>&1
-    if ($LASTEXITCODE -ne 0) { throw "pkg-config failed: $($out -join ' ')" }
-    return ($out -join ' ')
+# ---------------------------------------------------------------- ccache setup
+# ccache is opt-in.  It is only ever applied to the per-TU compile jobs (and, in
+# baseline mode, to the single pass-through invocation); the link always uses the
+# real g++, because ccache does not cache links and we want the link byte-for-byte
+# comparable with the .bat recipe.
+$CCACHE = $null
+if ($UseCcache) {
+    $candidates = [System.Collections.Generic.List[string]]::new()
+    if ($CcacheExe) { $candidates.Add((Join-Root $CcacheExe)) }
+    $candidates.Add((Join-Path $Root 'build\tmp\ccache\mingw64\bin\ccache.exe'))
+    $onPath = Get-Command ccache -ErrorAction SilentlyContinue
+    if ($onPath) { $candidates.Add($onPath.Source) }
+    foreach ($c in $candidates) { if ($c -and (Test-Path $c)) { $CCACHE = $c; break } }
+    if (-not $CCACHE) {
+        throw 'ccache not found (pass -CcacheExe or install to build\tmp\ccache\mingw64\bin\ccache.exe)'
+    }
 }
-
-$ConanCflags = (Invoke-PkgConfig (@('--cflags') + $Pkgs)) -split ' ' | Where-Object { $_ }
-$ConanLibs = (Invoke-PkgConfig (@('--libs') + $Pkgs)) -split ' ' | Where-Object { $_ }
-
-$Defines = @(
-    '-DAI_EXTERNAL_BACKEND_COMPAT=1',
-    '-DAI_EXTERNAL_LEARNER_BRIDGE=1',
-    '-DHAVE_SQLITE',
-    '-DPHOENIX_EDGE_IMAGE_ENABLED=1',
-    '-DPHOENIX_EDGE_SPEECH_ENABLED=1',
-    '-DAI_OUTSIDES_LINK_MODE="headers-only"'
-)
-
-$Includes = @(
-    "-I$((Join-Path $Root 'poppler-25.12.0\Library\include').Replace('\', '/'))",
-    "-I$((Join-Path $Root 'Python314\include').Replace('\', '/'))",
-    "-I$((Join-Path $Root 'outsides\llamacpp\include').Replace('\', '/'))",
-    "-I$((Join-Path $Root 'outsides\llamacpp\ggml\include').Replace('\', '/'))",
-    "-I$((Join-Path $Root 'outsides\llamacpp\ggml\src').Replace('\', '/'))",
-    "-I$((Join-Path $Root 'outsides\BitNet\include').Replace('\', '/'))",
-    "-I$((Join-Path $Root 'outsides\BitNet\src').Replace('\', '/'))",
-    "-I$($Root.Replace('\', '/'))"
-)
-if ($Target -eq 'gtest') {
-    $Includes += "-I$((Join-Path $Root 'tests\gtest').Replace('\', '/'))"
-    $Includes += "-I$((Join-Path $Root 'test\gtest').Replace('\', '/'))"
+if ($Jobs -le 0) {
+    # 56 logical cores on the reference box: 24 jobs is ~2.5x the big-TU critical
+    # path without starving the live gateway / llama-servers of RAM.
+    $Jobs = [Math]::Max(2, [Math]::Min(24, [Environment]::ProcessorCount - 8))
 }
+if (-not $Incremental -and -not $Clean) { $Incremental = $true }
 
-$BaseFlags = @('-std=c++20', '-Wa,-mbig-obj') + $Defines + @($ConanCflags) + $Includes + @('-fdiagnostics-color=never')
-$OptFlags = if ($Target -eq 'next') { @('-O3') } else { @('-O0', '-g1') }
-$LinkFlags = @('-Wl,--no-keep-memory')
-if ($Target -eq 'next') { $LinkFlags += "-Wl,-Map=$((Join-Path $OutDir 'next.map').Replace('\', '/'))" }
-
-$PopplerLib = (Join-Path $Root 'poppler-25.12.0\Library\lib\poppler-cpp.lib').Replace('\', '/')
-$PopplerLib2 = (Join-Path $Root 'poppler-25.12.0\Library\lib\poppler.lib').Replace('\', '/')
-$PyLibDir = (Join-Path $Root 'Python314\libs').Replace('\', '/')
-$TailLibs = @($ConanLibs) + @($PopplerLib, $PopplerLib2, "-L$PyLibDir", '-lpython314', '-lws2_32',
-             '-Wl,--wrap,__emutls_get_address')
-
-# ---------------- source recipe ----------------
-function Get-Sources {
-    $sources = [System.Collections.Generic.List[string]]::new()
+# ---------------------------------------------------------------- source recipe
+function Get-SourceList {
+    $list = [System.Collections.Generic.List[string]]::new()
     if ($Target -eq 'next') {
-        $sources.Add((Join-Path $Root 'main.cpp'))
-        $listFile = Join-Path $Root 'build\compile_sources.txt'
-        foreach ($rel in Get-Content $listFile) {
-            $rel = $rel.Trim()
-            if (-not $rel) { continue }
-            $sources.Add((Join-Path $Root ($rel -replace '/', '\')))
+        $list.Add((Join-Path $Root 'main.cpp'))
+        foreach ($line in Get-Content (Join-Path $Root 'build\compile_sources.txt')) {
+            $rel = $line.Trim()
+            if ($rel) { $list.Add((Join-Root $rel)) }
         }
     } else {
         foreach ($dir in @('tests\gtest', 'test\gtest')) {
             $full = Join-Path $Root $dir
             if (Test-Path $full) {
-                Get-ChildItem $full -Recurse -Filter *.cpp | Sort-Object FullName | ForEach-Object { $sources.Add($_.FullName) }
+                Get-ChildItem $full -Recurse -Filter *.cpp | Sort-Object FullName |
+                    ForEach-Object { $list.Add($_.FullName) }
             }
         }
         $bat = Get-Content (Join-Path $Root 'compile_gtest.bat') -Raw
         $m = [regex]::Match($bat, 'set\s+"COMMON_SOURCES=(.*?)"', 'Singleline')
         if (-not $m.Success) { throw 'cannot parse COMMON_SOURCES from compile_gtest.bat' }
         foreach ($rel in @($m.Groups[1].Value -split '\s+' | Where-Object { $_ -match '\.cpp$' })) {
-            $sources.Add((Join-Path $Root ($rel -replace '/', '\')))
+            $list.Add((Join-Root ($rel -replace '/', '\')))
         }
-    }
-    $missing = @($sources | Where-Object { -not (Test-Path $_) })
-    if ($missing.Count -gt 0) { throw "missing sources: $($missing -join ', ')" }
-    return $sources
-}
-
-function Write-Lines([string]$Path, [string[]]$Lines) {
-    Set-Content -Path $Path -Value $Lines -Encoding ascii
-}
-
-function To-RespPath([string]$p) { return $p.Replace('\', '/') }
-
-function Start-CpuSampler([string]$StopFile, [string]$CsvPath) {
-    if (Test-Path $StopFile) { Remove-Item $StopFile -Force }
-    return Start-Job -ArgumentList $StopFile, $CsvPath -ScriptBlock {
-        param($stopFile, $csvPath)
-        $sw = [Diagnostics.Stopwatch]::StartNew()
-        $rows = [System.Collections.Generic.List[string]]::new()
-        $rows.Add('t_s,cpu_s')
-        while (-not (Test-Path $stopFile)) {
-            $sum = 0.0
-            foreach ($n in @('g++', 'cc1plus', 'ld', 'gcc', 'collect2')) {
-                Get-Process -Name $n -ErrorAction SilentlyContinue | ForEach-Object { $sum += $_.CPU }
+        # BULLET3_EMBEDDED_SOURCES (only when vendored sources exist)
+        if (Test-Path (Join-Path $Root 'outsides\bullet3\src\btLinearMathAll.cpp')) {
+            foreach ($rel in @('outsides\bullet3\src\btLinearMathAll.cpp',
+                               'outsides\bullet3\src\btBulletCollisionAll.cpp',
+                               'outsides\bullet3\src\btBulletDynamicsAll.cpp')) {
+                $list.Add((Join-Root $rel))
             }
-            $rows.Add(('{0},{1}' -f [math]::Round($sw.Elapsed.TotalSeconds, 2), [math]::Round($sum, 2)))
-            Start-Sleep -Milliseconds 1500
-            if ($rows.Count -gt 20000) { break }
         }
-        Set-Content -Path $csvPath -Value $rows -Encoding ascii
     }
+    $seen = @{}
+    $unique = [System.Collections.Generic.List[string]]::new()
+    foreach ($s in $list) {
+        $k = $s.ToLowerInvariant()
+        if (-not $seen.ContainsKey($k)) { $seen[$k] = 1; $unique.Add($s) }
+    }
+    $missing = @($unique | Where-Object { -not (Test-Path $_) })
+    if ($missing.Count) { throw "missing sources: $($missing -join ', ')" }
+    return , $unique.ToArray()
 }
 
-function Complete-CpuSampler($Sampler, [string]$StopFile) {
-    New-Item -ItemType File -Force $StopFile | Out-Null
-    try { Wait-Job $Sampler -Timeout 15 | Out-Null } catch {}
-    try { Receive-Job $Sampler -ErrorAction SilentlyContinue | Out-Null } catch {}
-    Remove-Job $Sampler -Force -ErrorAction SilentlyContinue
+function Read-TokenFile([string]$path) {
+    if (-not (Test-Path $path)) { throw "required flag file missing: $path (run compile_gtest.bat / compile_next.bat once)" }
+    $raw = Get-Content $path -Raw
+    $tokens = [regex]::Matches($raw, '[^\s"]+|"[^"]*"') | ForEach-Object { $_.Value.Trim('"') }
+    return @($tokens | Where-Object { $_ })
 }
 
-function Get-SamplerStats([string]$CsvPath) {
-    if (-not (Test-Path $CsvPath)) { return [pscustomobject]@{ avg_cores = $null; max_cores = $null } }
-    $rows = @(Get-Content $CsvPath | Select-Object -Skip 1 | ForEach-Object {
-        $p = $_ -split ','
-        if ($p.Count -eq 2) { [pscustomobject]@{ t = [double]$p[0]; cpu = [double]$p[1] } }
-    })
-    if ($rows.Count -lt 2) { return [pscustomobject]@{ avg_cores = $null; max_cores = $null } }
-    $cores = @()
-    for ($i = 1; $i -lt $rows.Count; $i++) {
-        $dt = $rows[$i].t - $rows[$i - 1].t
-        $dc = $rows[$i].cpu - $rows[$i - 1].cpu
-        if ($dt -gt 0.2) { $cores += ($dc / $dt) }
+function Get-BuildFlags {
+    $flags = [System.Collections.Generic.List[string]]::new()
+    $cflagsFile = if ($Target -eq 'next') { Join-Path $Root 'build\conan_cflags_1704327571.txt' }
+                  else { Join-Path $Root 'build\conan_cflags_gtest.txt' }
+    $libsFile = if ($Target -eq 'next') { Join-Path $Root 'build\conan_libs_2028731685.txt' }
+                else { Join-Path $Root 'build\conan_libs_gtest.txt' }
+
+    $flags.AddRange([string[]]@('-std=c++20', '-Wa,-mbig-obj',
+        '-DAI_EXTERNAL_BACKEND_COMPAT=1', '-DAI_EXTERNAL_LEARNER_BRIDGE=1', '-DHAVE_SQLITE'))
+    if ($Target -eq 'gtest') {
+        $flags.AddRange([string[]]@('-DPHOENIX_EDGE_IMAGE_ENABLED=1', '-DPHOENIX_EDGE_SPEECH_ENABLED=1', '-O0', '-g1'))
+    } else {
+        # PHOENIX_EDGE_* are not in compile_next.bat's sidecar recipe; it relies on
+        # the 000_*.inc defaults, so match that exactly.
+        $flags.AddRange([string[]]@('-O3'))
     }
-    if ($cores.Count -eq 0) { return [pscustomobject]@{ avg_cores = $null; max_cores = $null } }
+    foreach ($t in (Read-TokenFile $cflagsFile)) { $flags.Add($t) }
+
+    $inc = @(
+        (Join-Path $Root ''),
+        (Join-Path $Root 'poppler-25.12.0\Library\include'),
+        (Join-Path $Root 'Python314\include')
+    )
+    if ($Target -eq 'next') {
+        $inc += @(
+            (Join-Path $Root 'outsides\llamacpp\include'),
+            (Join-Path $Root 'outsides\llamacpp\ggml\include'),
+            (Join-Path $Root 'outsides\llamacpp\ggml\src'),
+            (Join-Path $Root 'outsides\BitNet\include'),
+            (Join-Path $Root 'outsides\BitNet\src')
+        )
+    } else {
+        $inc += @(
+            (Join-Path $Root 'outsides\llamacpp\include'),
+            (Join-Path $Root 'outsides\BitNet\include'),
+            (Join-Path $Root 'tests\gtest'),
+            (Join-Path $Root 'test\gtest')
+        )
+        if (Test-Path (Join-Path $Root 'outsides\bullet3\src\btBulletDynamicsCommon.h')) {
+            $inc += (Join-Path $Root 'outsides\bullet3\src')
+        }
+    }
+    foreach ($i in $inc) { $flags.Add('-I' + (To-Slash $i)) }
+
+    $conanLibs = @(Read-TokenFile $libsFile)
+    $tailLibs = [System.Collections.Generic.List[string]]::new()
+    $tailLibs.Add((To-Slash (Join-Path $Root 'poppler-25.12.0\Library\lib\poppler-cpp.lib')))
+    $tailLibs.Add((To-Slash (Join-Path $Root 'poppler-25.12.0\Library\lib\poppler.lib')))
+    $tailLibs.Add('-L' + (To-Slash (Join-Path $Root 'Python314\libs')))
+    $tailLibs.Add('-lpython314')
+    if ($Target -eq 'next') {
+        $tailLibs.Add('-Wl,-Map=' + (To-Slash (Join-Path $OutDir ("{0}.parallel.map" -f $Target))))
+    }
+    $tailLibs.Add('-lws2_32')
+    $tailLibs.Add('-Wl,--wrap,__emutls_get_address')
+    $tailLibs.Add('-Wl,--no-keep-memory')
     return [pscustomobject]@{
-        avg_cores = [math]::Round(($cores | Measure-Object -Average).Average, 2)
-        max_cores = [math]::Round(($cores | Measure-Object -Maximum).Maximum, 2)
+        Compile    = $flags.ToArray()
+        ConanLibs  = [string[]]$conanLibs
+        TailLibs   = $tailLibs.ToArray()
+        CflagsFile = $cflagsFile
+        LibsFile   = $libsFile
+        Signature  = (Get-FileHash $cflagsFile -Algorithm SHA256).Hash + '|' + (Get-FileHash $libsFile -Algorithm SHA256).Hash
     }
 }
 
-$Sources = Get-Sources
-if ($Limit -gt 0 -and $Sources.Count -gt $Limit) {
-    $Sources = @($Sources | Select-Object -First $Limit)
-    Write-Host "[build_parallel] LIMIT active: only $Limit sources (smoke-test mode)"
+function Write-ResponseFile([string]$Path, [string[]]$Items) {
+    $lines = foreach ($item in $Items) {
+        if ($item -match '[\s"]') { '"' + ($item -replace '"', '\"') + '"' } else { $item }
+    }
+    Set-Content -Path $Path -Value $lines -Encoding ascii
 }
-$OutExe = Join-Path $OutDir ("{0}.{1}.exe" -f $Target, $Mode)
-$LogDir = Join-Path $OutDir ("logs_{0}_{1}" -f $Target, $Mode)
-if (Test-Path $LogDir) { Remove-Item $LogDir -Recurse -Force }
-New-Item -ItemType Directory -Force $LogDir | Out-Null
-$ObjDir = Join-Path $OutDir ("obj_{0}_{1}" -f $Target, $Mode)
-if (-not $KeepObjects -and (Test-Path $ObjDir)) { Remove-Item $ObjDir -Recurse -Force }
-New-Item -ItemType Directory -Force $ObjDir | Out-Null
 
-Write-Host ("[build_parallel] target={0} mode={1} jobs={2} sources={3}" -f $Target, $Mode, $Jobs, $Sources.Count)
+function Test-NeedCompile($task, [string]$sigBase) {
+    if ($Clean) { return $true }
+    if (-not (Test-Path $task.Obj)) { return $true }
+    $sig = $sigBase + '|' + $task.Rel
+    $sigFile = $task.Obj + '.sig'
+    if (-not (Test-Path $sigFile)) { return $true }
+    if ((Get-Content $sigFile -Raw).Trim() -ne $sig) { return $true }
+    if ((Get-Item $task.Src).LastWriteTimeUtc -gt (Get-Item $task.Obj).LastWriteTimeUtc) { return $true }
+    if ($Incremental) {
+        $depFile = $task.Obj + '.d'
+        if (-not (Test-Path $depFile)) { return $true }
+        $objTime = (Get-Item $task.Obj).LastWriteTimeUtc
+        $txt = Get-Content $depFile -Raw
+        $txt = $txt -replace "\\\r?\n", ' '
+        # BUGFIX: the rule starts "E:/.../x.cpp.o: ...", so the FIRST ':' is the
+        # drive colon; Substring(first ':') yielded garbage deps and every TU
+        # looked dirty.  Split on the target separator "'.o: '" instead.
+        $m = [regex]::Match($txt, '(?s)^.*?\.o:\s(.*)$')
+        if (-not $m.Success) { return $true }
+        $deps = $m.Groups[1].Value -split '\s+' | Where-Object { $_ }
+        foreach ($d in $deps) {
+            $p = $d -replace '\\ ', ' '
+            if (-not [IO.Path]::IsPathRooted($p)) { $p = Join-Path $Root $p }
+            try {
+                if ([IO.File]::GetLastWriteTimeUtc($p) -gt $objTime) { return $true }
+            } catch { return $true }
+        }
+    }
+    return $false
+}
+
+function Get-FreeGB {
+    try {
+        $free = (Get-CimInstance Win32_OperatingSystem -Property FreePhysicalMemory).FreePhysicalMemory
+        return [math]::Round($free / 1MB, 1)
+    } catch { return 999 }
+}
+
+# Normalised SHA-256 for reproducible-build comparison: zero the PE COFF
+# TimeDateStamp (PE signature + 8) and the PE optional-header CheckSum
+# (PE signature + 4 + 20 + 0x40 = PE signature + 0x58).  With those two fields
+# zeroed, two links of the same objects are byte-identical.
+function Get-PeNormalizedHash([string]$Path) {
+    if (-not (Test-Path $Path)) { return $null }
+    try {
+        $bytes = [IO.File]::ReadAllBytes($Path)
+        $pe = -1
+        for ($k = 0; $k -lt $bytes.Length - 3; $k++) {
+            if ($bytes[$k] -eq 0x50 -and $bytes[$k + 1] -eq 0x45 -and
+                $bytes[$k + 2] -eq 0 -and $bytes[$k + 3] -eq 0) { $pe = $k; break }
+        }
+        if ($pe -lt 0) { return $null }
+        foreach ($off in @(8, 0x58)) {
+            for ($k = 0; $k -lt 4; $k++) { $bytes[$pe + $off + $k] = 0 }
+        }
+        $sha = [Security.Cryptography.SHA256]::Create()
+        return ([BitConverter]::ToString($sha.ComputeHash($bytes)) -replace '-', '')
+    } catch { return $null }
+}
+
+# ------------------------------------------------------------------- main setup
+$Sources = Get-SourceList
+if ($LimitSources -gt 0) {
+    $Sources = @($Sources | Select-Object -First $LimitSources)
+    Write-Host ("[build_parallel] DIAGNOSTIC: limited to {0} source(s)" -f $Sources.Count)
+}
+$B = Get-BuildFlags
+$stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
+$ObjDir = Join-Path $OutDir ("obj_{0}" -f $Target)
+$LogDir = Join-Path $OutDir ("logs_{0}_{1}_{2}" -f $Target, $Mode, $stamp)
+New-Item -ItemType Directory -Force $ObjDir, $LogDir | Out-Null
+
+# ---- ccache environment (A11: bucket CCACHE_DIR by compiler + flag hash) ----
+$ccacheInfo = $null
+$ccacheStatsBase = $null
+$compilerExe = $GXX
+$compilerPrefix = @()
+if ($UseCcache) {
+    $ccVersion = (& $CCACHE --version | Select-Object -First 1)
+    $bucketSource = ($ccVersion + '|' + $GXX + '|' + ($B.Compile -join ' '))
+    $bucketBytes = [Text.Encoding]::UTF8.GetBytes($bucketSource)
+    $bucketHash = ([BitConverter]::ToString(([Security.Cryptography.SHA256]::Create()).ComputeHash($bucketBytes)) -replace '-', '')
+    $bucket = $bucketHash.Substring(0, 12).ToLowerInvariant()
+    if ($CcacheDir) { $resolvedCcacheDir = Join-Root $CcacheDir }
+    else { $resolvedCcacheDir = Join-Path $Root ("build\tmp\ccache_dir_{0}_{1}" -f $Target, $bucket) }
+    New-Item -ItemType Directory -Force $resolvedCcacheDir | Out-Null
+    $env:CCACHE_DIR = $resolvedCcacheDir
+    $env:CCACHE_MAXSIZE = '10G'
+    $env:CCACHE_COMPRESS = '1'
+    $env:CCACHE_COMPRESSLEVEL = '0'
+    $env:CCACHE_BASEDIR = $Root
+    $env:CCACHE_NOHASHDIR = 'true'
+    $env:CCACHE_COMPILERCHECK = 'content'
+    if ($ClearCache) { & $CCACHE --clear | Out-Null }
+    & $CCACHE --zero-stats | Out-Null
+    $ccacheStatsBase = (((& $CCACHE --print-stats --format json) -join "`n") | ConvertFrom-Json)
+    $compilerExe = $CCACHE
+    $compilerPrefix = @($GXX)
+    $ccacheInfo = [pscustomobject]@{
+        exe     = $CCACHE
+        version = $ccVersion
+        dir     = $resolvedCcacheDir
+        bucket  = $bucket
+        maxsize = $env:CCACHE_MAXSIZE
+        clear   = [bool]$ClearCache
+    }
+    Write-Host ("[build_parallel] ccache: {0} ({1}) dir={2}" -f $ccVersion, $bucket, $resolvedCcacheDir)
+}
+
+$sigBase = $B.Signature + '|' + (Get-Item $GXX).LastWriteTimeUtc.Ticks + '|' + ($B.Compile -join ' ')
+if ($UseCcache) { $sigBase += '|ccache:' + $ccacheInfo.version }
+$tasks = [System.Collections.Generic.List[object]]::new()
+$i = 0
+foreach ($src in $Sources) {
+    $i++
+    $rel = $src.Substring($Root.Length).TrimStart('\')
+    $name = ($rel -replace '[\\/]', '__') + '.o'
+    $obj = Join-Path $ObjDir $name
+    $tasks.Add([pscustomobject]@{
+        Index = $i; Src = $src; Rel = $rel; Obj = $obj
+        Size = (Get-Item $src).Length
+        Need = $false; Proc = $null; Start = $null; Exit = $null; Seconds = 0.0; Cpu = 0.0
+    })
+}
+
+Write-Host ("[build_parallel] target={0} mode={1} jobs={2} sources={3} incremental={4}" -f `
+    $Target, $Mode, $Jobs, $Sources.Count, $Incremental)
 Write-Host ("[build_parallel] out={0}" -f $OutExe)
 
-$StopFile = Join-Path $LogDir 'sampler.stop'
-$CsvPath = Join-Path $LogDir 'cpu.csv'
 $swTotal = [Diagnostics.Stopwatch]::StartNew()
-$sampler = Start-CpuSampler $StopFile $CsvPath
 $compileSeconds = 0.0
 $linkSeconds = 0.0
-$perTu = [System.Collections.Generic.List[object]]::new()
+$cpuSeconds = 0.0
+$peakWs = 0L
 $exit = 0
 $timedOut = $false
+$toBuild = [System.Collections.Generic.List[object]]::new()
+$compiledCount = 0
 
-try {
-    if ($Mode -eq 'baseline') {
-        # ONE g++ invocation, exactly like compile.bat / compile_gtest.bat (response file for length)
-        $rsp = Join-Path $LogDir 'baseline.rsp'
-        $srcArgs = @($Sources | ForEach-Object { To-RespPath $_ })
-        Write-Lines $rsp (@($BaseFlags + $OptFlags + $srcArgs) + @('-o', (To-RespPath $OutExe)) + $LinkFlags + $TailLibs)
-        Write-Host "[build_parallel] baseline: one g++ invocation over $($Sources.Count) sources"
-        $p = Start-Process -FilePath $GXX -ArgumentList "@$rsp" -PassThru -NoNewWindow `
-            -RedirectStandardOutput (Join-Path $LogDir 'stdout.log') `
-            -RedirectStandardError (Join-Path $LogDir 'stderr.log')
-        $done = $p.WaitForExit($TimeoutMin * 60 * 1000)
-        if (-not $done) { try { $p.Kill() } catch {}; $timedOut = $true; $exit = 124 } else { $exit = $p.ExitCode }
-        $compileSeconds = $swTotal.Elapsed.TotalSeconds
-    } else {
-        # object compile phase (serial or parallel)
-        $swCompile = [Diagnostics.Stopwatch]::StartNew()
-        $index = 0
-        $tasks = @()
-        foreach ($src in $Sources) {
-            $index++
-            $name = '{0:D4}_{1}.o' -f $index, ([IO.Path]::GetFileNameWithoutExtension($src) -replace '[^A-Za-z0-9_.-]', '_')
-            $obj = Join-Path $ObjDir $name
-            $rsp = Join-Path $LogDir ('tu{0:D4}.rsp' -f $index)
-            Write-Lines $rsp (@($BaseFlags + $OptFlags + @('-c', (To-RespPath $src), '-o', (To-RespPath $obj))))
-            $outLog = Join-Path $LogDir ('tu{0:D4}.out.log' -f $index)
-            $errLog = Join-Path $LogDir ('tu{0:D4}.err.log' -f $index)
-            $tasks += [pscustomobject]@{ Index = $index; Rsp = $rsp; Obj = $obj; Out = $outLog; Err = $errLog; Src = $src; Start = $null }
+if ($Mode -eq 'baseline') {
+    $compiledCount = $Sources.Count
+    # One g++ invocation mirroring the .bat recipe, for a fair wall-clock baseline.
+    $rsp = Join-Path $LogDir 'baseline.rsp'
+    $argsAll = @($B.Compile) + @($Sources | ForEach-Object { To-Slash $_ }) +
+               @('-o', (To-Slash $OutExe), '-Wl,--start-group') + $B.ConanLibs +
+               @('-Wl,--end-group') + $B.TailLibs
+    Write-ResponseFile $rsp $argsAll
+    Write-Host ("[build_parallel] baseline: one g++ invocation over {0} sources" -f $Sources.Count)
+    $p = Start-Process -FilePath $compilerExe -ArgumentList (@($compilerPrefix) + @("@$rsp")) -PassThru -NoNewWindow `
+        -RedirectStandardOutput (Join-Path $LogDir 'stdout.log') `
+        -RedirectStandardError (Join-Path $LogDir 'stderr.log')
+    $lastSample = [Diagnostics.Stopwatch]::StartNew()
+    $prevCpu = 0.0
+    $linkAt = $null
+    while (-not $p.HasExited) {
+        Start-Sleep -Milliseconds 500
+        try {
+            $sum = 0.0
+            foreach ($n in @('g++', 'cc1plus', 'ld', 'collect2')) {
+                foreach ($q in @(Get-Process -Name $n -ErrorAction SilentlyContinue)) { $sum += $q.CPU }
+            }
+            $t = $swTotal.Elapsed.TotalSeconds
+            if ($lastSample.Elapsed.TotalSeconds -ge 1.0) {
+                $dt = $lastSample.Elapsed.TotalSeconds
+                if ($sum -ge $prevCpu) { $cpuSeconds += ($sum - $prevCpu) }
+                $prevCpu = $sum
+                $lastSample.Restart()
+            }
+            if ($null -eq $linkAt -and @(Get-Process -Name ld -ErrorAction SilentlyContinue).Count -gt 0) { $linkAt = $t }
+            $sumWs = 0L
+            foreach ($q in @(Get-Process -Name cc1plus -ErrorAction SilentlyContinue)) { $sumWs += $q.WorkingSet64 }
+            if ($sumWs -gt $peakWs) { $peakWs = $sumWs }
+        } catch {}
+        if ($swTotal.Elapsed.TotalMinutes -gt $TimeoutMin) { $timedOut = $true; try { $p.Kill() } catch {} }
+    }
+    $p.WaitForExit()
+    $exit = $p.ExitCode
+    $compileSeconds = $swTotal.Elapsed.TotalSeconds
+    if ($exit -ne 0) {
+        $errLog = Join-Path $LogDir 'stderr.log'
+        $tail = @(Get-Content $errLog -Tail 25 -ErrorAction SilentlyContinue)
+        Copy-Item $errLog (Join-Path $LogDir 'failure.stderr.txt') -Force -ErrorAction SilentlyContinue
+        Write-Host ("[build_parallel] BASELINE FAILED exit={0}; stderr tail:" -f $exit) -ForegroundColor Red
+        foreach ($line in $tail) { Write-Host ("  " + $line) }
+        $script:baselineStderrTail = $tail
+    }
+} else {
+    # Decide what needs building ($sigBase was computed above, incl. ccache version).
+    $toBuild = [System.Collections.Generic.List[object]]::new()
+    foreach ($t in $tasks) {
+        if (Test-NeedCompile $t $sigBase) {
+            $t.Need = $true; $toBuild.Add($t)
+            $obj = $t.Obj
+            $sig = $sigBase + '|' + $t.Rel
+            $dep = $obj + '.d'
+            foreach ($f in @($obj, ($obj + '.sig'), $dep)) { if (Test-Path $f) { Remove-Item $f -Force -ErrorAction SilentlyContinue } }
         }
-
-        $objFailures = [System.Collections.Generic.List[object]]::new()
-        if ($Mode -eq 'serial') {
-            foreach ($t in $tasks) {
-                $t.Start = [Diagnostics.Stopwatch]::StartNew()
-                $p = Start-Process -FilePath $GXX -ArgumentList "@$($t.Rsp)" -PassThru -NoNewWindow -Wait `
-                    -RedirectStandardOutput $t.Out -RedirectStandardError $t.Err
+    }
+    $skipped = $Sources.Count - $toBuild.Count
+    $compiledCount = $toBuild.Count
+    Write-Host ("[build_parallel] compile: {0} TUs ({1} up-to-date)" -f $toBuild.Count, $skipped)
+    $swCompile = [Diagnostics.Stopwatch]::StartNew()
+    $running = [System.Collections.Generic.List[object]]::new()
+    $queue = [System.Collections.Generic.Queue[object]]::new()
+    # longest source first: minimises makespan on the 4.7 MB transformer_main.cpp
+    foreach ($t in @($toBuild | Sort-Object Size -Descending)) { $queue.Enqueue($t) }
+    $done = 0
+    $lastProgress = [Diagnostics.Stopwatch]::StartNew()
+    $lastRam = [Diagnostics.Stopwatch]::StartNew()
+    $freeGB = Get-FreeGB
+    # BUGFIX: cc1plus does the work; the g++/ccache driver's Process.CPU is ~0,
+    # so the old per-task CPU sum reported cpu_avg_cores=0.02 for a 24-job build.
+    # Sample the live cc1plus set and accumulate per-PID deltas (the same
+    # counter the baseline mode sums), independent of the driver parent.
+    $cc1Seen = @{}
+    $cc1Cpu = 0.0
+    while (($queue.Count -gt 0 -or $running.Count -gt 0) -and -not $timedOut) {
+        if ($lastRam.Elapsed.TotalSeconds -ge 3) { $freeGB = Get-FreeGB; $lastRam.Restart() }
+        while ($running.Count -lt $Jobs -and $queue.Count -gt 0 -and $freeGB -gt 8 -and -not $timedOut) {
+            $t = $queue.Dequeue()
+            $rsp = Join-Path $LogDir ("tu{0:D4}.rsp" -f $t.Index)
+            $argsTu = @($B.Compile) + @('-c', (To-Slash $t.Src), '-o', (To-Slash $t.Obj),
+                                        '-MMD', '-MF', (To-Slash ($t.Obj + '.d')))
+            Write-ResponseFile $rsp $argsTu
+            $t.Start = [Diagnostics.Stopwatch]::StartNew()
+            $t.Proc = Start-Process -FilePath $compilerExe -ArgumentList (@($compilerPrefix) + @("@$rsp")) -PassThru -NoNewWindow `
+                -RedirectStandardOutput ($t.Obj + '.out.log') -RedirectStandardError ($t.Obj + '.err.log')
+            $running.Add($t)
+        }
+        Start-Sleep -Milliseconds 100
+        try {
+            foreach ($q in @(Get-Process -Name cc1plus -ErrorAction SilentlyContinue)) {
+                $prev = 0.0
+                if ($cc1Seen.ContainsKey($q.Id)) { $prev = [double]$cc1Seen[$q.Id] }
+                if ($q.CPU -ge $prev) { $cc1Cpu += ($q.CPU - $prev) } else { $cc1Cpu += $q.CPU }
+                $cc1Seen[$q.Id] = $q.CPU
+            }
+        } catch {}
+        $still = [System.Collections.Generic.List[object]]::new()
+        foreach ($t in $running) {
+            $exited = $false
+            try { $exited = $t.Proc.HasExited } catch { $exited = $true }
+            if ($exited) {
+                $t.Proc.WaitForExit()
                 $t.Start.Stop()
-                $perTu.Add([pscustomobject]@{ src = (Split-Path $t.Src -Leaf); seconds = [math]::Round($t.Start.Elapsed.TotalSeconds, 2); exit = $p.ExitCode })
-                if ($p.ExitCode -ne 0) { $objFailures.Add($t) }
-                if ($swCompile.Elapsed.TotalMinutes -gt $TimeoutMin) { $timedOut = $true; break }
-            }
-        } else {
-            $queue = [System.Collections.Queue]::new()
-            foreach ($t in $tasks) { $queue.Enqueue($t) }
-            $running = @()
-            while (($queue.Count -gt 0 -or $running.Count -gt 0) -and -not $timedOut) {
-                while ($running.Count -lt $Jobs -and $queue.Count -gt 0) {
-                    $t = $queue.Dequeue()
-                    $t.Start = [Diagnostics.Stopwatch]::StartNew()
-                    $proc = Start-Process -FilePath $GXX -ArgumentList "@$($t.Rsp)" -PassThru -NoNewWindow `
-                        -RedirectStandardOutput $t.Out -RedirectStandardError $t.Err
-                    $running += [pscustomobject]@{ Proc = $proc; Task = $t }
-                }
-                Start-Sleep -Milliseconds 120
-                $still = @()
-                foreach ($r in $running) {
-                    if ($r.Proc.HasExited) {
-                        $r.Proc.WaitForExit()
-                        $r.Task.Start.Stop()
-                        $perTu.Add([pscustomobject]@{ src = (Split-Path $r.Task.Src -Leaf); seconds = [math]::Round($r.Task.Start.Elapsed.TotalSeconds, 2); exit = $r.Proc.ExitCode })
-                        if ($r.Proc.ExitCode -ne 0) { $objFailures.Add($r.Task) }
-                    } else { $still += $r }
-                }
-                $running = $still
-                if ($swCompile.Elapsed.TotalMinutes -gt $TimeoutMin) { $timedOut = $true }
-            }
-            foreach ($r in $running) { try { $r.Proc.Kill() } catch {} }
+                $t.Seconds = $t.Start.Elapsed.TotalSeconds
+                try { $t.Exit = $t.Proc.ExitCode; $t.Cpu = $t.Proc.CPU } catch { $t.Exit = 1 }
+                Set-Content -Path ($t.Obj + '.sig') -Value ($sigBase + '|' + $t.Rel) -Encoding ascii
+                $done++
+                if ($t.Cpu -gt 0) { $cpuSeconds += $t.Cpu }
+            } else { $still.Add($t) }
         }
-        $swCompile.Stop()
-        $compileSeconds = $swCompile.Elapsed.TotalSeconds
+        $running = $still
+        try {
+            $sumWs = 0L
+            foreach ($q in @(Get-Process -Name cc1plus -ErrorAction SilentlyContinue)) { $sumWs += $q.WorkingSet64 }
+            if ($sumWs -gt $peakWs) { $peakWs = $sumWs }
+        } catch {}
+        if ($lastProgress.Elapsed.TotalSeconds -ge 5) {
+            Write-Host ("[build_parallel]   {0}/{1} done, {2} running, {3}s elapsed" -f `
+                $done, $toBuild.Count, $running.Count, [math]::Round($swCompile.Elapsed.TotalSeconds, 1))
+            $lastProgress.Restart()
+        }
+        if ($swCompile.Elapsed.TotalMinutes -gt $TimeoutMin) { $timedOut = $true }
+    }
+    if ($timedOut) { foreach ($t in $running) { try { $t.Proc.Kill() } catch {} } }
+    $swCompile.Stop()
+    $compileSeconds = $swCompile.Elapsed.TotalSeconds
+    $cpuSeconds += $cc1Cpu
 
-        if ($objFailures.Count -gt 0) {
-            $exit = 1
-            Write-Host ("[build_parallel] {0} object compile(s) FAILED" -f $objFailures.Count) -ForegroundColor Red
-            foreach ($t in $objFailures | Select-Object -First 5) {
-                Write-Host ("  {0}: {1}" -f (Split-Path $t.Src -Leaf), ((Get-Content $t.Err -Tail 2 -ErrorAction SilentlyContinue) -join ' | '))
+    $failures = @($tasks | Where-Object { $_.Need -and $_.Exit -ne 0 })
+    if ($failures.Count -gt 0) {
+        $exit = 1
+        Write-Host ("[build_parallel] {0} TU compile(s) FAILED" -f $failures.Count) -ForegroundColor Red
+        foreach ($f in $failures | Select-Object -First 5) {
+            Write-Host ("  {0}" -f $f.Rel)
+            Get-Content ($f.Obj + '.err.log') -Tail 4 -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "    $_" }
+        }
+    } elseif (-not $NoLink) {
+        $needLink = (-not (Test-Path $OutExe))
+        if (-not $needLink) {
+            $exeTime = (Get-Item $OutExe).LastWriteTimeUtc
+            if ($toBuild.Count -gt 0) { $needLink = $true }
+            else {
+                foreach ($t in $tasks) { if ((Get-Item $t.Obj).LastWriteTimeUtc -gt $exeTime) { $needLink = $true; break } }
             }
-        } elseif (-not $NoLink -and -not $timedOut) {
-            # single link
-            $objPaths = @($tasks | ForEach-Object { To-RespPath $_.Obj })
+        }
+        if ($needLink) {
             $linkRsp = Join-Path $LogDir 'link.rsp'
-            Write-Lines $linkRsp (@($objPaths) + @('-o', (To-RespPath $OutExe)) + $LinkFlags + $TailLibs)
-            Write-Host "[build_parallel] link: $($objPaths.Count) objects"
+            $linkItems = @($tasks | ForEach-Object { To-Slash $_.Obj }) +
+                         @('-o', (To-Slash $OutExe), '-Wl,--start-group') + $B.ConanLibs +
+                         @('-Wl,--end-group') + $B.TailLibs
+            Write-ResponseFile $linkRsp $linkItems
+            Write-Host ("[build_parallel] link: {0} objects -> {1}" -f $tasks.Count, $OutExe)
             $swLink = [Diagnostics.Stopwatch]::StartNew()
             $lp = Start-Process -FilePath $GXX -ArgumentList "@$linkRsp" -PassThru -NoNewWindow -Wait `
-                -RedirectStandardOutput (Join-Path $LogDir 'link.out.log') -RedirectStandardError (Join-Path $LogDir 'link.err.log')
+                -RedirectStandardOutput (Join-Path $LogDir 'link.out.log') `
+                -RedirectStandardError (Join-Path $LogDir 'link.err.log')
             $swLink.Stop()
             $linkSeconds = $swLink.Elapsed.TotalSeconds
             if ($lp.ExitCode -ne 0) {
                 $exit = 1
                 Write-Host '[build_parallel] LINK FAILED' -ForegroundColor Red
-                Get-Content (Join-Path $LogDir 'link.err.log') -Tail 20 -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "  $_" }
+                Get-Content (Join-Path $LogDir 'link.err.log') -Tail 15 -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "  $_" }
+            }
+        } else {
+            Write-Host '[build_parallel] link: up-to-date'
+        }
+    }
+    if ($toBuild.Count -gt 0) {
+        $toBuild | Sort-Object Seconds -Descending |
+            Export-Csv (Join-Path $LogDir 'per_tu_seconds.csv') -NoTypeInformation -Encoding utf8
+    }
+}
+
+$swTotal.Stop()
+if ($timedOut) { $exit = 124 }
+$outSize = if (Test-Path $OutExe) { (Get-Item $OutExe).Length } else { 0 }
+$outHash = if ($outSize -gt 0) { (Get-FileHash $OutExe -Algorithm SHA256).Hash } else { $null }
+$outNormHash = if ($outSize -gt 0) { Get-PeNormalizedHash $OutExe } else { $null }
+$avgCores = if ($compileSeconds -gt 0.1) { [math]::Round($cpuSeconds / $compileSeconds, 2) } else { $null }
+
+# ccache counters for this run (delta over the zeroed baseline)
+$ccacheResult = $null
+if ($UseCcache) {
+    $ccacheStatsAfter = $null
+    try { $ccacheStatsAfter = (((& $CCACHE --print-stats --format json) -join "`n") | ConvertFrom-Json) } catch {}
+    $delta = [ordered]@{}
+    if ($ccacheStatsAfter -and $ccacheStatsBase) {
+        foreach ($prop in $ccacheStatsAfter.PSObject.Properties) {
+            $before = 0
+            $bp = $ccacheStatsBase.PSObject.Properties[$prop.Name]
+            if ($bp) { $before = [double]$bp.Value }
+            $after = [double]$prop.Value
+            if (($after - $before) -ne 0 -or $prop.Name -match 'cache_hit|miss|cache_size|files_in_cache') {
+                $delta[$prop.Name] = $after - $before
             }
         }
     }
-} finally {
-    Complete-CpuSampler $sampler $StopFile
-    $swTotal.Stop()
+    $hits = 0; if ($delta.Contains('direct_cache_hit')) { $hits += $delta['direct_cache_hit'] }
+    if ($delta.Contains('preprocessed_cache_hit')) { $hits += $delta['preprocessed_cache_hit'] }
+    $misses = 0; if ($delta.Contains('cache_miss')) { $misses = $delta['cache_miss'] }
+    $calls = $hits + $misses
+    $ccacheResult = [ordered]@{
+        enabled          = $true
+        exe              = $ccacheInfo.exe
+        version          = $ccacheInfo.version
+        dir              = $ccacheInfo.dir
+        bucket           = $ccacheInfo.bucket
+        maxsize          = $ccacheInfo.maxsize
+        hits             = $hits
+        misses           = $misses
+        callable         = $calls
+        hit_rate         = if ($calls -gt 0) { [math]::Round($hits / $calls, 4) } else { $null }
+        stats_delta      = $delta
+    }
+    Write-Host ("[build_parallel] ccache hits={0} misses={1} rate={2}" -f $hits, $misses, $ccacheResult.hit_rate)
 }
 
-$stats = Get-SamplerStats $CsvPath
-$outSize = if (Test-Path $OutExe) { (Get-Item $OutExe).Length } else { 0 }
-$outHash = if (Test-Path $OutExe) { (Get-FileHash $OutExe -Algorithm SHA256).Hash } else { $null }
 $summary = [ordered]@{
-    target          = $Target
-    mode            = $Mode
-    jobs            = if ($Mode -eq 'parallel') { $Jobs } else { 1 }
-    sources         = $Sources.Count
-    wall_seconds    = [math]::Round($swTotal.Elapsed.TotalSeconds, 1)
-    compile_seconds = [math]::Round($compileSeconds, 1)
-    link_seconds    = [math]::Round($linkSeconds, 1)
-    cpu_avg_cores   = $stats.avg_cores
-    cpu_max_cores   = $stats.max_cores
-    exit            = $exit
-    timed_out       = $timedOut
-    out_exe         = $OutExe
-    out_size        = $outSize
-    out_sha256      = $outHash
-    generated_at    = (Get-Date).ToString('o')
+    target              = $Target
+    mode                = $Mode
+    jobs                = if ($Mode -eq 'parallel') { $Jobs } else { 1 }
+    sources             = $Sources.Count
+    compiled            = $compiledCount
+    up_to_date          = $Sources.Count - $compiledCount
+    wall_seconds        = [math]::Round($swTotal.Elapsed.TotalSeconds, 1)
+    compile_seconds     = [math]::Round($compileSeconds, 1)
+    link_seconds        = [math]::Round($linkSeconds, 1)
+    cpu_seconds         = [math]::Round($cpuSeconds, 1)
+    cpu_avg_cores       = $avgCores
+    peak_ws_gb          = [math]::Round($peakWs / 1GB, 2)
+    exit                = $exit
+    timed_out           = $timedOut
+    out_exe             = $OutExe
+    out_size            = $outSize
+    out_sha256          = $outHash
+    out_normalized_sha256 = $outNormHash
+    ccache              = $ccacheResult
+    baseline_stderr_tail = if ($script:baselineStderrTail) { @($script:baselineStderrTail) } else { $null }
+    log_dir             = $LogDir
+    generated_at        = (Get-Date).ToString('o')
 }
 $summaryPath = Join-Path $OutDir ("{0}.{1}.summary.json" -f $Target, $Mode)
 $summary | ConvertTo-Json | Set-Content $summaryPath -Encoding utf8
-if ($perTu.Count -gt 0) {
-    $perTu | Sort-Object seconds -Descending | Export-Csv (Join-Path $LogDir 'per_tu_seconds.csv') -NoTypeInformation -Encoding utf8
+
+if ($exit -eq 0 -and $InstallTo -and -not $NoLink) {
+    $installPath = Join-Root $InstallTo
+    $installDir = Split-Path -Parent $installPath
+    if ($installDir) { New-Item -ItemType Directory -Force $installDir | Out-Null }
+    Copy-Item $OutExe $installPath -Force
+    Write-Host ("[build_parallel] installed -> {0}" -f $installPath)
 }
-Write-Host ("[build_parallel] RESULT target={0} mode={1} wall={2}s compile={3}s link={4}s avg_cores={5} max_cores={6} exit={7}" -f `
-    $Target, $Mode, $summary.wall_seconds, $summary.compile_seconds, $summary.link_seconds, `
-    $summary.cpu_avg_cores, $summary.cpu_max_cores, $exit)
+
+Write-Host ("[build_parallel] RESULT target={0} mode={1} wall={2}s compile={3}s link={4}s avg_cores={5} peakWS={6}GB exit={7}" -f `
+    $Target, $Mode, $summary.wall_seconds, $summary.compile_seconds, $summary.link_seconds,
+    $summary.cpu_avg_cores, $summary.peak_ws_gb, $exit)
 Write-Host ("[build_parallel] summary: {0}" -f $summaryPath)
 exit $exit
+
