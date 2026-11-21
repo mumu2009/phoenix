@@ -445,64 +445,15 @@ _n/a (round aborted before completion)._
 
 _n/a (round aborted before completion)._
 
-## 10. Signal-matrix audio understanding (round 3, design-corrected 2026-11-18)
+## 10. Signal-matrix audio round — SUPERSEDED (2026-11-21)
 
-> **Design correction (user/Lead, 2026-11-18, `doc/v10.1/io_signal_matrix_design.md`).**
-> The system's representation is a **signal matrix**, not labels: audio must be
-> **40 ms/frame × 4096** (`multimodal_world_model.hpp:35-47`); **128 is only the projected
-> interface view**, and our earlier intent/action/object classification ladder was
-> therefore measuring *projection fidelity*, not understanding. It is withdrawn (§9 is
-> kept only as an aborted record). The new goal is to produce the matrix and measure
-> **understanding** — environmental separability, time-arrow, meme-space alignment and
-> next-state predictability — not classification accuracy.
+This section is retained only as a pointer. The audio architecture was corrected on
+2026-11-21: the ASR model is an **external black box** (audio -> words, used as-is) and the
+prosody / emotion / intent / environment-sound / speaker **decomposers are ours and
+contract-exact per 40 ms** (chosen dims + meme hits), fused in meme space before the base.
+We do **not** force the ASR into the 4096-d signal matrix, so the earlier framing here
+(producing/measuring a 4096-d audio frame space) is withdrawn. The Qwen2-Audio connector /
+live-encoder front-end measurements remain in doc/v10.1/audio_signal_matrix.md as
+front-end capability evidence only.
 
-- Tool: `tools/audio_signal_matrix.py` (matrix production + U1–U4 metrics)
-- Run: `runtime_store/models/audio_signal_matrix/fsc_matrix_20261118/`
-- Design reference: `doc/v10.1/io_signal_matrix_design.md`
-
-### 10.1 Front-end inventory: which local model gives a TRUE 4096-d frame space
-
-| front-end | artifact | I/O (verified) | frame space | verdict |
-|---|---|---|---|---|
-| **Qwen2-Audio acoustic encoder + connector** | `E:\079\v6.0Alixander\runtime_store\models\multimodal_enc\qwen2_audio_connector.onnx` (2,781,377 B) + `.onnx.data` (2,568,945,664 B) + `qwen2_audio_feature_extractor/preprocessor_config.json` (WhisperFeatureExtractor, 128 mels, hop 160, n_fft 400) | `input_features [batch,128,3000]` → `audio_features [batch,750,4096]` (ORT-inspected) | **750 frames / 30 s = 40 ms/frame × 4096** | ✅ **TRUE 4096-d frame space** — exactly the `multimodal_world_model.hpp` audio contract; the 2.57 GB external data is the acoustic encoder itself (Whisper-style, ~635 M params), not just a linear connector, so it runs from mel on CPU |
-| live in-house speech encoder | `runtime_store/models/additive_jepa/speech_encoder/best.onnx` (4.9 MB) | `waveform [b,1,1,16000]` → `concept [b,128,1,1]` | 1 s pooled 128-d only | ❌ **cannot** produce 4096×40 ms; fallback = sliding 1 s window every 40 ms → `[F,128]`, then a deterministic random projection 128→4096 (flagged `true_frame_space=False`; the 4096 view is arbitrary noise, not the Qwen space) |
-| LLaVA vision tower + projector (context) | stale `llava-1.5-7b-hf_full/vision_tower/model.safetensors` (1,214,077,616 B) + `multi_modal_projector.pt` (83,921,513 B); `llava_vision_projector.onnx` (2,783,589 B) + `.data` (1,247,674,368 B) | `pixel_values [b,3,336,336]` → `image_features [1,576,4096]` | 576×4096 per frame | present for the *image* side of the same matrix design; not used for the audio task |
-
-Provenance/sha256 of both front-end artifacts are recorded in the run manifest. The
-Qwen2-Audio model card licence is Apache-2.0 (Qwen2-Audio-7B-Instruct); only locally
-present stale-tree artifacts were read (live model dirs untouched; no network download for
-this round).
-
-### 10.2 Understanding metrics on FSC (definitions)
-
-Per `io_signal_matrix_design.md` §6 and `HAI_Formal_Spec.md:154-166` ("understanding =
-causal/predictive"), classification accuracy is **not** a headline. Metrics computed on
-the official FSC test split (10 unseen speakers; subset due to CPU cost, see §10.4):
-
-- **U1 next-state predictability** — fit `z_{t+1} ≈ A z_t + b` in a PCA-64 space of the
-  frame matrix (train utterances, speaker-disjoint); report 1-step/3-step rollout MSE vs
-  the **identity** (`z_{t+1}=z_t`) and **mean-frame** baselines on held-out speakers;
-  want ratio < 1 and R² > 0.
-- **U2 environment separability** — KMeans on pooled frame statistics
-  (`mean‖std‖mean|Δ|`); ARI/NMI against (a) speaker identity (the only real environment
-  proxy in FSC) and (b) synthetic noise conditions (clean / 10 dB / 0 dB MUSAN noise).
-  No labels are used as a classification objective; clustering is label-free.
-- **U3 time-arrow** — forward vs time-reversed waveforms run through the encoder (honest
-  reversal, not frame reversal); 5-fold logistic-regression balanced accuracy; want > 0.55
-  (0.5 = chance).
-- **U4 meme-space alignment (proxy)** — cosine between projected matrix statistics and
-  meme-node vectors reproduced from `runtime_store/gnn_meme_serial.json` (12 groups) with
-  the `textToMiniEmbedding` hash scheme (`main_hub_parts/014_*.inc:18-45`); the learned
-  `W_t/W_g` alignment projections are unavailable offline, so this is explicitly a proxy.
-
-### 10.3 Results
-
-<!-- SM_RESULTS -->
-
-### 10.4 Honest limitations / what is missing
-
-<!-- SM_LIMITS -->
-
-### 10.5 Verdict
-
-<!-- SM_VERDICT -->
+Corrected architecture + prototype: doc/v10.1/audio_signal_matrix.md section A.
