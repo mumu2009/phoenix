@@ -198,6 +198,23 @@ struct MissionChild {
   nlohmann::json toJson() const;
 };
 
+/* v10.2 latency: immutable snapshot of everything MissionLifecycle::stats()
+   serialises.  Built under the lifecycle mutex with value copies only (no JSON
+   construction), then serialised OUTSIDE every lock - a multi-MB status JSON
+   (3.3 MB observed) must never be built while holding the manager/HTTP-path
+   mutex that drogon handlers also need. */
+struct MissionStatsSnapshot {
+  std::size_t generations{0};
+  std::size_t spawns{0};
+  std::size_t completions{0};
+  Mission mission;
+  double pressure{0.0};
+  long long completionTimeMs{-1};
+  std::size_t maxReplicas{4};
+  MissionGenome genome;
+  std::vector<MissionChild> children;
+};
+
 /* (1+lambda) parent retention. Index 0 is the parent. A later index is
    kept only when its completion time is strictly smaller. A tie keeps
    the earlier index, so the parent stays unless a child is faster.
@@ -366,8 +383,14 @@ class MissionLifecycle {
   nlohmann::json toJson() const;
   void fromJson(const nlohmann::json &j);
 
+  /* v10.2 latency: value snapshot (cheap copies) + pure JSON serialiser.  The
+     status routes take the snapshot under mu_ and build the JSON afterwards. */
+  MissionStatsSnapshot statsSnapshot() const;
+  static nlohmann::json statsSnapshotToJson(const MissionStatsSnapshot &s);
+
  private:
   nlohmann::json statsLocked() const; /*!< stats body without locking */
+  MissionStatsSnapshot statsSnapshotLocked() const; /*!< snapshot without locking */
   /* When evolution is enabled and the parent mission has completed,
      replace this genome with the finished parent or child that has the
      strictly lowest completion time. */

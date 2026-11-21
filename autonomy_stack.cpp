@@ -920,10 +920,55 @@ void CognitionAutonomyManager::reapplyBehaviourSwitches() {
 }
 
 json CognitionAutonomyManager::status() const {
-    std::lock_guard<std::mutex> lock(mu_);
+    /* v10.2 latency: copy the manager-owned data under mu_, then build the
+       response JSON (component status snapshots included) AFTER unlocking.
+       Components expose read-only status() accessors with their own internal
+       synchronisation; holding this manager mutex during their serialisation
+       convoyed the HTTP threads behind long status calls. */
+    std::vector<std::pair<std::string, json>> sessionsVec;
+    json goals;
+    json agiActions;
+    json channels;
+    bool enabled = false;
+    bool backgroundEnabled = false;
+    int iteration = 0;
+    int observations = 0;
+    int backgroundEvery = 0;
+    double uncertaintyThreshold = 0.0;
+    double reflectionThreshold = 0.0;
+    std::int64_t lastIterAtMs = 0;
+    std::string lastBenefitHarmBias;
+    bool agiOn = false;
+    bool subconsciousOn = false;
+    size_t sessionsTracked = 0;
+    size_t mixedModalInputSize = 0;
+    size_t mixedModalOutputSize = 0;
+    {
+        std::lock_guard<std::mutex> lock(mu_);
+        sessionsVec.reserve(sessions_.size());
+        for (const auto &entry : sessions_)
+            sessionsVec.emplace_back(entry.first, entry.second);
+        goals = goals_;
+        agiActions = agiActionRegistry_.toJson();
+        channels = channelRegistry_.toJson();
+        enabled = enabled_;
+        backgroundEnabled = backgroundEnabled_;
+        iteration = iteration_;
+        observations = observations_;
+        backgroundEvery = backgroundEvery_;
+        uncertaintyThreshold = uncertaintyThreshold_;
+        reflectionThreshold = reflectionThreshold_;
+        lastIterAtMs = lastIterAtMs_;
+        lastBenefitHarmBias = lastBenefitHarmBias_;
+        agiOn = agiEnabled_;
+        subconsciousOn = subconsciousEnabled_;
+        sessionsTracked = sessions_.size();
+        mixedModalInputSize = inputBuffer_.size();
+        mixedModalOutputSize = outputQueue_.size();
+    }
     json sessions = json::array();
-    for (const auto &entry : sessions_) {
-        const auto &record = entry.second;
+    for (const auto &entry : sessionsVec) {
+        const json &record = entry.second;
         sessions.push_back(json{{"sessionId", entry.first},
                                 {"shouldIterate", record.value("shouldIterate", false)},
                                 {"priority", record.value("priority", 0.0)},
@@ -940,32 +985,32 @@ json CognitionAutonomyManager::status() const {
         sessions.erase(sessions.begin() + 12, sessions.end());
     }
     return json{{"ok", true},
-                {"result", json{{"enabled", enabled_},
-                                 {"backgroundEnabled", backgroundEnabled_},
-                                 {"iteration", iteration_},
-                                 {"observations", observations_},
-                                 {"backgroundEvery", backgroundEvery_},
-                                 {"uncertaintyThreshold", uncertaintyThreshold_},
-                                 {"reflectionThreshold", reflectionThreshold_},
-                                 {"lastIterAtMs", lastIterAtMs_},
-                                 {"sessionsTracked", sessions_.size()},
-                                 {"sensations", sensationEngine_.toJson()},
-                                 {"instincts", instinctEngine_.toJson()},
-                                 {"lastBenefitHarmBias", lastBenefitHarmBias_},
-                                 {"agi", agiEnabled_ ? agiController_.status() : json{{"enabled", false}}},
-                                 {"subconscious", subconsciousEnabled_ ? subProfile_.toJson() : json{{"enabled", false}}},
-                                 {"selfMind", selfMind_.status()},
-                                 {"study", json{{"unitLearn", unitLearner_.status()},
-                                                {"population", population_.status()},
-                                                {"expert", tinyExpert_.status()}}},
-                                 {"agiActions", agiActionRegistry_.toJson()},
-                                 {"agiGoals", goals_},
-                                 {"mixedModalInputSize", inputBuffer_.size()},
-                                 {"mixedModalOutputSize", outputQueue_.size()},
-                                 {"channels", channelRegistry_.toJson()},
-                                 {"trainableMemory",
-                                  phoenix::memory::ScopedTrainableMemory::instance().status()},
-                                 {"sessions", sessions}}}};
+                {"result", json{{"enabled", enabled},
+                                {"backgroundEnabled", backgroundEnabled},
+                                {"iteration", iteration},
+                                {"observations", observations},
+                                {"backgroundEvery", backgroundEvery},
+                                {"uncertaintyThreshold", uncertaintyThreshold},
+                                {"reflectionThreshold", reflectionThreshold},
+                                {"lastIterAtMs", lastIterAtMs},
+                                {"sessionsTracked", sessionsTracked},
+                                {"sensations", sensationEngine_.toJson()},
+                                {"instincts", instinctEngine_.toJson()},
+                                {"lastBenefitHarmBias", lastBenefitHarmBias},
+                                {"agi", agiOn ? agiController_.status() : json{{"enabled", false}}},
+                                {"subconscious", subconsciousOn ? subProfile_.toJson() : json{{"enabled", false}}},
+                                {"selfMind", selfMind_.status()},
+                                {"study", json{{"unitLearn", unitLearner_.status()},
+                                               {"population", population_.status()},
+                                               {"expert", tinyExpert_.status()}}},
+                                {"agiActions", agiActions},
+                                {"agiGoals", goals},
+                                {"mixedModalInputSize", mixedModalInputSize},
+                                {"mixedModalOutputSize", mixedModalOutputSize},
+                                {"channels", channels},
+                                {"trainableMemory",
+                                 phoenix::memory::ScopedTrainableMemory::instance().status()},
+                                {"sessions", sessions}}}};
 }
 
 
@@ -3096,32 +3141,62 @@ json CognitionAutonomyManager::assignMission(const json &payload) {
 }
 
 json CognitionAutonomyManager::missionStatus() const {
-    std::lock_guard<std::mutex> lock(mu_);
-    /* v8.x concurrent missions: full multi-mission view. */
+    /* v10.2 latency: take cheap value snapshots under mu_, then build the
+       (multi-MB) JSON AFTER unlocking.  The old path serialised every
+       mission's stats (deliverables included, 3.3 MB observed) while holding
+       mu_, convoying the drogon HTTP threads and delaying /api/health. */
+    using phoenix::mission::MissionStatsSnapshot;
+    std::vector<std::pair<std::string, MissionStatsSnapshot>> snaps;
+    bool haveDefault = false;
+    MissionStatsSnapshot defaultSnap;
+    bool enabled = false;
+    std::string defaultId;
+    nlohmann::json genomeJson;
+    std::string contextPack;
+    bool includeGnnSummary = false;
+    int ctxTokens = 0;
+    {
+        std::lock_guard<std::mutex> lock(mu_);
+        snaps.reserve(missions_.size());
+        for (const auto &kv : missions_) {
+            snaps.emplace_back(kv.first, kv.second.statsSnapshot());
+        }
+        enabled = missionEnabled_;
+        defaultId = defaultMissionId_;
+        if (!defaultMissionId_.empty()) {
+            auto dit = missions_.find(defaultMissionId_);
+            if (dit != missions_.end()) {
+                defaultSnap = dit->second.statsSnapshot();
+                haveDefault = true;
+            }
+        }
+        genomeJson = missionGenome_.toJson();
+        contextPack = missionContextPack_;
+        includeGnnSummary = missionIncludeGnnSummary_;
+        ctxTokens = missionCtxTokens_;
+    }
     nlohmann::json arr = nlohmann::json::array();
-    for (const auto &kv : missions_) {
-        arr.push_back(nlohmann::json{{"id", kv.first},
-                                     {"stats", kv.second.stats()}});
+    for (const auto &entry : snaps) {
+        arr.push_back(nlohmann::json{{"id", entry.first},
+                                     {"stats", phoenix::mission::MissionLifecycle::statsSnapshotToJson(entry.second)}});
     }
     nlohmann::json legacyStats =
         nlohmann::json{{"mission", nlohmann::json{{"state", 0}}},
                        {"pressure", 0.0},
                        {"completions", 0},
                        {"children", nlohmann::json::array()}};
-    if (!defaultMissionId_.empty()) {
-        auto dit = missions_.find(defaultMissionId_);
-        if (dit != missions_.end()) legacyStats = dit->second.stats();
-    }
+    if (haveDefault)
+        legacyStats = phoenix::mission::MissionLifecycle::statsSnapshotToJson(defaultSnap);
     return json{{"ok", true},
-                {"result", json{{"enabled", missionEnabled_},
+                {"result", json{{"enabled", enabled},
                                 {"missions", arr},
-                                {"defaultMissionId", defaultMissionId_},
+                                {"defaultMissionId", defaultId},
                                 /* legacy single-mission view */
                                 {"stats", legacyStats},
-                                {"genome", missionGenome_.toJson()},
-                                {"contextPack", missionContextPack_},
-                                {"includeGnnSummary", missionIncludeGnnSummary_},
-                                {"ctxSize", missionCtxTokens_}}}};
+                                {"genome", genomeJson},
+                                {"contextPack", contextPack},
+                                {"includeGnnSummary", includeGnnSummary},
+                                {"ctxSize", ctxTokens}}}};
 }
 
 json CognitionAutonomyManager::missionContextOptions() const {

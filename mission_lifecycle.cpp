@@ -537,40 +537,71 @@ void MissionLifecycle::adoptEliteLocked() {
   }
 }
 
+
 nlohmann::json MissionLifecycle::statsLocked() const {
-  /* completionTimeMs is fitness: lower is better. When evolution is
-     enabled, adoptEliteLocked keeps the finished parent or child with the
-     strictly smallest time. maxReplicas still caps children. Emergency
-     stop lives outside this object. When evolution is disabled the genome
-     is left as it is. */
+  return statsSnapshotToJson(statsSnapshotLocked());
+}
+
+MissionStatsSnapshot MissionLifecycle::statsSnapshotLocked() const {
+  /* v10.2 latency: pure value copies + one pressure computation. No JSON is
+     built here, so the manager mutex is held for microseconds instead of the
+     multi-MB serialisation time. */
+  MissionStatsSnapshot s;
+  s.generations = generation_;
+  s.spawns = spawnCount_;
+  s.completions = completeCount_;
+  s.mission = mission_;                 /* strings copied (incl. deliverable) */
+  s.pressure = mission_.pressure(sysNowMs());
   const bool terminal = (mission_.state == MissionState::Completed ||
                          mission_.state == MissionState::Failed);
-  const int64_t completionTimeMs =
+  s.completionTimeMs =
       (terminal && mission_.endMs >= mission_.startMs)
-          ? static_cast<int64_t>(mission_.endMs - mission_.startMs)
+          ? static_cast<long long>(mission_.endMs - mission_.startMs)
           : -1;
+  s.maxReplicas = maxReplicas_;
+  s.genome = genome_;
+  s.children = children_;
+  return s;
+}
+
+nlohmann::json MissionLifecycle::statsSnapshotToJson(
+    const MissionStatsSnapshot &s) {
+  /* Byte-for-byte the shape the previous statsLocked() emitted. */
   nlohmann::json childArr = nlohmann::json::array();
-  for (const auto &c : children_) childArr.push_back(c.toJson());
-  return {{"generations", generation_},
-          {"spawns", spawnCount_},
-          {"completions", completeCount_},
-          {"mission", mission_.toJson()},
-          {"pressure", mission_.pressure(sysNowMs())},
-          {"completionTimeMs", completionTimeMs},
-          {"maxReplicas", maxReplicas_},
-          {"genome", genome_.toJson()},
+  for (const auto &c : s.children) childArr.push_back(c.toJson());
+  return {{"generations", s.generations},
+          {"spawns", s.spawns},
+          {"completions", s.completions},
+          {"mission", s.mission.toJson()},
+          {"pressure", s.pressure},
+          {"completionTimeMs", s.completionTimeMs},
+          {"maxReplicas", s.maxReplicas},
+          {"genome", s.genome.toJson()},
           {"children", childArr}};
 }
 
-nlohmann::json MissionLifecycle::stats() const {
+MissionStatsSnapshot MissionLifecycle::statsSnapshot() const {
   std::lock_guard<std::mutex> lock(mu_);
-  return statsLocked();
+  return statsSnapshotLocked();
+}
+
+nlohmann::json MissionLifecycle::stats() const {
+  MissionStatsSnapshot s;
+  {
+    std::lock_guard<std::mutex> lock(mu_);
+    s = statsSnapshotLocked();
+  }
+  return statsSnapshotToJson(s);
 }
 
 nlohmann::json MissionLifecycle::toJson() const {
-  std::lock_guard<std::mutex> lock(mu_);
-  nlohmann::json out = statsLocked();
-  out["genome"] = genome_.toJson();
+  MissionStatsSnapshot s;
+  {
+    std::lock_guard<std::mutex> lock(mu_);
+    s = statsSnapshotLocked();
+  }
+  nlohmann::json out = statsSnapshotToJson(s);
+  out["genome"] = s.genome.toJson();
   return out;
 }
 
