@@ -1058,6 +1058,8 @@
       "rowNormTarget": 0.55,
       "dedupCos": 0.99,
       "unitPosition": "instruction_head",
+      "_unitPositionWhy": "Merge order for unit rows in the vendored /phx/generate. instruction_head (default) = prepend [units, text] (legacy). tip / append_before_tip = [text, units, repeated text tip]; the A2 rig decodes row content only in that placement (doc/v10.1/append_before_tip_impl.md). Production default stays instruction_head; opt in per research profile.",
+      "_rowNormTargetWhy": "0.55 matches the serving model's token-embedding norm. The pre-registered append-before-tip exploratory arm scales gold rows to 0.55 and keeps the content effect (rows-only 53.0%/46.0% at K=16/K=8 vs raw gold 55.0%/46.0%; 2.5 is worse). See doc/v10.1/append_before_tip_impl.md section 5.3.",
       "requireDelivery": false
     },
     "decomp": {

@@ -1,0 +1,46 @@
+[gold] loaded 200 vectors from E:\079\v6.0Alixander\phoenix\build\tmp\unit_row_rig\gold_vectors_131305eb9a3b2fdd.json.gz
+[run] mode=core placement=tip arms=['no_units', 'gold', 'shuffled', 'zero', 'random_scaled'] ks=[8] items=200 total_requests=1000 resume_done=158
+[run] 20/842 new (54s, 0.37/s, eta 2236s) random_scaled=6/20
+[run] 40/842 new (106s, 0.38/s, eta 2135s) random_scaled=12/39 shuffled=1/1
+[run] 60/842 new (159s, 0.38/s, eta 2068s) gold=3/4 no_units=1/4 random_scaled=14/44 shuffled=2/5 zero=0/3
+[run] 80/842 new (209s, 0.38/s, eta 1994s) gold=7/9 no_units=3/8 random_scaled=15/47 shuffled=3/8 zero=2/8
+[run] 100/842 new (262s, 0.38/s, eta 1946s) gold=9/13 no_units=5/12 random_scaled=16/51 shuffled=5/12 zero=2/12
+[run] 120/842 new (315s, 0.38/s, eta 1896s) gold=11/17 no_units=6/15 random_scaled=17/55 shuffled=7/17 zero=2/16
+[run] 140/842 new (376s, 0.37/s, eta 1883s) gold=12/20 no_units=8/20 random_scaled=18/59 shuffled=7/21 zero=2/20
+[run] 160/842 new (432s, 0.37/s, eta 1840s) gold=13/24 no_units=10/24 random_scaled=19/64 shuffled=9/25 zero=3/23
+[run] 180/842 new (481s, 0.37/s, eta 1769s) gold=18/29 no_units=14/28 random_scaled=22/67 shuffled=11/28 zero=7/28
+[run] 200/842 new (532s, 0.38/s, eta 1707s) gold=20/33 no_units=16/32 random_scaled=24/71 shuffled=14/33 zero=8/31
+[run] 220/842 new (585s, 0.38/s, eta 1654s) gold=23/37 no_units=17/35 random_scaled=25/76 shuffled=15/37 zero=9/35
+[run] 240/842 new (637s, 0.38/s, eta 1598s) gold=25/40 no_units=20/40 random_scaled=25/79 shuffled=18/41 zero=10/40
+[run] 260/842 new (690s, 0.38/s, eta 1545s) gold=30/45 no_units=22/44 random_scaled=25/83 shuffled=19/45 zero=10/43
+[run] 280/842 new (744s, 0.38/s, eta 1494s) gold=31/49 no_units=22/47 random_scaled=26/87 shuffled=20/49 zero=11/48
+[run] 300/842 new (803s, 0.37/s, eta 1451s) gold=33/53 no_units=25/52 random_scaled=28/92 shuffled=21/52 zero=11/51
+[run] 320/842 new (858s, 0.37/s, eta 1400s) gold=36/56 no_units=27/55 random_scaled=31/96 shuffled=24/57 zero=13/56
+[run] 340/842 new (913s, 0.37/s, eta 1349s) gold=39/61 no_units=30/59 random_scaled=33/100 shuffled=27/61 zero=14/59
+[run] 360/842 new (965s, 0.37/s, eta 1293s) gold=42/64 no_units=33/64 random_scaled=34/104 shuffled=28/64 zero=14/64
+[run] 380/842 new (1017s, 0.37/s, eta 1236s) gold=44/68 no_units=35/68 random_scaled=35/107 shuffled=30/69 zero=16/68
+[run] 400/842 new (1067s, 0.37/s, eta 1179s) gold=48/73 no_units=37/71 random_scaled=38/112 shuffled=33/73 zero=18/71
+[run] 420/842 new (1117s, 0.38/s, eta 1123s) gold=50/76 no_units=41/76 random_scaled=40/116 shuffled=35/76 zero=21/76
+[run] 440/842 new (1169s, 0.38/s, eta 1068s) gold=53/81 no_units=42/80 random_scaled=41/119 shuffled=37/81 zero=22/79
+[run] 460/842 new (1224s, 0.38/s, eta 1017s) gold=57/85 no_units=44/83 random_scaled=42/123 shuffled=40/85 zero=24/84
+[run] 480/842 new (1283s, 0.37/s, eta 967s) gold=61/89 no_units=48/88 random_scaled=43/128 shuffled=42/88 zero=25/87
+[run] 500/842 new (1341s, 0.37/s, eta 917s) gold=65/93 no_units=51/92 random_scaled=44/132 shuffled=45/92 zero=25/91
+[run] 520/842 new (1395s, 0.37/s, eta 864s) gold=67/96 no_units=52/96 random_scaled=45/136 shuffled=47/97 zero=25/95
+[run] 540/842 new (1445s, 0.37/s, eta 808s) gold=72/101 no_units=54/100 random_scaled=47/140 shuffled=49/100 zero=28/99
+[run] 560/842 new (1499s, 0.37/s, eta 755s) gold=75/105 no_units=55/104 random_scaled=47/143 shuffled=50/104 zero=29/104
+[run] 580/842 new (1554s, 0.37/s, eta 702s) gold=77/108 no_units=57/108 random_scaled=47/147 shuffled=51/109 zero=30/108
+[run] 600/842 new (1608s, 0.37/s, eta 649s) gold=80/113 no_units=58/111 random_scaled=48/151 shuffled=52/113 zero=31/112
+[run] 620/842 new (1659s, 0.37/s, eta 594s) gold=83/116 no_units=61/116 random_scaled=50/155 shuffled=55/117 zero=32/116
+[run] 640/842 new (1722s, 0.37/s, eta 544s) gold=87/121 no_units=62/120 random_scaled=50/159 shuffled=55/120 zero=32/120
+[run] 660/842 new (1779s, 0.37/s, eta 491s) gold=90/125 no_units=64/123 random_scaled=52/163 shuffled=58/125 zero=34/124
+[run] 680/842 new (1833s, 0.37/s, eta 437s) gold=93/129 no_units=66/127 random_scaled=53/167 shuffled=59/129 zero=35/128
+[run] 700/842 new (1880s, 0.37/s, eta 381s) gold=97/133 no_units=70/132 random_scaled=56/172 shuffled=62/132 zero=37/131
+[run] 720/842 new (1934s, 0.37/s, eta 328s) gold=99/136 no_units=71/136 random_scaled=57/175 shuffled=64/137 zero=38/136
+[run] 740/842 new (1986s, 0.37/s, eta 274s) gold=102/140 no_units=72/139 random_scaled=58/180 shuffled=65/141 zero=39/140
+[run] 760/842 new (2036s, 0.37/s, eta 220s) gold=106/145 no_units=76/144 random_scaled=60/183 shuffled=67/144 zero=41/144
+[run] 780/842 new (2085s, 0.37/s, eta 166s) gold=109/149 no_units=78/148 random_scaled=63/188 shuffled=70/148 zero=43/147
+[run] 800/842 new (2143s, 0.37/s, eta 113s) gold=111/152 no_units=80/152 random_scaled=65/192 shuffled=72/153 zero=44/151
+[run] 820/842 new (2204s, 0.37/s, eta 59s) gold=115/157 no_units=81/156 random_scaled=66/196 shuffled=72/156 zero=44/155
+[run] 840/842 new (2260s, 0.37/s, eta 5s) gold=116/160 no_units=83/160 random_scaled=68/200 shuffled=74/161 zero=45/159
+[run] 842/842 new (2265s, 0.37/s, eta 0s) gold=117/161 no_units=83/160 random_scaled=68/200 shuffled=74/161 zero=46/160
+{"written": 842, "failures": 0, "out": "build\\tmp\\append_tip_impl\\results_tip_k8.jsonl"}

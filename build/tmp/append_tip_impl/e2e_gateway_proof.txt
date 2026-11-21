@@ -1,0 +1,33 @@
+APPEND-BEFORE-TIP — END-TO-END GATEWAY → SERVER EVIDENCE
+=========================================================
+Date: 2026-11-22 (Asia/Shanghai)
+Isolated gateway: build/tmp/a1_build/phoenix_a1.exe (A1 sidecar, NOT production)
+  copied to build/tmp/append_tip_iso/phoenix_tip.exe
+  port 5118, AI_RESEARCH_PROFILE=a1_units_gate, AI_IO_MATRIX_UNIT_POSITION=tip
+Isolated model server: outsides/llamacpp/build-gcc/bin/llama-server-units2.exe
+  port 8103, --ctx-size 2048 --parallel 1 --threads 8
+Production :5096/:8082/:8093/:8100 never contacted or restarted.
+
+Request: POST /api/mission/assign {"goal":"State the capital of France in one word."}
+Mission: mission-7520682; a 64x4096 media matrix (a1seed-media64) attached.
+
+Gateway stderr (real request, pooled payload):
+  [io-matrix] unit-soft sent=8 projected_rows=0 width_dropped=8 budget=256 placement=tip row_norm_target=0.55
+  [io-decomp] unit_soft_positions=8 prompt_chars=180
+
+Server stderr (new PHOENIX_UNIT_POSITION path):
+  [phx] unit_position=tip units=8 tip_repeated=1
+
+Reading:
+  * the gateway really sends unit_position="tip" and 8 pooled, norm-scaled,
+    4096-d rows (128-d meme rows are width-dropped, as designed);
+  * the rebuilt /phx/generate really merged them as [text..., rows..., text_tip]
+    (tip_repeated=1), not as a prepend;
+  * this does NOT yet prove the pooled/normalised rows decode content — the
+    content gate in the main doc uses raw A2 rows.  End-to-end quality A/B is
+    the documented next step.
+
+Note: the sidecar binary used here predates the small gateway logging additions
+of this change set (it already sent unit_position since A1); the new gateway
+source was syntax-checked and is the one to commit.  The server-side proof is
+independent of which gateway build sends the field.

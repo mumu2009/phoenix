@@ -325,6 +325,7 @@ class Rig:
         self.newline_id = int(nl[0])
         self._gold_cache: dict[str, list[float]] = {}
         self._text_hidden_cache: dict[str, list[list[float]]] = {}
+        self._rand_cache: dict[tuple[str, int], list[list[float]]] = {}
 
     # -- gold vectors -------------------------------------------------------
     def gold_path(self) -> Path:
@@ -374,6 +375,37 @@ class Rig:
             return None
         if arm == "zero":
             return [[0.0] * self.n_embd for _ in range(k)]
+        if arm == "random_scaled":
+            # EXPLORATORY norm-matched control (pre-registered 2026-11-22):
+            # random Gaussian rows with no task content, rescaled to the
+            # production rowNormTarget (0.55) instead of the degenerate zero
+            # vector (norm 0).  Deterministic per item so resume is exact.
+            key = (item_id, k)
+            if key not in self._rand_cache:
+                rng = random.Random(stable_int(item_id + ":random_scaled", 20261122))
+                target = 0.55
+                rows = []
+                for _ in range(k):
+                    v = [rng.gauss(0.0, 1.0) for _ in range(self.n_embd)]
+                    n = math.sqrt(sum(x * x for x in v)) or 1.0
+                    rows.append([round(x * target / n, 6) for x in v])
+                self._rand_cache[key] = rows
+            return [r[:] for r in self._rand_cache[key]]
+        if arm in ("gold_scaled", "gold_norm25"):
+            # EXPLORATORY production-norm controls (pre-registered 2026-11-22):
+            # the same gold row rescaled to a chosen L2 norm.  "gold_scaled" =
+            # the production rowNormTarget 0.55; "gold_norm25" = 2.5 for the
+            # dose-response sweep.  Raw gold (norm ~24) is the existing "gold"
+            # arm.  Tests whether content decoding survives the gateway scale.
+            target = 0.55 if arm == "gold_scaled" else 2.5
+            key = (arm, item_id)
+            if key not in self._rand_cache:
+                vec = self.gold_vector(item_id)
+                n = math.sqrt(sum(x * x for x in vec)) or 1.0
+                self._rand_cache[key] = [
+                    [round(x * target / n, 6) for x in vec]]
+            base = self._rand_cache[key][0]
+            return [base[:] for _ in range(k)]
         src = item_id if arm == "gold" else self.by_id[item_id]["shuffled_from"]
         vec = self.gold_vector(src)
         return [vec[:] for _ in range(k)]
@@ -412,6 +444,21 @@ class Rig:
         # sequence = [text..., rows..., text_tip] so rows sit immediately before
         # the tip while the tip is still the text state.
         p["hidden"] = [r[:] for r in text] + [r[:] for r in rows] + [text[-1][:]]
+        return p
+
+    def payload_tip(self, item_id: str, arm: str, k: int) -> dict:
+        """Native server-side placement (vendor patch PHOENIX_UNIT_POSITION).
+
+        Sends the text as ``content`` plus the rows and ``unit_position="tip"``;
+        the server itself builds [text..., rows..., text_tip].  This is the
+        production seam - no client-side hidden assembly.
+        """
+        p = self.common()
+        p["content"] = self.by_id[item_id]["prompt"]
+        rows = self.rows_for(item_id, arm, k)
+        if rows is not None:
+            p["context_units"] = [{"modality": f"rig-{arm}", "rows": rows}]
+            p["unit_position"] = "tip"
         return p
 
 
@@ -519,6 +566,8 @@ def run_mode(server: str, items_doc: dict, *, mode: str, out_jsonl: Path,
                             payload = rig.payload_prepend(it["item_id"], arm, k)
                         elif placement == "append":
                             payload = rig.payload_append(it["item_id"], arm, k)
+                        elif placement == "tip":
+                            payload = rig.payload_tip(it["item_id"], arm, k)
                         else:
                             raise SystemExit(f"unknown placement {placement}")
                         pay_bytes = len(json.dumps(payload, separators=(",", ":")))
@@ -536,6 +585,14 @@ def run_mode(server: str, items_doc: dict, *, mode: str, out_jsonl: Path,
                         rows_sent = 0 if arm == "no_units" else k
                         valid = True
                         total_positions = len(payload.get("hidden", []))
+                    elif placement == "tip":
+                        expect = 0 if arm == "no_units" else k
+                        rows_sent = expect
+                        tip_rep = int(resp.get("unit_tip_repeated", 0))
+                        valid = ((used == expect) and (skipped == 0)
+                                 and (resp.get("unit_position") == "tip")
+                                 and (tip_rep == (1 if expect else 0)))
+                        total_positions = it.get("prompt_tokens", 0) + expect + tip_rep
                     else:
                         expect = 0 if arm == "no_units" else k
                         rows_sent = expect
@@ -548,6 +605,8 @@ def run_mode(server: str, items_doc: dict, *, mode: str, out_jsonl: Path,
                         "correct": is_correct(resp.get("text", ""), it["answer"]),
                         "context_units_used": used,
                         "context_units_skipped": skipped,
+                        "unit_position": resp.get("unit_position"),
+                        "unit_tip_repeated": int(resp.get("unit_tip_repeated", 0)),
                         "rows_sent": rows_sent,
                         "rows_valid": valid,
                         "n_tokens": resp.get("n_tokens", 0),

@@ -1,0 +1,6 @@
+[gold] loaded 200 vectors from E:\079\v6.0Alixander\phoenix\build\tmp\unit_row_rig\gold_vectors_131305eb9a3b2fdd.json.gz
+[run] mode=core placement=tip arms=['gold_norm25'] ks=[8] items=50 total_requests=50 resume_done=0
+[run] 20/50 new (56s, 0.36/s, eta 84s) gold_norm25=13/20
+[run] 40/50 new (109s, 0.37/s, eta 27s) gold_norm25=24/40
+[run] 50/50 new (137s, 0.36/s, eta 0s) gold_norm25=27/50
+{"written": 50, "failures": 0, "out": "build\\tmp\\append_tip_impl\\results_goldnorm25_k8.jsonl"}

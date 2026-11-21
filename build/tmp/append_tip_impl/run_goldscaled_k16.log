@@ -1,0 +1,13 @@
+[gold] loaded 200 vectors from E:\079\v6.0Alixander\phoenix\build\tmp\unit_row_rig\gold_vectors_131305eb9a3b2fdd.json.gz
+[run] mode=core placement=tip arms=['gold_scaled'] ks=[16] items=200 total_requests=200 resume_done=0
+[run] 20/200 new (78s, 0.26/s, eta 701s) gold_scaled=15/20
+[run] 40/200 new (152s, 0.26/s, eta 610s) gold_scaled=29/40
+[run] 60/200 new (221s, 0.27/s, eta 516s) gold_scaled=42/60
+[run] 80/200 new (287s, 0.28/s, eta 430s) gold_scaled=57/80
+[run] 100/200 new (354s, 0.28/s, eta 354s) gold_scaled=72/100
+[run] 120/200 new (421s, 0.29/s, eta 281s) gold_scaled=86/120
+[run] 140/200 new (495s, 0.28/s, eta 212s) gold_scaled=105/140
+[run] 160/200 new (569s, 0.28/s, eta 142s) gold_scaled=121/160
+[run] 180/200 new (638s, 0.28/s, eta 71s) gold_scaled=138/180
+[run] 200/200 new (704s, 0.28/s, eta 0s) gold_scaled=153/200
+{"written": 200, "failures": 0, "out": "build\\tmp\\append_tip_impl\\results_goldscaled_k16.jsonl"}

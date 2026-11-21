@@ -118,6 +118,10 @@ flag-gated with the values below as defaults:
    the server consumes the field. The text tip is untouched either way.
    Changing placement therefore needs the vendor patch + server rebuild, both
    out of scope for this change set (no production restart).
+   *(2026-11-22 update: the canonical vendor patch now consumes
+   `unit_position`; `"tip"`/`"append_before_tip"` is implemented and gated in
+   `doc/v10.1/append_before_tip_impl.md`.  `instruction_head` — the production
+   default — still means prepend, unchanged.)*
 
 ### 2.5 Hard delivery gate (`io.matrix.requireDelivery`)
 - Per response: `unitsUsed = context_units_used` or **-1** when the field is

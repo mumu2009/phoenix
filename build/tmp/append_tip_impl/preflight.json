@@ -1,0 +1,69 @@
+{
+ "server": "http://127.0.0.1:8103",
+ "item_id": "A020",
+ "answer": "peach",
+ "k": 16,
+ "cases": {
+  "native_tip_gold": {
+   "payload_keys": [
+    "content",
+    "context_units",
+    "unit_position"
+   ],
+   "unit_position": "tip",
+   "context_units_used": 16,
+   "context_units_skipped": 0,
+   "unit_tip_repeated": 1,
+   "text": " peach peach",
+   "correct": true
+  },
+  "hidden_append_gold": {
+   "payload_keys": [
+    "hidden"
+   ],
+   "unit_position": "instruction_head",
+   "context_units_used": 0,
+   "context_units_skipped": 0,
+   "unit_tip_repeated": 0,
+   "text": " peach peach",
+   "correct": true
+  },
+  "default_prepend_gold": {
+   "payload_keys": [
+    "content",
+    "context_units"
+   ],
+   "unit_position": "instruction_head",
+   "context_units_used": 16,
+   "context_units_skipped": 0,
+   "unit_tip_repeated": 0,
+   "text": "1.",
+   "correct": false
+  },
+  "explicit_head_gold": {
+   "payload_keys": [
+    "content",
+    "context_units",
+    "unit_position"
+   ],
+   "unit_position": "instruction_head",
+   "context_units_used": 16,
+   "context_units_skipped": 0,
+   "unit_tip_repeated": 0,
+   "text": "1.",
+   "correct": false
+  },
+  "native_tip_no_units": {
+   "payload_keys": [
+    "content"
+   ],
+   "unit_position": "instruction_head",
+   "context_units_used": 0,
+   "context_units_skipped": 0,
+   "unit_tip_repeated": 0,
+   "text": " The K",
+   "correct": false
+  }
+ },
+ "tip_equals_hidden_append": true
+}

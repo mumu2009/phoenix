@@ -1,5 +1,5 @@
 diff --git a/examples/server/server.cpp b/examples/server/server.cpp
-index 809bfe0e..c2976aff 100644
+index 809bfe0e..549bf841 100644
 --- a/examples/server/server.cpp
 +++ b/examples/server/server.cpp
 @@ -18,12 +18,15 @@
@@ -35,7 +35,7 @@ index 809bfe0e..c2976aff 100644
      // Necessary similarity of prompt for slot selection
      float slot_prompt_similarity = 0.0f;
  
-@@ -4121,6 +4134,726 @@ int main(int argc, char ** argv) {
+@@ -4121,6 +4134,769 @@ int main(int argc, char ** argv) {
          res_ok(res, data);
      };
  
@@ -338,13 +338,35 @@ index 809bfe0e..c2976aff 100644
 +
 +        /* PHOENIX_CONTEXT_UNITS: unit-query rows are a second tokenizer stream.
 +           The gateway's trained projectors (matrix artifacts = n_embd rows) emit
-+           one row per "soft token"; prepend them so the causal text stays at the
-+           tail (the next-token tip).  Same shape as UnitQueryIO JSON:
++           one row per "soft token".  Same shape as UnitQueryIO JSON:
 +             "context_units": [ { "modality": "...", "rows": [[f32 x n_embd], ...] }, ... ]
 +           memory_units / gnn_units are accepted with the same loop.  Rows whose
 +           width != n_embd are skipped (128-d A4 rows need a trained projector).
-+           The whole prompt (units + text) + generated tokens must fit n_ctx. */
++           The whole prompt (units + text) + generated tokens must fit n_ctx.
++
++           PHOENIX_UNIT_POSITION: the "unit_position" request field selects where
++           the rows are merged into the hidden stream.
++             "instruction_head" (default, and any unknown value) = PREPEND:
++                 [ units..., text... ]  -- text tip stays last.
++             "tip" / "append_before_tip" = APPEND BEFORE THE GENERATION TIP:
++                 [ text..., units..., text_tip ]  -- unit rows sit immediately
++                 before the generation position and the final text hidden row is
++                 repeated as the tip.  This mirrors the offline A2 rig's
++                 [text_hidden, unit_rows, text_hidden[-1]] construction; it costs
++                 one extra position (the repeated tip) and the request reports
++                 unit_tip_repeated=1.
++           Default is byte-for-byte the old prepend behaviour. */
++        std::string unit_position_used = "instruction_head";
++        int32_t unit_tip_repeated = 0;
++        int32_t unit_position_units = 0;
 +        {
++            std::string unit_position = "instruction_head";
++            if (body.contains("unit_position") && body.at("unit_position").is_string()) {
++                unit_position = body.at("unit_position").get<std::string>();
++            }
++            const bool append_before_tip =
++                (unit_position == "tip" || unit_position == "append_before_tip");
++            unit_position_used = append_before_tip ? "tip" : "instruction_head";
 +            const char * unit_keys[] = {"context_units", "memory_units", "gnn_units"};
 +            std::vector<float> unit_rows;
 +            for (const char * key : unit_keys) {
@@ -367,22 +389,41 @@ index 809bfe0e..c2976aff 100644
 +                    }
 +                }
 +            }
++            unit_position_units = context_units_used;
 +            if (context_units_used > 0) {
-+                if ((int64_t) context_units_used + n_prompt_tokens + max_tokens > (int64_t) n_ctx) {
++                const int32_t extra = append_before_tip ? 1 : 0; /* repeated text tip */
++                if ((int64_t) context_units_used + extra + n_prompt_tokens + max_tokens > (int64_t) n_ctx) {
 +                    res_error(res, format_error_response(
 +                        "context_units do not fit the context budget",
 +                        ERROR_TYPE_INVALID_REQUEST));
 +                    return;
 +                }
 +                const size_t unit_floats = (size_t) context_units_used * (size_t) n_embd;
-+                std::vector<float> merged(unit_floats + prompt_hidden.size());
-+                std::copy(unit_rows.begin(), unit_rows.end(), merged.begin());
-+                std::copy(prompt_hidden.begin(), prompt_hidden.end(),
-+                          merged.begin() + unit_floats);
-+                prompt_hidden.swap(merged);
-+                n_prompt_tokens += context_units_used;
++                if (!append_before_tip) {
++                    std::vector<float> merged(unit_floats + prompt_hidden.size());
++                    std::copy(unit_rows.begin(), unit_rows.end(), merged.begin());
++                    std::copy(prompt_hidden.begin(), prompt_hidden.end(),
++                              merged.begin() + unit_floats);
++                    prompt_hidden.swap(merged);
++                } else {
++                    /* [ text..., units..., text_tip ] */
++                    std::vector<float> merged(prompt_hidden.size() + unit_floats + (size_t) n_embd);
++                    float * dst = merged.data();
++                    std::copy(prompt_hidden.begin(), prompt_hidden.end(), dst);
++                    dst += prompt_hidden.size();
++                    std::copy(unit_rows.begin(), unit_rows.end(), dst);
++                    dst += unit_floats;
++                    const float * tip = prompt_hidden.data() + (size_t)(n_prompt_tokens - 1) * n_embd;
++                    std::copy(tip, tip + n_embd, dst);
++                    prompt_hidden.swap(merged);
++                    unit_tip_repeated = 1;
++                }
++                n_prompt_tokens += context_units_used + extra;
 +            }
 +        }
++        fprintf(stderr, "[phx] unit_position=%s units=%d tip_repeated=%d\n",
++                unit_position_used.c_str(), unit_position_units, unit_tip_repeated);
++        fflush(stderr);
 +
 +        /* PHOENIX_PHX_PACK_JACOBI
 +           pack_prompt blends earlier hidden rows toward their group mean
@@ -738,6 +779,8 @@ index 809bfe0e..c2976aff 100644
 +            {"speculative_rejected", speculative_rejected},
 +            {"context_units_used", context_units_used},
 +            {"context_units_skipped", context_units_skipped},
++            {"unit_position", unit_position_used},
++            {"unit_tip_repeated", unit_tip_repeated},
 +        };
 +
 +        if (decode_text) {
@@ -762,7 +805,7 @@ index 809bfe0e..c2976aff 100644
      const auto handle_embeddings_impl = [&ctx_server, &res_error, &res_ok](const httplib::Request & req, httplib::Response & res, oaicompat_type oaicompat) {
          const json body = json::parse(req.body);
  
-@@ -4394,6 +5127,10 @@ int main(int argc, char ** argv) {
+@@ -4394,6 +5170,10 @@ int main(int argc, char ** argv) {
      svr->Post("/embeddings",          handle_embeddings);
      svr->Post("/v1/embeddings",       handle_embeddings_oai);
      svr->Post("/rerank",              handle_rerank);

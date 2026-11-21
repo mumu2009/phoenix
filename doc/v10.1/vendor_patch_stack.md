@@ -41,9 +41,9 @@ structurally corrupt.
 | item | value |
 |---|---|
 | canonical patch | `llama_server_mods/phoenix_vendor_733dd8df.patch` |
-| size / sha256 | **66,112 bytes** / `95ae6a367aed65a89e7628f288f3d1a8805789550eba197555525c97e98a6ceb` |
+| size / sha256 | **71,611 bytes** / `8279e9d9f89291391898bee8d615bb834181d435740b20d7351c586e184c1736` (2026-11-22, adds PHOENIX_UNIT_POSITION) |
 | base | `733dd8dfc0b4446d653977723c26d2c895b4687d` (llama.cpp merge commit) |
-| diff | **+1200 / −11** across **10 files** |
+| diff | **+1295 / −11** across **10 files** |
 | definition | exact `git diff` of the 10 live modified files against 733dd8df (generated, not hand-written) |
 | truth file | `llama_server_mods/vendor_733dd8df.sha256.json` (per-file sha256 + bytes + base commit) |
 | acceptance | pristine 733dd8df + canonical patch → **byte-identical** to the live tree (see §3/§6) |
@@ -71,7 +71,7 @@ patch mechanism preserves that exactly.
 
 | file | bytes | sha256 |
 |---|---:|---|
-| `examples/server/server.cpp` | 216,874 | `dd16e6ff792868847f1512bc4278dd70fe94a0ca6ee04a29268e797114257361` |
+| `examples/server/server.cpp` | 222,373 | `ecf4c911dfe7bf81c44b29c2ee4de06afcef9a7b233722e834f329cf6c2a5ab2` |
 | `ggml/src/ggml-cpu/ggml-cpu.c` | 509,945 | `c8f94210c8d8d8ee5954af9997243ecf9966f3e355d340bf048082ccc501603d` |
 | `include/llama.h` | 73,785 | `ae28e7a3f8e347776f8e447911ba911133dfa52a03b82ce74228576937ed76ba` |
 | `src/llama-context.cpp` | 77,310 | `a7181c439fdcb30bfcd0ddfa5c453e519739eb2a8dcfea7a4886a027d5785476` |
@@ -86,6 +86,15 @@ Bug contexts worth remembering: `src/llama-context.cpp` is the `phx_run_stage`
 enc/infer/dec split; `examples/server/server.cpp` carries `/phx/*` + pack/jacobi;
 `ggml-cpu.c` / `llama-model.cpp` carry the forced-MoE-expert knob; `llama-vocab.cpp`
 the deepseek-llm BMP regex fix; `unicode.cpp` the MinGW `wstring_from_utf8` fix.
+
+**2026-11-22 update — PHOENIX_UNIT_POSITION.** `examples/server/server.cpp`
+`/phx/generate` now consumes `unit_position`: `"tip"` / `"append_before_tip"`
+merges unit rows as `[text..., rows..., text_tip]` (rows immediately before the
+generation position, final text hidden row repeated as the tip); the default and
+any unknown value keep the old prepend order.  Rebuilt server:
+`outsides/llamacpp/build-gcc/bin/llama-server-units2.exe` (sha256
+`19c5dc4f2227bbaf16ba65fefbefbdafa7a6e7fdc892a4b7c2b48a1bf2366a66`).
+Design + gate: `doc/v10.1/append_before_tip_impl.md`.
 
 ---
 

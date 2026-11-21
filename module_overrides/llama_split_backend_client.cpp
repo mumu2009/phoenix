@@ -618,6 +618,11 @@ void applyGenerateInferenceOptions(json &payload, const std::string &host,
     payload["context_units"] = options["context_units"];
   if (options.contains("gnn_units") && options["gnn_units"].is_array())
     payload["gnn_units"] = options["gnn_units"];
+  /* Placement hint for the vendor /phx/generate merge order.  The unit
+     pipeline sets this itself in poolPayloadUnitRows; direct callers may pass
+     it through inferenceOptions. */
+  if (options.contains("unit_position") && options["unit_position"].is_string())
+    payload["unit_position"] = options["unit_position"];
   if (options.contains("resume_suffix") && options["resume_suffix"].is_string())
     payload["resume_suffix"] = options["resume_suffix"];
   if (options.contains("stop") && options["stop"].is_array())
@@ -977,6 +982,12 @@ static int estimateUnitSoftPositions(const json &opts) {
           projReady);
     }
   }
+  /* tip placement repeats the text tip after the rows: one extra position. */
+  const std::string placement = unitSoftCfgStr(
+      "io.matrix.unitPosition", "instruction_head",
+      "AI_IO_MATRIX_UNIT_POSITION");
+  if (total > 0 && (placement == "tip" || placement == "append_before_tip"))
+    total += 1;
   return total;
 }
 
@@ -1018,11 +1029,22 @@ static int poolPayloadUnitRows(json &payload, int promptChars,
      "block" = legacy K block means. */
   const std::string poolMode = unitSoftCfgStr(
       "io.matrix.poolMode", "gist", "AI_IO_MATRIX_POOL_MODE");
-  const std::string placement = unitSoftCfgStr(
+  const std::string placementRaw = unitSoftCfgStr(
       "io.matrix.unitPosition", "instruction_head",
       "AI_IO_MATRIX_UNIT_POSITION");
+  /* "append_before_tip" is the descriptive alias; anything that is not "tip"
+     keeps the legacy prepend default, so the payload only ever carries one of
+     the two server-known values. */
+  const std::string placement =
+      (placementRaw == "tip" || placementRaw == "append_before_tip")
+          ? std::string("tip")
+          : std::string("instruction_head");
   const int promptEstimate = std::max(1, promptChars / 3);
-  const int genReserve = std::max(1, maxTokens) + 8;
+  /* "tip" costs one extra server position (the repeated text tip), so reserve
+     it here too; otherwise a request that exactly fits the slot is rejected by
+     the server's context_units-do-not-fit check.  Prepend is unchanged. */
+  const int genReserve = std::max(1, maxTokens) + 8 +
+                         (placement == "tip" ? 1 : 0);
   int budget = inference::unitSoftPositionBudget(slotCtx, promptEstimate,
                                                  genReserve);
   payload.erase("unit_soft_positions");
@@ -1140,13 +1162,15 @@ static int poolPayloadUnitRows(json &payload, int promptChars,
     }
     payload[key] = std::move(kept);
   }
-  if (used > 0) payload["unit_soft_positions"] = used;
-  /* Requested placement (the current patched /phx/generate prepends rows;
-     "instruction_head" is what doc/v10.1/unit_rows_signal_tracing.md asks the
-     vendor patch to honour.  Sending the field is plumbing only - the server
-     ignores unknown keys, so the actual placement stays prepend until the
-     vendor patch consumes it). */
-  payload["unit_position"] = placement;
+  if (used > 0) {
+    payload["unit_soft_positions"] = used;
+    /* Requested placement.  The patched /phx/generate honours "tip" /
+       "append_before_tip" by moving rows AFTER the text and BEFORE a repeated
+       text tip; "instruction_head" keeps the legacy prepend order. */
+    payload["unit_position"] = placement;
+  } else {
+    payload.erase("unit_position");
+  }
   std::cerr << "[io-matrix] unit-soft sent=" << used
             << " projected_rows=" << projectedRows
             << " width_dropped=" << widthDropped << " budget=" << budget
@@ -1179,6 +1203,7 @@ json unitIterationPipeline(const std::string &host, int port,
     /* A1 delivery gate state: how many soft positions the prepared payload
        actually carried.  Kept across the dec_enc retry (last build wins). */
     int positionsSent = 0;
+    std::string placementRequested = "instruction_head";
     auto buildPayload = [&](const std::string &feedbackMode) {
       json payload = {{"content", formattedPrompt},
                       {"max_tokens",
@@ -1233,7 +1258,10 @@ json unitIterationPipeline(const std::string &host, int port,
             payload, (int)formattedPrompt.size(),
             (int)payload.value("max_tokens", effectiveMaxTokens));
         positionsSent = unitPos;
+        placementRequested =
+            payload.value("unit_position", std::string("instruction_head"));
         std::cerr << "[io-decomp] unit_soft_positions=" << unitPos
+                  << " placement=" << placementRequested
                   << " prompt_chars=" << formattedPrompt.size() << std::endl;
       } else {
         positionsSent = 0;
@@ -1291,10 +1319,24 @@ json unitIterationPipeline(const std::string &host, int port,
     const auto gate =
         inference::unitDeliveryGate(requireDelivery, positionsSent, unitsUsed);
     static std::atomic<long> deliveryMisses{0};
+    const std::string placementEffective =
+        raw.value("unit_position", std::string("unknown"));
+    const int tipRepeated = raw.value("unit_tip_repeated", 0);
     std::cerr << "[io-matrix] delivery sent=" << positionsSent
               << " used=" << unitsUsed << " skipped=" << unitsSkipped
               << " require_delivery="
-              << (requireDelivery ? "true" : "false") << std::endl;
+              << (requireDelivery ? "true" : "false")
+              << " placement=" << placementRequested
+              << " effective=" << placementEffective
+              << " tip_repeated=" << tipRepeated << std::endl;
+    if (positionsSent > 0 && placementRequested == "tip" &&
+        placementEffective != "tip") {
+      /* Old server: the field is ignored, rows were prepended.  Make the
+         silent fallback visible in the per-request line. */
+      std::cerr << "[io-matrix] placement-mismatch requested=tip effective="
+                << placementEffective
+                << " action=server-did-not-honour-tip" << std::endl;
+    }
     if (gate != inference::UnitDeliveryGate::Off) {
       const long misses = deliveryMisses.fetch_add(1) + 1;
       std::cerr << "[io-matrix] delivery-gate "

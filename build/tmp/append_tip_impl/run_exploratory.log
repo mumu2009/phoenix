@@ -1,0 +1,6 @@
+=== EXPLORATORY START 2026-11-22T03:55:21.8686100+08:00 runner_pid=44324 ===
+=== goldscaled K16 END 2026-11-22T04:07:06.8733992+08:00 rc=0 elapsed=11.7min ===
+=== goldscaled K8 END 2026-11-22T04:16:36.8624664+08:00 rc=0 elapsed=9.5min ===
+=== gold_norm25 K16 END 2026-11-22T04:19:31.1636601+08:00 rc=0 elapsed=2.9min ===
+=== gold_norm25 K8 END 2026-11-22T04:21:48.9984502+08:00 rc=0 elapsed=2.3min ===
+=== EXPLORATORY DONE 2026-11-22T04:21:49.0027514+08:00 rc=0,0,0,0 elapsed=26.5min ===

@@ -6,12 +6,12 @@
   "baseDescription": "llama.cpp upstream merge commit 733dd8df (Merge branch ggml-org:master into master)",
   "eol": "worktree files checked out with core.autocrlf=true (CRLF); sha256 values are raw worktree bytes",
   "canonicalPatch": "llama_server_mods/phoenix_vendor_733dd8df.patch",
-  "capturedAt": "2026-11-17T23:22:23.2967542+08:00",
+  "capturedAt": "2026-11-22T00:02:41.8495171+08:00",
   "files": [
     {
       "path": "examples/server/server.cpp",
-      "sha256": "bbc1b1883b863d3d30018f925b0096919e12eefc4ef4545f66f16e9de4823b8c",
-      "bytes": 219722
+      "sha256": "ecf4c911dfe7bf81c44b29c2ee4de06afcef9a7b233722e834f329cf6c2a5ab2",
+      "bytes": 222373
     },
     {
       "path": "ggml/src/ggml-cpu/ggml-cpu.c",

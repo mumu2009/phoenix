@@ -1,0 +1,42 @@
+{
+  "_comment": "APPEND-BEFORE-TIP research profile (doc/v10.1/append_before_tip_impl.md). unitPosition=tip makes the patched /phx/generate merge rows AFTER the text and BEFORE a repeated text tip ([text..., rows..., text_tip]) instead of prepending them. Requires outsides/llamacpp rebuilt with PHOENIX_UNIT_POSITION (llama-server-units2.exe, sha256 in the doc); an old server ignores the field and logs [io-matrix] placement-mismatch. NEVER a production default. Isolated ports only.",
+  "main": {
+    "inference": {
+      "llamaUseSplitBackend": false,
+      "splitWhenUnits": true,
+      "slotCtxTokens": 2048,
+      "unitPipeline": true,
+      "packPrompt": false
+    }
+  },
+  "mission": {
+    "temperature": 0.0,
+    "plainTextOnly": true,
+    "ctxSize": 512,
+    "deliberateMaxTokens": 96,
+    "outlineEnabled": false,
+    "includeGnnSummary": false,
+    "maxReplicas": 0
+  },
+  "io": {
+    "matrix": {
+      "enabled": true,
+      "softPositions": 8,
+      "poolMode": "gist",
+      "rowNormTarget": 0.55,
+      "dedupCos": 0.99,
+      "unitPosition": "tip",
+      "requireDelivery": true
+    },
+    "decomp": {
+      "enabled": true,
+      "softPositions": 16,
+      "send128": false,
+      "unitQueryDim": 128
+    },
+    "memeProducer": {
+      "enabled": true,
+      "tickLog": true
+    }
+  }
+}
