@@ -1,0 +1,36 @@
+{
+ "n": 5,
+ "items": [
+  {
+   "item_id": "A000",
+   "text1": " The Ka",
+   "text2": " The Ka",
+   "identical": true
+  },
+  {
+   "item_id": "A001",
+   "text1": " The V",
+   "text2": " The V",
+   "identical": true
+  },
+  {
+   "item_id": "A002",
+   "text1": " The Dr",
+   "text2": " The Dr",
+   "identical": true
+  },
+  {
+   "item_id": "A003",
+   "text1": " The Dr",
+   "text2": " The Dr",
+   "identical": true
+  },
+  {
+   "item_id": "A004",
+   "text1": " The Ka",
+   "text2": " The Ka",
+   "identical": true
+  }
+ ],
+ "all_identical": true
+}

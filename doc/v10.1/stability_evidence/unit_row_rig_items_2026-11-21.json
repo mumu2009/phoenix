@@ -1,0 +1,2014 @@
+{
+ "seed": 20261121,
+ "n": 200,
+ "k_primary": 16,
+ "max_tokens": 2,
+ "n_embd": 4096,
+ "families": {
+  "arbitrary": 100,
+  "arith": 60,
+  "factual": 40
+ },
+ "items": [
+  {
+   "item_id": "A000",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Kaenith codeword?\nA: ",
+   "answer": "indigo",
+   "gold_text": "The answer is: indigo",
+   "shuffled_from": "B001",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A001",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Vannith codeword?\nA: ",
+   "answer": "wing",
+   "gold_text": "The answer is: wing",
+   "shuffled_from": "B002",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A002",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Dravix codeword?\nA: ",
+   "answer": "paprika",
+   "gold_text": "The answer is: paprika",
+   "shuffled_from": "B003",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A003",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Dravnith codeword?\nA: ",
+   "answer": "argon",
+   "gold_text": "The answer is: argon",
+   "shuffled_from": "B004",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A004",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Kaevor codeword?\nA: ",
+   "answer": "birch",
+   "gold_text": "The answer is: birch",
+   "shuffled_from": "B005",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A005",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Ormtus codeword?\nA: ",
+   "answer": "caraway",
+   "gold_text": "The answer is: caraway",
+   "shuffled_from": "B006",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A006",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Dravith codeword?\nA: ",
+   "answer": "spruce",
+   "gold_text": "The answer is: spruce",
+   "shuffled_from": "B007",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A007",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Vanil codeword?\nA: ",
+   "answer": "silk",
+   "gold_text": "The answer is: silk",
+   "shuffled_from": "B008",
+   "prompt_tokens": 15,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A008",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Quenvor codeword?\nA: ",
+   "answer": "orchid",
+   "gold_text": "The answer is: orchid",
+   "shuffled_from": "B009",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A009",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Zorith codeword?\nA: ",
+   "answer": "cotton",
+   "gold_text": "The answer is: cotton",
+   "shuffled_from": "B010",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A010",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Veltus codeword?\nA: ",
+   "answer": "leaf",
+   "gold_text": "The answer is: leaf",
+   "shuffled_from": "B011",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A011",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Kaeith codeword?\nA: ",
+   "answer": "leather",
+   "gold_text": "The answer is: leather",
+   "shuffled_from": "B012",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A012",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Vanmora codeword?\nA: ",
+   "answer": "rye",
+   "gold_text": "The answer is: rye",
+   "shuffled_from": "B013",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A013",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Braxenok codeword?\nA: ",
+   "answer": "ginger",
+   "gold_text": "The answer is: ginger",
+   "shuffled_from": "B014",
+   "prompt_tokens": 17,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A014",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Zorix codeword?\nA: ",
+   "answer": "rosemary",
+   "gold_text": "The answer is: rosemary",
+   "shuffled_from": "B015",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A015",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Zorund codeword?\nA: ",
+   "answer": "meadow",
+   "gold_text": "The answer is: meadow",
+   "shuffled_from": "B016",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A016",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Seril codeword?\nA: ",
+   "answer": "cobalt",
+   "gold_text": "The answer is: cobalt",
+   "shuffled_from": "B017",
+   "prompt_tokens": 15,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A017",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Vanund codeword?\nA: ",
+   "answer": "oats",
+   "gold_text": "The answer is: oats",
+   "shuffled_from": "B018",
+   "prompt_tokens": 15,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A018",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Vanenok codeword?\nA: ",
+   "answer": "bean",
+   "gold_text": "The answer is: bean",
+   "shuffled_from": "B019",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A019",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Thalblax codeword?\nA: ",
+   "answer": "orca",
+   "gold_text": "The answer is: orca",
+   "shuffled_from": "B020",
+   "prompt_tokens": 17,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A020",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Kaeenok codeword?\nA: ",
+   "answer": "peach",
+   "gold_text": "The answer is: peach",
+   "shuffled_from": "B021",
+   "prompt_tokens": 17,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A021",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Kaemora codeword?\nA: ",
+   "answer": "larch",
+   "gold_text": "The answer is: larch",
+   "shuffled_from": "B022",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A022",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Zornith codeword?\nA: ",
+   "answer": "raven",
+   "gold_text": "The answer is: raven",
+   "shuffled_from": "B023",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A023",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Braxvor codeword?\nA: ",
+   "answer": "flint",
+   "gold_text": "The answer is: flint",
+   "shuffled_from": "B024",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A024",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Thalil codeword?\nA: ",
+   "answer": "rice",
+   "gold_text": "The answer is: rice",
+   "shuffled_from": "B025",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A025",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Ormvor codeword?\nA: ",
+   "answer": "bronze",
+   "gold_text": "The answer is: bronze",
+   "shuffled_from": "B026",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A026",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Sernith codeword?\nA: ",
+   "answer": "brass",
+   "gold_text": "The answer is: brass",
+   "shuffled_from": "B027",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A027",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Velvor codeword?\nA: ",
+   "answer": "hay",
+   "gold_text": "The answer is: hay",
+   "shuffled_from": "B028",
+   "prompt_tokens": 15,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A028",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Serix codeword?\nA: ",
+   "answer": "chalk",
+   "gold_text": "The answer is: chalk",
+   "shuffled_from": "B029",
+   "prompt_tokens": 15,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A029",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Serund codeword?\nA: ",
+   "answer": "walrus",
+   "gold_text": "The answer is: walrus",
+   "shuffled_from": "B030",
+   "prompt_tokens": 15,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A030",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Kaeund codeword?\nA: ",
+   "answer": "wheat",
+   "gold_text": "The answer is: wheat",
+   "shuffled_from": "B031",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A031",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Zortus codeword?\nA: ",
+   "answer": "juniper",
+   "gold_text": "The answer is: juniper",
+   "shuffled_from": "B032",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A032",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Braxil codeword?\nA: ",
+   "answer": "thyme",
+   "gold_text": "The answer is: thyme",
+   "shuffled_from": "B033",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A033",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Braxtus codeword?\nA: ",
+   "answer": "bone",
+   "gold_text": "The answer is: bone",
+   "shuffled_from": "B034",
+   "prompt_tokens": 17,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A034",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Quenund codeword?\nA: ",
+   "answer": "jaguar",
+   "gold_text": "The answer is: jaguar",
+   "shuffled_from": "B035",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A035",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Dravblax codeword?\nA: ",
+   "answer": "apple",
+   "gold_text": "The answer is: apple",
+   "shuffled_from": "B036",
+   "prompt_tokens": 17,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A036",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Serenok codeword?\nA: ",
+   "answer": "sage",
+   "gold_text": "The answer is: sage",
+   "shuffled_from": "B037",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A037",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Ormix codeword?\nA: ",
+   "answer": "lotus",
+   "gold_text": "The answer is: lotus",
+   "shuffled_from": "B038",
+   "prompt_tokens": 15,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A038",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Velund codeword?\nA: ",
+   "answer": "mantis",
+   "gold_text": "The answer is: mantis",
+   "shuffled_from": "B039",
+   "prompt_tokens": 15,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A039",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Dravvor codeword?\nA: ",
+   "answer": "nutmeg",
+   "gold_text": "The answer is: nutmeg",
+   "shuffled_from": "B040",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A040",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Vanvor codeword?\nA: ",
+   "answer": "radon",
+   "gold_text": "The answer is: radon",
+   "shuffled_from": "B041",
+   "prompt_tokens": 15,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A041",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Zormora codeword?\nA: ",
+   "answer": "stone",
+   "gold_text": "The answer is: stone",
+   "shuffled_from": "B042",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A042",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Dravenok codeword?\nA: ",
+   "answer": "lynx",
+   "gold_text": "The answer is: lynx",
+   "shuffled_from": "B043",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A043",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Ormith codeword?\nA: ",
+   "answer": "twine",
+   "gold_text": "The answer is: twine",
+   "shuffled_from": "B044",
+   "prompt_tokens": 15,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A044",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Thalvor codeword?\nA: ",
+   "answer": "ivory",
+   "gold_text": "The answer is: ivory",
+   "shuffled_from": "B045",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A045",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Kaeil codeword?\nA: ",
+   "answer": "copper",
+   "gold_text": "The answer is: copper",
+   "shuffled_from": "B046",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A046",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Thalnith codeword?\nA: ",
+   "answer": "almond",
+   "gold_text": "The answer is: almond",
+   "shuffled_from": "B047",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A047",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Dravtus codeword?\nA: ",
+   "answer": "wool",
+   "gold_text": "The answer is: wool",
+   "shuffled_from": "B048",
+   "prompt_tokens": 17,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A048",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Quentus codeword?\nA: ",
+   "answer": "salt",
+   "gold_text": "The answer is: salt",
+   "shuffled_from": "B049",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A049",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Quenix codeword?\nA: ",
+   "answer": "basalt",
+   "gold_text": "The answer is: basalt",
+   "shuffled_from": "B050",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A050",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Ormmora codeword?\nA: ",
+   "answer": "fern",
+   "gold_text": "The answer is: fern",
+   "shuffled_from": "B051",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A051",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Braxblax codeword?\nA: ",
+   "answer": "spider",
+   "gold_text": "The answer is: spider",
+   "shuffled_from": "B052",
+   "prompt_tokens": 17,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A052",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Vanix codeword?\nA: ",
+   "answer": "web",
+   "gold_text": "The answer is: web",
+   "shuffled_from": "B053",
+   "prompt_tokens": 15,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A053",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Ormenok codeword?\nA: ",
+   "answer": "granite",
+   "gold_text": "The answer is: granite",
+   "shuffled_from": "B054",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A054",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Thalund codeword?\nA: ",
+   "answer": "basil",
+   "gold_text": "The answer is: basil",
+   "shuffled_from": "B055",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A055",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Ormil codeword?\nA: ",
+   "answer": "thorn",
+   "gold_text": "The answer is: thorn",
+   "shuffled_from": "B056",
+   "prompt_tokens": 15,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A056",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Velith codeword?\nA: ",
+   "answer": "pea",
+   "gold_text": "The answer is: pea",
+   "shuffled_from": "B057",
+   "prompt_tokens": 15,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A057",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Zorvor codeword?\nA: ",
+   "answer": "silver",
+   "gold_text": "The answer is: silver",
+   "shuffled_from": "B058",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A058",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Vanblax codeword?\nA: ",
+   "answer": "reed",
+   "gold_text": "The answer is: reed",
+   "shuffled_from": "B059",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A059",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Dravil codeword?\nA: ",
+   "answer": "straw",
+   "gold_text": "The answer is: straw",
+   "shuffled_from": "C000",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A060",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Kaeix codeword?\nA: ",
+   "answer": "corn",
+   "gold_text": "The answer is: corn",
+   "shuffled_from": "C001",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A061",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Velnith codeword?\nA: ",
+   "answer": "cherry",
+   "gold_text": "The answer is: cherry",
+   "shuffled_from": "C002",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A062",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Velenok codeword?\nA: ",
+   "answer": "wasabi",
+   "gold_text": "The answer is: wasabi",
+   "shuffled_from": "C003",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A063",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Zorenok codeword?\nA: ",
+   "answer": "panther",
+   "gold_text": "The answer is: panther",
+   "shuffled_from": "C004",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A064",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Ormund codeword?\nA: ",
+   "answer": "rope",
+   "gold_text": "The answer is: rope",
+   "shuffled_from": "C005",
+   "prompt_tokens": 15,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A065",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Serblax codeword?\nA: ",
+   "answer": "parsley",
+   "gold_text": "The answer is: parsley",
+   "shuffled_from": "C006",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A066",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Braxmora codeword?\nA: ",
+   "answer": "fig",
+   "gold_text": "The answer is: fig",
+   "shuffled_from": "C007",
+   "prompt_tokens": 17,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A067",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Thaltus codeword?\nA: ",
+   "answer": "walnut",
+   "gold_text": "The answer is: walnut",
+   "shuffled_from": "C008",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A068",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Quenith codeword?\nA: ",
+   "answer": "cashew",
+   "gold_text": "The answer is: cashew",
+   "shuffled_from": "C009",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A069",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Quenil codeword?\nA: ",
+   "answer": "sand",
+   "gold_text": "The answer is: sand",
+   "shuffled_from": "C010",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A070",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Velmora codeword?\nA: ",
+   "answer": "opal",
+   "gold_text": "The answer is: opal",
+   "shuffled_from": "C011",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A071",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Velil codeword?\nA: ",
+   "answer": "brick",
+   "gold_text": "The answer is: brick",
+   "shuffled_from": "C012",
+   "prompt_tokens": 15,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A072",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Thalmora codeword?\nA: ",
+   "answer": "crimson",
+   "gold_text": "The answer is: crimson",
+   "shuffled_from": "C013",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A073",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Braxix codeword?\nA: ",
+   "answer": "maple",
+   "gold_text": "The answer is: maple",
+   "shuffled_from": "C014",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A074",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Kaeblax codeword?\nA: ",
+   "answer": "poplar",
+   "gold_text": "The answer is: poplar",
+   "shuffled_from": "C015",
+   "prompt_tokens": 17,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A075",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Braxnith codeword?\nA: ",
+   "answer": "harbor",
+   "gold_text": "The answer is: harbor",
+   "shuffled_from": "C016",
+   "prompt_tokens": 17,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A076",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Ormnith codeword?\nA: ",
+   "answer": "bison",
+   "gold_text": "The answer is: bison",
+   "shuffled_from": "C017",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A077",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Dravmora codeword?\nA: ",
+   "answer": "mango",
+   "gold_text": "The answer is: mango",
+   "shuffled_from": "C018",
+   "prompt_tokens": 17,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A078",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Velix codeword?\nA: ",
+   "answer": "turmeric",
+   "gold_text": "The answer is: turmeric",
+   "shuffled_from": "C019",
+   "prompt_tokens": 15,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A079",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Braxund codeword?\nA: ",
+   "answer": "zinc",
+   "gold_text": "The answer is: zinc",
+   "shuffled_from": "C020",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A080",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Sermora codeword?\nA: ",
+   "answer": "heron",
+   "gold_text": "The answer is: heron",
+   "shuffled_from": "C021",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A081",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Sertus codeword?\nA: ",
+   "answer": "azure",
+   "gold_text": "The answer is: azure",
+   "shuffled_from": "C022",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A082",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Ormblax codeword?\nA: ",
+   "answer": "diamond",
+   "gold_text": "The answer is: diamond",
+   "shuffled_from": "C023",
+   "prompt_tokens": 17,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A083",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Servor codeword?\nA: ",
+   "answer": "agate",
+   "gold_text": "The answer is: agate",
+   "shuffled_from": "C024",
+   "prompt_tokens": 15,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A084",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Vanith codeword?\nA: ",
+   "answer": "bud",
+   "gold_text": "The answer is: bud",
+   "shuffled_from": "C025",
+   "prompt_tokens": 15,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A085",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Serith codeword?\nA: ",
+   "answer": "linen",
+   "gold_text": "The answer is: linen",
+   "shuffled_from": "C026",
+   "prompt_tokens": 15,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A086",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Quenmora codeword?\nA: ",
+   "answer": "falcon",
+   "gold_text": "The answer is: falcon",
+   "shuffled_from": "C027",
+   "prompt_tokens": 17,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A087",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Braxith codeword?\nA: ",
+   "answer": "anise",
+   "gold_text": "The answer is: anise",
+   "shuffled_from": "C028",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A088",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Thalith codeword?\nA: ",
+   "answer": "shell",
+   "gold_text": "The answer is: shell",
+   "shuffled_from": "C029",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A089",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Quenblax codeword?\nA: ",
+   "answer": "pecan",
+   "gold_text": "The answer is: pecan",
+   "shuffled_from": "C030",
+   "prompt_tokens": 17,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A090",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Quenenok codeword?\nA: ",
+   "answer": "plum",
+   "gold_text": "The answer is: plum",
+   "shuffled_from": "C031",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A091",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Zorblax codeword?\nA: ",
+   "answer": "beetle",
+   "gold_text": "The answer is: beetle",
+   "shuffled_from": "C032",
+   "prompt_tokens": 17,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A092",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Zoril codeword?\nA: ",
+   "answer": "iron",
+   "gold_text": "The answer is: iron",
+   "shuffled_from": "C033",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A093",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Thalenok codeword?\nA: ",
+   "answer": "clove",
+   "gold_text": "The answer is: clove",
+   "shuffled_from": "C034",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A094",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Velblax codeword?\nA: ",
+   "answer": "cinnamon",
+   "gold_text": "The answer is: cinnamon",
+   "shuffled_from": "C035",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A095",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Vantus codeword?\nA: ",
+   "answer": "jade",
+   "gold_text": "The answer is: jade",
+   "shuffled_from": "C036",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A096",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Thalix codeword?\nA: ",
+   "answer": "stem",
+   "gold_text": "The answer is: stem",
+   "shuffled_from": "C037",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A097",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Dravund codeword?\nA: ",
+   "answer": "daisy",
+   "gold_text": "The answer is: daisy",
+   "shuffled_from": "C038",
+   "prompt_tokens": 16,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "A098",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Quennith codeword?\nA: ",
+   "answer": "moth",
+   "gold_text": "The answer is: moth",
+   "shuffled_from": "C039",
+   "prompt_tokens": 16,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "A099",
+   "family": "arbitrary",
+   "prompt": "Q: What is the Kaetus codeword?\nA: ",
+   "answer": "poppy",
+   "gold_text": "The answer is: poppy",
+   "shuffled_from": "A000",
+   "prompt_tokens": 15,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B000",
+   "family": "arith",
+   "prompt": "Q: 22 + 25 = ?\nA: ",
+   "answer": "47",
+   "gold_text": "The answer is: 47",
+   "shuffled_from": "A001",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B001",
+   "family": "arith",
+   "prompt": "Q: 32 + 30 = ?\nA: ",
+   "answer": "62",
+   "gold_text": "The answer is: 62",
+   "shuffled_from": "A002",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B002",
+   "family": "arith",
+   "prompt": "Q: 30 + 24 = ?\nA: ",
+   "answer": "54",
+   "gold_text": "The answer is: 54",
+   "shuffled_from": "A003",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B003",
+   "family": "arith",
+   "prompt": "Q: 24 + 29 = ?\nA: ",
+   "answer": "53",
+   "gold_text": "The answer is: 53",
+   "shuffled_from": "A004",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B004",
+   "family": "arith",
+   "prompt": "Q: 39 + 45 = ?\nA: ",
+   "answer": "84",
+   "gold_text": "The answer is: 84",
+   "shuffled_from": "A005",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B005",
+   "family": "arith",
+   "prompt": "Q: 32 + 11 = ?\nA: ",
+   "answer": "43",
+   "gold_text": "The answer is: 43",
+   "shuffled_from": "A006",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B006",
+   "family": "arith",
+   "prompt": "Q: 25 + 20 = ?\nA: ",
+   "answer": "45",
+   "gold_text": "The answer is: 45",
+   "shuffled_from": "A007",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B007",
+   "family": "arith",
+   "prompt": "Q: 18 + 12 = ?\nA: ",
+   "answer": "30",
+   "gold_text": "The answer is: 30",
+   "shuffled_from": "A008",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B008",
+   "family": "arith",
+   "prompt": "Q: 45 + 40 = ?\nA: ",
+   "answer": "85",
+   "gold_text": "The answer is: 85",
+   "shuffled_from": "A009",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B009",
+   "family": "arith",
+   "prompt": "Q: 32 + 43 = ?\nA: ",
+   "answer": "75",
+   "gold_text": "The answer is: 75",
+   "shuffled_from": "A010",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B010",
+   "family": "arith",
+   "prompt": "Q: 23 + 27 = ?\nA: ",
+   "answer": "50",
+   "gold_text": "The answer is: 50",
+   "shuffled_from": "A011",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B011",
+   "family": "arith",
+   "prompt": "Q: 45 + 29 = ?\nA: ",
+   "answer": "74",
+   "gold_text": "The answer is: 74",
+   "shuffled_from": "A012",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B012",
+   "family": "arith",
+   "prompt": "Q: 39 + 24 = ?\nA: ",
+   "answer": "63",
+   "gold_text": "The answer is: 63",
+   "shuffled_from": "A013",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B013",
+   "family": "arith",
+   "prompt": "Q: 20 + 11 = ?\nA: ",
+   "answer": "31",
+   "gold_text": "The answer is: 31",
+   "shuffled_from": "A014",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B014",
+   "family": "arith",
+   "prompt": "Q: 40 + 20 = ?\nA: ",
+   "answer": "60",
+   "gold_text": "The answer is: 60",
+   "shuffled_from": "A015",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B015",
+   "family": "arith",
+   "prompt": "Q: 45 + 32 = ?\nA: ",
+   "answer": "77",
+   "gold_text": "The answer is: 77",
+   "shuffled_from": "A016",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B016",
+   "family": "arith",
+   "prompt": "Q: 33 + 26 = ?\nA: ",
+   "answer": "59",
+   "gold_text": "The answer is: 59",
+   "shuffled_from": "A017",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B017",
+   "family": "arith",
+   "prompt": "Q: 23 + 15 = ?\nA: ",
+   "answer": "38",
+   "gold_text": "The answer is: 38",
+   "shuffled_from": "A018",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B018",
+   "family": "arith",
+   "prompt": "Q: 37 + 28 = ?\nA: ",
+   "answer": "65",
+   "gold_text": "The answer is: 65",
+   "shuffled_from": "A019",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B019",
+   "family": "arith",
+   "prompt": "Q: 27 + 29 = ?\nA: ",
+   "answer": "56",
+   "gold_text": "The answer is: 56",
+   "shuffled_from": "A020",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B020",
+   "family": "arith",
+   "prompt": "Q: 26 + 35 = ?\nA: ",
+   "answer": "61",
+   "gold_text": "The answer is: 61",
+   "shuffled_from": "A021",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B021",
+   "family": "arith",
+   "prompt": "Q: 11 + 37 = ?\nA: ",
+   "answer": "48",
+   "gold_text": "The answer is: 48",
+   "shuffled_from": "A022",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B022",
+   "family": "arith",
+   "prompt": "Q: 20 + 31 = ?\nA: ",
+   "answer": "51",
+   "gold_text": "The answer is: 51",
+   "shuffled_from": "A023",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B023",
+   "family": "arith",
+   "prompt": "Q: 39 + 37 = ?\nA: ",
+   "answer": "76",
+   "gold_text": "The answer is: 76",
+   "shuffled_from": "A024",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B024",
+   "family": "arith",
+   "prompt": "Q: 43 + 48 = ?\nA: ",
+   "answer": "91",
+   "gold_text": "The answer is: 91",
+   "shuffled_from": "A025",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B025",
+   "family": "arith",
+   "prompt": "Q: 13 + 14 = ?\nA: ",
+   "answer": "27",
+   "gold_text": "The answer is: 27",
+   "shuffled_from": "A026",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B026",
+   "family": "arith",
+   "prompt": "Q: 12 + 46 = ?\nA: ",
+   "answer": "58",
+   "gold_text": "The answer is: 58",
+   "shuffled_from": "A027",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B027",
+   "family": "arith",
+   "prompt": "Q: 13 + 36 = ?\nA: ",
+   "answer": "49",
+   "gold_text": "The answer is: 49",
+   "shuffled_from": "A028",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B028",
+   "family": "arith",
+   "prompt": "Q: 27 + 14 = ?\nA: ",
+   "answer": "41",
+   "gold_text": "The answer is: 41",
+   "shuffled_from": "A029",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B029",
+   "family": "arith",
+   "prompt": "Q: 48 + 40 = ?\nA: ",
+   "answer": "88",
+   "gold_text": "The answer is: 88",
+   "shuffled_from": "A030",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B030",
+   "family": "arith",
+   "prompt": "Q: 96 - 25 = ?\nA: ",
+   "answer": "71",
+   "gold_text": "The answer is: 71",
+   "shuffled_from": "A031",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B031",
+   "family": "arith",
+   "prompt": "Q: 48 - 2 = ?\nA: ",
+   "answer": "46",
+   "gold_text": "The answer is: 46",
+   "shuffled_from": "A032",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B032",
+   "family": "arith",
+   "prompt": "Q: 37 - 22 = ?\nA: ",
+   "answer": "15",
+   "gold_text": "The answer is: 15",
+   "shuffled_from": "A033",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B033",
+   "family": "arith",
+   "prompt": "Q: 70 - 63 = ?\nA: ",
+   "answer": "7",
+   "gold_text": "The answer is: 7",
+   "shuffled_from": "A034",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B034",
+   "family": "arith",
+   "prompt": "Q: 72 - 20 = ?\nA: ",
+   "answer": "52",
+   "gold_text": "The answer is: 52",
+   "shuffled_from": "A035",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B035",
+   "family": "arith",
+   "prompt": "Q: 83 - 59 = ?\nA: ",
+   "answer": "24",
+   "gold_text": "The answer is: 24",
+   "shuffled_from": "A036",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B036",
+   "family": "arith",
+   "prompt": "Q: 31 - 2 = ?\nA: ",
+   "answer": "29",
+   "gold_text": "The answer is: 29",
+   "shuffled_from": "A037",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B037",
+   "family": "arith",
+   "prompt": "Q: 78 - 42 = ?\nA: ",
+   "answer": "36",
+   "gold_text": "The answer is: 36",
+   "shuffled_from": "A038",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B038",
+   "family": "arith",
+   "prompt": "Q: 80 - 57 = ?\nA: ",
+   "answer": "23",
+   "gold_text": "The answer is: 23",
+   "shuffled_from": "A039",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B039",
+   "family": "arith",
+   "prompt": "Q: 59 - 17 = ?\nA: ",
+   "answer": "42",
+   "gold_text": "The answer is: 42",
+   "shuffled_from": "A040",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B040",
+   "family": "arith",
+   "prompt": "Q: 31 - 25 = ?\nA: ",
+   "answer": "6",
+   "gold_text": "The answer is: 6",
+   "shuffled_from": "A041",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B041",
+   "family": "arith",
+   "prompt": "Q: 34 - 17 = ?\nA: ",
+   "answer": "17",
+   "gold_text": "The answer is: 17",
+   "shuffled_from": "A042",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B042",
+   "family": "arith",
+   "prompt": "Q: 36 - 32 = ?\nA: ",
+   "answer": "4",
+   "gold_text": "The answer is: 4",
+   "shuffled_from": "A043",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B043",
+   "family": "arith",
+   "prompt": "Q: 32 - 4 = ?\nA: ",
+   "answer": "28",
+   "gold_text": "The answer is: 28",
+   "shuffled_from": "A044",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B044",
+   "family": "arith",
+   "prompt": "Q: 90 - 82 = ?\nA: ",
+   "answer": "8",
+   "gold_text": "The answer is: 8",
+   "shuffled_from": "A045",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B045",
+   "family": "arith",
+   "prompt": "Q: 40 - 38 = ?\nA: ",
+   "answer": "2",
+   "gold_text": "The answer is: 2",
+   "shuffled_from": "A046",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B046",
+   "family": "arith",
+   "prompt": "Q: 93 - 81 = ?\nA: ",
+   "answer": "12",
+   "gold_text": "The answer is: 12",
+   "shuffled_from": "A047",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B047",
+   "family": "arith",
+   "prompt": "Q: 50 - 41 = ?\nA: ",
+   "answer": "9",
+   "gold_text": "The answer is: 9",
+   "shuffled_from": "A048",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B048",
+   "family": "arith",
+   "prompt": "Q: 88 - 10 = ?\nA: ",
+   "answer": "78",
+   "gold_text": "The answer is: 78",
+   "shuffled_from": "A049",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B049",
+   "family": "arith",
+   "prompt": "Q: 45 - 12 = ?\nA: ",
+   "answer": "33",
+   "gold_text": "The answer is: 33",
+   "shuffled_from": "A050",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B050",
+   "family": "arith",
+   "prompt": "Q: 68 - 65 = ?\nA: ",
+   "answer": "3",
+   "gold_text": "The answer is: 3",
+   "shuffled_from": "A051",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B051",
+   "family": "arith",
+   "prompt": "Q: 8 * 5 = ?\nA: ",
+   "answer": "40",
+   "gold_text": "The answer is: 40",
+   "shuffled_from": "A052",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B052",
+   "family": "arith",
+   "prompt": "Q: 9 * 11 = ?\nA: ",
+   "answer": "99",
+   "gold_text": "The answer is: 99",
+   "shuffled_from": "A053",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B053",
+   "family": "arith",
+   "prompt": "Q: 8 * 10 = ?\nA: ",
+   "answer": "80",
+   "gold_text": "The answer is: 80",
+   "shuffled_from": "A054",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B054",
+   "family": "arith",
+   "prompt": "Q: 5 * 4 = ?\nA: ",
+   "answer": "20",
+   "gold_text": "The answer is: 20",
+   "shuffled_from": "A055",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B055",
+   "family": "arith",
+   "prompt": "Q: 7 * 10 = ?\nA: ",
+   "answer": "70",
+   "gold_text": "The answer is: 70",
+   "shuffled_from": "A056",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B056",
+   "family": "arith",
+   "prompt": "Q: 6 * 11 = ?\nA: ",
+   "answer": "66",
+   "gold_text": "The answer is: 66",
+   "shuffled_from": "A057",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B057",
+   "family": "arith",
+   "prompt": "Q: 3 * 6 = ?\nA: ",
+   "answer": "18",
+   "gold_text": "The answer is: 18",
+   "shuffled_from": "A058",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B058",
+   "family": "arith",
+   "prompt": "Q: 9 * 8 = ?\nA: ",
+   "answer": "72",
+   "gold_text": "The answer is: 72",
+   "shuffled_from": "A059",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "B059",
+   "family": "arith",
+   "prompt": "Q: 3 * 7 = ?\nA: ",
+   "answer": "21",
+   "gold_text": "The answer is: 21",
+   "shuffled_from": "A060",
+   "prompt_tokens": 13,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "C000",
+   "family": "factual",
+   "prompt": "Q: What is the capital of Russia?\nA: ",
+   "answer": "Moscow",
+   "gold_text": "The answer is: Moscow",
+   "shuffled_from": "A061",
+   "prompt_tokens": 13,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C001",
+   "family": "factual",
+   "prompt": "Q: What is the capital of Portugal?\nA: ",
+   "answer": "Lisbon",
+   "gold_text": "The answer is: Lisbon",
+   "shuffled_from": "A062",
+   "prompt_tokens": 13,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C002",
+   "family": "factual",
+   "prompt": "Q: What is the capital of Finland?\nA: ",
+   "answer": "Helsinki",
+   "gold_text": "The answer is: Helsinki",
+   "shuffled_from": "A063",
+   "prompt_tokens": 13,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C003",
+   "family": "factual",
+   "prompt": "Q: What is the chemical symbol for aluminium?\nA: ",
+   "answer": "Al",
+   "gold_text": "The answer is: Al",
+   "shuffled_from": "A064",
+   "prompt_tokens": 14,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C004",
+   "family": "factual",
+   "prompt": "Q: What is the capital of Kenya?\nA: ",
+   "answer": "Nairobi",
+   "gold_text": "The answer is: Nairobi",
+   "shuffled_from": "A065",
+   "prompt_tokens": 13,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C005",
+   "family": "factual",
+   "prompt": "Q: What is the capital of Greece?\nA: ",
+   "answer": "Athens",
+   "gold_text": "The answer is: Athens",
+   "shuffled_from": "A066",
+   "prompt_tokens": 13,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C006",
+   "family": "factual",
+   "prompt": "Q: What is the chemical symbol for zinc?\nA: ",
+   "answer": "Zn",
+   "gold_text": "The answer is: Zn",
+   "shuffled_from": "A067",
+   "prompt_tokens": 14,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C007",
+   "family": "factual",
+   "prompt": "Q: What is the chemical symbol for silicon?\nA: ",
+   "answer": "Si",
+   "gold_text": "The answer is: Si",
+   "shuffled_from": "A068",
+   "prompt_tokens": 14,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C008",
+   "family": "factual",
+   "prompt": "Q: What is the capital of Japan?\nA: ",
+   "answer": "Tokyo",
+   "gold_text": "The answer is: Tokyo",
+   "shuffled_from": "A069",
+   "prompt_tokens": 13,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C009",
+   "family": "factual",
+   "prompt": "Q: What is the capital of South Korea?\nA: ",
+   "answer": "Seoul",
+   "gold_text": "The answer is: Seoul",
+   "shuffled_from": "A070",
+   "prompt_tokens": 14,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C010",
+   "family": "factual",
+   "prompt": "Q: What is the chemical symbol for gold?\nA: ",
+   "answer": "Au",
+   "gold_text": "The answer is: Au",
+   "shuffled_from": "A071",
+   "prompt_tokens": 14,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C011",
+   "family": "factual",
+   "prompt": "Q: What is the capital of Ireland?\nA: ",
+   "answer": "Dublin",
+   "gold_text": "The answer is: Dublin",
+   "shuffled_from": "A072",
+   "prompt_tokens": 13,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C012",
+   "family": "factual",
+   "prompt": "Q: What is the capital of Poland?\nA: ",
+   "answer": "Warsaw",
+   "gold_text": "The answer is: Warsaw",
+   "shuffled_from": "A073",
+   "prompt_tokens": 13,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C013",
+   "family": "factual",
+   "prompt": "Q: What is the chemical symbol for copper?\nA: ",
+   "answer": "Cu",
+   "gold_text": "The answer is: Cu",
+   "shuffled_from": "A074",
+   "prompt_tokens": 14,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C014",
+   "family": "factual",
+   "prompt": "Q: What is the capital of China?\nA: ",
+   "answer": "Beijing",
+   "gold_text": "The answer is: Beijing",
+   "shuffled_from": "A075",
+   "prompt_tokens": 13,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C015",
+   "family": "factual",
+   "prompt": "Q: What is the chemical symbol for potassium?\nA: ",
+   "answer": "K",
+   "gold_text": "The answer is: K",
+   "shuffled_from": "A076",
+   "prompt_tokens": 14,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C016",
+   "family": "factual",
+   "prompt": "Q: What is the capital of Spain?\nA: ",
+   "answer": "Madrid",
+   "gold_text": "The answer is: Madrid",
+   "shuffled_from": "A077",
+   "prompt_tokens": 13,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C017",
+   "family": "factual",
+   "prompt": "Q: What is the capital of Sweden?\nA: ",
+   "answer": "Stockholm",
+   "gold_text": "The answer is: Stockholm",
+   "shuffled_from": "A078",
+   "prompt_tokens": 13,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C018",
+   "family": "factual",
+   "prompt": "Q: What is the capital of France?\nA: ",
+   "answer": "Paris",
+   "gold_text": "The answer is: Paris",
+   "shuffled_from": "A079",
+   "prompt_tokens": 13,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C019",
+   "family": "factual",
+   "prompt": "Q: What is the capital of Thailand?\nA: ",
+   "answer": "Bangkok",
+   "gold_text": "The answer is: Bangkok",
+   "shuffled_from": "A080",
+   "prompt_tokens": 13,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C020",
+   "family": "factual",
+   "prompt": "Q: What is the capital of Austria?\nA: ",
+   "answer": "Vienna",
+   "gold_text": "The answer is: Vienna",
+   "shuffled_from": "A081",
+   "prompt_tokens": 13,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C021",
+   "family": "factual",
+   "prompt": "Q: What is the chemical symbol for helium?\nA: ",
+   "answer": "He",
+   "gold_text": "The answer is: He",
+   "shuffled_from": "A082",
+   "prompt_tokens": 14,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C022",
+   "family": "factual",
+   "prompt": "Q: What is the capital of Turkey?\nA: ",
+   "answer": "Ankara",
+   "gold_text": "The answer is: Ankara",
+   "shuffled_from": "A083",
+   "prompt_tokens": 13,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C023",
+   "family": "factual",
+   "prompt": "Q: What is the capital of Australia?\nA: ",
+   "answer": "Canberra",
+   "gold_text": "The answer is: Canberra",
+   "shuffled_from": "A084",
+   "prompt_tokens": 13,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C024",
+   "family": "factual",
+   "prompt": "Q: What is the chemical symbol for iron?\nA: ",
+   "answer": "Fe",
+   "gold_text": "The answer is: Fe",
+   "shuffled_from": "A085",
+   "prompt_tokens": 14,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C025",
+   "family": "factual",
+   "prompt": "Q: What is the chemical symbol for lead?\nA: ",
+   "answer": "Pb",
+   "gold_text": "The answer is: Pb",
+   "shuffled_from": "A086",
+   "prompt_tokens": 14,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C026",
+   "family": "factual",
+   "prompt": "Q: What is the chemical symbol for sodium?\nA: ",
+   "answer": "Na",
+   "gold_text": "The answer is: Na",
+   "shuffled_from": "A087",
+   "prompt_tokens": 14,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C027",
+   "family": "factual",
+   "prompt": "Q: What is the chemical symbol for mercury?\nA: ",
+   "answer": "Hg",
+   "gold_text": "The answer is: Hg",
+   "shuffled_from": "A088",
+   "prompt_tokens": 14,
+   "answer_tokens": 2
+  },
+  {
+   "item_id": "C028",
+   "family": "factual",
+   "prompt": "Q: What is the chemical symbol for calcium?\nA: ",
+   "answer": "Ca",
+   "gold_text": "The answer is: Ca",
+   "shuffled_from": "A089",
+   "prompt_tokens": 14,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C029",
+   "family": "factual",
+   "prompt": "Q: What is the chemical symbol for tin?\nA: ",
+   "answer": "Sn",
+   "gold_text": "The answer is: Sn",
+   "shuffled_from": "A090",
+   "prompt_tokens": 14,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C030",
+   "family": "factual",
+   "prompt": "Q: What is the capital of Canada?\nA: ",
+   "answer": "Ottawa",
+   "gold_text": "The answer is: Ottawa",
+   "shuffled_from": "A091",
+   "prompt_tokens": 13,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C031",
+   "family": "factual",
+   "prompt": "Q: What is the capital of Egypt?\nA: ",
+   "answer": "Cairo",
+   "gold_text": "The answer is: Cairo",
+   "shuffled_from": "A092",
+   "prompt_tokens": 13,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C032",
+   "family": "factual",
+   "prompt": "Q: What is the chemical symbol for silver?\nA: ",
+   "answer": "Ag",
+   "gold_text": "The answer is: Ag",
+   "shuffled_from": "A093",
+   "prompt_tokens": 14,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C033",
+   "family": "factual",
+   "prompt": "Q: What is the capital of Czechia?\nA: ",
+   "answer": "Prague",
+   "gold_text": "The answer is: Prague",
+   "shuffled_from": "A094",
+   "prompt_tokens": 14,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C034",
+   "family": "factual",
+   "prompt": "Q: What is the capital of Germany?\nA: ",
+   "answer": "Berlin",
+   "gold_text": "The answer is: Berlin",
+   "shuffled_from": "A095",
+   "prompt_tokens": 13,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C035",
+   "family": "factual",
+   "prompt": "Q: What is the capital of Norway?\nA: ",
+   "answer": "Oslo",
+   "gold_text": "The answer is: Oslo",
+   "shuffled_from": "A096",
+   "prompt_tokens": 13,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C036",
+   "family": "factual",
+   "prompt": "Q: What is the chemical symbol for magnesium?\nA: ",
+   "answer": "Mg",
+   "gold_text": "The answer is: Mg",
+   "shuffled_from": "A097",
+   "prompt_tokens": 14,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C037",
+   "family": "factual",
+   "prompt": "Q: What is the capital of Chile?\nA: ",
+   "answer": "Santiago",
+   "gold_text": "The answer is: Santiago",
+   "shuffled_from": "A098",
+   "prompt_tokens": 13,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C038",
+   "family": "factual",
+   "prompt": "Q: What is the capital of Italy?\nA: ",
+   "answer": "Rome",
+   "gold_text": "The answer is: Rome",
+   "shuffled_from": "A099",
+   "prompt_tokens": 13,
+   "answer_tokens": 1
+  },
+  {
+   "item_id": "C039",
+   "family": "factual",
+   "prompt": "Q: What is the capital of Hungary?\nA: ",
+   "answer": "Budapest",
+   "gold_text": "The answer is: Budapest",
+   "shuffled_from": "B000",
+   "prompt_tokens": 13,
+   "answer_tokens": 1
+  }
+ ]
+}
