@@ -1,0 +1,116 @@
+{
+  "created": "2026-11-21T22:20:34",
+  "task": "A7 rework: segment-level hub dominance + clip-local / per-segment prototypes, discovery+held-out, pre-registered",
+  "rules": [
+    "tools-only",
+    "no product source change",
+    "no build",
+    "no git"
+  ],
+  "data": {
+    "discovery": {
+      "cache": "build\\tmp\\video_meme_seg\\live128_T16.npz",
+      "n_clips": 120,
+      "frames": 16,
+      "classes": 44,
+      "note": "live128 concept trajectory (ONNX additive_jepa), the same 120 HMDB51 clips as representation_variants_results.md"
+    },
+    "heldout": {
+      "n_clips": 60,
+      "frames": 16,
+      "selection_file": "build\\tmp\\video_meme_seg\\hub_rework_heldout_selection.json",
+      "selection_sha256": "a3e44e839ebcf7dab0436ef2535939e5bc8c2bbe3d4c9a6a25dd8ab0c2fa5e24",
+      "selection_rule": "class-stratified half of discovery class counts (largest remainder), disjoint video files, class-seeded permutation",
+      "seed": 20261121,
+      "extraction": "same ONNX encoder/preprocessing as discovery (seg.extract_live128), cached to build/tmp/video_meme_seg/live128_T16_heldout60.npz",
+      "note": "global prototypes are fit on DISCOVERY frames only; held-out clips are only ever transformed"
+    }
+  },
+  "metric": {
+    "segmentation": "js_p75 meaning segmentation (video_meme_segmentation.py: boundary where JS(P_t,P_t+1) >= p75 of gaps and > 0); variant P except P3 uses baseline-P segments",
+    "segment_distribution": "P_bar_s = mean_t P_t over t in segment s",
+    "segment_top1": "argmax_v P_bar_s(v) in the variant's own vocabulary",
+    "common_vocabulary": "every variant prototype is mapped to its nearest of the 16 shared reference prototypes (cosine, fit on discovery); segment top-1 is then the mapped id",
+    "primary_dominance": "per clip: max over shared ids of (#segments whose mapped top-1 is that id) / (#segments), averaged over clips -> dominance_seg_common",
+    "secondary": [
+      "dominance_seg_native (own vocabulary; structurally gameable by private/larger vocabularies)",
+      "dominance_frame_common (frame-level, continuity with 0.953)",
+      "coverage_common = distinct mapped top-1 / segments",
+      "seg_mass = mean over segments of max_v P_bar_s(v)"
+    ],
+    "bi": "boundary JS / interior JS, both pooled (sum/sum) and legacy per-clip mean-of-ratios (reported; outlier-sensitive)",
+    "rationale_common_vocab": "K=256's -22.5% in the old report is partly a bin-granularity artefact (max share over 256 bins); private per-clip vocabularies would drive the native metric to ~1/k by construction.  Mapping every variant to the same 16 reference ids makes the comparison meaningful and cannot be won by construction."
+  },
+  "candidates": {
+    "P1_clip_local_k5_tau0.10": {
+      "kind": "clip_local_kmeans",
+      "k": 5,
+      "tau": 0.1,
+      "role": "primary",
+      "desc": "per-clip k-means (K=5) on the clip's own L2-normalised frames; tau=0.10; segment top-1 mapped to shared K=16 reference ids"
+    },
+    "P2_clip_local_fps5_tau0.10": {
+      "kind": "clip_local_fps",
+      "k": 5,
+      "tau": 0.1,
+      "role": "replication",
+      "desc": "deterministic farthest-point sampling of 5 frame vectors as the clip-local vocabulary (no k-means init/training)"
+    },
+    "P3_per_segment_proto_tau0.10": {
+      "kind": "per_segment",
+      "k": null,
+      "tau": 0.1,
+      "role": "secondary_hypothesis",
+      "desc": "one prototype per meaning segment (mean of the segment's frames; segments fixed by the baseline js_p75 segmentation); frames are distributed over the clip's k segment prototypes; top-1 mapped to shared K=16 reference ids"
+    }
+  },
+  "controls": {
+    "C0_private_per_frame": {
+      "kind": "private_per_frame",
+      "k": null,
+      "tau": 0.1,
+      "role": "control",
+      "desc": "each frame is its own prototype (K=T=16): native dominance = 1/16 by construction; demonstrates the degeneracy the common-vocabulary gate protects against; NOT a candidate"
+    }
+  },
+  "reference": {
+    "R1_global_k256_tau0.05": {
+      "role": "reference (not a candidate; the marginal PASS the Lead rejected)",
+      "desc": "global K=256 prototypes, tau=0.05, mapped to the same 16 reference ids for dominance"
+    }
+  },
+  "bootstrap": {
+    "resamples": 2000,
+    "seed": 20261121,
+    "unit": "clip (paired: same resampled clips for baseline and variant)",
+    "statistic": "relative drop of mean dominance_seg_common",
+    "ci": "percentile 2.5% / 97.5%"
+  },
+  "gates": {
+    "dominance_drop_rel_min": 0.2,
+    "bootstrap_ci_low_min": 0.2,
+    "bi_ratio_min": 0.9,
+    "clips_improved_fraction_min": 0.7,
+    "segments_ratio_range": [
+      0.5,
+      1.5
+    ],
+    "inner_positive_required": true,
+    "sets_required": [
+      "discovery",
+      "heldout"
+    ]
+  },
+  "decision_rule": {
+    "primary_candidate": "P1_clip_local_k5_tau0.10",
+    "replication_candidate": "P2_clip_local_fps5_tau0.10",
+    "secondary_hypothesis": "P3_per_segment_proto_tau0.10",
+    "pass": "for a given set: dominance drop point >=20% AND bootstrap CI low >=20% AND B/I pooled ratio >=0.90 AND B/I legacy ratio >=0.90 AND improved-clip fraction >=70% AND segment-count ratio in [0.5,1.5] AND inner JS > 0",
+    "overall_PASS": "P1 passes BOTH discovery and held-out.",
+    "overall_PARTIAL_UNSTABLE": "P1 fails but P2 (same hypothesis, different fitting method) passes both sets -> the effect is fitting-method dependent, not adopted.",
+    "overall_PARTIAL_SEGMENT_ONLY": "P1/P2 fail but P3 passes both sets -> only the per-segment product reduces dominance; clip-local adaptation does not.",
+    "overall_NO_PASS": "no candidate passes both sets -> representation layer cannot fix the hub; next hypothesis goes to content/graph side (A9) or the metric is wrong."
+  },
+  "falsification": "If a candidate reduces dominance but its bootstrap CI low <20% on either set, or B/I drops >10%, or <70% of clips improve, the hypothesis 'global prototypes are the hub source' is rejected for that candidate.",
+  "note": "This file is written BEFORE any variant is evaluated; --mode run records its sha256 and refuses to run without it."
+}
