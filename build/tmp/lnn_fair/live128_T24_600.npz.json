@@ -1,0 +1,14 @@
+{
+  "dataset": "D1_video_live128",
+  "clips": 600,
+  "frames": 24,
+  "shape": [
+    600,
+    24,
+    128
+  ],
+  "seconds": 480.52724504470825,
+  "selection": "hmdb51 sorted glob -> RandomState(20261118).permutation[:n] -> sorted indices (same as llava_signal_matrix.py)",
+  "encoder": "runtime_store/models/additive_jepa/vision_encoder/best.onnx",
+  "out": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\lnn_fair\\live128_T24_600.npz"
+}

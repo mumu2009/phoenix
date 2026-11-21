@@ -1,0 +1,16 @@
+{
+  "dataset": "D3_audio_qwen4096",
+  "sequences": 510,
+  "sources": 30,
+  "win": 16,
+  "stride": 8,
+  "frame_dim": 4096,
+  "conditions": [
+    "clean",
+    "noise10",
+    "noise0"
+  ],
+  "split": "by wav source (all conditions of a wav stay in one split)",
+  "provenance": "runtime_store/models/audio_signal_matrix/fsc_both_20261119/matrices.pkl.npy (Qwen2-Audio 40ms true frame space)",
+  "out": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\lnn_fair\\audio_qwen4096_T16_win510.npz"
+}

@@ -1,0 +1,11 @@
+{
+  "dataset": "D4_synthetic_regime_irregular",
+  "sequences": 2000,
+  "T": 32,
+  "d_obs": 128,
+  "regimes": 4,
+  "dt": "U(0.5,2.5) per step (irregular)",
+  "seed": 11,
+  "out": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\lnn_fair\\synth_regime_T32_2000.npz",
+  "note": "regime switches are latent; state+regime persist, so hidden state carries predictive information; target is the next observation"
+}

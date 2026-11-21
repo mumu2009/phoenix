@@ -1,0 +1,73 @@
+{
+  "createdAt": "2026-11-21T22:40:11+0800",
+  "shard": 0,
+  "numShards": 1,
+  "clips": 100,
+  "frames": 8,
+  "shapes": {
+    "frame_means": [
+      100,
+      8,
+      4096
+    ],
+    "live128": [
+      100,
+      8,
+      128
+    ]
+  },
+  "seconds": 1759.501545906067,
+  "perFrameSeconds": 2.1993769323825836,
+  "peakRssMB": 3673.734375,
+  "out": "build\\tmp\\lnn_fair\\matrix_T8_100\\l2_shard_0.npz",
+  "meta": {
+    "createdAt": "2026-11-21T22:10:46+0800",
+    "modelDir": "E:\\079\\v6.0Alixander\\runtime_store\\models\\multimodal_enc\\llava-1.5-7b-hf_full",
+    "visionTower": {
+      "path": "E:\\079\\v6.0Alixander\\runtime_store\\models\\multimodal_enc\\llava-1.5-7b-hf_full\\vision_tower\\model.safetensors",
+      "bytes": 1214077616,
+      "sha256": "4a0eefa6f9ab14c0062f65bf6ce4d4db90b844d7fd9b0bd9b1eae6b419797eeb",
+      "config": {
+        "hidden_size": 1024,
+        "image_size": 336,
+        "num_hidden_layers": 24,
+        "patch_size": 14,
+        "num_attention_heads": 16,
+        "intermediate_size": 4096,
+        "hidden_act": "quick_gelu"
+      }
+    },
+    "projector": {
+      "path": "E:\\079\\v6.0Alixander\\runtime_store\\models\\multimodal_enc\\llava-1.5-7b-hf_full\\multi_modal_projector.pt",
+      "bytes": 83921513,
+      "sha256": "d41e99a5957e375e5024408ef19d6e6c32b2c355bcbba5ba42f4e50dab62443c",
+      "linear_1": [
+        1024,
+        4096
+      ],
+      "linear_2": [
+        4096,
+        4096
+      ],
+      "act": "gelu",
+      "dtype": "float32"
+    },
+    "preprocess": {
+      "size": 336,
+      "crop": 336,
+      "resample": 3,
+      "mean": [
+        0.48145466,
+        0.4578275,
+        0.40821073
+      ],
+      "std": [
+        0.26862954,
+        0.26130258,
+        0.27577711
+      ]
+    },
+    "visionFeatureLayer": -2,
+    "selectStrategy": "default (drop CLS)"
+  }
+}
