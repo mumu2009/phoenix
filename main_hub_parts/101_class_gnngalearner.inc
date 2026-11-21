@@ -10,10 +10,16 @@ public:
   }
 
   void loadLearningConfig() {
-    maxDocs_ = phoenix::cfgOr<int>("learning.gnnGaMaxDocs", maxDocs_);
-    population_ = phoenix::cfgOr<int>("learning.gnnGaPopulation", population_);
-    generations_ =
-        phoenix::cfgOr<int>("learning.gnnGaGenerations", generations_);
+    /* v10.1 flag audit: add env overrides so the GNN-GA knobs can be flipped
+       without editing config/phoenix.json; defaults unchanged. */
+    maxDocs_ = phoenix::resolveConfig<int>(
+        "learning.gnnGaMaxDocs", maxDocs_, "AI_LEARNING_GNN_GA_MAX_DOCS");
+    population_ = phoenix::resolveConfig<int>(
+        "learning.gnnGaPopulation", population_,
+        "AI_LEARNING_GNN_GA_POPULATION");
+    generations_ = phoenix::resolveConfig<int>(
+        "learning.gnnGaGenerations", generations_,
+        "AI_LEARNING_GNN_GA_GENERATIONS");
   }
 
   json evolve(int generations, int population,

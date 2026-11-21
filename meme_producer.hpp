@@ -85,6 +85,18 @@ class IMemeSource {
       const std::string &word) = 0;
   /* KVMStore::getMemeWords — also the resolvability check for every hit. */
   virtual std::vector<std::string> memeWords(const std::string &memeId) = 0;
+  /* Raw KVMStore::getWordMemeSet(word): the specific word→meme lattice.
+     Default empty keeps older sources/tests working. */
+  virtual std::vector<std::string> wordMemeIds(const std::string &word) {
+    (void)word;
+    return {};
+  }
+  /* KVMStore::wordTf(memeId, word): alpha = tf/df numerator. */
+  virtual int wordTf(const std::string &memeId, const std::string &word) {
+    (void)memeId;
+    (void)word;
+    return 0;
+  }
   /* Weighted 1-hop MemeGraph neighbours. */
   virtual std::vector<std::pair<std::string, double>> memeNeighbours(
       const std::string &memeId) = 0;
@@ -101,6 +113,8 @@ class MemeSourceFns : public IMemeSource {
  public:
   std::function<std::unordered_map<std::string, double>(const std::string &)> wordMemeMassesFn;
   std::function<std::vector<std::string>(const std::string &)> memeWordsFn;
+  std::function<std::vector<std::string>(const std::string &)> wordMemeIdsFn;
+  std::function<int(const std::string &, const std::string &)> wordTfFn;
   std::function<std::vector<std::pair<std::string, double>>(const std::string &)> memeNeighboursFn;
   std::function<std::vector<std::string>(std::size_t)> listMemeIdsFn;
   std::function<std::vector<float>(const std::string &, std::size_t)> memePrototypeFn;
@@ -112,6 +126,12 @@ class MemeSourceFns : public IMemeSource {
   }
   std::vector<std::string> memeWords(const std::string &memeId) override {
     return memeWordsFn ? memeWordsFn(memeId) : std::vector<std::string>{};
+  }
+  std::vector<std::string> wordMemeIds(const std::string &word) override {
+    return wordMemeIdsFn ? wordMemeIdsFn(word) : std::vector<std::string>{};
+  }
+  int wordTf(const std::string &memeId, const std::string &word) override {
+    return wordTfFn ? wordTfFn(memeId, word) : 0;
   }
   std::vector<std::pair<std::string, double>> memeNeighbours(
       const std::string &memeId) override {
@@ -130,11 +150,18 @@ class MemeSourceFns : public IMemeSource {
 /* Producer settings (defaults = OFF). */
 struct MemeProducerSettings {
   bool enabled{false};
-  std::size_t maxHits{16};
-  double minWeight{0.05};
+  std::size_t maxHits{24};
+  double minWeight{0.01};
   int hopCount{1};
-  double expansionDiscount{0.25};
+  double expansionDiscount{0.20};
   std::string aliasTable; /* reserved; empty = identity */
+  /* v2 mechanics */
+  bool perWordNormalize{true}; /* each token distributes exactly its own mass */
+  double hubDfPower{1.0};      /* token weight /= (1+df)^hubDfPower */
+  bool debug{false};           /* AI_IO_MEME_PRODUCER_DEBUG diagnostics */
+  std::string artifactDir;     /* AI_IO_MEME_PRODUCER_ARTIFACT_DIR (empty=off) */
+  std::size_t artifactMaxHits{32};
+  bool tickLog{true};          /* per-mission tick counter log */
 };
 
 struct TextMemeSettings {
@@ -222,11 +249,17 @@ class MemeProducerService {
   void clearForTest();
 
   bool enabled() const;
-  /* Fuse producers for one unit.  Returns false when disabled / no hits. */
+  /* Fuse producers for one unit.  Returns false when disabled / no hits.
+     `scope` (mission id) enables the per-mission tick counter log and the
+     bounded FrameMemeSet artifact (one JSONL file per mission). */
   FrameMemeSet produce(const SignalMatrixView &view,
                        const TextCompanion &text, bool *usedText,
                        bool *usedSignal);
+  FrameMemeSet produce(const SignalMatrixView &view,
+                       const TextCompanion &text, bool *usedText,
+                       bool *usedSignal, const std::string &scope);
   std::vector<std::string> producerIds() const;
+  std::size_t artifactWrites() const;
 
  private:
   MemeProducerService() = default;
@@ -235,6 +268,11 @@ class MemeProducerService {
   bool enabled_{false};
   std::string aliasTable_;
   std::size_t maxHits_{16};
+  std::string artifactDir_;
+  std::size_t artifactMaxHits_{32};
+  bool tickLog_{true};
+  std::unordered_map<std::string, std::size_t> tickCounts_;
+  std::size_t artifactWrites_{0};
   std::unique_ptr<ExtractorRegistry> registry_;
 };
 

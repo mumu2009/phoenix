@@ -182,7 +182,9 @@ static std::string fingerprintTokenSet(const std::unordered_set<std::string> &to
 
 static phoenix::cache::PartialMatrixCacheConfig gnnEdgeCacheConfig() {
     phoenix::cache::PartialMatrixCacheConfig cfg;
-    cfg.enabled = phoenix::cfgOr<bool>("partial_cache.gnnEnabled", cfg.enabled);
+    cfg.enabled = phoenix::resolveConfig<bool>(
+        "partial_cache.gnnEnabled", cfg.enabled,
+        "AI_PARTIAL_CACHE_GNN_ENABLED");
     cfg.maxEntries = static_cast<std::size_t>(
         phoenix::cfgOr<std::uint64_t>("partial_cache.maxEntries", cfg.maxEntries));
     cfg.ttlMs = static_cast<std::size_t>(

@@ -553,6 +553,17 @@ public:
       auto rt = activeRuntime();
       return rt ? rt->getMemeWords(memeId) : std::vector<std::string>{};
     };
+    /* v2 specificity: raw KVMStore word->meme lattice + alpha numerator. */
+    fns->wordMemeIdsFn = [this](const std::string &word) {
+      auto rt = activeRuntime();
+      auto *rs = rt ? dynamic_cast<RuntimeState *>(rt.get()) : nullptr;
+      return rs ? rs->getWordMemeSetPublic(word) : std::vector<std::string>{};
+    };
+    fns->wordTfFn = [this](const std::string &memeId, const std::string &word) {
+      auto rt = activeRuntime();
+      auto *rs = rt ? dynamic_cast<RuntimeState *>(rt.get()) : nullptr;
+      return rs ? rs->getWordTfPublic(memeId, word) : 0;
+    };
     fns->memeNeighboursFn = [this](const std::string &memeId) {
       std::vector<std::pair<std::string, double>> out;
       auto rt = activeRuntime();
@@ -599,8 +610,11 @@ public:
 private:
 
   /* Run producer #1/#2 on a unit that has text and/or a signal matrix.
+     `scope` (mission id) enables the per-mission tick counter log + the bounded
+     FrameMemeSet artifact; empty scope keeps the unit-only behaviour.
      Returns true when a non-empty memeSet was written. */
-  static bool enrichUnitWithMemeSet(phoenix::multimodal::SemanticUnit &u) {
+  static bool enrichUnitWithMemeSet(phoenix::multimodal::SemanticUnit &u,
+                                    const std::string &scope = std::string()) {
     auto &svc = phoenix::memetic::memeProducerService();
     if (!svc.enabled()) return false;
     if (!u.memeSet.empty()) return true;
@@ -624,7 +638,7 @@ private:
     text.sourceConfidence = u.confidence > 0.0f ? u.confidence : 1.0;
     bool usedText = false;
     bool usedSignal = false;
-    auto set = svc.produce(view, text, &usedText, &usedSignal);
+    auto set = svc.produce(view, text, &usedText, &usedSignal, scope);
     if (set.empty()) return false;
     u.memeSet = std::move(set);
     return true;
@@ -2314,7 +2328,9 @@ private:
             std::string sparkReply; /* v8.3 synthesis text from the peer exchange */
             bool sparkGnnScheduler = false;
             try {
-              sparkGnnScheduler = phoenix::cfgOr<bool>("spark.gnnScheduler.enabled", false);
+              sparkGnnScheduler = phoenix::resolveConfig<bool>(
+                  "spark.gnnScheduler.enabled", false,
+                  "AI_SPARK_GNN_SCHEDULER_ENABLED");
             } catch (...) {}
             sparkGnnScheduler = sparkGnnScheduler && sparkArrayScopeEnabled("chat");
             if (sparkGnnScheduler && spark_ && !gnnModuleDisabled) {
@@ -3209,7 +3225,9 @@ private:
             std::string sparkReply; /* v8.3 synthesis text from the peer exchange */
             bool sparkGnnScheduler = false;
             try {
-              sparkGnnScheduler = phoenix::cfgOr<bool>("spark.gnnScheduler.enabled", false);
+              sparkGnnScheduler = phoenix::resolveConfig<bool>(
+                  "spark.gnnScheduler.enabled", false,
+                  "AI_SPARK_GNN_SCHEDULER_ENABLED");
             } catch (...) {}
             sparkGnnScheduler = sparkGnnScheduler && sparkArrayScopeEnabled("chat");
             if (sparkGnnScheduler && spark_ && !gnnModuleDisabled) {

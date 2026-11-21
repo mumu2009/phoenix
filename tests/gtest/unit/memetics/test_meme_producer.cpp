@@ -14,6 +14,8 @@
 
 #include <cmath>
 #include <cstdint>
+#include <filesystem>
+#include <fstream>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -40,6 +42,8 @@ using phoenix::memetic::TextMemeSettings;
 class FakeSource : public IMemeSource {
  public:
   std::unordered_map<std::string, std::unordered_map<std::string, double>> words;
+  std::unordered_map<std::string, std::vector<std::string>> wordIds;
+  std::unordered_map<std::string, int> wordTfs; /* key: word + "\x1f" + meme */
   std::unordered_map<std::string, std::vector<std::string>> wordLists;
   std::unordered_map<std::string, std::vector<std::pair<std::string, double>>>
       neighbours;
@@ -54,6 +58,14 @@ class FakeSource : public IMemeSource {
   std::vector<std::string> memeWords(const std::string &memeId) override {
     auto it = wordLists.find(memeId);
     return it == wordLists.end() ? std::vector<std::string>{} : it->second;
+  }
+  std::vector<std::string> wordMemeIds(const std::string &word) override {
+    auto it = wordIds.find(word);
+    return it == wordIds.end() ? std::vector<std::string>{} : it->second;
+  }
+  int wordTf(const std::string &memeId, const std::string &word) override {
+    auto it = wordTfs.find(word + "\x1f" + memeId);
+    return it == wordTfs.end() ? 0 : it->second;
   }
   std::vector<std::pair<std::string, double>> memeNeighbours(
       const std::string &memeId) override {
@@ -74,6 +86,11 @@ class FakeSource : public IMemeSource {
   void addWord(const std::string &word,
                std::initializer_list<std::pair<const std::string, double>> ms) {
     words[word] = std::unordered_map<std::string, double>(ms);
+  }
+  void addLattice(const std::string &word, std::vector<std::string> ids,
+                  int tf = 1) {
+    wordIds[word] = std::move(ids);
+    for (const auto &id : wordIds[word]) wordTfs[word + "\x1f" + id] = tf;
   }
   void resolvable(const std::string &memeId) {
     wordLists[memeId] = {"word-of-" + memeId};
@@ -234,6 +251,63 @@ TEST(MemeProducerTest, FlagOffLeavesLegacyPath) {
   svc.clearForTest();
   EXPECT_FALSE(svc.enabled());
   EXPECT_TRUE(svc.producerIds().empty());
+}
+
+/* v2 specificity: raw getWordMemeSet + wordTf alpha lattice spreads the frame
+   across each token's own memes instead of collapsing to one hub meme. */
+TEST(MemeProducerTest, AlphaLatticeSpreadsAcrossTokens) {
+  auto src = std::make_shared<FakeSource>();
+  src->addLattice("alpha", {"m1", "m2"}, 1);
+  src->addLattice("beta", {"m3", "m4"}, 1);
+  for (const char *m : {"m1", "m2", "m3", "m4"}) src->resolvable(m);
+  TextMemeProducer producer(src, textSettings(true));
+  TextCompanion text;
+  text.prompt = "alpha beta";
+  const auto set = producer.produce(SignalMatrixView{}, text);
+  ASSERT_GE(set.size(), 4u);
+  for (const char *m : {"m1", "m2", "m3", "m4"}) EXPECT_TRUE(hasMeme(set, m));
+  EXPECT_LE(weightSum(set), 1.0 + 1e-9);
+  /* no single token owns the frame: top share well below the degenerate 1.0 */
+  EXPECT_LT(set.hits.front().weight, 0.9);
+  EXPECT_GE(set.hits.front().weight, 0.0);
+}
+
+/* v2 persistence + coverage log: a scoped service call writes one bounded
+   JSONL line with the full hit set and bumps the artifact counter. */
+TEST(MemeProducerTest, ScopedCallPersistsBoundedFrameSet) {
+  namespace fs = std::filesystem;
+  const fs::path dir = fs::temp_directory_path() / "phx_meme_artifact_test";
+  std::error_code ec;
+  fs::remove_all(dir, ec);
+
+  auto src = std::make_shared<FakeSource>();
+  src->addLattice("alpha", {"m1", "m2"}, 1);
+  src->resolvable("m1");
+  src->resolvable("m2");
+  auto settings = textSettings(true);
+  settings.base.artifactDir = dir.string();
+  settings.base.artifactMaxHits = 32;
+  auto &svc = MemeProducerService::instance();
+  svc.configure(settings, signalSettings(false), src);
+  ASSERT_TRUE(svc.enabled());
+
+  TextCompanion text;
+  text.prompt = "alpha";
+  const auto set = svc.produce(SignalMatrixView{}, text, nullptr, nullptr,
+                               "mab-99");
+  EXPECT_FALSE(set.empty());
+  EXPECT_EQ(svc.artifactWrites(), 1u);
+  const fs::path file = dir / "mab-99.jsonl";
+  ASSERT_TRUE(fs::exists(file));
+  std::ifstream in(file);
+  std::string line;
+  ASSERT_TRUE(std::getline(in, line));
+  EXPECT_NE(line.find("\"scope\":\"mab-99\""), std::string::npos);
+  EXPECT_NE(line.find("\"hits\""), std::string::npos);
+  EXPECT_NE(line.find("\"memeId\""), std::string::npos);
+  in.close();
+  fs::remove_all(dir, ec);
+  svc.clearForTest();
 }
 
 /* service: producers registered through ExtractorRegistry; enabled/disabled

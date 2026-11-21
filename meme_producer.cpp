@@ -8,10 +8,15 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <ctime>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <limits>
 #include <mutex>
 #include <unordered_set>
+
+#include <nlohmann/json.hpp>
 
 #include "phoenix_config.hpp"
 
@@ -76,6 +81,57 @@ bool resolvable(const std::shared_ptr<IMemeSource> &source,
   return !source->memeWords(memeId).empty();
 }
 
+std::string sanitizeScope(const std::string &scope) {
+  std::string out;
+  out.reserve(scope.size());
+  for (char c : scope) {
+    if (std::isalnum(static_cast<unsigned char>(c)) || c == '-' || c == '_')
+      out.push_back(c);
+    else
+      out.push_back('_');
+  }
+  if (out.empty()) out = "scope";
+  return out;
+}
+
+/* Bounded per-unit artifact: one append-only JSONL file per mission/scope.
+   Records the full fused FrameMemeSet (top `maxHits`), not just the top id. */
+void appendArtifact(const std::string &dir, const std::string &scope,
+                    std::size_t tick, const SignalMatrixView &view,
+                    const FrameMemeSet &set, std::size_t maxHits) {
+  if (dir.empty() || scope.empty()) return;
+  try {
+    std::filesystem::create_directories(dir);
+    nlohmann::json j;
+    j["scope"] = scope;
+    j["tick"] = tick;
+    j["tsMs"] = static_cast<std::uint64_t>(std::time(nullptr)) * 1000ull;
+    j["frameIndex"] = set.frameIndex;
+    j["timeMs"] = set.timeMs;
+    j["modality"] = view.modality;
+    j["rows"] = view.rows.size();
+    j["dim"] = view.dim;
+    j["hits"] = nlohmann::json::array();
+    const std::size_t n = std::min(maxHits, set.hits.size());
+    for (std::size_t i = 0; i < n; ++i) {
+      const auto &h = set.hits[i];
+      j["hits"].push_back(nlohmann::json{{"memeId", h.memeId},
+                                         {"weight", h.weight},
+                                         {"confidence", h.confidence},
+                                         {"modality", h.modality},
+                                         {"spanBegin", h.spanBegin},
+                                         {"spanEnd", h.spanEnd},
+                                         {"extractorId", h.extractorId}});
+    }
+    const std::filesystem::path p =
+        std::filesystem::path(dir) / (sanitizeScope(scope) + ".jsonl");
+    std::ofstream f(p, std::ios::app);
+    if (f) f << j.dump() << "\n";
+  } catch (...) {
+    /* artifact I/O must never break the inference path */
+  }
+}
+
 }  // namespace
 
 /* ---------------------------------------------------------------- text #1 */
@@ -97,51 +153,125 @@ FrameMemeSet TextMemeProducer::produce(const SignalMatrixView &view,
   const std::vector<std::string> tokens = tokenize(body);
   if (tokens.empty()) return out;
 
-  /* alpha-conditioned word->meme masses (RuntimeBase::mapWordsToMemes). */
+  /* v2 SPECIFICITY FIX: use the raw KVMStore word->meme lattice
+     (getWordMemeSet + wordTf -> alpha = tf/df) instead of the whole-query
+     conditioned mapWordsToMemes(), which applies the typical-set/IPR floor and
+     collapses single-word lookups to one hub meme.  Each token distributes its
+     own unit mass over ITS OWN memes (per-word normalisation), then the token
+     is damped by df (hub damping), so no single prompt word can own the frame.
+     wordMemeMasses remains the fallback for sources without the raw lattice. */
   std::unordered_map<std::string, double> mass;
   std::unordered_map<std::string, bool> ok;
+  std::size_t resolvedTokens = 0;
+  std::size_t latticeWords = 0;
+  std::vector<std::string> debugWordLines;
   for (const std::string &tok : tokens) {
-    const auto wordMasses = source_->wordMemeMasses(tok);
-    if (wordMasses.empty()) continue;
-    /* hub words (many candidate memes) deposit less: idf-ish scale. */
-    const double scale =
-        1.0 / std::log(2.0 + static_cast<double>(wordMasses.size()));
-    for (const auto &kv : wordMasses) {
+    std::vector<std::string> ids = source_->wordMemeIds(tok);
+    const bool lattice = !ids.empty();
+    std::unordered_map<std::string, double> wordMass;
+    if (lattice) {
+      ++latticeWords;
+      const double df = static_cast<double>(std::max<std::size_t>(1, ids.size()));
+      for (const auto &id : ids) {
+        if (id.empty()) continue;
+        double tf = static_cast<double>(source_->wordTf(id, tok));
+        if (!(tf > 0.0)) tf = 1.0;
+        wordMass[id] = tf / df; /* alpha prior */
+      }
+    } else {
+      wordMass = source_->wordMemeMasses(tok); /* fallback seam */
+    }
+    if (wordMass.empty()) continue;
+    double wordSum = 0.0;
+    for (const auto &kv : wordMass) wordSum += std::max(0.0, kv.second);
+    if (wordSum <= kEps) continue;
+    ++resolvedTokens;
+    const double df = static_cast<double>(std::max<std::size_t>(1, wordMass.size()));
+    /* hub damping: high-df words (many memes) deposit less per token */
+    const double tokenMass =
+        std::pow(1.0 + df, -settings_.base.hubDfPower);
+    for (const auto &kv : wordMass) {
       if (kv.first.empty() || !(kv.second > 0.0)) continue;
       auto it = ok.find(kv.first);
       if (it == ok.end()) {
         it = ok.emplace(kv.first, resolvable(source_, kv.first)).first;
       }
       if (!it->second) continue; /* must be resolvable by getMemeWords */
-      mass[kv.first] += kv.second * scale;
+      if (settings_.base.perWordNormalize) {
+        mass[kv.first] += (kv.second / wordSum) * tokenMass;
+      } else {
+        mass[kv.first] += kv.second * tokenMass;
+      }
+    }
+    if (settings_.base.debug && debugWordLines.size() < 12) {
+      std::vector<std::pair<std::string, double>> top(wordMass.begin(), wordMass.end());
+      std::sort(top.begin(), top.end(), [](const auto &a, const auto &b) {
+        if (std::abs(a.second - b.second) > kEps) return a.second > b.second;
+        return a.first < b.first;
+      });
+      if (top.size() > 3) top.resize(3);
+      std::string line = "[io-decomp][debug] text word=" + tok +
+                         " df=" + std::to_string(wordMass.size()) +
+                         " mode=" + (lattice ? "lattice" : "masses") + " top=";
+      for (std::size_t i = 0; i < top.size(); ++i) {
+        if (i) line += ",";
+        char buf[64];
+        std::snprintf(buf, sizeof(buf), "%.4f", top[i].second);
+        line += top[i].first + ":" + buf;
+      }
+      debugWordLines.push_back(std::move(line));
     }
   }
-  if (mass.empty()) return out;
+  if (mass.empty()) {
+    if (settings_.base.debug) {
+      std::cout << "[io-decomp][debug] text tokens=" << tokens.size()
+                << " resolved=0 lattice_words=0 hits=0" << std::endl;
+    }
+    return out;
+  }
 
-  /* partition of unity over the whole text producer. */
+  /* Normalise the frame mass to partition-of-unity across tokens. */
   double sum = 0.0;
   for (const auto &kv : mass) sum += kv.second;
   if (sum <= kEps) return out;
   for (auto &kv : mass) kv.second /= sum;
 
+  /* seed candidates BEFORE expansion (debug + tuning). */
+  std::vector<std::pair<std::string, double>> seeds(mass.begin(), mass.end());
+  std::sort(seeds.begin(), seeds.end(), [](const auto &a, const auto &b) {
+    if (std::abs(a.second - b.second) > kEps) return a.second > b.second;
+    return a.first < b.first;
+  });
+  const std::size_t seedCount =
+      std::min(settings_.seedLimit, seeds.size());
+  if (settings_.base.debug) {
+    std::string line = "[io-decomp][debug] text tokens=" +
+                       std::to_string(tokens.size()) +
+                       " resolved=" + std::to_string(resolvedTokens) +
+                       " lattice_words=" + std::to_string(latticeWords) +
+                       " seed_candidates=" + std::to_string(seeds.size()) + " top=";
+    for (std::size_t i = 0; i < std::min<std::size_t>(5, seeds.size()); ++i) {
+      if (i) line += ",";
+      char buf[64];
+      std::snprintf(buf, sizeof(buf), "%.4f", seeds[i].second);
+      line += seeds[i].first + ":" + buf;
+    }
+    std::cout << line << std::endl;
+    for (const auto &w : debugWordLines) std::cout << w << std::endl;
+  }
+
   /* one-hop MemeGraph expansion of the strongest seeds, discounted. */
-  if (settings_.base.hopCount > 0 && settings_.seedLimit > 0) {
-    std::vector<std::pair<std::string, double>> seeds(mass.begin(), mass.end());
-    std::sort(seeds.begin(), seeds.end(), [](const auto &a, const auto &b) {
-      if (std::abs(a.second - b.second) > kEps) return a.second > b.second;
-      return a.first < b.first;
-    });
-    if (seeds.size() > settings_.seedLimit) seeds.resize(settings_.seedLimit);
+  if (settings_.base.hopCount > 0 && seedCount > 0) {
     std::unordered_map<std::string, double> added;
-    for (const auto &seed : seeds) {
-      if (seed.second < settings_.base.minWeight) continue;
-      for (const auto &nb : source_->memeNeighbours(seed.first)) {
+    for (std::size_t s = 0; s < seedCount; ++s) {
+      if (seeds[s].second < settings_.base.minWeight) continue;
+      for (const auto &nb : source_->memeNeighbours(seeds[s].first)) {
         if (nb.first.empty() || !(nb.second > 0.0)) continue;
         auto it = ok.find(nb.first);
         if (it == ok.end())
           it = ok.emplace(nb.first, resolvable(source_, nb.first)).first;
         if (!it->second) continue;
-        added[nb.first] += seed.second *
+        added[nb.first] += seeds[s].second *
                            settings_.base.expansionDiscount *
                            std::min(1.0, nb.second);
       }
@@ -175,10 +305,32 @@ FrameMemeSet TextMemeProducer::produce(const SignalMatrixView &view,
     return a.memeId < b.memeId;
   });
   if (hits.size() > settings_.base.maxHits) hits.resize(settings_.base.maxHits);
+  /* Keep the A4 row scale meaningful: after minWeight/maxHits filtering,
+     renormalise the kept top hits back to partition of unity (sum == 1). */
   double finalSum = 0.0;
   for (const auto &h : hits) finalSum += h.weight;
-  if (finalSum > 1.0 + kEps && finalSum > 0.0)
+  if (finalSum > kEps)
     for (auto &h : hits) h.weight = clamp01(h.weight / finalSum);
+  if (settings_.base.debug) {
+    std::string line = "[io-decomp][debug] text post_expansion hits=" +
+                       std::to_string(hits.size()) + " sum=";
+    char b1[64];
+    std::snprintf(b1, sizeof(b1), "%.4f", finalSum);
+    line += b1;
+    line += " top_share=";
+    char b2[64];
+    std::snprintf(b2, sizeof(b2), "%.4f",
+                  hits.empty() ? 0.0 : hits.front().weight);
+    line += b2;
+    line += " top=";
+    for (std::size_t i = 0; i < std::min<std::size_t>(8, hits.size()); ++i) {
+      if (i) line += ",";
+      char buf[64];
+      std::snprintf(buf, sizeof(buf), "%.4f", hits[i].weight);
+      line += hits[i].memeId + ":" + buf;
+    }
+    std::cout << line << std::endl;
+  }
   out.hits = std::move(hits);
   return out;
 }
@@ -349,6 +501,13 @@ void MemeProducerService::configure(const TextMemeSettings &text,
                                              : text.base.aliasTable;
   maxHits_ = std::max<std::size_t>(1, std::max(text.base.maxHits,
                                                signal.base.maxHits));
+  artifactDir_ = text.base.artifactDir.empty() ? signal.base.artifactDir
+                                               : text.base.artifactDir;
+  artifactMaxHits_ = std::max<std::size_t>(
+      1, std::min<std::size_t>(64, text.base.artifactMaxHits));
+  tickLog_ = text.base.tickLog || signal.base.tickLog;
+  tickCounts_.clear();
+  artifactWrites_ = 0;
 }
 
 void MemeProducerService::clearForTest() {
@@ -356,8 +515,13 @@ void MemeProducerService::clearForTest() {
   registry_ = std::make_unique<ExtractorRegistry>();
   configured_ = false;
   enabled_ = false;
-  maxHits_ = 16;
+  maxHits_ = 24;
   aliasTable_.clear();
+  artifactDir_.clear();
+  artifactMaxHits_ = 32;
+  tickLog_ = true;
+  tickCounts_.clear();
+  artifactWrites_ = 0;
 }
 
 bool MemeProducerService::enabled() const {
@@ -370,16 +534,34 @@ std::vector<std::string> MemeProducerService::producerIds() const {
   return registry_ ? registry_->list() : std::vector<std::string>{};
 }
 
+std::size_t MemeProducerService::artifactWrites() const {
+  std::lock_guard<std::mutex> lock(mu_);
+  return artifactWrites_;
+}
+
 FrameMemeSet MemeProducerService::produce(const SignalMatrixView &view,
                                           const TextCompanion &text,
                                           bool *usedText, bool *usedSignal) {
+  return produce(view, text, usedText, usedSignal, std::string());
+}
+
+FrameMemeSet MemeProducerService::produce(const SignalMatrixView &view,
+                                          const TextCompanion &text,
+                                          bool *usedText, bool *usedSignal,
+                                          const std::string &scope) {
   if (usedText) *usedText = false;
   if (usedSignal) *usedSignal = false;
-  std::size_t maxHits = 16;
+  std::size_t maxHits = 24;
+  std::string artifactDir;
+  std::size_t artifactMaxHits = 32;
+  bool tickLog = true;
   {
     std::lock_guard<std::mutex> lock(mu_);
     if (!configured_ || !enabled_) return {};
     maxHits = maxHits_;
+    artifactDir = artifactDir_;
+    artifactMaxHits = artifactMaxHits_;
+    tickLog = tickLog_;
   }
   std::vector<FrameMemeSet> sets;
   const bool hasText = !text.empty();
@@ -402,24 +584,49 @@ FrameMemeSet MemeProducerService::produce(const SignalMatrixView &view,
       sets.push_back(std::move(s));
     }
   }
-  if (sets.empty()) return {};
-  std::vector<MemeHit> all;
-  for (auto &s : sets)
-    for (auto &h : s.hits) all.push_back(std::move(h));
-  /* Fuse through the same union/PoU contract as every other producer. */
-  std::vector<FrameMemeSet> one;
-  FrameMemeSet merged;
-  merged.frameIndex = static_cast<std::uint64_t>(std::max<std::int64_t>(
-      0, view.timeMs));
-  merged.timeMs = view.timeMs;
-  merged.hits = std::move(all);
-  one.push_back(std::move(merged));
-  FrameMemeSet fused = fuseMemeSets(one);
-  if (fused.hits.size() > maxHits) fused.hits.resize(maxHits);
-  double s = 0.0;
-  for (const auto &h : fused.hits) s += h.weight;
-  if (s > 1.0 + kEps && s > 0.0)
-    for (auto &h : fused.hits) h.weight = clamp01(h.weight / s);
+  FrameMemeSet fused;
+  if (!sets.empty()) {
+    std::vector<MemeHit> all;
+    for (auto &s : sets)
+      for (auto &h : s.hits) all.push_back(std::move(h));
+    /* Fuse through the same union/PoU contract as every other producer. */
+    std::vector<FrameMemeSet> one;
+    FrameMemeSet merged;
+    merged.frameIndex = static_cast<std::uint64_t>(std::max<std::int64_t>(
+        0, view.timeMs));
+    merged.timeMs = view.timeMs;
+    merged.hits = std::move(all);
+    one.push_back(std::move(merged));
+    fused = fuseMemeSets(one);
+    if (fused.hits.size() > maxHits) fused.hits.resize(maxHits);
+    double s = 0.0;
+    for (const auto &h : fused.hits) s += h.weight;
+    if (s > 1.0 + kEps && s > 0.0)
+      for (auto &h : fused.hits) h.weight = clamp01(h.weight / s);
+  }
+  /* v2 COVERAGE + PERSISTENCE: every scoped call gets a per-mission tick
+     counter line (even when the producer set is empty) and a bounded
+     FrameMemeSet artifact line, so coverage/Jaccard/entropy are computable. */
+  if (!scope.empty()) {
+    std::size_t tick = 0;
+    {
+      std::lock_guard<std::mutex> lock(mu_);
+      tick = ++tickCounts_[scope];
+    }
+    if (tickLog) {
+      std::cout << "[io-decomp] meme producer tick scope=" << scope
+                << " tick=" << tick << " hits=" << fused.hits.size()
+                << " top="
+                << (fused.hits.empty() ? std::string("-")
+                                       : fused.hits.front().memeId)
+                << std::endl;
+    }
+    appendArtifact(artifactDir, scope, tick, view, fused, artifactMaxHits);
+    {
+      std::lock_guard<std::mutex> lock(mu_);
+      ++artifactWrites_;
+    }
+  }
   return fused;
 }
 
@@ -430,11 +637,11 @@ TextMemeSettings loadTextMemeSettings() {
   s.base.enabled = phoenix::resolveConfig<bool>(
       "io.memeProducer.enabled", false, "AI_IO_MEME_PRODUCER_ENABLED");
   s.base.maxHits = static_cast<std::size_t>(std::max(
-      1, phoenix::resolveConfig<int>("io.memeProducer.maxHits", 16,
+      1, phoenix::resolveConfig<int>("io.memeProducer.maxHits", 24,
                                      "AI_IO_MEME_PRODUCER_MAX_HITS")));
   s.base.minWeight = std::max(
       0.0, std::min(1.0, phoenix::resolveConfig<double>(
-                             "io.memeProducer.minWeight", 0.05,
+                             "io.memeProducer.minWeight", 0.01,
                              "AI_IO_MEME_PRODUCER_MIN_WEIGHT")));
   s.base.hopCount = std::max(
       0, std::min(2, phoenix::resolveConfig<int>(
@@ -442,8 +649,26 @@ TextMemeSettings loadTextMemeSettings() {
                          "AI_IO_MEME_PRODUCER_HOPS")));
   s.base.expansionDiscount = std::max(
       0.0, std::min(1.0, phoenix::resolveConfig<double>(
-                             "io.memeProducer.expansionDiscount", 0.25,
+                             "io.memeProducer.expansionDiscount", 0.20,
                              "AI_IO_MEME_PRODUCER_EXPANSION_DISCOUNT")));
+  s.base.perWordNormalize = phoenix::resolveConfig<bool>(
+      "io.memeProducer.perWordNormalize", true,
+      "AI_IO_MEME_PRODUCER_PER_WORD_NORMALIZE");
+  s.base.hubDfPower = std::max(
+      0.0, std::min(4.0, phoenix::resolveConfig<double>(
+                            "io.memeProducer.hubDfPower", 1.0,
+                            "AI_IO_MEME_PRODUCER_HUB_DF_POWER")));
+  s.base.debug = phoenix::resolveConfig<bool>(
+      "io.memeProducer.debug", false, "AI_IO_MEME_PRODUCER_DEBUG");
+  s.base.artifactDir = phoenix::resolveConfig<std::string>(
+      "io.memeProducer.artifactDir", std::string(),
+      "AI_IO_MEME_PRODUCER_ARTIFACT_DIR");
+  s.base.artifactMaxHits = static_cast<std::size_t>(std::max(
+      1, phoenix::resolveConfig<int>(
+             "io.memeProducer.artifactMaxHits", 32,
+             "AI_IO_MEME_PRODUCER_ARTIFACT_MAX_HITS")));
+  s.base.tickLog = phoenix::resolveConfig<bool>(
+      "io.memeProducer.tickLog", true, "AI_IO_MEME_PRODUCER_TICK_LOG");
   s.base.aliasTable = phoenix::resolveConfig<std::string>(
       "io.memeProducer.aliasTable", std::string(),
       "AI_IO_MEME_PRODUCER_ALIAS_TABLE");

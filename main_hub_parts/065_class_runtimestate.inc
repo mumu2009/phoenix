@@ -964,6 +964,17 @@ public:
     return kvm_.getMemeWords(memeId);
   }
 
+  /* v10.1 producer v2 raw lattice seams (read-only): getWordMemeSet(word)
+     and wordTf(memeId,word) let the text producer compute alpha=tf/df per
+     token instead of the whole-query conditioned mapWordsToMemes(), whose
+     typical-set/IPR floor collapsed single-word lookups to one hub meme. */
+  std::vector<std::string> getWordMemeSetPublic(const std::string &word) {
+    return kvm_.getWordMemeSet(word);
+  }
+  int getWordTfPublic(const std::string &memeId, const std::string &word) {
+    return kvm_.wordTf(memeId, word);
+  }
+
   /* Security-barrier bulk snapshot: one graph lock (exportSnapshot) plus
      one KVM prefix scan, instead of O(N) per-point lock/I/O round-trips.
      Additive read-only method; existing ingest/query paths untouched.

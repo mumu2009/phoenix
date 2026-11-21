@@ -635,8 +635,9 @@ public:
                   phoenix::cfgOr<bool>("main.inference.unitPipeline", true);
               phoenix::context::PackOptions packOpt;
               packOpt.mode = "full_and_summary";
-              packOpt.includeGnnSummary =
-                  phoenix::cfgOr<bool>("mission.includeGnnSummary", true);
+              packOpt.includeGnnSummary = phoenix::resolveConfig<bool>(
+                  "mission.includeGnnSummary", true,
+                  "AI_MISSION_INCLUDE_GNN_SUMMARY");
               packOpt.ctxTokens =
                   phoenix::cfgOr<int>("mission.ctxSize", 4096);
               packOpt.ngramMerge =
@@ -2405,6 +2406,10 @@ public:
                   phoenix::multimodal::SemanticUnit promptUnit;
                   promptUnit.modality = phoenix::multimodal::Modality::Text;
                   promptUnit.content = goal;
+                  /* v2: pass the mission scope so the producer emits a
+                     per-mission tick counter and persists the full set
+                     (bounded) before A4 converts it. */
+                  enrichUnitWithMemeSet(promptUnit, scope);
                   const auto promptPacket =
                       semanticUnitToUnitQuery(promptUnit);
                   if (!promptPacket.rows.empty()) {
