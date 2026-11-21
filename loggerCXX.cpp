@@ -39,6 +39,8 @@ std::uint64_t steadyNowMs()
 
 LoggerCXX::~LoggerCXX()
 {
+    /* v10.4 de-locking: stop/drain the async writer BEFORE closing the file. */
+    stopAsyncWriter();
     stopMemorySamplerLocked();
     std::lock_guard<std::mutex> lock(mu_);
     if (out_.is_open())
@@ -371,10 +373,137 @@ std::string LoggerCXX::nowIso() const
 
 void LoggerCXX::log(Type type, const std::string &value)
 {
+    if (phoenix::logging::asyncLoggerEnabled())
+    {
+        asyncEnqueue(type, value);
+        return;
+    }
     std::lock_guard<std::mutex> lock(mu_);
     if (!shouldLog(type))
         return;
     logUnlocked(type, value);
+}
+
+/* ===================== v10.4 de-locking: async logger ====================
+ * PHOENIX_DELOCK_V2=1 moves non-crash log lines off the caller's thread:
+ *   caller -> bounded queue (small leaf mutex, no file I/O)
+ *   one writer thread -> mu_ + logUnlocked (format/sample/write/flush).
+ * FATAL/ERROR/WARNING/SECURITY stay synchronous so crash evidence is never
+ * lost in the queue.  Queue cap 8192 lines; overflow is counted, not blocked
+ * (a stalling logger must never stall a mission tick).
+ * AI_LOCK_PROBE=1 prints written/depth/dropped/enqueue-cost every 256 lines.
+ * ======================================================================== */
+namespace
+{
+constexpr std::size_t kAsyncLogQueueCap = 8192;
+}
+
+void LoggerCXX::asyncEnqueue(Type type, const std::string &value)
+{
+    if (!shouldLog(type))
+        return;
+    const bool crashRelevant = (type == Type::FATAL || type == Type::ERROR ||
+                                type == Type::WARNING || type == Type::SECURITY);
+    if (crashRelevant)
+    {
+        std::lock_guard<std::mutex> lock(mu_);
+        if (!shouldLog(type))
+            return;
+        logUnlocked(type, value);
+        return;
+    }
+    const auto t0 = std::chrono::steady_clock::now();
+    bool wake = false;
+    {
+        std::lock_guard<std::mutex> qlock(asyncMu_);
+        if (!asyncStarted_)
+        {
+            asyncStarted_ = true;
+            asyncStop_.store(false, std::memory_order_release);
+            asyncWriter_ = std::thread([this]() { asyncWorkerLoop(); });
+        }
+        if (asyncQueue_.size() >= kAsyncLogQueueCap)
+        {
+            asyncDropped_.fetch_add(1, std::memory_order_relaxed);
+            return;
+        }
+        asyncQueue_.emplace_back(type, value);
+        const std::uint64_t depth = asyncQueue_.size();
+        std::uint64_t cur = asyncMaxDepth_.load(std::memory_order_relaxed);
+        while (depth > cur &&
+               !asyncMaxDepth_.compare_exchange_weak(cur, depth,
+                                                    std::memory_order_relaxed))
+        {
+        }
+        wake = true;
+    }
+    const auto t1 = std::chrono::steady_clock::now();
+    asyncQueueWaitNs_.fetch_add(
+        static_cast<std::uint64_t>(
+            std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count()),
+        std::memory_order_relaxed);
+    asyncEnqueued_.fetch_add(1, std::memory_order_relaxed);
+    if (wake)
+        asyncCv_.notify_one();
+}
+
+void LoggerCXX::asyncWorkerLoop()
+{
+    std::pair<Type, std::string> item;
+    std::uint64_t written = 0;
+    for (;;)
+    {
+        {
+            std::unique_lock<std::mutex> lk(asyncMu_);
+            asyncCv_.wait(lk, [this]() {
+                return asyncStop_.load(std::memory_order_acquire) ||
+                       !asyncQueue_.empty();
+            });
+            if (asyncStop_.load(std::memory_order_acquire) && asyncQueue_.empty())
+                break;
+            item = std::move(asyncQueue_.front());
+            asyncQueue_.pop_front();
+        }
+        {
+            std::lock_guard<std::mutex> lock(mu_);
+            if (shouldLog(item.first))
+                logUnlocked(item.first, item.second);
+        }
+        ++written;
+        if (phoenix::logging::loggerLockProbeEnabled() && written % 256 == 0)
+        {
+            const std::uint64_t enq = asyncEnqueued_.load(std::memory_order_relaxed);
+            std::fprintf(stderr,
+                         "[delock-probe] async_log written=%llu enqueued=%llu "
+                         "max_depth=%llu dropped=%llu avg_enqueue_us=%.2f\n",
+                         (unsigned long long)written, (unsigned long long)enq,
+                         (unsigned long long)asyncMaxDepth_.load(std::memory_order_relaxed),
+                         (unsigned long long)asyncDropped_.load(std::memory_order_relaxed),
+                         enq ? (double)asyncQueueWaitNs_.load(std::memory_order_relaxed) /
+                                   (double)enq / 1000.0
+                             : 0.0);
+            std::fflush(stderr);
+        }
+    }
+}
+
+void LoggerCXX::stopAsyncWriter()
+{
+    {
+        std::lock_guard<std::mutex> lk(asyncMu_);
+        if (!asyncStarted_)
+            return;
+        asyncStop_.store(true, std::memory_order_release);
+    }
+    asyncCv_.notify_all();
+    if (asyncWriter_.joinable())
+        asyncWriter_.join();
+    {
+        std::lock_guard<std::mutex> lk(asyncMu_);
+        asyncStarted_ = false;
+        asyncStop_.store(false, std::memory_order_release);
+        asyncQueue_.clear();
+    }
 }
 
 std::string LoggerCXX::buildMemorySample() const
@@ -413,6 +542,7 @@ std::string LoggerCXX::buildMemorySample() const
 
 void LoggerCXX::shutdown()
 {
+    stopAsyncWriter();
     stopMemorySamplerLocked();
     {
         std::lock_guard<std::mutex> lock(mu_);
