@@ -10,6 +10,9 @@
 #include <filesystem>
 #include <fstream>
 #include <deque>
+#include <atomic>
+#include <thread>
+#include <system_error>
 
 namespace phoenix {
 namespace emotion {
@@ -39,33 +42,219 @@ float EmotionState::stability() const {
     return std::clamp(s, 0.0f, 1.0f);
 }
 
+/* ---------------------------------------------------------------------------
+ * SQLite emotion storage (A5 fix, 2026-11-21)
+ *
+ * Two independent defects on runtime_store/emotion_states.db:
+ *   (a) every operation did its own open() and the CREATE TABLE in open() had
+ *       no WAL, no busy_timeout and no retry -> "[SQLiteEmotionStorage] Failed
+ *       to create table: database is locked", so nothing was ever written;
+ *   (b) the only table was a one-row-per-session snapshot (INSERT OR REPLACE
+ *       on session_id) -> trajectories were impossible even with writes OK.
+ *
+ * Fix:
+ *   * one persistent connection (SQLITE_OPEN_FULLMUTEX) guarded by a mutex;
+ *   * PRAGMA journal_mode=WAL + synchronous=NORMAL + wal_autocheckpoint=1000,
+ *     busy_timeout (default 5000 ms) set BEFORE the WAL switch, with a
+ *     documented rollback-journal fallback for filesystems that reject WAL;
+ *   * every statement group retried on SQLITE_BUSY/SQLITE_LOCKED with
+ *     exponential backoff (50/100/200/400 ms, default 3 retries);
+ *   * schema init itself is retried and lazily re-attempted on later writes
+ *     (a transient lock can no longer disable persistence for the process);
+ *   * append-only `emotion_history` (+ indices) written in the same
+ *     transaction as the snapshot upsert; `emotion_states` is unchanged for
+ *     backward compatibility (zero migration risk);
+ *   * process-wide counters logged to stdout every 120 writes and mirrored to
+ *     <db>.stats.json, so lock failures are observable instead of stderr-only.
+ * ------------------------------------------------------------------------- */
+
+namespace {
+
+std::atomic<uint64_t> g_writeAttempts{0};
+std::atomic<uint64_t> g_writeOk{0};
+std::atomic<uint64_t> g_writeFail{0};
+std::atomic<uint64_t> g_snapshotUpserts{0};
+std::atomic<uint64_t> g_historyAppended{0};
+std::atomic<uint64_t> g_busyRetries{0};
+std::atomic<uint64_t> g_lockErrors{0};
+std::atomic<uint64_t> g_schemaInitAttempts{0};
+std::atomic<uint64_t> g_schemaInitOk{0};
+std::atomic<uint64_t> g_schemaInitFail{0};
+std::atomic<uint64_t> g_openFailures{0};
+std::atomic<uint64_t> g_readOk{0};
+std::atomic<uint64_t> g_readFail{0};
+
+int64_t nowMsValue() {
+    return std::chrono::duration_cast<std::chrono::milliseconds>(
+               std::chrono::system_clock::now().time_since_epoch())
+        .count();
+}
+
+/* A5 "source/trigger" is explicit when the caller knows it; otherwise derive
+   it from the session-id prefix (mission:<id>, chat:<id>, corpus:<file>, ...). */
+std::string deriveSource(const std::string& sessionId) {
+    const size_t pos = sessionId.find(':');
+    if (pos == std::string::npos) return "chat";
+    const std::string p = sessionId.substr(0, pos);
+    if (p == "mission" || p == "chat" || p == "study" || p == "speech" ||
+        p == "corpus") {
+        return p;
+    }
+    return "other";
+}
+
+/* "<missionId>[/children/<childId>]" -> "<missionId>" (same rule as the
+   gateway's mission context tag). */
+std::string deriveMissionId(const std::string& sessionId) {
+    std::string id = sessionId;
+    if (id.rfind("mission:", 0) == 0) id = id.substr(8);
+    const size_t slash = id.find("/children/");
+    if (slash != std::string::npos) id = id.substr(0, slash);
+    return id;
+}
+
+}  // namespace
+
 /* SQLite implementation details */
 struct SQLiteEmotionStorage::Impl {
     sqlite3* db{nullptr};
     std::string dbPath;
+    std::string statsPath;
+    int busyTimeoutMs{5000};
+    int maxRetries{3};
 
-    // RAII helper: opens the database in the constructor and closes it on
-    // destruction. This avoids holding a file handle across operations.
-    struct ScopedDb {
-        Impl* impl{nullptr};
-        explicit ScopedDb(Impl* i) : impl(i) {
-            if (impl && !impl->open()) impl = nullptr;
-        }
-        ~ScopedDb() {
-            if (impl) impl->close();
-        }
-        bool ok() const { return impl != nullptr; }
-    };
+    /* One connection is shared by all threads: FULLMUTEX plus this mutex
+       serializes every statement group and the schema bootstrap. */
+    mutable std::mutex mu;
+    std::atomic<bool> walActive{false};
+    bool schemaReady{false};
+    int64_t writesSinceStats{0};
+    std::string lastError;
 
-    bool open() {
-        int rc = sqlite3_open(dbPath.c_str(), &db);
+    Impl(std::string path, int busyMs, int retries, std::string stats)
+        : dbPath(std::move(path)),
+          statsPath(std::move(stats)),
+          busyTimeoutMs(busyMs > 0 ? busyMs : 5000),
+          maxRetries(retries < 0 ? 0 : retries) {
+        if (statsPath.empty() && !dbPath.empty()) statsPath = dbPath + ".stats.json";
+    }
+
+    ~Impl() { close(); }
+
+    void close() {
+        if (!db) return;
+        /* Leave a truncated -wal behind (A15: "-wal peak <64MB and can
+           checkpoint back to 0").  Best effort: readers may still be open. */
+        sqlite3_wal_checkpoint_v2(db, nullptr, SQLITE_CHECKPOINT_TRUNCATE,
+                                  nullptr, nullptr);
+        sqlite3_close_v2(db);
+        db = nullptr;
+        schemaReady = false;
+    }
+
+    std::string queryTextLocked(const char* sql) {
+        std::string out;
+        sqlite3_stmt* stmt = nullptr;
+        if (!db || sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) {
+            return out;
+        }
+        if (sqlite3_step(stmt) == SQLITE_ROW) {
+            const unsigned char* t = sqlite3_column_text(stmt, 0);
+            if (t) out = reinterpret_cast<const char*>(t);
+        }
+        sqlite3_finalize(stmt);
+        return out;
+    }
+
+    bool ensureOpenLocked() {
+        if (db) return true;
+        /* An isolated instance may start with a fresh cwd; create the store
+           directory instead of failing the open (real cause of an empty DB
+           on a clean deployment). */
+        if (!dbPath.empty()) {
+            std::error_code ec;
+            const auto parent = std::filesystem::path(dbPath).parent_path();
+            if (!parent.empty()) std::filesystem::create_directories(parent, ec);
+        }
+        int rc = sqlite3_open_v2(
+            dbPath.c_str(), &db,
+            SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX,
+            nullptr);
         if (rc != SQLITE_OK) {
-            std::cerr << "[SQLiteEmotionStorage] Failed to open database: " << sqlite3_errmsg(db) << std::endl;
+            ++g_openFailures;
+            const std::string msg = db ? sqlite3_errmsg(db) : "out of memory";
+            std::cerr << "[SQLiteEmotionStorage] Failed to open database: " << msg
+                      << " (open_failures=" << g_openFailures.load()
+                      << " db=" << dbPath << ")" << std::endl;
+            if (db) {
+                sqlite3_close(db);
+                db = nullptr;
+            }
             return false;
         }
-        
-        // Create table if not exists
-        const char* createTableSQL = 
+        /* busy_timeout FIRST: the journal_mode switch below takes a short
+           write lock, and that was the statement that failed with
+           "database is locked" before the fix. */
+        sqlite3_busy_timeout(db, busyTimeoutMs);
+
+        char* err = nullptr;
+        int wrc = sqlite3_exec(db, "PRAGMA journal_mode=WAL;", nullptr, nullptr, &err);
+        if (err) {
+            std::cerr << "[SQLiteEmotionStorage] WAL pragma: " << err << std::endl;
+            sqlite3_free(err);
+            err = nullptr;
+        }
+        const bool wal = (wrc == SQLITE_OK) && (queryTextLocked("PRAGMA journal_mode;") == "wal");
+        walActive.store(wal);
+        if (!wal) {
+            /* A15 risk note: WAL is unsupported on some shared/exFAT mounts.
+               Fall back to the rollback journal, keeping busy_timeout + retry
+               so the single-writer contract still holds. */
+            std::cerr << "[SQLiteEmotionStorage] WAL unavailable (fs/limits); "
+                         "using rollback journal with busy_timeout="
+                      << busyTimeoutMs << "ms" << std::endl;
+        }
+        sqlite3_exec(db, "PRAGMA synchronous=NORMAL;", nullptr, nullptr, nullptr);
+        sqlite3_exec(db, "PRAGMA wal_autocheckpoint=1000;", nullptr, nullptr, nullptr);
+        sqlite3_exec(db, "PRAGMA temp_store=MEMORY;", nullptr, nullptr, nullptr);
+        return true;
+    }
+
+    /* Retry a statement group on SQLITE_BUSY/SQLITE_LOCKED.  The backlog asked
+       for one 200 ms retry; this does up to maxRetries with exponential
+       backoff (50/100/200/400 ms) on top of busy_timeout waits. */
+    template <typename Fn>
+    int runWithRetryLocked(const char* op, Fn&& fn) {
+        const int attempts = maxRetries + 1;
+        int rc = SQLITE_ERROR;
+        for (int attempt = 0; attempt < attempts; ++attempt) {
+            rc = fn();
+            if (rc != SQLITE_BUSY && rc != SQLITE_LOCKED) return rc;
+            if (attempt + 1 >= attempts) break;
+            ++g_busyRetries;
+            std::cerr << "[SQLiteEmotionStorage] busy-retry op=" << op
+                      << " attempt=" << (attempt + 1) << " rc=" << rc
+                      << " total_busy_retries=" << g_busyRetries.load()
+                      << std::endl;
+            int delay = 50 << attempt;
+            if (delay > 800) delay = 800;
+            std::this_thread::sleep_for(std::chrono::milliseconds(delay));
+        }
+        ++g_lockErrors;
+        std::cerr << "[SQLiteEmotionStorage] LOCK_ERROR op=" << op
+                  << " rc=" << rc << " retries=" << maxRetries
+                  << " total_lock_errors=" << g_lockErrors.load() << std::endl;
+        return rc;
+    }
+
+    bool ensureSchemaLocked() {
+        if (schemaReady) return true;
+        if (!db) return false;
+        ++g_schemaInitAttempts;
+
+        static const char* kSchemaSql =
+            /* Legacy snapshot table: unchanged 19-column schema, created for a
+               fresh DB so the snapshot path keeps working (zero migration). */
             "CREATE TABLE IF NOT EXISTS emotion_states ("
             "session_id TEXT PRIMARY KEY,"
             "valence REAL,"
@@ -86,114 +275,301 @@ struct SQLiteEmotionStorage::Impl {
             "baseline_surprise REAL,"
             "timestamp INTEGER,"
             "turn_number INTEGER"
-            ");";
-        
-        char* errMsg = nullptr;
-        rc = sqlite3_exec(db, createTableSQL, nullptr, nullptr, &errMsg);
-        if (rc != SQLITE_OK) {
-            std::cerr << "[SQLiteEmotionStorage] Failed to create table: " << errMsg << std::endl;
-            sqlite3_free(errMsg);
+            ");"
+            /* v10.1 A5: append-only trajectory. */
+            "CREATE TABLE IF NOT EXISTS emotion_history ("
+            "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "session_id TEXT NOT NULL,"
+            "ts_ms INTEGER NOT NULL,"
+            "turn_number INTEGER NOT NULL DEFAULT 0,"
+            "valence REAL NOT NULL DEFAULT 0,"
+            "arousal REAL NOT NULL DEFAULT 0,"
+            "dominance REAL NOT NULL DEFAULT 0,"
+            "trust REAL NOT NULL DEFAULT 0,"
+            "joy REAL NOT NULL DEFAULT 0,"
+            "fear REAL NOT NULL DEFAULT 0,"
+            "anger REAL NOT NULL DEFAULT 0,"
+            "surprise REAL NOT NULL DEFAULT 0,"
+            "intensity REAL NOT NULL DEFAULT 0,"
+            "stability REAL NOT NULL DEFAULT 0,"
+            "baseline_valence REAL NOT NULL DEFAULT 0,"
+            "baseline_arousal REAL NOT NULL DEFAULT 0,"
+            "baseline_dominance REAL NOT NULL DEFAULT 0,"
+            "pressure REAL NOT NULL DEFAULT 0,"
+            "source TEXT NOT NULL DEFAULT 'unknown',"
+            "mission_id TEXT,"
+            "schema_version INTEGER NOT NULL DEFAULT 1"
+            ");"
+            "CREATE INDEX IF NOT EXISTS idx_emotion_history_session_ts "
+            "ON emotion_history(session_id, ts_ms);"
+            "CREATE INDEX IF NOT EXISTS idx_emotion_history_ts "
+            "ON emotion_history(ts_ms);"
+            "CREATE INDEX IF NOT EXISTS idx_emotion_history_source_ts "
+            "ON emotion_history(source, ts_ms);"
+            "CREATE INDEX IF NOT EXISTS idx_emotion_history_mission_ts "
+            "ON emotion_history(mission_id, ts_ms);";
+
+        std::string detail;
+        int rc = runWithRetryLocked("schema-init", [&]() {
+            char* err = nullptr;
+            int r = sqlite3_exec(db, kSchemaSql, nullptr, nullptr, &err);
+            if (r != SQLITE_OK) {
+                detail = err ? err : std::string("unknown");
+                if (err) sqlite3_free(err);
+            }
+            return r;
+        });
+        if (rc == SQLITE_OK) {
+            schemaReady = true;
+            ++g_schemaInitOk;
+            lastError.clear();
+        } else {
+            ++g_schemaInitFail;
+            lastError = detail;
+            /* Legacy prefix kept for log-grep compatibility; the counter makes
+               it observable and the next write re-attempts the schema. */
+            std::cerr << "[SQLiteEmotionStorage] Failed to create table: " << detail
+                      << " (schema_init_fail=" << g_schemaInitFail.load() << ")"
+                      << std::endl;
+        }
+        return schemaReady;
+    }
+
+    int stepSnapshotLocked(const std::string& sessionId, const EmotionState& state,
+                           int64_t timestamp) {
+        static const char* kSql =
+            "INSERT OR REPLACE INTO emotion_states ("
+            "session_id, valence, arousal, dominance, trust, joy, fear, anger, surprise,"
+            "baseline_valence, baseline_arousal, baseline_dominance, baseline_trust, "
+            "baseline_joy, baseline_fear, baseline_anger, baseline_surprise,"
+            "timestamp, turn_number"
+            ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);";
+        sqlite3_stmt* stmt = nullptr;
+        int rc = sqlite3_prepare_v2(db, kSql, -1, &stmt, nullptr);
+        if (rc != SQLITE_OK) return rc;
+        sqlite3_bind_text(stmt, 1, sessionId.c_str(), -1, SQLITE_STATIC);
+        sqlite3_bind_double(stmt, 2, state.current.valence);
+        sqlite3_bind_double(stmt, 3, state.current.arousal);
+        sqlite3_bind_double(stmt, 4, state.current.dominance);
+        sqlite3_bind_double(stmt, 5, state.current.trust);
+        sqlite3_bind_double(stmt, 6, state.current.joy);
+        sqlite3_bind_double(stmt, 7, state.current.fear);
+        sqlite3_bind_double(stmt, 8, state.current.anger);
+        sqlite3_bind_double(stmt, 9, state.current.surprise);
+        sqlite3_bind_double(stmt, 10, state.baseline.valence);
+        sqlite3_bind_double(stmt, 11, state.baseline.arousal);
+        sqlite3_bind_double(stmt, 12, state.baseline.dominance);
+        sqlite3_bind_double(stmt, 13, state.baseline.trust);
+        sqlite3_bind_double(stmt, 14, state.baseline.joy);
+        sqlite3_bind_double(stmt, 15, state.baseline.fear);
+        sqlite3_bind_double(stmt, 16, state.baseline.anger);
+        sqlite3_bind_double(stmt, 17, state.baseline.surprise);
+        sqlite3_bind_int64(stmt, 18, timestamp);
+        sqlite3_bind_int64(stmt, 19, state.turnNumber);
+        rc = sqlite3_step(stmt);
+        sqlite3_finalize(stmt);
+        return rc;
+    }
+
+    int stepHistoryLocked(const std::string& sessionId, const EmotionState& state,
+                          int64_t timestamp, const EmotionSampleMeta& meta) {
+        static const char* kSql =
+            "INSERT INTO emotion_history ("
+            "session_id, ts_ms, turn_number, valence, arousal, dominance,"
+            "trust, joy, fear, anger, surprise, intensity, stability,"
+            "baseline_valence, baseline_arousal, baseline_dominance,"
+            "pressure, source, mission_id, schema_version"
+            ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1);";
+        sqlite3_stmt* stmt = nullptr;
+        int rc = sqlite3_prepare_v2(db, kSql, -1, &stmt, nullptr);
+        if (rc != SQLITE_OK) return rc;
+        const std::string source =
+            meta.source.empty() ? deriveSource(sessionId) : meta.source;
+        std::string missionId = meta.missionId;
+        if (missionId.empty() && source == "mission") missionId = deriveMissionId(sessionId);
+        sqlite3_bind_text(stmt, 1, sessionId.c_str(), -1, SQLITE_STATIC);
+        sqlite3_bind_int64(stmt, 2, timestamp);
+        sqlite3_bind_int64(stmt, 3, state.turnNumber);
+        sqlite3_bind_double(stmt, 4, state.current.valence);
+        sqlite3_bind_double(stmt, 5, state.current.arousal);
+        sqlite3_bind_double(stmt, 6, state.current.dominance);
+        sqlite3_bind_double(stmt, 7, state.current.trust);
+        sqlite3_bind_double(stmt, 8, state.current.joy);
+        sqlite3_bind_double(stmt, 9, state.current.fear);
+        sqlite3_bind_double(stmt, 10, state.current.anger);
+        sqlite3_bind_double(stmt, 11, state.current.surprise);
+        sqlite3_bind_double(stmt, 12, static_cast<double>(state.intensity()));
+        sqlite3_bind_double(stmt, 13, static_cast<double>(state.stability()));
+        sqlite3_bind_double(stmt, 14, state.baseline.valence);
+        sqlite3_bind_double(stmt, 15, state.baseline.arousal);
+        sqlite3_bind_double(stmt, 16, state.baseline.dominance);
+        sqlite3_bind_double(stmt, 17, static_cast<double>(meta.pressure));
+        sqlite3_bind_text(stmt, 18, source.c_str(), -1, SQLITE_STATIC);
+        if (missionId.empty()) {
+            sqlite3_bind_null(stmt, 19);
+        } else {
+            sqlite3_bind_text(stmt, 19, missionId.c_str(), -1, SQLITE_STATIC);
+        }
+        rc = sqlite3_step(stmt);
+        sqlite3_finalize(stmt);
+        return rc;
+    }
+
+    bool saveLocked(const std::string& sessionId, const EmotionState& state,
+                    const EmotionSampleMeta& meta) {
+        ++g_writeAttempts;
+        if (!ensureOpenLocked() || !ensureSchemaLocked()) {
+            ++g_writeFail;
             return false;
         }
-        
+        int64_t timestamp = std::chrono::duration_cast<std::chrono::milliseconds>(
+                                state.timestamp.time_since_epoch())
+                                .count();
+        if (timestamp <= 0) timestamp = nowMsValue();
+
+        int rc = runWithRetryLocked("save", [&]() {
+            int r = sqlite3_exec(db, "BEGIN IMMEDIATE;", nullptr, nullptr, nullptr);
+            if (r != SQLITE_OK) return r;
+            r = stepSnapshotLocked(sessionId, state, timestamp);
+            if (r != SQLITE_DONE) {
+                sqlite3_exec(db, "ROLLBACK;", nullptr, nullptr, nullptr);
+                return r;
+            }
+            r = stepHistoryLocked(sessionId, state, timestamp, meta);
+            if (r != SQLITE_DONE) {
+                sqlite3_exec(db, "ROLLBACK;", nullptr, nullptr, nullptr);
+                return r;
+            }
+            r = sqlite3_exec(db, "COMMIT;", nullptr, nullptr, nullptr);
+            if (r != SQLITE_OK) {
+                sqlite3_exec(db, "ROLLBACK;", nullptr, nullptr, nullptr);
+            }
+            return r;
+        });
+        if (rc != SQLITE_OK) {
+            ++g_writeFail;
+            lastError = db ? sqlite3_errmsg(db) : "no connection";
+            std::cerr << "[SQLiteEmotionStorage] Failed to persist sample rc=" << rc
+                      << " err=" << lastError
+                      << " (write_fail=" << g_writeFail.load() << ")" << std::endl;
+            /* Throttle the sidecar/log on failure storms. */
+            if (g_writeFail.load() % 25 == 1) flushStatsLocked();
+            return false;
+        }
+        ++g_writeOk;
+        ++g_snapshotUpserts;
+        ++g_historyAppended;
+        ++writesSinceStats;
+        if (writesSinceStats >= 120) {
+            writesSinceStats = 0;
+            flushStatsLocked();
+        }
         return true;
     }
-    
-    void close() {
-        if (db) {
-            sqlite3_close(db);
-            db = nullptr;
+
+    void flushStatsLocked() {
+        if (statsPath.empty()) return;
+        int64_t rows = -1;
+        if (db && schemaReady) {
+            sqlite3_stmt* stmt = nullptr;
+            if (sqlite3_prepare_v2(db, "SELECT COUNT(*) FROM emotion_history;", -1,
+                                   &stmt, nullptr) == SQLITE_OK) {
+                if (sqlite3_step(stmt) == SQLITE_ROW) rows = sqlite3_column_int64(stmt, 0);
+                sqlite3_finalize(stmt);
+            }
         }
+        std::error_code ec;
+        const auto dbBytes = std::filesystem::file_size(dbPath, ec);
+        ec.clear();
+        const auto walBytes = std::filesystem::file_size(dbPath + "-wal", ec);
+        nlohmann::json j{
+            {"db", dbPath},
+            {"wal_active", walActive.load()},
+            {"busy_timeout_ms", busyTimeoutMs},
+            {"max_retries", maxRetries},
+            {"write_attempts", g_writeAttempts.load()},
+            {"write_ok", g_writeOk.load()},
+            {"write_fail", g_writeFail.load()},
+            {"snapshot_upserts", g_snapshotUpserts.load()},
+            {"history_appended", g_historyAppended.load()},
+            {"busy_retries", g_busyRetries.load()},
+            {"lock_errors", g_lockErrors.load()},
+            {"schema_init_attempts", g_schemaInitAttempts.load()},
+            {"schema_init_ok", g_schemaInitOk.load()},
+            {"schema_init_fail", g_schemaInitFail.load()},
+            {"open_failures", g_openFailures.load()},
+            {"read_ok", g_readOk.load()},
+            {"read_fail", g_readFail.load()},
+            {"history_rows", rows},
+            {"db_bytes", ec ? -1 : static_cast<int64_t>(dbBytes)},
+            {"wal_bytes", ec ? -1 : static_cast<int64_t>(walBytes)},
+            {"last_error", lastError},
+            {"ts_ms", nowMsValue()}};
+        std::ofstream out(statsPath, std::ios::trunc);
+        if (!out) {
+            std::cerr << "[SQLiteEmotionStorage] cannot write stats sidecar: "
+                      << statsPath << std::endl;
+            return;
+        }
+        out << j.dump(1) << std::endl;
+        std::cout << "[SQLiteEmotionStorage] stats writes=" << j["write_ok"]
+                  << " fails=" << j["write_fail"]
+                  << " busy_retries=" << j["busy_retries"]
+                  << " lock_errors=" << j["lock_errors"]
+                  << " schema_init_fail=" << j["schema_init_fail"]
+                  << " history=" << (rows >= 0 ? std::to_string(rows) : std::string("?"))
+                  << " wal=" << (walActive.load() ? 1 : 0) << std::endl;
     }
 };
 
-SQLiteEmotionStorage::SQLiteEmotionStorage(const std::string& dbPath)
-    : impl_(std::make_unique<Impl>()) {
-    impl_->dbPath = dbPath;
-    // Opening is deferred to each operation via ScopedDb so we do not hold a
-    // file handle while the EmotionSystem is alive.
+SQLiteEmotionStorage::SQLiteEmotionStorage(const std::string& dbPath, int busyTimeoutMs,
+                                           int maxRetries, const std::string& statsPath)
+    : impl_(std::make_unique<Impl>(dbPath, busyTimeoutMs, maxRetries, statsPath)) {}
+
+SQLiteEmotionStorage::~SQLiteEmotionStorage() { impl_->close(); }
+
+bool SQLiteEmotionStorage::saveEmotionState(const std::string& sessionId,
+                                            const EmotionState& state) {
+    return saveEmotionSample(sessionId, state, EmotionSampleMeta{});
 }
 
-SQLiteEmotionStorage::~SQLiteEmotionStorage() {
-    impl_->close();
-}
-
-bool SQLiteEmotionStorage::saveEmotionState(const std::string& sessionId, const EmotionState& state) {
-    Impl::ScopedDb scoped(impl_.get());
-    if (!scoped.ok()) return false;
-    
-    const char* insertSQL = 
-        "INSERT OR REPLACE INTO emotion_states ("
-        "session_id, valence, arousal, dominance, trust, joy, fear, anger, surprise,"
-        "baseline_valence, baseline_arousal, baseline_dominance, baseline_trust, baseline_joy, baseline_fear, baseline_anger, baseline_surprise,"
-        "timestamp, turn_number"
-        ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);";
-    
-    sqlite3_stmt* stmt;
-    int rc = sqlite3_prepare_v2(impl_->db, insertSQL, -1, &stmt, nullptr);
-    if (rc != SQLITE_OK) {
-        std::cerr << "[SQLiteEmotionStorage] Failed to prepare statement: " << sqlite3_errmsg(impl_->db) << std::endl;
-        return false;
-    }
-    
-    auto timestamp = std::chrono::duration_cast<std::chrono::milliseconds>(
-        state.timestamp.time_since_epoch()).count();
-    
-    sqlite3_bind_text(stmt, 1, sessionId.c_str(), -1, SQLITE_STATIC);
-    sqlite3_bind_double(stmt, 2, state.current.valence);
-    sqlite3_bind_double(stmt, 3, state.current.arousal);
-    sqlite3_bind_double(stmt, 4, state.current.dominance);
-    sqlite3_bind_double(stmt, 5, state.current.trust);
-    sqlite3_bind_double(stmt, 6, state.current.joy);
-    sqlite3_bind_double(stmt, 7, state.current.fear);
-    sqlite3_bind_double(stmt, 8, state.current.anger);
-    sqlite3_bind_double(stmt, 9, state.current.surprise);
-    sqlite3_bind_double(stmt, 10, state.baseline.valence);
-    sqlite3_bind_double(stmt, 11, state.baseline.arousal);
-    sqlite3_bind_double(stmt, 12, state.baseline.dominance);
-    sqlite3_bind_double(stmt, 13, state.baseline.trust);
-    sqlite3_bind_double(stmt, 14, state.baseline.joy);
-    sqlite3_bind_double(stmt, 15, state.baseline.fear);
-    sqlite3_bind_double(stmt, 16, state.baseline.anger);
-    sqlite3_bind_double(stmt, 17, state.baseline.surprise);
-    sqlite3_bind_int64(stmt, 18, timestamp);
-    sqlite3_bind_int64(stmt, 19, state.turnNumber);
-    
-    rc = sqlite3_step(stmt);
-    sqlite3_finalize(stmt);
-    
-    if (rc != SQLITE_DONE) {
-        std::cerr << "[SQLiteEmotionStorage] Failed to execute statement: " << sqlite3_errmsg(impl_->db) << std::endl;
-        return false;
-    }
-    
-    return true;
+bool SQLiteEmotionStorage::saveEmotionSample(const std::string& sessionId,
+                                             const EmotionState& state,
+                                             const EmotionSampleMeta& meta) {
+    std::lock_guard<std::mutex> lock(impl_->mu);
+    return impl_->saveLocked(sessionId, state, meta);
 }
 
 std::optional<EmotionState> SQLiteEmotionStorage::loadEmotionState(const std::string& sessionId) {
-    Impl::ScopedDb scoped(impl_.get());
-    if (!scoped.ok()) return std::nullopt;
-    
-    const char* selectSQL = 
-        "SELECT valence, arousal, dominance, trust, joy, fear, anger, surprise,"
-        "baseline_valence, baseline_arousal, baseline_dominance, baseline_trust, baseline_joy, baseline_fear, baseline_anger, baseline_surprise,"
-        "timestamp, turn_number FROM emotion_states WHERE session_id = ?;";
-    
-    sqlite3_stmt* stmt;
-    int rc = sqlite3_prepare_v2(impl_->db, selectSQL, -1, &stmt, nullptr);
-    if (rc != SQLITE_OK) {
-        std::cerr << "[SQLiteEmotionStorage] Failed to prepare statement: " << sqlite3_errmsg(impl_->db) << std::endl;
+    std::lock_guard<std::mutex> lock(impl_->mu);
+    if (!impl_->ensureOpenLocked() || !impl_->ensureSchemaLocked()) {
+        ++g_readFail;
         return std::nullopt;
     }
-    
+
+    static const char* kSql =
+        "SELECT valence, arousal, dominance, trust, joy, fear, anger, surprise,"
+        "baseline_valence, baseline_arousal, baseline_dominance, baseline_trust, "
+        "baseline_joy, baseline_fear, baseline_anger, baseline_surprise,"
+        "timestamp, turn_number FROM emotion_states WHERE session_id = ?;";
+
+    sqlite3_stmt* stmt = nullptr;
+    int rc = sqlite3_prepare_v2(impl_->db, kSql, -1, &stmt, nullptr);
+    if (rc != SQLITE_OK) {
+        ++g_readFail;
+        std::cerr << "[SQLiteEmotionStorage] Failed to prepare statement: "
+                  << sqlite3_errmsg(impl_->db) << std::endl;
+        return std::nullopt;
+    }
     sqlite3_bind_text(stmt, 1, sessionId.c_str(), -1, SQLITE_STATIC);
-    
     rc = sqlite3_step(stmt);
     if (rc != SQLITE_ROW) {
         sqlite3_finalize(stmt);
+        if (rc == SQLITE_DONE) ++g_readOk;  /* miss is not an error */
+        else ++g_readFail;
         return std::nullopt;
     }
-    
+
     EmotionState state;
     state.current.valence = sqlite3_column_double(stmt, 0);
     state.current.arousal = sqlite3_column_double(stmt, 1);
@@ -203,7 +579,6 @@ std::optional<EmotionState> SQLiteEmotionStorage::loadEmotionState(const std::st
     state.current.fear = sqlite3_column_double(stmt, 5);
     state.current.anger = sqlite3_column_double(stmt, 6);
     state.current.surprise = sqlite3_column_double(stmt, 7);
-    
     state.baseline.valence = sqlite3_column_double(stmt, 8);
     state.baseline.arousal = sqlite3_column_double(stmt, 9);
     state.baseline.dominance = sqlite3_column_double(stmt, 10);
@@ -212,62 +587,93 @@ std::optional<EmotionState> SQLiteEmotionStorage::loadEmotionState(const std::st
     state.baseline.fear = sqlite3_column_double(stmt, 13);
     state.baseline.anger = sqlite3_column_double(stmt, 14);
     state.baseline.surprise = sqlite3_column_double(stmt, 15);
-    
-    int64_t timestamp = sqlite3_column_int64(stmt, 16);
+    const int64_t timestamp = sqlite3_column_int64(stmt, 16);
     state.timestamp = std::chrono::system_clock::time_point(std::chrono::milliseconds(timestamp));
     state.turnNumber = sqlite3_column_int64(stmt, 17);
     state.sessionId = sessionId;
-    
     sqlite3_finalize(stmt);
+    ++g_readOk;
     return state;
 }
 
-
 bool SQLiteEmotionStorage::deleteEmotionState(const std::string& sessionId) {
-    Impl::ScopedDb scoped(impl_.get());
-    if (!scoped.ok()) return false;
-    
-    const char* deleteSQL = "DELETE FROM emotion_states WHERE session_id = ?;";
-    
-    sqlite3_stmt* stmt;
-    int rc = sqlite3_prepare_v2(impl_->db, deleteSQL, -1, &stmt, nullptr);
-    if (rc != SQLITE_OK) {
-        std::cerr << "[SQLiteEmotionStorage] Failed to prepare statement: " << sqlite3_errmsg(impl_->db) << std::endl;
-        return false;
-    }
-    
+    std::lock_guard<std::mutex> lock(impl_->mu);
+    if (!impl_->ensureOpenLocked() || !impl_->ensureSchemaLocked()) return false;
+    /* Snapshot only: emotion_history is append-only by design (A5). */
+    static const char* kSql = "DELETE FROM emotion_states WHERE session_id = ?;";
+    sqlite3_stmt* stmt = nullptr;
+    if (sqlite3_prepare_v2(impl_->db, kSql, -1, &stmt, nullptr) != SQLITE_OK) return false;
     sqlite3_bind_text(stmt, 1, sessionId.c_str(), -1, SQLITE_STATIC);
-    
-    rc = sqlite3_step(stmt);
+    const int rc = sqlite3_step(stmt);
     sqlite3_finalize(stmt);
-    
     return rc == SQLITE_DONE;
 }
 
 std::vector<std::string> SQLiteEmotionStorage::listSessions() {
     std::vector<std::string> sessions;
-    
-    Impl::ScopedDb scoped(impl_.get());
-    if (!scoped.ok()) return sessions;
-    
-    const char* selectSQL = "SELECT session_id FROM emotion_states;";
-    
-    sqlite3_stmt* stmt;
-    int rc = sqlite3_prepare_v2(impl_->db, selectSQL, -1, &stmt, nullptr);
-    if (rc != SQLITE_OK) {
-        std::cerr << "[SQLiteEmotionStorage] Failed to prepare statement: " << sqlite3_errmsg(impl_->db) << std::endl;
+    std::lock_guard<std::mutex> lock(impl_->mu);
+    if (!impl_->ensureOpenLocked() || !impl_->ensureSchemaLocked()) return sessions;
+    sqlite3_stmt* stmt = nullptr;
+    if (sqlite3_prepare_v2(impl_->db, "SELECT session_id FROM emotion_states;", -1,
+                           &stmt, nullptr) != SQLITE_OK) {
         return sessions;
     }
-    
     while (sqlite3_step(stmt) == SQLITE_ROW) {
         const char* sessionId = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 0));
-        if (sessionId) {
-            sessions.push_back(std::string(sessionId));
-        }
+        if (sessionId) sessions.push_back(std::string(sessionId));
     }
-    
     sqlite3_finalize(stmt);
     return sessions;
+}
+
+EmotionStorageStats SQLiteEmotionStorage::stats() const {
+    EmotionStorageStats s;
+    s.writeAttempts = g_writeAttempts.load();
+    s.writeOk = g_writeOk.load();
+    s.writeFail = g_writeFail.load();
+    s.snapshotUpserts = g_snapshotUpserts.load();
+    s.historyAppended = g_historyAppended.load();
+    s.busyRetries = g_busyRetries.load();
+    s.lockErrors = g_lockErrors.load();
+    s.schemaInitAttempts = g_schemaInitAttempts.load();
+    s.schemaInitOk = g_schemaInitOk.load();
+    s.schemaInitFail = g_schemaInitFail.load();
+    s.openFailures = g_openFailures.load();
+    s.readOk = g_readOk.load();
+    s.readFail = g_readFail.load();
+    s.walActive = impl_->walActive.load();
+    s.busyTimeoutMs = impl_->busyTimeoutMs;
+    s.maxRetries = impl_->maxRetries;
+    s.dbPath = impl_->dbPath;
+    return s;
+}
+
+int64_t SQLiteEmotionStorage::historyRowCount() {
+    std::lock_guard<std::mutex> lock(impl_->mu);
+    if (!impl_->ensureOpenLocked() || !impl_->ensureSchemaLocked()) return -1;
+    sqlite3_stmt* stmt = nullptr;
+    int64_t rows = -1;
+    if (sqlite3_prepare_v2(impl_->db, "SELECT COUNT(*) FROM emotion_history;", -1,
+                           &stmt, nullptr) == SQLITE_OK) {
+        if (sqlite3_step(stmt) == SQLITE_ROW) rows = sqlite3_column_int64(stmt, 0);
+        sqlite3_finalize(stmt);
+    }
+    return rows;
+}
+
+bool SQLiteEmotionStorage::checkpoint() {
+    std::lock_guard<std::mutex> lock(impl_->mu);
+    if (!impl_->ensureOpenLocked()) return false;
+    int rc = impl_->runWithRetryLocked("wal-checkpoint", [&]() {
+        return sqlite3_wal_checkpoint_v2(impl_->db, nullptr, SQLITE_CHECKPOINT_TRUNCATE,
+                                         nullptr, nullptr);
+    });
+    return rc == SQLITE_OK;
+}
+
+void SQLiteEmotionStorage::flushStats() {
+    std::lock_guard<std::mutex> lock(impl_->mu);
+    impl_->flushStatsLocked();
 }
 
 class RuleBasedEmotionAnalyzer : public EmotionAnalyzer {
@@ -356,7 +762,9 @@ struct EmotionSystem::Impl {
     
     Impl(const Config& cfg) : config(cfg) {
         if (cfg.storageBackend == "sqlite") {
-            storage = std::make_unique<SQLiteEmotionStorage>(cfg.storagePath);
+            storage = std::make_unique<SQLiteEmotionStorage>(
+                cfg.storagePath, cfg.storageBusyTimeoutMs, cfg.storageMaxRetries,
+                cfg.storageStatsPath);
         }
         analyzer = std::make_shared<RuleBasedEmotionAnalyzer>();
         EmotionVocabWeightTable::Config vcfg = cfg.vocabTableConfig;
@@ -441,6 +849,14 @@ EmotionState EmotionSystem::processMessage(const std::string& sessionId,
                                            const std::string& text,
                                            int64_t turnNumber,
                                            const EmotionTensor *stimulus) {
+    return processMessage(sessionId, text, turnNumber, stimulus, EmotionSampleMeta{});
+}
+
+EmotionState EmotionSystem::processMessage(const std::string& sessionId,
+                                           const std::string& text,
+                                           int64_t turnNumber,
+                                           const EmotionTensor *stimulus,
+                                           const EmotionSampleMeta& meta) {
     std::lock_guard<std::mutex> lock(impl_->mutex);
     
     if (!impl_->config.enabled) {
@@ -531,8 +947,9 @@ EmotionState EmotionSystem::processMessage(const std::string& sessionId,
         impl_->sessionHistory[sessionId].erase(impl_->sessionHistory[sessionId].begin());
     }
     
-    // Save to storage
-    impl_->storage->saveEmotionState(sessionId, state);
+    // Save to storage: one snapshot upsert + one append-only history row,
+    // atomically (A5).  Persistence failure never breaks the turn.
+    impl_->storage->saveEmotionSample(sessionId, state, meta);
     
     // Notify plugins
     impl_->pluginManager.notifyEmotionUpdate(sessionId, oldState, state);
@@ -550,6 +967,24 @@ std::optional<EmotionState> EmotionSystem::getEmotionState(const std::string& se
     }
     
     return impl_->storage->loadEmotionState(sessionId);
+}
+
+EmotionStorageStats EmotionSystem::storageStats() const {
+    return impl_->storage ? impl_->storage->stats() : EmotionStorageStats{};
+}
+
+bool EmotionSystem::flushStorage() {
+    /* Snapshot + history live in the same SQLite backend; ask it to flush the
+       stats sidecar and checkpoint the WAL.  Non-SQLite backends are no-ops. */
+    bool ok = false;
+    if (auto *sqlite = dynamic_cast<SQLiteEmotionStorage *>(impl_->storage.get())) {
+        if (sqlite->historyRowCount() >= 0) {
+            sqlite->flushStats();
+            ok = sqlite->checkpoint();
+            sqlite->flushStats();
+        }
+    }
+    return ok;
 }
 
 bool EmotionSystem::applyToLLM(const std::string& sessionId, LLMWeightAdjuster* adjuster) {

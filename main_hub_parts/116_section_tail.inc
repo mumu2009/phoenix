@@ -8356,7 +8356,9 @@ inline int GatewayServer::seedGnnGraphFromRobotsCorpus(int maxDocs,
     }
     if (emotionSystem_ && emoN < 64) {
       try {
-        emotionSystem_->processMessage("corpus:" + srcFile, d.text, emoN);
+        emotionSystem_->processMessage(
+            "corpus:" + srcFile, d.text, emoN, nullptr,
+            phoenix::emotion::EmotionSampleMeta{"corpus"});
         cognitionManager_.ingestSensation(nlohmann::json{
             {"type", "novelty"},
             {"intensity", 0.35},
@@ -9326,6 +9328,13 @@ int main(int argc, char **argv) {
   emotionConfig.emotionDecayRate = 0.95f;
   emotionConfig.emotionInfluence = 0.3f;
   emotionConfig.enableRuntimeFineTuning = true;
+  /* A5/A15: same storage discipline as the frontend instance. */
+  emotionConfig.storageBusyTimeoutMs =
+      phoenix::cfgOr<int>("emotion.storageBusyTimeoutMs", 5000);
+  emotionConfig.storageMaxRetries =
+      phoenix::cfgOr<int>("emotion.storageMaxRetries", 3);
+  emotionConfig.storageStatsPath =
+      phoenix::cfgOr<std::string>("emotion.storageStatsPath", std::string());
   emotionConfig.vocabTableConfig.vocabTablePath =
       phoenix::cfgOr<std::string>("emotion.vocabTablePath",
                                   "./runtime_store/emotion_vocab_weight_table.json");

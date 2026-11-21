@@ -4580,6 +4580,10 @@ void setupFrontendServer()
         cfg.emotionInfluence = 0.3f;
         cfg.enableRuntimeFineTuning = true;
         cfg.historyLength = 10;
+        /* A5/A15 storage discipline (WAL + busy_timeout + retry). */
+        cfg.storageBusyTimeoutMs = phoenix::cfgOr<int>("emotion.storageBusyTimeoutMs", 5000);
+        cfg.storageMaxRetries = phoenix::cfgOr<int>("emotion.storageMaxRetries", 3);
+        cfg.storageStatsPath = phoenix::cfgOr<std::string>("emotion.storageStatsPath", std::string());
         auto &vcfg = cfg.vocabTableConfig;
         vcfg.enabled = cfg.enabled;
         vcfg.vocabTablePath = phoenix::cfgOr<std::string>("emotion.vocabTablePath", "./runtime_store/emotion_vocab_weight_table.json");
@@ -7431,7 +7435,10 @@ drogon::app().registerHandler("/world/ingest", [&worldModel](const drogon::HttpR
             if (json->isMember("turnNumber"))
                 turnNumber = (*json)["turnNumber"].asInt();
             if (!sessionId.empty() && !spokenText.empty()) {
-                auto state = emotionSystem.processMessage(sessionId, spokenText, turnNumber);
+                phoenix::emotion::EmotionSampleMeta emeta;
+                emeta.source = "speech";
+                auto state = emotionSystem.processMessage(sessionId, spokenText, turnNumber,
+                                                          nullptr, emeta);
                 Json::Value emo(Json::objectValue);
                 emo["valence"] = state.current.valence;
                 emo["arousal"] = state.current.arousal;
@@ -7514,7 +7521,9 @@ drogon::app().registerHandler("/world/ingest", [&worldModel](const drogon::HttpR
             int turnNumber = 1;
             if (json->isMember("turnNumber")) turnNumber = (*json)["turnNumber"].asInt();
             if (!text.empty())
-                emotionSystem.processMessage(sessionId, text, turnNumber);
+                emotionSystem.processMessage(
+                    sessionId, text, turnNumber, nullptr,
+                    phoenix::emotion::EmotionSampleMeta{"speech"});
             auto context = contextService.ingest(sessionId, combined, mode);
 
             Json::Value out;
@@ -7671,7 +7680,9 @@ drogon::app().registerHandler("/world/ingest", [&worldModel](const drogon::HttpR
             std::string sessionId = (*json)["sessionId"].asString();
             std::string text = (*json)["text"].asString();
             int turnNumber = json->isMember("turnNumber") ? (*json)["turnNumber"].asInt() : 1;
-            auto state = emotionSystem.processMessage(sessionId, text, turnNumber);
+            auto state = emotionSystem.processMessage(
+                sessionId, text, turnNumber, nullptr,
+                phoenix::emotion::EmotionSampleMeta{"chat"});
             Json::Value out;
             out["ok"] = true;
             out["emotionState"] = emotionStateToJson(state);
@@ -7812,7 +7823,9 @@ drogon::app().registerHandler("/world/ingest", [&worldModel](const drogon::HttpR
             phoenix::emotion::EmotionTensor baseline;
             if (!sessionId.empty()) {
                 if (updateEmotion && !text.empty()) {
-                    emotionSystem.processMessage(sessionId, text, turnNumber);
+                    emotionSystem.processMessage(
+                        sessionId, text, turnNumber, nullptr,
+                        phoenix::emotion::EmotionSampleMeta{"chat"});
                 }
                 auto stateOpt = emotionSystem.getEmotionState(sessionId);
                 if (stateOpt) {

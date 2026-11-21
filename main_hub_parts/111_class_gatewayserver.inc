@@ -2200,9 +2200,13 @@ public:
                   }
                   if (emotionSystem_) {
                     try {
+                      phoenix::emotion::EmotionSampleMeta emeta;
+                      emeta.source = "mission";
+                      emeta.missionId = msnId;
+                      emeta.pressure = cognitionManager_.missionPressureFor(msnId);
                       const auto st = emotionSystem_->processMessage(
                           tag, emoSrc,
-                          static_cast<int64_t>(currentFile.size()));
+                          static_cast<int64_t>(currentFile.size()), nullptr, emeta);
                       esOpts = st.current.inferenceOptions(
                           static_cast<float>(opts.value("temperature", 0.35)),
                           static_cast<float>(opts.value("top_p", 0.9)));

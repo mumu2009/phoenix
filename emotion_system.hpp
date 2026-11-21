@@ -393,6 +393,39 @@ struct EmotionState {
     }
 };
 
+/* Per-sample metadata persisted with every append-only history row.
+   "source" is the trigger/channel (chat/mission/study/speech/corpus); an
+   empty source is derived from the session-id prefix.  mission_id and
+   pressure are only meaningful on the mission channel (A5 schema). */
+struct EmotionSampleMeta {
+    std::string source;
+    std::string missionId;
+    float pressure{0.0f};
+};
+
+/* Process-wide observability counters for the emotion storage.  A5/A15:
+   "errors no longer only on stderr" - these are logged periodically and
+   written to a JSON sidecar next to the database. */
+struct EmotionStorageStats {
+    uint64_t writeAttempts{0};
+    uint64_t writeOk{0};
+    uint64_t writeFail{0};
+    uint64_t snapshotUpserts{0};
+    uint64_t historyAppended{0};
+    uint64_t busyRetries{0};
+    uint64_t lockErrors{0};          /* final failures after all retries */
+    uint64_t schemaInitAttempts{0};
+    uint64_t schemaInitOk{0};
+    uint64_t schemaInitFail{0};
+    uint64_t openFailures{0};
+    uint64_t readOk{0};
+    uint64_t readFail{0};
+    bool walActive{false};
+    int busyTimeoutMs{0};
+    int maxRetries{0};
+    std::string dbPath;
+};
+
 /* Storage backend interface for emotion data */
 class EmotionStorage {
 public:
@@ -402,18 +435,45 @@ public:
     virtual std::optional<EmotionState> loadEmotionState(const std::string& sessionId) = 0; /* Load emotion state */
     virtual bool deleteEmotionState(const std::string& sessionId) = 0; /* Delete emotion state */
     virtual std::vector<std::string> listSessions() = 0; /* List all sessions */
+
+    /* Snapshot + one append-only history row in a single transaction.  The
+       default keeps pre-A5 backends working (snapshot only). */
+    virtual bool saveEmotionSample(const std::string& sessionId,
+                                   const EmotionState& state,
+                                   const EmotionSampleMeta& meta) {
+        (void)meta;
+        return saveEmotionState(sessionId, state);
+    }
+
+    virtual EmotionStorageStats stats() const { return EmotionStorageStats{}; }
 };
 
-/* SQLite-based storage implementation */
+/* SQLite-based storage implementation.
+   A5 fix: WAL + busy_timeout + retry/backoff, one persistent connection
+   guarded by a mutex, and an append-only `emotion_history` table next to
+   the legacy single-row-per-session `emotion_states` snapshot. */
 class SQLiteEmotionStorage : public EmotionStorage {
 public:
-    explicit SQLiteEmotionStorage(const std::string& dbPath);
+    explicit SQLiteEmotionStorage(const std::string& dbPath,
+                                  int busyTimeoutMs = 5000,
+                                  int maxRetries = 3,
+                                  const std::string& statsPath = std::string());
     ~SQLiteEmotionStorage() override;
 
     bool saveEmotionState(const std::string& sessionId, const EmotionState& state) override;
+    bool saveEmotionSample(const std::string& sessionId, const EmotionState& state,
+                           const EmotionSampleMeta& meta) override;
     std::optional<EmotionState> loadEmotionState(const std::string& sessionId) override;
     bool deleteEmotionState(const std::string& sessionId) override;
     std::vector<std::string> listSessions() override;
+    EmotionStorageStats stats() const override;
+
+    /* Number of rows in emotion_history (used by the A5 data gate). */
+    int64_t historyRowCount();
+    /* Force a WAL checkpoint; returns true when the -wal is truncated. */
+    bool checkpoint();
+    /* Write the stats sidecar now (also done every 120 writes + on close). */
+    void flushStats();
 
 private:
     struct Impl;
@@ -493,6 +553,10 @@ public:
         float emotionInfluence{0.3f};            /* How much emotion affects LLM */
         bool enableRuntimeFineTuning{true};       /* Enable runtime fine-tuning */
         int historyLength{10};                    /* How many emotion states to keep */
+        /* A5/A15 storage discipline knobs (defaults are the fixed behaviour). */
+        int storageBusyTimeoutMs{5000};           /* SQLite busy_timeout (ms) */
+        int storageMaxRetries{3};                 /* retries on SQLITE_BUSY/LOCKED */
+        std::string storageStatsPath;             /* empty = <dbPath>.stats.json */
         EmotionVocabWeightTableConfig vocabTableConfig; /* Vocabulary-level weight table */
         /* v10.1: the trained modulation matrix (8x8, JSON).  Empty path =
            the untrained default (identity: the pre-matrix behaviour). */
@@ -511,12 +575,25 @@ public:
                                int64_t turnNumber,
                                const EmotionTensor *stimulus = nullptr);
 
+    /* Same, plus the append-only history metadata (source/trigger, mission id,
+       pressure).  Persisted in emotion_history; the snapshot keeps working. */
+    EmotionState processMessage(const std::string& sessionId,
+                               const std::string& text,
+                               int64_t turnNumber,
+                               const EmotionTensor *stimulus,
+                               const EmotionSampleMeta& meta);
+
     /* Load the trained 8x8 modulation matrix from JSON; returns false and
        leaves the identity on any parse error. */
     bool loadModulationMatrix(const std::string& path);
 
     /* Get current emotion state for a session */
     std::optional<EmotionState> getEmotionState(const std::string& sessionId);
+
+    /* A5/A15 observability: process-wide storage counters. */
+    EmotionStorageStats storageStats() const;
+    /* Force a WAL checkpoint + stats sidecar flush (best effort). */
+    bool flushStorage();
 
     /* Apply emotion-based LLM weight adjustments */
     bool applyToLLM(const std::string& sessionId, LLMWeightAdjuster* adjuster);
