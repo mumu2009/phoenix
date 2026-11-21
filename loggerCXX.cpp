@@ -1,6 +1,7 @@
 /* loggerCXX.cpp - Logger implementation */
 
 #include "loggerCXXH.hpp"
+#include "logging_policy.hpp"
 #include "phoenix_config.hpp"
 
 #include <chrono>
@@ -42,6 +43,8 @@ LoggerCXX::~LoggerCXX()
     std::lock_guard<std::mutex> lock(mu_);
     if (out_.is_open())
         out_.close();
+    if (verboseOut_.is_open())
+        verboseOut_.close();
 }
 
 bool LoggerCXX::shouldLog(Type type) const
@@ -89,6 +92,29 @@ void LoggerCXX::initialize(const std::string &mode, const std::filesystem::path 
         if (capMb < 0)
             capMb = 0;
         maxBytes_ = static_cast<std::uint64_t>(capMb) * 1024ULL * 1024ULL;
+        /* v10.4 volume policy (see logging_policy.hpp):
+             logging.debugSampleRate   (default 1.0)  deterministic decimation
+             logging.verboseTags       (default: kv/db-infer/io-matrix/... lines)
+             logging.verboseSampleRate (default 0.1)  decimation inside .verbose
+             logging.verboseMaxMB      (default 256)  cap for the .verbose sink
+           Crash-relevant types (FATAL/ERROR/WARNING/SECURITY) are never
+           sampled or demoted. */
+        const double debugRate = phoenix::resolveConfig<double>(
+            "logging.debugSampleRate", phoenix::logging::defaultDebugSampleRate(),
+            "AI_LOGGING_DEBUG_SAMPLE_RATE");
+        debugSampleRate_ = phoenix::logging::clampSampleRate(debugRate);
+        const double verboseRate = phoenix::resolveConfig<double>(
+            "logging.verboseSampleRate", phoenix::logging::defaultVerboseSampleRate(),
+            "AI_LOGGING_VERBOSE_SAMPLE_RATE");
+        verboseSampleRate_ = phoenix::logging::clampSampleRate(verboseRate);
+        verboseTags_ = phoenix::resolveConfig<std::string>(
+            "logging.verboseTags", phoenix::logging::defaultVerboseTags(),
+            "AI_LOGGING_VERBOSE_TAGS");
+        int verboseCapMb = phoenix::resolveConfig<int>(
+            "logging.verboseMaxMB", 256, "AI_LOGGING_VERBOSE_MAX_MB");
+        if (verboseCapMb < 0)
+            verboseCapMb = 0;
+        verboseMaxBytes_ = static_cast<std::uint64_t>(verboseCapMb) * 1024ULL * 1024ULL;
         initialized_ = true;
         needStart = (mode_ == Mode::Debug && memoryIntervalSec_ > 0);
     }
@@ -170,6 +196,67 @@ bool LoggerCXX::rotateLocked()
             currentBytes_ = static_cast<std::uint64_t>(size);
     }
     return ok;
+}
+
+void LoggerCXX::ensureVerboseOpen()
+{
+    if (verboseOut_.is_open())
+        return;
+    std::error_code ec;
+    std::filesystem::create_directories(dir_, ec);
+    std::string name = (mode_ == Mode::Debug) ? "runtime_debug.verbose.log"
+                                              : "runtime_release.verbose.log";
+    verbosePath_ = dir_ / name;
+    verboseOut_.open(verbosePath_, std::ios::out | std::ios::app);
+    verboseBytes_ = 0;
+    if (verboseOut_.is_open())
+    {
+        const auto size = std::filesystem::file_size(verbosePath_, ec);
+        if (!ec)
+            verboseBytes_ = static_cast<std::uint64_t>(size);
+        if (verboseMaxBytes_ > 0 && verboseBytes_ > 2 * verboseMaxBytes_)
+            rotateVerboseLocked();
+    }
+}
+
+void LoggerCXX::rotateVerboseLocked()
+{
+    if (verbosePath_.empty())
+        return;
+    if (verboseOut_.is_open())
+        verboseOut_.close();
+    std::filesystem::path rotated = verbosePath_;
+    rotated += ".1";
+    bool ok = false;
+#ifdef _WIN32
+    ok = MoveFileExA(verbosePath_.string().c_str(), rotated.string().c_str(),
+                     MOVEFILE_REPLACE_EXISTING) != 0;
+#else
+    std::error_code ec;
+    std::filesystem::rename(verbosePath_, rotated, ec);
+    ok = !ec;
+#endif
+    if (!ok)
+    {
+        std::error_code truncEc;
+        std::filesystem::resize_file(verbosePath_, 0, truncEc);
+    }
+    verboseBytes_ = 0;
+    verboseOut_.open(verbosePath_, std::ios::out | std::ios::app);
+}
+
+void LoggerCXX::appendVerboseLocked(const std::string &text)
+{
+    ensureVerboseOpen();
+    if (!verboseOut_.is_open())
+        return;
+    if (verboseMaxBytes_ > 0 && verboseBytes_ >= verboseMaxBytes_)
+        rotateVerboseLocked();
+    if (!verboseOut_.is_open())
+        return;
+    verboseOut_ << text;
+    verboseOut_.flush();
+    verboseBytes_ += static_cast<std::uint64_t>(text.size());
 }
 
 void LoggerCXX::writeRotationNoteLocked(const std::string &note)
@@ -331,10 +418,13 @@ void LoggerCXX::shutdown()
         std::lock_guard<std::mutex> lock(mu_);
         if (out_.is_open())
             out_.close();
+        if (verboseOut_.is_open())
+            verboseOut_.close();
         initialized_ = false;
         mode_ = Mode::Off;
         dir_.clear();
         filePath_.clear();
+        verbosePath_.clear();
     }
 }
 
@@ -380,6 +470,26 @@ void LoggerCXX::logUnlocked(Type type, const std::string &value)
          << "[channel=" << channelToString(type) << "]"
          << " ts=" << nowIso() << " " << value << "\n";
     const std::string text = line.str();
+
+    /* v10.4 volume policy.  Crash-relevant types are sacred: never sampled,
+       never demoted.  Everything else is either demoted to the .verbose sink
+       (high-frequency tags) or optionally decimated by logging.debugSampleRate. */
+    const bool crashRelevant = (type == Type::FATAL || type == Type::ERROR ||
+                                type == Type::WARNING || type == Type::SECURITY);
+    if (!crashRelevant && !verboseTags_.empty() &&
+        phoenix::logging::matchesVerboseTag(value, verboseTags_)) {
+        ++verboseSeq_;
+        if (!phoenix::logging::shouldEmitSample(verboseSeq_, verboseSampleRate_))
+            return;
+        appendVerboseLocked(text);
+        return;
+    }
+    if (!crashRelevant) {
+        ++debugSeq_;
+        if (!phoenix::logging::shouldEmitSample(debugSeq_, debugSampleRate_))
+            return;
+    }
+
     if (phoenix::logging::shouldRotateDebugLog(currentBytes_, maxBytes_))
     {
         /* Throttle retries when an external process holds the log: rotation and

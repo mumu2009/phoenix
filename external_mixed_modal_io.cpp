@@ -7,6 +7,7 @@
 #include "transformer.hpp"
 #include "subprocess.hpp"
 #include "io_matrix_artifact_store.hpp"
+#include "matrix_respawn_policy.hpp"
 #include "meme_producer.hpp"
 #include <algorithm>
 #include <atomic>
@@ -277,6 +278,24 @@ int matrixServiceTimeoutMs() {
     return v < 1000 ? 1000 : v;
 }
 
+/* v10.4 bounded auto-respawn: the client used to latch after one spawn attempt
+   and never retry a service that died, paying the one-shot fallback forever.
+   Flags are default-ON (bounded + fail-open); set
+   io.matrix.autoRespawn=false (env AI_IO_MATRIX_AUTO_RESPAWN=0) to go back to
+   the old latch behaviour. */
+bool matrixAutoRespawnEnabled() {
+    return phoenix::resolveConfig<bool>("io.matrix.autoRespawn", true,
+                                        "AI_IO_MATRIX_AUTO_RESPAWN");
+}
+int matrixRespawnMaxAttempts() {
+    return matrixInt("io.matrix.respawnMaxAttempts",
+                     "AI_IO_MATRIX_RESPAWN_MAX_ATTEMPTS", 3);
+}
+int matrixRespawnWindowSec() {
+    return matrixInt("io.matrix.respawnWindowSec",
+                     "AI_IO_MATRIX_RESPAWN_WINDOW_SEC", 600);
+}
+
 std::string matrixBase64Encode(const std::vector<uint8_t> &data) {
     static const char *table =
         "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -315,8 +334,9 @@ public:
                                                  matrixServicePort(), 300);
     }
 
-    /* Spawn the service detached once, then wait for the TCP port.  A spawn
-       failure is remembered so a dead python env does not spawn per request. */
+    /* Spawn once and wait for the TCP port.  spawnAttempted_ latches so a dead
+       python env does not spawn per request; maybeRespawn() is the bounded
+       retry path added in v10.4. */
     bool ensureStarted() {
         const std::string host = matrixServiceHost();
         const int port = matrixServicePort();
@@ -325,43 +345,49 @@ public:
         if (phoenix::subprocess::tcpReachable(host, port, 300)) return true;
         if (!spawnAttempted_) {
             spawnAttempted_ = true;
-            const std::string python = matrixServicePython();
-            std::error_code ec;
-            if (!std::filesystem::is_regular_file(python, ec)) {
-                spawnError_ = "python not found: " + python;
-                std::cout << "[io-matrix] service spawn skipped reason="
-                          << spawnError_ << std::endl;
-                return false;
-            }
-            std::vector<std::string> args{
-                matrixServiceScript(),
-                "--port", std::to_string(port),
-                "--threads", std::to_string(matrixThreads()),
-                "--max-concurrent", "1",
-                "--max-queue", std::to_string(matrixMaxQueue())};
-            const std::string modelDir = matrixServiceModelDir();
-            if (!modelDir.empty()) {
-                args.push_back("--model-dir");
-                args.push_back(modelDir);
-            }
-            spawned_ = phoenix::subprocess::spawnDetached(python, args);
-            std::cout << "[io-matrix] service spawn python=" << python
-                      << " port=" << port << " spawned=" << spawned_ << std::endl;
+            if (!spawnAndWaitLocked(host, port)) return false;
+            respawn_.onSpawnSucceeded();
+            return true;
         }
-        const auto deadline = std::chrono::steady_clock::now() +
-                              std::chrono::milliseconds(matrixServiceStartMs());
-        while (std::chrono::steady_clock::now() < deadline) {
-            if (phoenix::subprocess::tcpReachable(host, port, 300)) {
-                std::cout << "[io-matrix] service ready host=" << host
-                          << " port=" << port << std::endl;
-                return true;
-            }
-            std::this_thread::sleep_for(std::chrono::milliseconds(300));
-        }
-        spawnError_ = "service-start-timeout";
-        std::cout << "[io-matrix] service start TIMEOUT host=" << host
-                  << " port=" << port << std::endl;
         return false;
+    }
+
+    /* v10.4 bounded auto-respawn.  Only when we already spawned once and the
+       service is unreachable: max 3 attempts per 10 min, backoff 5/20/60 s.
+       Never throws, never blocks beyond one service-start wait, and always
+       fail-open to the one-shot runner.  Caller holds no lock. */
+    bool maybeRespawn() {
+        if (!autoRespawn_) return false;
+        const std::string host = matrixServiceHost();
+        const int port = matrixServicePort();
+        std::lock_guard<std::mutex> lock(spawnMu_);
+        if (phoenix::subprocess::tcpReachable(host, port, 300)) {
+            respawn_.onSpawnSucceeded();
+            spawnError_.clear();
+            lastRespawnReason_ = "reachable";
+            return false;
+        }
+        const phoenix::io::MatrixRespawnDecision decision =
+            respawn_.evaluate(spawnAttempted_, false);
+        lastRespawnReason_ = decision.reason;
+        if (!decision.attempt) return false;
+        respawn_.onAttemptStarted();
+        std::cout << "[io-matrix] service respawn attempt="
+                  << decision.attemptNumber
+                  << " backoffMs=" << decision.requiredWaitMs << std::endl;
+        const bool ok = spawnAndWaitLocked(host, port);
+        if (ok) {
+            respawn_.onSpawnSucceeded();
+            lastRespawnReason_ = "ok";
+            std::cout << "[io-matrix] service respawn ok attempt="
+                      << decision.attemptNumber << std::endl;
+        } else {
+            lastRespawnReason_ = "failed";
+            std::cout << "[io-matrix] service respawn failed attempt="
+                      << decision.attemptNumber << " error=" << spawnError_
+                      << std::endl;
+        }
+        return ok;
     }
 
     bool request(const std::string &line, std::string &reply, std::string &error) {
@@ -399,17 +425,73 @@ public:
         j["lastError"] = lastError_;
         j["python"] = matrixServicePython();
         j["script"] = matrixServiceScript();
+        j["autoRespawn"] = autoRespawn_;
+        j["respawnAttempts"] = respawn_.attemptsInWindow();
+        j["respawnLastReason"] = lastRespawnReason_;
         return j;
     }
 
 private:
-    MatrixServiceClient() = default;
+    MatrixServiceClient() {
+        phoenix::io::MatrixRespawnConfig cfg;
+        const int maxAttempts = matrixRespawnMaxAttempts();
+        if (maxAttempts > 0) cfg.maxAttempts = maxAttempts;
+        const int windowSec = matrixRespawnWindowSec();
+        if (windowSec > 0) cfg.windowMs = static_cast<std::int64_t>(windowSec) * 1000;
+        respawn_ = phoenix::io::MatrixRespawnTracker(
+            phoenix::io::MatrixRespawnTracker::defaultClock(), cfg);
+        autoRespawn_ = matrixAutoRespawnEnabled();
+    }
+
+    /* Caller holds spawnMu_.  Spawn detached then poll the TCP port. */
+    bool spawnAndWaitLocked(const std::string &host, int port) {
+        const std::string python = matrixServicePython();
+        std::error_code ec;
+        if (!std::filesystem::is_regular_file(python, ec)) {
+            spawnError_ = "python not found: " + python;
+            std::cout << "[io-matrix] service spawn skipped reason="
+                      << spawnError_ << std::endl;
+            return false;
+        }
+        std::vector<std::string> args{
+            matrixServiceScript(),
+            "--port", std::to_string(port),
+            "--threads", std::to_string(matrixThreads()),
+            "--max-concurrent", "1",
+            "--max-queue", std::to_string(matrixMaxQueue())};
+        const std::string modelDir = matrixServiceModelDir();
+        if (!modelDir.empty()) {
+            args.push_back("--model-dir");
+            args.push_back(modelDir);
+        }
+        spawned_ = phoenix::subprocess::spawnDetached(python, args);
+        std::cout << "[io-matrix] service spawn python=" << python
+                  << " port=" << port << " spawned=" << spawned_ << std::endl;
+        const auto deadline = std::chrono::steady_clock::now() +
+                              std::chrono::milliseconds(matrixServiceStartMs());
+        while (std::chrono::steady_clock::now() < deadline) {
+            if (phoenix::subprocess::tcpReachable(host, port, 300)) {
+                std::cout << "[io-matrix] service ready host=" << host
+                          << " port=" << port << std::endl;
+                return true;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(300));
+        }
+        spawnError_ = "service-start-timeout";
+        std::cout << "[io-matrix] service start TIMEOUT host=" << host
+                  << " port=" << port << std::endl;
+        return false;
+    }
+
     std::mutex spawnMu_;
     bool spawnAttempted_ = false;
     bool spawned_ = false;
     bool lastOk_ = false;
+    bool autoRespawn_ = true;
     std::string spawnError_;
     std::string lastError_;
+    std::string lastRespawnReason_{"not-attempted"};
+    phoenix::io::MatrixRespawnTracker respawn_;
 };
 
 /* Send one matrix job to the persistent service.  Returns true when the service
@@ -418,7 +500,10 @@ private:
 bool runMatrixServiceJob(const MatrixJob &job, const std::string &f32Path,
                          const std::string &metaPath, std::string &reason) {
     MatrixServiceClient &client = MatrixServiceClient::instance();
-    if (!client.ensureStarted()) {
+    /* v10.4: ensureStarted() latches after the first spawn; if it reports
+       unavailable, maybeRespawn() gets the bounded retry (3/10 min) before we
+       fall back to the one-shot runner. */
+    if (!client.ensureStarted() && !client.maybeRespawn()) {
         reason = "service-unavailable";
         return false;
     }
@@ -435,8 +520,16 @@ bool runMatrixServiceJob(const MatrixJob &job, const std::string &f32Path,
         std::string reply;
         std::string error;
         if (!client.request(line, reply, error)) {
-            reason = error;
-            return false;
+            /* v10.4 bounded auto-respawn: retry the spawn (5/20/60 s backoff,
+               cap 3 per 10 min) and then retry the request once.  If the
+               service is still unreachable/reachable-but-broken we fail open
+               to the one-shot path exactly as before. */
+            const bool respawned = client.maybeRespawn();
+            const bool retry = respawned || client.reachable();
+            if (!retry || !client.request(line, reply, error)) {
+                reason = error.empty() ? std::string("service-no-reply") : error;
+                return false;
+            }
         }
         const auto parsed = nlohmann::json::parse(reply, nullptr, false);
         if (parsed.is_discarded() || !parsed.is_object()) {

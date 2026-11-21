@@ -79,7 +79,10 @@ private:
     std::string nowIso() const; /* Get current ISO timestamp */
     std::string buildMemorySample() const; /* Build memory sample string */
     void ensureOpen(); /* Ensure log file is open */
+    void ensureVerboseOpen(); /* Ensure the demoted-lines sink is open (caller holds mu_) */
     bool rotateLocked(); /* Rotate to "<file>.1" (caller holds mu_); false = external holder blocks it */
+    void rotateVerboseLocked(); /* Rotate "<file>.verbose.log" to ".1" */
+    void appendVerboseLocked(const std::string &text); /* Append to the demoted sink (mutex held) */
     void writeRotationNoteLocked(const std::string &note); /* Raw [logger] line into the current file */
     void startMemorySamplerLocked(); /* Start memory sampler thread */
     void stopMemorySamplerLocked(); /* Stop memory sampler thread */
@@ -89,6 +92,17 @@ private:
     std::filesystem::path dir_;         /* Log directory */
     std::filesystem::path filePath_;    /* Log file path */
     std::ofstream out_;                 /* Output file stream */
+    /* v10.4 volume policy: high-frequency tags are demoted to a separate
+       .verbose sink, crash-relevant types are never sampled. */
+    std::ofstream verboseOut_;          /* Demoted-lines sink */
+    std::filesystem::path verbosePath_; /* "<file>.verbose.log" */
+    std::uint64_t verboseBytes_{0};     /* Approximate size of the verbose sink */
+    std::uint64_t verboseMaxBytes_{256ULL * 1024ULL * 1024ULL}; /* its rotation cap */
+    double debugSampleRate_{1.0};       /* logging.debugSampleRate */
+    double verboseSampleRate_{0.1};     /* logging.verboseSampleRate */
+    std::string verboseTags_;           /* logging.verboseTags (comma list) */
+    std::uint64_t debugSeq_{0};         /* deterministic sampler counter (main sink) */
+    std::uint64_t verboseSeq_{0};       /* deterministic sampler counter (verbose sink) */
     Mode mode_{Mode::Release};          /* Current logging mode */
     bool initialized_{false};           /* Initialization flag */
     int memoryIntervalSec_{0};         /* Memory sampling interval in seconds (0 = disabled by default) */
