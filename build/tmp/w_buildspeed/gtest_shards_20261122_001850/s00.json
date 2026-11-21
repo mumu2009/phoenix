@@ -1,0 +1,619 @@
+{
+  "tests": 34,
+  "failures": 0,
+  "disabled": 0,
+  "errors": 0,
+  "timestamp": "2026-11-22T00:19:12Z",
+  "time": "2.442s",
+  "name": "AllTests",
+  "testsuites": [
+    {
+      "name": "SummonRegistryTest",
+      "tests": 1,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T00:19:12Z",
+      "time": "0s",
+      "testsuite": [
+        {
+          "name": "DisabledByDefaultRejectsEverything",
+          "file": "test\\gtest\\unit\\mission\\test_summon_registry.cpp",
+          "line": 51,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:12Z",
+          "time": "0s",
+          "classname": "SummonRegistryTest"
+        }
+      ]
+    },
+    {
+      "name": "SummonActionTest",
+      "tests": 1,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T00:19:12Z",
+      "time": "0.004s",
+      "testsuite": [
+        {
+          "name": "SpawnMissionChildAcceptsModelField",
+          "file": "test\\gtest\\unit\\mission\\test_summon_registry.cpp",
+          "line": 208,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:12Z",
+          "time": "0.003s",
+          "classname": "SummonActionTest"
+        }
+      ]
+    },
+    {
+      "name": "MissionUnitWorkflow",
+      "tests": 2,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T00:19:12Z",
+      "time": "0s",
+      "testsuite": [
+        {
+          "name": "PluginSearchSkipsTitleLineWithoutSentence",
+          "file": "test\\gtest\\unit\\mission\\test_mission_unit_workflow.cpp",
+          "line": 51,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:12Z",
+          "time": "0s",
+          "classname": "MissionUnitWorkflow"
+        },
+        {
+          "name": "CollapsedProseIsRejected",
+          "file": "test\\gtest\\unit\\mission\\test_mission_unit_workflow.cpp",
+          "line": 248,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:12Z",
+          "time": "0s",
+          "classname": "MissionUnitWorkflow"
+        }
+      ]
+    },
+    {
+      "name": "MissionReplyParse",
+      "tests": 7,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T00:19:12Z",
+      "time": "0s",
+      "testsuite": [
+        {
+          "name": "ExtractMultipleJsonObjects",
+          "file": "test\\gtest\\unit\\mission\\test_mission_reply_parse.cpp",
+          "line": 7,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:12Z",
+          "time": "0s",
+          "classname": "MissionReplyParse"
+        },
+        {
+          "name": "SanitizePlainChunk",
+          "file": "test\\gtest\\unit\\mission\\test_mission_reply_parse.cpp",
+          "line": 250,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:12Z",
+          "time": "0s",
+          "classname": "MissionReplyParse"
+        },
+        {
+          "name": "KeepCompleteParagraphIoDropsHeadingAndLabel",
+          "file": "test\\gtest\\unit\\mission\\test_mission_reply_parse.cpp",
+          "line": 328,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:12Z",
+          "time": "0s",
+          "classname": "MissionReplyParse"
+        },
+        {
+          "name": "CollectPlanItemsIgnoresProse",
+          "file": "test\\gtest\\unit\\mission\\test_mission_reply_parse.cpp",
+          "line": 453,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:12Z",
+          "time": "0s",
+          "classname": "MissionReplyParse"
+        },
+        {
+          "name": "InferMinDeliverableChars",
+          "file": "test\\gtest\\unit\\mission\\test_mission_reply_parse.cpp",
+          "line": 551,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:12Z",
+          "time": "0s",
+          "classname": "MissionReplyParse"
+        },
+        {
+          "name": "WorkingContextDefaultKeepsLongBrief",
+          "file": "test\\gtest\\unit\\mission\\test_mission_reply_parse.cpp",
+          "line": 775,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:12Z",
+          "time": "0s",
+          "classname": "MissionReplyParse"
+        },
+        {
+          "name": "ContinuationSkipsTrailingRepeatedSlogan",
+          "file": "test\\gtest\\unit\\mission\\test_mission_reply_parse.cpp",
+          "line": 878,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:12Z",
+          "time": "0s",
+          "classname": "MissionReplyParse"
+        }
+      ]
+    },
+    {
+      "name": "MissionLifecycleTest",
+      "tests": 1,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T00:19:12Z",
+      "time": "0s",
+      "testsuite": [
+        {
+          "name": "ReplicateMutatesAndRecords",
+          "file": "test\\gtest\\unit\\mission\\test_mission_lifecycle.cpp",
+          "line": 225,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:12Z",
+          "time": "0s",
+          "classname": "MissionLifecycleTest"
+        }
+      ]
+    },
+    {
+      "name": "MissionGenomeTest",
+      "tests": 1,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T00:19:12Z",
+      "time": "0s",
+      "testsuite": [
+        {
+          "name": "ZeroMutationRateProducesIdenticalChild",
+          "file": "test\\gtest\\unit\\mission\\test_mission_lifecycle.cpp",
+          "line": 469,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:12Z",
+          "time": "0s",
+          "classname": "MissionGenomeTest"
+        }
+      ]
+    },
+    {
+      "name": "AutonomyMissionTest",
+      "tests": 1,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T00:19:12Z",
+      "time": "0.182s",
+      "testsuite": [
+        {
+          "name": "ReportOutcomeFalseKeepsMissionFailed",
+          "file": "test\\gtest\\unit\\mission\\test_mission_lifecycle.cpp",
+          "line": 727,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:12Z",
+          "time": "0.182s",
+          "classname": "AutonomyMissionTest"
+        }
+      ]
+    },
+    {
+      "name": "MissionWorkspaceTest",
+      "tests": 1,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T00:19:12Z",
+      "time": "0.014s",
+      "testsuite": [
+        {
+          "name": "AppendBeyondOld256KiBCapSucceeds",
+          "file": "test\\gtest\\unit\\mission\\test_mission_lifecycle.cpp",
+          "line": 956,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:12Z",
+          "time": "0.014s",
+          "classname": "MissionWorkspaceTest"
+        }
+      ]
+    },
+    {
+      "name": "MissionGenomeEdgeCases",
+      "tests": 1,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T00:19:12Z",
+      "time": "0s",
+      "testsuite": [
+        {
+          "name": "InstinctMutationsStayWithinBounds",
+          "file": "test\\gtest\\unit\\mission\\test_mission_edge_cases.cpp",
+          "line": 175,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:12Z",
+          "time": "0s",
+          "classname": "MissionGenomeEdgeCases"
+        }
+      ]
+    },
+    {
+      "name": "AutonomyMissionFixture",
+      "tests": 1,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T00:19:12Z",
+      "time": "0.188s",
+      "testsuite": [
+        {
+          "name": "CompleteMissionTwiceIsIdempotent",
+          "file": "test\\gtest\\unit\\mission\\test_mission_edge_cases.cpp",
+          "line": 305,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:12Z",
+          "time": "0.188s",
+          "classname": "AutonomyMissionFixture"
+        }
+      ]
+    },
+    {
+      "name": "MemoryScopeIsolationTest",
+      "tests": 1,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T00:19:12Z",
+      "time": "0s",
+      "testsuite": [
+        {
+          "name": "ChatDoesNotConsumeMissionIncrements",
+          "file": "test\\gtest\\unit\\memory\\test_memory_scope_isolation.cpp",
+          "line": 103,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:12Z",
+          "time": "0s",
+          "classname": "MemoryScopeIsolationTest"
+        }
+      ]
+    },
+    {
+      "name": "MemeticExistenceTest",
+      "tests": 3,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T00:19:12Z",
+      "time": "0.01s",
+      "testsuite": [
+        {
+          "name": "GraphDiffusionWalksToNeighbor",
+          "file": "test\\gtest\\unit\\memetic\\test_memetic_existence.cpp",
+          "line": 68,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:12Z",
+          "time": "0s",
+          "classname": "MemeticExistenceTest"
+        },
+        {
+          "name": "ComposeRetrievesSourceSentenceNotBag",
+          "file": "test\\gtest\\unit\\memetic\\test_memetic_existence.cpp",
+          "line": 228,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:12Z",
+          "time": "0.01s",
+          "classname": "MemeticExistenceTest"
+        },
+        {
+          "name": "AlphaIdentityMatchesTypicalNamesNotGenre",
+          "file": "test\\gtest\\unit\\memetic\\test_memetic_existence.cpp",
+          "line": 363,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:12Z",
+          "time": "0s",
+          "classname": "MemeticExistenceTest"
+        }
+      ]
+    },
+    {
+      "name": "MemoryScopeAutonomyTest",
+      "tests": 1,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T00:19:12Z",
+      "time": "0.003s",
+      "testsuite": [
+        {
+          "name": "SecondAssignDoesNotWipeOtherMissionSummary",
+          "file": "test\\gtest\\unit\\autonomy\\test_memory_scope_autonomy.cpp",
+          "line": 97,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:12Z",
+          "time": "0.003s",
+          "classname": "MemoryScopeAutonomyTest"
+        }
+      ]
+    },
+    {
+      "name": "AutonomyLoopTest",
+      "tests": 1,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T00:19:12Z",
+      "time": "2.009s",
+      "testsuite": [
+        {
+          "name": "FileEditEmptyReturnStillTicksAgain",
+          "file": "test\\gtest\\unit\\autonomy\\test_autonomy_loop.cpp",
+          "line": 191,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:12Z",
+          "time": "2.009s",
+          "classname": "AutonomyLoopTest"
+        }
+      ]
+    },
+    {
+      "name": "SummonSelect",
+      "tests": 1,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T00:19:14Z",
+      "time": "0s",
+      "testsuite": [
+        {
+          "name": "Sample1_RequiresMatchingRole",
+          "file": "tests\\gtest\\unit\\summon\\test_summon_select.cpp",
+          "line": 32,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:14Z",
+          "time": "0s",
+          "classname": "SummonSelect"
+        }
+      ]
+    },
+    {
+      "name": "GnnGALearnerEvolve",
+      "tests": 1,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T00:19:14Z",
+      "time": "0.005s",
+      "testsuite": [
+        {
+          "name": "Sample6_LargePopulation",
+          "file": "tests\\gtest\\unit\\module_overrides\\test_gnn_ga_learner_advanced.cpp",
+          "line": 132,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:14Z",
+          "time": "0.005s",
+          "classname": "GnnGALearnerEvolve"
+        }
+      ]
+    },
+    {
+      "name": "StudyConfigStateSplit",
+      "tests": 1,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T00:19:14Z",
+      "time": "0.015s",
+      "testsuite": [
+        {
+          "name": "Sample4_ExportStateRoundTripsWeights",
+          "file": "tests\\gtest\\unit\\autonomy\\test_study_config_state_split.cpp",
+          "line": 84,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:14Z",
+          "time": "0.015s",
+          "classname": "StudyConfigStateSplit"
+        }
+      ]
+    },
+    {
+      "name": "MissionEvolutionKnobs",
+      "tests": 1,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T00:19:14Z",
+      "time": "0s",
+      "testsuite": [
+        {
+          "name": "Sample2_EarlyStopFreshStateNotStalled",
+          "file": "tests\\gtest\\unit\\autonomy\\test_mission_evolution_knobs.cpp",
+          "line": 23,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:14Z",
+          "time": "0s",
+          "classname": "MissionEvolutionKnobs"
+        }
+      ]
+    },
+    {
+      "name": "AutonomyStackTest",
+      "tests": 1,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T00:19:14Z",
+      "time": "0.001s",
+      "testsuite": [
+        {
+          "name": "Sample7_ClusterManagerUpdateNodes",
+          "file": "tests\\gtest\\unit\\autonomy\\test_autonomy_stack.cpp",
+          "line": 70,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:14Z",
+          "time": "0.001s",
+          "classname": "AutonomyStackTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        }
+      ]
+    },
+    {
+      "name": "SpiderAutonomyManagerTest",
+      "tests": 1,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T00:19:14Z",
+      "time": "0s",
+      "testsuite": [
+        {
+          "name": "Sample5_WithCrawlDepth",
+          "file": "tests\\gtest\\unit\\autonomy\\test_autonomy_stack.cpp",
+          "line": 253,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:14Z",
+          "time": "0s",
+          "classname": "SpiderAutonomyManagerTest"
+        }
+      ]
+    },
+    {
+      "name": "OptimizerAutonomyManagerTest",
+      "tests": 1,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T00:19:14Z",
+      "time": "0s",
+      "testsuite": [
+        {
+          "name": "Sample3_ApplyPerfProfile",
+          "file": "tests\\gtest\\unit\\autonomy\\test_autonomy_stack.cpp",
+          "line": 323,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:14Z",
+          "time": "0s",
+          "classname": "OptimizerAutonomyManagerTest"
+        }
+      ]
+    },
+    {
+      "name": "CognitionAutonomyManagerTest",
+      "tests": 2,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T00:19:14Z",
+      "time": "0.002s",
+      "testsuite": [
+        {
+          "name": "Sample1_Status",
+          "file": "tests\\gtest\\unit\\autonomy\\test_autonomy_stack.cpp",
+          "line": 396,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:14Z",
+          "time": "0.001s",
+          "classname": "CognitionAutonomyManagerTest"
+        },
+        {
+          "name": "Sample9_Hacktest_InvalidState",
+          "file": "tests\\gtest\\unit\\autonomy\\test_autonomy_stack.cpp",
+          "line": 450,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:14Z",
+          "time": "0s",
+          "classname": "CognitionAutonomyManagerTest"
+        }
+      ]
+    },
+    {
+      "name": "BuildCognitionAutonomySeedPayload",
+      "tests": 1,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T00:19:14Z",
+      "time": "0s",
+      "testsuite": [
+        {
+          "name": "Sample7_ZeroUncertainty",
+          "file": "tests\\gtest\\unit\\autonomy\\test_autonomy_stack.cpp",
+          "line": 583,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:14Z",
+          "time": "0s",
+          "classname": "BuildCognitionAutonomySeedPayload"
+        }
+      ]
+    },
+    {
+      "name": "AutonomyStackLifecycle",
+      "tests": 1,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T00:19:14Z",
+      "time": "0s",
+      "testsuite": [
+        {
+          "name": "Sample6_CatalogFullCycle",
+          "file": "tests\\gtest\\unit\\autonomy\\test_autonomy_stack.cpp",
+          "line": 689,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T00:19:14Z",
+          "time": "0s",
+          "classname": "AutonomyStackLifecycle"
+        }
+      ]
+    }
+  ]
+}

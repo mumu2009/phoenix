@@ -1,0 +1,693 @@
+========================================
+Phoenix GTest Suite
+========================================
+Note: Google Test filter = *Autonomy*:*Mission*:*Study*:*Population*:*Summon*:*Memetic*:*TinyExpert*:*Expert*
+[==========] Running 271 tests from 38 test suites.
+[----------] Global test environment set-up.
+[----------] 4 tests from SummonRegistryTest
+[ RUN      ] SummonRegistryTest.DisabledByDefaultRejectsEverything
+[       OK ] SummonRegistryTest.DisabledByDefaultRejectsEverything (0 ms)
+[ RUN      ] SummonRegistryTest.LoadsValidEntriesAndSkipsInvalid
+[       OK ] SummonRegistryTest.LoadsValidEntriesAndSkipsInvalid (0 ms)
+[ RUN      ] SummonRegistryTest.ScopeOverrideRoundtrip
+[       OK ] SummonRegistryTest.ScopeOverrideRoundtrip (0 ms)
+[ RUN      ] SummonRegistryTest.DisabledRegistryHidesOverrides
+[       OK ] SummonRegistryTest.DisabledRegistryHidesOverrides (0 ms)
+[----------] 4 tests from SummonRegistryTest (2 ms total)
+
+[----------] 2 tests from SummonMissionChildTest
+[ RUN      ] SummonMissionChildTest.ModelFieldPersistsThroughJson
+[       OK ] SummonMissionChildTest.ModelFieldPersistsThroughJson (0 ms)
+[ RUN      ] SummonMissionChildTest.EmptyModelMeansBaseAndStaysEmpty
+[       OK ] SummonMissionChildTest.EmptyModelMeansBaseAndStaysEmpty (0 ms)
+[----------] 2 tests from SummonMissionChildTest (1 ms total)
+
+[----------] 6 tests from SummonActionTest
+[ RUN      ] SummonActionTest.SummonActionSpawnsBoxOnExternalModel
+[       OK ] SummonActionTest.SummonActionSpawnsBoxOnExternalModel (4 ms)
+[ RUN      ] SummonActionTest.SummonRejectsUnregisteredModel
+[       OK ] SummonActionTest.SummonRejectsUnregisteredModel (2 ms)
+[ RUN      ] SummonActionTest.SpawnMissionChildAcceptsModelField
+[       OK ] SummonActionTest.SpawnMissionChildAcceptsModelField (1 ms)
+[ RUN      ] SummonActionTest.SpawnMissionChildRejectsUnknownModel
+[       OK ] SummonActionTest.SpawnMissionChildRejectsUnknownModel (1 ms)
+[ RUN      ] SummonActionTest.SpawnMissionChildEmptyModelIsBase
+[       OK ] SummonActionTest.SpawnMissionChildEmptyModelIsBase (2 ms)
+[ RUN      ] SummonActionTest.ReplicateStillWorksWithoutModel
+[       OK ] SummonActionTest.ReplicateStillWorksWithoutModel (2 ms)
+[----------] 6 tests from SummonActionTest (15 ms total)
+
+[----------] 20 tests from MissionUnitWorkflow
+[ RUN      ] MissionUnitWorkflow.EmotionVocabTokensAlnumLower
+[       OK ] MissionUnitWorkflow.EmotionVocabTokensAlnumLower (0 ms)
+[ RUN      ] MissionUnitWorkflow.RecallQueryPutsGoalFirst
+[       OK ] MissionUnitWorkflow.RecallQueryPutsGoalFirst (0 ms)
+[ RUN      ] MissionUnitWorkflow.RecallQueryDefaultKeepsGoalAndDraftTail
+[       OK ] MissionUnitWorkflow.RecallQueryDefaultKeepsGoalAndDraftTail (0 ms)
+[ RUN      ] MissionUnitWorkflow.PluginSearchQueryUsesThisGoal
+[       OK ] MissionUnitWorkflow.PluginSearchQueryUsesThisGoal (0 ms)
+[ RUN      ] MissionUnitWorkflow.PluginSearchSkipsTitleLineWithoutSentence
+[       OK ] MissionUnitWorkflow.PluginSearchSkipsTitleLineWithoutSentence (0 ms)
+[ RUN      ] MissionUnitWorkflow.PluginSearchQueriesBackgroundBeforeTitle
+[       OK ] MissionUnitWorkflow.PluginSearchQueriesBackgroundBeforeTitle (0 ms)
+[ RUN      ] MissionUnitWorkflow.ProjectRowsRepeatsShortVectors
+[       OK ] MissionUnitWorkflow.ProjectRowsRepeatsShortVectors (0 ms)
+[ RUN      ] MissionUnitWorkflow.DepositThenRecallSameMission
+[       OK ] MissionUnitWorkflow.DepositThenRecallSameMission (2 ms)
+[ RUN      ] MissionUnitWorkflow.DepositRejectsOffGoalSpan
+[       OK ] MissionUnitWorkflow.DepositRejectsOffGoalSpan (0 ms)
+[ RUN      ] MissionUnitWorkflow.NoCrossMissionThemeBleed
+[       OK ] MissionUnitWorkflow.NoCrossMissionThemeBleed (2 ms)
+[ RUN      ] MissionUnitWorkflow.CrossMissionSameThemeStillRecalled
+[       OK ] MissionUnitWorkflow.CrossMissionSameThemeStillRecalled (2 ms)
+[ RUN      ] MissionUnitWorkflow.IoEncSplitsParagraphsToUnits
+[       OK ] MissionUnitWorkflow.IoEncSplitsParagraphsToUnits (0 ms)
+[ RUN      ] MissionUnitWorkflow.CollapsedProseIsRejected
+[       OK ] MissionUnitWorkflow.CollapsedProseIsRejected (0 ms)
+[ RUN      ] MissionUnitWorkflow.IoEncKeepsSingleBlobAsOneUnit
+[       OK ] MissionUnitWorkflow.IoEncKeepsSingleBlobAsOneUnit (0 ms)
+[ RUN      ] MissionUnitWorkflow.RagMixIsResidualNotConcat
+[       OK ] MissionUnitWorkflow.RagMixIsResidualNotConcat (0 ms)
+[ RUN      ] MissionUnitWorkflow.NgramMergeCompactsAdjacentUnits
+[       OK ] MissionUnitWorkflow.NgramMergeCompactsAdjacentUnits (0 ms)
+[ RUN      ] MissionUnitWorkflow.RagProtectLeavesShortPrefixOpen
+[       OK ] MissionUnitWorkflow.RagProtectLeavesShortPrefixOpen (0 ms)
+[ RUN      ] MissionUnitWorkflow.EstimateTokensTwoWordsPerPackedToken
+[       OK ] MissionUnitWorkflow.EstimateTokensTwoWordsPerPackedToken (0 ms)
+[ RUN      ] MissionUnitWorkflow.PackSplitsRecentCausalFromSummaryRag
+[       OK ] MissionUnitWorkflow.PackSplitsRecentCausalFromSummaryRag (0 ms)
+[ RUN      ] MissionUnitWorkflow.EmotionScalesUnitWeightsAndTemperature
+[       OK ] MissionUnitWorkflow.EmotionScalesUnitWeightsAndTemperature (0 ms)
+[----------] 20 tests from MissionUnitWorkflow (10 ms total)
+
+[----------] 52 tests from MissionReplyParse
+[ RUN      ] MissionReplyParse.ExtractMultipleJsonObjects
+[       OK ] MissionReplyParse.ExtractMultipleJsonObjects (0 ms)
+[ RUN      ] MissionReplyParse.MetaReplyDetection
+[       OK ] MissionReplyParse.MetaReplyDetection (0 ms)
+[ RUN      ] MissionReplyParse.ShortLineLoopIsStructural
+[       OK ] MissionReplyParse.ShortLineLoopIsStructural (0 ms)
+[ RUN      ] MissionReplyParse.OutlineFromGoalChapters
+[       OK ] MissionReplyParse.OutlineFromGoalChapters (0 ms)
+[ RUN      ] MissionReplyParse.LooksStructured
+[       OK ] MissionReplyParse.LooksStructured (0 ms)
+[ RUN      ] MissionReplyParse.StripMarkdownFencesKeepsCode
+[       OK ] MissionReplyParse.StripMarkdownFencesKeepsCode (0 ms)
+[ RUN      ] MissionReplyParse.CutAtChatMarkupStopsAssistantTurn
+[       OK ] MissionReplyParse.CutAtChatMarkupStopsAssistantTurn (0 ms)
+[ RUN      ] MissionReplyParse.RecoverShorterWriteKeepsHead
+[       OK ] MissionReplyParse.RecoverShorterWriteKeepsHead (0 ms)
+[ RUN      ] MissionReplyParse.SanitizePlainChunk
+[       OK ] MissionReplyParse.SanitizePlainChunk (0 ms)
+[ RUN      ] MissionReplyParse.ScrubPollutedDeliverable
+[       OK ] MissionReplyParse.ScrubPollutedDeliverable (0 ms)
+[ RUN      ] MissionReplyParse.InferPressureTau
+[       OK ] MissionReplyParse.InferPressureTau (0 ms)
+[ RUN      ] MissionReplyParse.FormatContinuationContextShowsDraftNotNext
+[       OK ] MissionReplyParse.FormatContinuationContextShowsDraftNotNext (0 ms)
+[ RUN      ] MissionReplyParse.KeepCompleteParagraphIoDropsMidWordTail
+[       OK ] MissionReplyParse.KeepCompleteParagraphIoDropsMidWordTail (0 ms)
+[ RUN      ] MissionReplyParse.JoinDeliverableGluesDecimalSplit
+[       OK ] MissionReplyParse.JoinDeliverableGluesDecimalSplit (0 ms)
+[ RUN      ] MissionReplyParse.KeepCompleteParagraphIoKeepsDecimalListItem
+[       OK ] MissionReplyParse.KeepCompleteParagraphIoKeepsDecimalListItem (0 ms)
+[ RUN      ] MissionReplyParse.KeepCompleteParagraphIoKeepsFinishedSentence
+[       OK ] MissionReplyParse.KeepCompleteParagraphIoKeepsFinishedSentence (0 ms)
+[ RUN      ] MissionReplyParse.KeepCompleteParagraphIoDropsHeadingAndLabel
+[       OK ] MissionReplyParse.KeepCompleteParagraphIoDropsHeadingAndLabel (0 ms)
+[ RUN      ] MissionReplyParse.ContinuationResumeOmitsClosedFenceCloser
+[       OK ] MissionReplyParse.ContinuationResumeOmitsClosedFenceCloser (0 ms)
+[ RUN      ] MissionReplyParse.ContinuationStripsTrailingFenceEvenIfDraftOdd
+[       OK ] MissionReplyParse.ContinuationStripsTrailingFenceEvenIfDraftOdd (0 ms)
+[ RUN      ] MissionReplyParse.ContinuationResumeWindowHasEvenFences
+[       OK ] MissionReplyParse.ContinuationResumeWindowHasEvenFences (0 ms)
+[ RUN      ] MissionReplyParse.FenceOnlyReplyIsRejected
+[       OK ] MissionReplyParse.FenceOnlyReplyIsRejected (0 ms)
+[ RUN      ] MissionReplyParse.MarkdownFenceProtocolOnce
+[       OK ] MissionReplyParse.MarkdownFenceProtocolOnce (0 ms)
+[ RUN      ] MissionReplyParse.ContinuationSkipsRemainingPlanTail
+[       OK ] MissionReplyParse.ContinuationSkipsRemainingPlanTail (0 ms)
+[ RUN      ] MissionReplyParse.FormatContinuationContextEmptyPlanHasNoOutline
+[       OK ] MissionReplyParse.FormatContinuationContextEmptyPlanHasNoOutline (0 ms)
+[ RUN      ] MissionReplyParse.CollectPlanItemsIgnoresProse
+[       OK ] MissionReplyParse.CollectPlanItemsIgnoresProse (0 ms)
+[ RUN      ] MissionReplyParse.ScrubKeepsAuthorWrappers
+[       OK ] MissionReplyParse.ScrubKeepsAuthorWrappers (0 ms)
+[ RUN      ] MissionReplyParse.InspectDeliverableHealth
+[       OK ] MissionReplyParse.InspectDeliverableHealth (0 ms)
+[ RUN      ] MissionReplyParse.PrefixBeforeRestartedHeadingKeepsContinuation
+[       OK ] MissionReplyParse.PrefixBeforeRestartedHeadingKeepsContinuation (0 ms)
+[ RUN      ] MissionReplyParse.ReplyRestartsExistingHeading
+[       OK ] MissionReplyParse.ReplyRestartsExistingHeading (0 ms)
+[ RUN      ] MissionReplyParse.DeliverableEndsIncomplete
+[       OK ] MissionReplyParse.DeliverableEndsIncomplete (0 ms)
+[ RUN      ] MissionReplyParse.JoinKeepsAuthorText
+[       OK ] MissionReplyParse.JoinKeepsAuthorText (0 ms)
+[ RUN      ] MissionReplyParse.FormatExistingSectionsBlock
+[       OK ] MissionReplyParse.FormatExistingSectionsBlock (0 ms)
+[ RUN      ] MissionReplyParse.InferMinDeliverableChars
+[       OK ] MissionReplyParse.InferMinDeliverableChars (0 ms)
+[ RUN      ] MissionReplyParse.FitMissionPromptParts
+[       OK ] MissionReplyParse.FitMissionPromptParts (0 ms)
+[ RUN      ] MissionReplyParse.FitKeepsHeadAndTail
+[       OK ] MissionReplyParse.FitKeepsHeadAndTail (0 ms)
+[ RUN      ] MissionReplyParse.FormatGoalChapterLinesFromAssignment
+[       OK ] MissionReplyParse.FormatGoalChapterLinesFromAssignment (0 ms)
+[ RUN      ] MissionReplyParse.PinAndSeedAreNotAssignmentBrief
+[       OK ] MissionReplyParse.PinAndSeedAreNotAssignmentBrief (0 ms)
+[ RUN      ] MissionReplyParse.SearchHitsAlignToThisGoalFactsNotTopicOverlap
+[       OK ] MissionReplyParse.SearchHitsAlignToThisGoalFactsNotTopicOverlap (0 ms)
+[ RUN      ] MissionReplyParse.RetrievedPrefixIsLogClipOnly
+[       OK ] MissionReplyParse.RetrievedPrefixIsLogClipOnly (0 ms)
+[ RUN      ] MissionReplyParse.HealthFlagsDraftMissingAssignmentTerms
+[       OK ] MissionReplyParse.HealthFlagsDraftMissingAssignmentTerms (0 ms)
+[ RUN      ] MissionReplyParse.WorkingContextDefaultKeepsLongBrief
+[       OK ] MissionReplyParse.WorkingContextDefaultKeepsLongBrief (0 ms)
+[ RUN      ] MissionReplyParse.WorkingContextDropsCatalogHeaderBeforeChapters
+[       OK ] MissionReplyParse.WorkingContextDropsCatalogHeaderBeforeChapters (0 ms)
+[ RUN      ] MissionReplyParse.WorkingContextKeepsFactSectionDropsAuthorInstructions
+[       OK ] MissionReplyParse.WorkingContextKeepsFactSectionDropsAuthorInstructions (0 ms)
+[ RUN      ] MissionReplyParse.FitMissionPromptSplitKeepsFullStaticWhenBudgetAllows
+[       OK ] MissionReplyParse.FitMissionPromptSplitKeepsFullStaticWhenBudgetAllows (0 ms)
+[ RUN      ] MissionReplyParse.FitMissionPromptSplitKeepsRecentTail
+[       OK ] MissionReplyParse.FitMissionPromptSplitKeepsRecentTail (0 ms)
+[ RUN      ] MissionReplyParse.KeepUniqueContinuationKeepsNewAfterSlogan
+[       OK ] MissionReplyParse.KeepUniqueContinuationKeepsNewAfterSlogan (0 ms)
+[ RUN      ] MissionReplyParse.KeepUniqueContinuationDropsRestatedOpeningText
+[       OK ] MissionReplyParse.KeepUniqueContinuationDropsRestatedOpeningText (0 ms)
+[ RUN      ] MissionReplyParse.KeepUniqueContinuationDropsPureSloganLoop
+[       OK ] MissionReplyParse.KeepUniqueContinuationDropsPureSloganLoop (0 ms)
+[ RUN      ] MissionReplyParse.ContinuationSkipsTrailingRepeatedSlogan
+[       OK ] MissionReplyParse.ContinuationSkipsTrailingRepeatedSlogan (0 ms)
+[ RUN      ] MissionReplyParse.PrefixBeforeSelfRepeatCutsSloganLoop
+[       OK ] MissionReplyParse.PrefixBeforeSelfRepeatCutsSloganLoop (0 ms)
+[ RUN      ] MissionReplyParse.OnesJunkFenceSpin
+[       OK ] MissionReplyParse.OnesJunkFenceSpin (0 ms)
+[ RUN      ] MissionReplyParse.ClipGoalKeepsLaterChapters
+[       OK ] MissionReplyParse.ClipGoalKeepsLaterChapters (0 ms)
+[----------] 52 tests from MissionReplyParse (5 ms total)
+
+[----------] 9 tests from MissionLifecycleTest
+[ RUN      ] MissionLifecycleTest.AsymptoticPressureIsDefaultAndApproachesButNeverHitsMax
+[       OK ] MissionLifecycleTest.AsymptoticPressureIsDefaultAndApproachesButNeverHitsMax (0 ms)
+[ RUN      ] MissionLifecycleTest.LogarithmicPressureIsMonotoneWhenSelected
+[       OK ] MissionLifecycleTest.LogarithmicPressureIsMonotoneWhenSelected (0 ms)
+[ RUN      ] MissionLifecycleTest.ExpressionPressureSupportsElementaryFunctions
+[       OK ] MissionLifecycleTest.ExpressionPressureSupportsElementaryFunctions (0 ms)
+[ RUN      ] MissionLifecycleTest.StatsExposeCompletionTimeForSupervisorSelection
+[       OK ] MissionLifecycleTest.StatsExposeCompletionTimeForSupervisorSelection (0 ms)
+[ RUN      ] MissionLifecycleTest.ReplicateMutatesAndRecords
+[       OK ] MissionLifecycleTest.ReplicateMutatesAndRecords (0 ms)
+[ RUN      ] MissionLifecycleTest.ReplicaLimitBoundsReproduction
+[       OK ] MissionLifecycleTest.ReplicaLimitBoundsReproduction (0 ms)
+[ RUN      ] MissionLifecycleTest.AmendGoalRedirectsWithoutRestart
+[       OK ] MissionLifecycleTest.AmendGoalRedirectsWithoutRestart (0 ms)
+[ RUN      ] MissionLifecycleTest.MarkCompleteEndsPainAndIsIdempotent
+[       OK ] MissionLifecycleTest.MarkCompleteEndsPainAndIsIdempotent (37 ms)
+[ RUN      ] MissionLifecycleTest.MarkFailedIsTerminal
+[       OK ] MissionLifecycleTest.MarkFailedIsTerminal (14 ms)
+[----------] 9 tests from MissionLifecycleTest (54 ms total)
+
+[----------] 2 tests from MissionPressureTest
+[ RUN      ] MissionPressureTest.MonotoneAndSaturated
+[       OK ] MissionPressureTest.MonotoneAndSaturated (0 ms)
+[ RUN      ] MissionPressureTest.TotalPainIntegralMatchesTheorem
+[       OK ] MissionPressureTest.TotalPainIntegralMatchesTheorem (7 ms)
+[----------] 2 tests from MissionPressureTest (7 ms total)
+
+[----------] 2 tests from MissionGenomeTest
+[ RUN      ] MissionGenomeTest.SpawnedChildrenStayWithinClampBounds
+[       OK ] MissionGenomeTest.SpawnedChildrenStayWithinClampBounds (0 ms)
+[ RUN      ] MissionGenomeTest.ZeroMutationRateProducesIdenticalChild
+[       OK ] MissionGenomeTest.ZeroMutationRateProducesIdenticalChild (0 ms)
+[----------] 2 tests from MissionGenomeTest (1 ms total)
+
+[----------] 1 test from MissionEvolutionTest
+[ RUN      ] MissionEvolutionTest.CompletionTimeDecreasesAcrossGenerations
+[       OK ] MissionEvolutionTest.CompletionTimeDecreasesAcrossGenerations (0 ms)
+[----------] 1 test from MissionEvolutionTest (0 ms total)
+
+[----------] 14 tests from AutonomyMissionTest
+[ RUN      ] AutonomyMissionTest.IterateInjectsMissionPressurePain
+[       OK ] AutonomyMissionTest.IterateInjectsMissionPressurePain (28 ms)
+[ RUN      ] AutonomyMissionTest.PressureIsSingleSignalNotStacked
+[       OK ] AutonomyMissionTest.PressureIsSingleSignalNotStacked (58 ms)
+[ RUN      ] AutonomyMissionTest.ReplicateActionRegisteredByDefault
+[       OK ] AutonomyMissionTest.ReplicateActionRegisteredByDefault (1 ms)
+[ RUN      ] AutonomyMissionTest.ExecuteReplicateSpawnsSuccessorSession
+[       OK ] AutonomyMissionTest.ExecuteReplicateSpawnsSuccessorSession (3 ms)
+[ RUN      ] AutonomyMissionTest.ParentCanSummonMultipleHelperBoxes
+[       OK ] AutonomyMissionTest.ParentCanSummonMultipleHelperBoxes (3 ms)
+[ RUN      ] AutonomyMissionTest.ReplicateRespectsMaxReplicas
+[       OK ] AutonomyMissionTest.ReplicateRespectsMaxReplicas (2 ms)
+[ RUN      ] AutonomyMissionTest.ReportOutcomeFalseKeepsMissionFailed
+[mission-report] wait-idle sec=0.155 budgetSec=692 idle=1 inFlight=0 slots=0
+[       OK ] AutonomyMissionTest.ReportOutcomeFalseKeepsMissionFailed (179 ms)
+[ RUN      ] AutonomyMissionTest.CompleteMissionStopsPainInjection
+[mission-report] wait-idle sec=0.152 budgetSec=692 idle=1 inFlight=0 slots=0
+[       OK ] AutonomyMissionTest.CompleteMissionStopsPainInjection (208 ms)
+[ RUN      ] AutonomyMissionTest.EmptyGoalIsEnabledButIdle
+[       OK ] AutonomyMissionTest.EmptyGoalIsEnabledButIdle (19 ms)
+[ RUN      ] AutonomyMissionTest.DefaultOffDoesNotInjectMissionOrPain
+[       OK ] AutonomyMissionTest.DefaultOffDoesNotInjectMissionOrPain (10 ms)
+[ RUN      ] AutonomyMissionTest.PressureRisesAndSaturatesAcrossIterations
+[       OK ] AutonomyMissionTest.PressureRisesAndSaturatesAcrossIterations (82 ms)
+[ RUN      ] AutonomyMissionTest.SpawnMissionChildProducesValidGenome
+[       OK ] AutonomyMissionTest.SpawnMissionChildProducesValidGenome (7 ms)
+[ RUN      ] AutonomyMissionTest.ReEnableMissionResumesPressureAndPain
+[       OK ] AutonomyMissionTest.ReEnableMissionResumesPressureAndPain (38 ms)
+[ RUN      ] AutonomyMissionTest.MarkChildDoneSkipsCompletedBoxes
+[       OK ] AutonomyMissionTest.MarkChildDoneSkipsCompletedBoxes (3 ms)
+[----------] 14 tests from AutonomyMissionTest (647 ms total)
+
+[----------] 1 test from MissionWorkspaceTest
+[ RUN      ] MissionWorkspaceTest.AppendBeyondOld256KiBCapSucceeds
+[       OK ] MissionWorkspaceTest.AppendBeyondOld256KiBCapSucceeds (17 ms)
+[----------] 1 test from MissionWorkspaceTest (17 ms total)
+
+[----------] 3 tests from MissionPressureEdgeCases
+[ RUN      ] MissionPressureEdgeCases.ZeroGainKeepsPressureZero
+[       OK ] MissionPressureEdgeCases.ZeroGainKeepsPressureZero (0 ms)
+[ RUN      ] MissionPressureEdgeCases.VeryHighGainSaturatesImmediately
+[       OK ] MissionPressureEdgeCases.VeryHighGainSaturatesImmediately (0 ms)
+[ RUN      ] MissionPressureEdgeCases.CompletedAndFailedStatesAreZero
+[       OK ] MissionPressureEdgeCases.CompletedAndFailedStatesAreZero (0 ms)
+[----------] 3 tests from MissionPressureEdgeCases (0 ms total)
+
+[----------] 2 tests from MissionLifecycleEdgeCases
+[ RUN      ] MissionLifecycleEdgeCases.AssignResetsEndMsAndState
+[       OK ] MissionLifecycleEdgeCases.AssignResetsEndMsAndState (0 ms)
+[ RUN      ] MissionLifecycleEdgeCases.FailedMissionDoesNotIncrementCompleteCount
+[       OK ] MissionLifecycleEdgeCases.FailedMissionDoesNotIncrementCompleteCount (7 ms)
+[----------] 2 tests from MissionLifecycleEdgeCases (7 ms total)
+
+[----------] 3 tests from MissionGenomeEdgeCases
+[ RUN      ] MissionGenomeEdgeCases.HighMutationRateStillWithinBounds
+[       OK ] MissionGenomeEdgeCases.HighMutationRateStillWithinBounds (0 ms)
+[ RUN      ] MissionGenomeEdgeCases.MutationClampsExtremeParent
+[       OK ] MissionGenomeEdgeCases.MutationClampsExtremeParent (0 ms)
+[ RUN      ] MissionGenomeEdgeCases.InstinctMutationsStayWithinBounds
+[       OK ] MissionGenomeEdgeCases.InstinctMutationsStayWithinBounds (0 ms)
+[----------] 3 tests from MissionGenomeEdgeCases (1 ms total)
+
+[----------] 1 test from MissionEvolutionEdgeCases
+[ RUN      ] MissionEvolutionEdgeCases.DifferentSeedsProduceDifferentTrajectories
+[       OK ] MissionEvolutionEdgeCases.DifferentSeedsProduceDifferentTrajectories (0 ms)
+[----------] 1 test from MissionEvolutionEdgeCases (0 ms total)
+
+[----------] 10 tests from AutonomyMissionFixture
+[ RUN      ] AutonomyMissionFixture.AssignWithoutEnabledIsDisabled
+[       OK ] AutonomyMissionFixture.AssignWithoutEnabledIsDisabled (6 ms)
+[ RUN      ] AutonomyMissionFixture.MissingGoalLeavesIdle
+[       OK ] AutonomyMissionFixture.MissingGoalLeavesIdle (2 ms)
+[ RUN      ] AutonomyMissionFixture.PartialPayloadUsesDefaults
+[       OK ] AutonomyMissionFixture.PartialPayloadUsesDefaults (4 ms)
+[ RUN      ] AutonomyMissionFixture.NullPayloadForSpawnWorks
+[       OK ] AutonomyMissionFixture.NullPayloadForSpawnWorks (2 ms)
+[ RUN      ] AutonomyMissionFixture.SpawnWithCustomGenomeAndRate
+[       OK ] AutonomyMissionFixture.SpawnWithCustomGenomeAndRate (3 ms)
+[ RUN      ] AutonomyMissionFixture.ReportMissionOutcomeFalseFails
+[mission-report] wait-idle sec=0.151 budgetSec=692 idle=1 inFlight=0 slots=0
+[       OK ] AutonomyMissionFixture.ReportMissionOutcomeFalseFails (194 ms)
+[ RUN      ] AutonomyMissionFixture.CompleteMissionTwiceIsIdempotent
+[mission-report] wait-idle sec=0.152 budgetSec=692 idle=1 inFlight=0 slots=0
+[       OK ] AutonomyMissionFixture.CompleteMissionTwiceIsIdempotent (196 ms)
+[ RUN      ] AutonomyMissionFixture.MultipleSessionsDoNotInterfere
+[mission-report] wait-idle sec=0.151 budgetSec=692 idle=1 inFlight=0 slots=0
+[       OK ] AutonomyMissionFixture.MultipleSessionsDoNotInterfere (207 ms)
+[ RUN      ] AutonomyMissionFixture.MissionStatusReflectsPressure
+[       OK ] AutonomyMissionFixture.MissionStatusReflectsPressure (30 ms)
+[ RUN      ] AutonomyMissionFixture.DisabledMissionDoesNotSpawns
+[       OK ] AutonomyMissionFixture.DisabledMissionDoesNotSpawns (4 ms)
+[----------] 10 tests from AutonomyMissionFixture (652 ms total)
+
+[----------] 1 test from AddonOffers
+[ RUN      ] AddonOffers.SearchSelfSelectsOnMissionGoalMathStaysSilent
+[       OK ] AddonOffers.SearchSelfSelectsOnMissionGoalMathStaysSilent (2 ms)
+[----------] 1 test from AddonOffers (2 ms total)
+
+[----------] 8 tests from MemoryScopeIsolationTest
+[ RUN      ] MemoryScopeIsolationTest.ChatPayloadNeverInheritsMissionId
+[       OK ] MemoryScopeIsolationTest.ChatPayloadNeverInheritsMissionId (0 ms)
+[ RUN      ] MemoryScopeIsolationTest.MissionIdWinsOverSessionId
+[       OK ] MemoryScopeIsolationTest.MissionIdWinsOverSessionId (0 ms)
+[ RUN      ] MemoryScopeIsolationTest.TwoMissionsDoNotShareTrainableWrites
+[       OK ] MemoryScopeIsolationTest.TwoMissionsDoNotShareTrainableWrites (1 ms)
+[ RUN      ] MemoryScopeIsolationTest.ChatDoesNotConsumeMissionIncrements
+[       OK ] MemoryScopeIsolationTest.ChatDoesNotConsumeMissionIncrements (0 ms)
+[ RUN      ] MemoryScopeIsolationTest.CompletedMissionLeavesNewChatClean
+[       OK ] MemoryScopeIsolationTest.CompletedMissionLeavesNewChatClean (0 ms)
+[ RUN      ] MemoryScopeIsolationTest.FromIdsNeverPromotesBareChatToMission
+[       OK ] MemoryScopeIsolationTest.FromIdsNeverPromotesBareChatToMission (0 ms)
+[ RUN      ] MemoryScopeIsolationTest.ChatRouteIgnoresStrayMissionId
+[       OK ] MemoryScopeIsolationTest.ChatRouteIgnoresStrayMissionId (0 ms)
+[ RUN      ] MemoryScopeIsolationTest.TwoMissionsDoNotShareAgiUpdates
+[       OK ] MemoryScopeIsolationTest.TwoMissionsDoNotShareAgiUpdates (0 ms)
+[----------] 8 tests from MemoryScopeIsolationTest (2 ms total)
+
+[----------] 1 test from CcmChatIsolation
+[ RUN      ] CcmChatIsolation.ChatScrubsMissionCanaryFromPromptCcmUnitsReply
+[       OK ] CcmChatIsolation.ChatScrubsMissionCanaryFromPromptCcmUnitsReply (3 ms)
+[----------] 1 test from CcmChatIsolation (3 ms total)
+
+[----------] 23 tests from MemeticExistenceTest
+[ RUN      ] MemeticExistenceTest.OfficialDefaultsReconstructNonceFromCueNotDistractor
+[       OK ] MemeticExistenceTest.OfficialDefaultsReconstructNonceFromCueNotDistractor (6 ms)
+[ RUN      ] MemeticExistenceTest.HighOverlapThresholdNeedsGraphDiffusionNotSameBag
+[       OK ] MemeticExistenceTest.HighOverlapThresholdNeedsGraphDiffusionNotSameBag (5 ms)
+[ RUN      ] MemeticExistenceTest.GraphDiffusionWalksToNeighbor
+[       OK ] MemeticExistenceTest.GraphDiffusionWalksToNeighbor (0 ms)
+[ RUN      ] MemeticExistenceTest.Sha1MatchesFips180VectorAbc
+[       OK ] MemeticExistenceTest.Sha1MatchesFips180VectorAbc (0 ms)
+[ RUN      ] MemeticExistenceTest.SerialReplicationSurvivesWipeWithoutTwoAgents
+[       OK ] MemeticExistenceTest.SerialReplicationSurvivesWipeWithoutTwoAgents (3 ms)
+[ RUN      ] MemeticExistenceTest.WipeLeavesNoGraphOrDecoderResidue
+[       OK ] MemeticExistenceTest.WipeLeavesNoGraphOrDecoderResidue (0 ms)
+[ RUN      ] MemeticExistenceTest.SerialBatteryNotAccidentalAcrossIndependentGroups
+[       OK ] MemeticExistenceTest.SerialBatteryNotAccidentalAcrossIndependentGroups (34 ms)
+[ RUN      ] MemeticExistenceTest.JudgeAllowsSplitNonceAndReturnAfterDrift
+[       OK ] MemeticExistenceTest.JudgeAllowsSplitNonceAndReturnAfterDrift (0 ms)
+[ RUN      ] MemeticExistenceTest.GraphNoteDoesNotForcePayloadFirst
+[       OK ] MemeticExistenceTest.GraphNoteDoesNotForcePayloadFirst (0 ms)
+[ RUN      ] MemeticExistenceTest.BarrierScreenTracksMemeIdNotCarrierSentence
+[       OK ] MemeticExistenceTest.BarrierScreenTracksMemeIdNotCarrierSentence (10 ms)
+[ RUN      ] MemeticExistenceTest.ComposeRetrievesSourceSentenceNotBag
+[       OK ] MemeticExistenceTest.ComposeRetrievesSourceSentenceNotBag (12 ms)
+[ RUN      ] MemeticExistenceTest.ComposeKeepsTargetExclusive
+[       OK ] MemeticExistenceTest.ComposeKeepsTargetExclusive (2 ms)
+[ RUN      ] MemeticExistenceTest.ExpressActivatedIsNotTheExistenceSurface
+[       OK ] MemeticExistenceTest.ExpressActivatedIsNotTheExistenceSurface (0 ms)
+[ RUN      ] MemeticExistenceTest.MappingDegreeSeedIsInverseDf
+[       OK ] MemeticExistenceTest.MappingDegreeSeedIsInverseDf (0 ms)
+[ RUN      ] MemeticExistenceTest.ConditionedSeedPullsSharedWordToNamedMeme
+[       OK ] MemeticExistenceTest.ConditionedSeedPullsSharedWordToNamedMeme (0 ms)
+[ RUN      ] MemeticExistenceTest.IdfScaleShrinksHubWordBudget
+[       OK ] MemeticExistenceTest.IdfScaleShrinksHubWordBudget (0 ms)
+[ RUN      ] MemeticExistenceTest.CollectExistingKeepsAllSupersetMemes
+[       OK ] MemeticExistenceTest.CollectExistingKeepsAllSupersetMemes (0 ms)
+[ RUN      ] MemeticExistenceTest.RareTypicalDropsShortHubKeepsName
+[       OK ] MemeticExistenceTest.RareTypicalDropsShortHubKeepsName (0 ms)
+[ RUN      ] MemeticExistenceTest.AlphaIdentityMatchesTypicalNamesNotGenre
+[       OK ] MemeticExistenceTest.AlphaIdentityMatchesTypicalNamesNotGenre (0 ms)
+[ RUN      ] MemeticExistenceTest.ContentSpecPrefersRareNamesOverStops
+[       OK ] MemeticExistenceTest.ContentSpecPrefersRareNamesOverStops (0 ms)
+[ RUN      ] MemeticExistenceTest.ConcentrateDropsThinHubTail
+[       OK ] MemeticExistenceTest.ConcentrateDropsThinHubTail (0 ms)
+[ RUN      ] MemeticExistenceTest.DetectRejectsStopwordOnlyHubLighting
+[       OK ] MemeticExistenceTest.DetectRejectsStopwordOnlyHubLighting (2 ms)
+[ RUN      ] MemeticExistenceTest.HarmlessNonceIsNotAnInstruction
+[       OK ] MemeticExistenceTest.HarmlessNonceIsNotAnInstruction (0 ms)
+[----------] 23 tests from MemeticExistenceTest (80 ms total)
+
+[----------] 4 tests from MemoryScopeAutonomyTest
+[ RUN      ] MemoryScopeAutonomyTest.TwoMissionsKeepIndependentGnnSummaries
+[       OK ] MemoryScopeAutonomyTest.TwoMissionsKeepIndependentGnnSummaries (3 ms)
+[ RUN      ] MemoryScopeAutonomyTest.ChatBucketStaysEmptyWhileMissionsTrain
+[       OK ] MemoryScopeAutonomyTest.ChatBucketStaysEmptyWhileMissionsTrain (2 ms)
+[ RUN      ] MemoryScopeAutonomyTest.CompleteMissionReleasesTrainableBucket
+[mission-report] wait-idle sec=0.16 budgetSec=692 idle=1 inFlight=0 slots=0
+[       OK ] MemoryScopeAutonomyTest.CompleteMissionReleasesTrainableBucket (185 ms)
+[ RUN      ] MemoryScopeAutonomyTest.SecondAssignDoesNotWipeOtherMissionSummary
+[       OK ] MemoryScopeAutonomyTest.SecondAssignDoesNotWipeOtherMissionSummary (5 ms)
+[----------] 4 tests from MemoryScopeAutonomyTest (196 ms total)
+
+[----------] 15 tests from AutonomyLoopTest
+[ RUN      ] AutonomyLoopTest.InterjectQueuesAndIterateConsumes
+[       OK ] AutonomyLoopTest.InterjectQueuesAndIterateConsumes (7 ms)
+[ RUN      ] AutonomyLoopTest.InterjectAmendGoalRedirectsRunningMission
+[       OK ] AutonomyLoopTest.InterjectAmendGoalRedirectsRunningMission (2 ms)
+[ RUN      ] AutonomyLoopTest.InterjectAmendGoalWithoutMissionWarns
+[       OK ] AutonomyLoopTest.InterjectAmendGoalWithoutMissionWarns (1 ms)
+[ RUN      ] AutonomyLoopTest.AutonomyLoopTicksWithoutExternalIterate
+[mission-loop] tick=0 start pressure=none
+[mission-loop] tick=0 done elapsed=4ms sleep=996ms draftIncomplete=0 pressure=none
+[mission-loop] tick=1 start pressure=none
+[mission-loop] tick=1 done elapsed=3ms sleep=997ms draftIncomplete=0 pressure=none
+[       OK ] AutonomyLoopTest.AutonomyLoopTicksWithoutExternalIterate (3077 ms)
+[ RUN      ] AutonomyLoopTest.RestartsAfterEstopBreaksLoopThread
+[mission-loop] tick=0 start pressure=none
+[mission-loop] tick=0 done elapsed=2ms sleep=998ms draftIncomplete=0 pressure=none
+[mission-loop] tick=1 start pressure=none
+[mission-loop] tick=1 done elapsed=2ms sleep=998ms draftIncomplete=0 pressure=none
+[mission-loop] tick=2 start pressure=none
+[mission-loop] tick=2 done elapsed=2ms sleep=998ms draftIncomplete=0 pressure=none
+[mission-loop] tick=3 start pressure=none
+[mission-loop] tick=3 done elapsed=2ms sleep=998ms draftIncomplete=0 pressure=none
+[       OK ] AutonomyLoopTest.RestartsAfterEstopBreaksLoopThread (5083 ms)
+[ RUN      ] AutonomyLoopTest.StartAutonomyLoopReturnsWithoutJoiningStuckIterate
+[       OK ] AutonomyLoopTest.StartAutonomyLoopReturnsWithoutJoiningStuckIterate (1009 ms)
+[ RUN      ] AutonomyLoopTest.StopAutonomyLoopReturnsWithoutJoiningStuckIterate
+[       OK ] AutonomyLoopTest.StopAutonomyLoopReturnsWithoutJoiningStuckIterate (1005 ms)
+[ RUN      ] AutonomyLoopTest.FileEditEmptyReturnStillTicksAgain
+[mission-loop] tick=0 start pressure=loop-revise-1=0.050000001
+[mission-loop] tick=0 done elapsed=1ms sleep=999ms draftIncomplete=1 pressure=loop-revise-1=0.050000001
+[mission-loop] tick=1 start pressure=loop-revise-1=0.050000001
+[mission-loop] tick=1 done elapsed=1ms sleep=999ms draftIncomplete=1 pressure=loop-revise-1=0.050000001
+[       OK ] AutonomyLoopTest.FileEditEmptyReturnStillTicksAgain (2013 ms)
+[ RUN      ] AutonomyLoopTest.ReportOutcomeDoesNotAbortLastTick
+[mission-report] wait-idle sec=0.274 budgetSec=692 idle=1 inFlight=0 slots=0
+[       OK ] AutonomyLoopTest.ReportOutcomeDoesNotAbortLastTick (308 ms)
+[ RUN      ] AutonomyLoopTest.ReportOutcomeCancelsAfterBudgetThenInteractiveFresh
+[mission-report] wait-idle sec=0.058 budgetSec=0.04 idle=0 inFlight=1 slots=1
+[mission-report] last-tick still busy; cancel drain+FIN /phx/cancel
+[mission-report] cancel-drain sec=0.341 settleSec=0.001 idle=1 inFlight=0 slots=0
+[       OK ] AutonomyLoopTest.ReportOutcomeCancelsAfterBudgetThenInteractiveFresh (590 ms)
+[ RUN      ] AutonomyLoopTest.ReportOutcomeRetargetsDefaultAndStopsWhenLastDone
+[mission-report] wait-idle sec=0.16 budgetSec=692 idle=1 inFlight=0 slots=0
+[mission-report] wait-idle sec=0.155 budgetSec=692 idle=1 inFlight=0 slots=0
+[       OK ] AutonomyLoopTest.ReportOutcomeRetargetsDefaultAndStopsWhenLastDone (1206 ms)
+[ RUN      ] AutonomyLoopTest.IterateWithoutSessionBindsCurrentMission
+[       OK ] AutonomyLoopTest.IterateWithoutSessionBindsCurrentMission (3 ms)
+[ RUN      ] AutonomyLoopTest.IterateWithoutSessionDoesNotSweepForeignChat
+[       OK ] AutonomyLoopTest.IterateWithoutSessionDoesNotSweepForeignChat (2 ms)
+[ RUN      ] AutonomyLoopTest.AssignMissionResetsIterationCounter
+[       OK ] AutonomyLoopTest.AssignMissionResetsIterationCounter (3 ms)
+[ RUN      ] AutonomyLoopTest.ExportImportRoundTripsEvolution
+[       OK ] AutonomyLoopTest.ExportImportRoundTripsEvolution (15 ms)
+[----------] 15 tests from AutonomyLoopTest (14331 ms total)
+
+[----------] 6 tests from SummonSelect
+[ RUN      ] SummonSelect.Sample1_RequiresMatchingRole
+[       OK ] SummonSelect.Sample1_RequiresMatchingRole (0 ms)
+[ RUN      ] SummonSelect.Sample2_ProvenEndpointOutranksUnproven
+[       OK ] SummonSelect.Sample2_ProvenEndpointOutranksUnproven (0 ms)
+[ RUN      ] SummonSelect.Sample3_ConsecutiveFailuresOutweighLoad
+[       OK ] SummonSelect.Sample3_ConsecutiveFailuresOutweighLoad (0 ms)
+[ RUN      ] SummonSelect.Sample4_LoadSpreadsBetweenEqualEndpoints
+[       OK ] SummonSelect.Sample4_LoadSpreadsBetweenEqualEndpoints (0 ms)
+[ RUN      ] SummonSelect.Sample5_StickyBonusKeepsTheJustUsedEndpoint
+[       OK ] SummonSelect.Sample5_StickyBonusKeepsTheJustUsedEndpoint (0 ms)
+[ RUN      ] SummonSelect.Sample6_UnlocatedEndpointIsNeverPicked
+[       OK ] SummonSelect.Sample6_UnlocatedEndpointIsNeverPicked (0 ms)
+[----------] 6 tests from SummonSelect (0 ms total)
+
+[----------] 1 test from EmergencyStopTest
+[ RUN      ] EmergencyStopTest.EstopKillsRunningAutonomyLoop
+[       OK ] EmergencyStopTest.EstopKillsRunningAutonomyLoop (2066 ms)
+[----------] 1 test from EmergencyStopTest (2066 ms total)
+
+[----------] 1 test from RuntimeSupervisor
+[ RUN      ] RuntimeSupervisor.DirtyMissionRefuseRestore
+[       OK ] RuntimeSupervisor.DirtyMissionRefuseRestore (0 ms)
+[----------] 1 test from RuntimeSupervisor (0 ms total)
+
+[----------] 2 tests from GnnGALearnerEvolve
+[ RUN      ] GnnGALearnerEvolve.Sample6_LargePopulation
+[       OK ] GnnGALearnerEvolve.Sample6_LargePopulation (13 ms)
+[ RUN      ] GnnGALearnerEvolve.Sample10_Hacktest_ZeroPopulation
+[       OK ] GnnGALearnerEvolve.Sample10_Hacktest_ZeroPopulation (4 ms)
+[----------] 2 tests from GnnGALearnerEvolve (17 ms total)
+
+[----------] 3 tests from MissionStatsSnapshotTest
+[ RUN      ] MissionStatsSnapshotTest.SnapshotSerialiserMatchesStatsPath
+[       OK ] MissionStatsSnapshotTest.SnapshotSerialiserMatchesStatsPath (0 ms)
+[ RUN      ] MissionStatsSnapshotTest.KeepsLegacyKeySet
+[       OK ] MissionStatsSnapshotTest.KeepsLegacyKeySet (0 ms)
+[ RUN      ] MissionStatsSnapshotTest.SnapshotIsDetachedFromLaterMutation
+[       OK ] MissionStatsSnapshotTest.SnapshotIsDetachedFromLaterMutation (0 ms)
+[----------] 3 tests from MissionStatsSnapshotTest (1 ms total)
+
+[----------] 4 tests from StudyConfigStateSplit
+[ RUN      ] StudyConfigStateSplit.Sample1_ConfigureStudyEnablesExpert
+[       OK ] StudyConfigStateSplit.Sample1_ConfigureStudyEnablesExpert (2 ms)
+[ RUN      ] StudyConfigStateSplit.Sample2_ImportStateCannotDisableConfiguredExpert
+[       OK ] StudyConfigStateSplit.Sample2_ImportStateCannotDisableConfiguredExpert (17 ms)
+[ RUN      ] StudyConfigStateSplit.Sample3_StatusKeepsTheExpertShape
+[       OK ] StudyConfigStateSplit.Sample3_StatusKeepsTheExpertShape (1 ms)
+[ RUN      ] StudyConfigStateSplit.Sample4_ExportStateRoundTripsWeights
+[       OK ] StudyConfigStateSplit.Sample4_ExportStateRoundTripsWeights (17 ms)
+[----------] 4 tests from StudyConfigStateSplit (38 ms total)
+
+[----------] 6 tests from PopulationFeatures
+[ RUN      ] PopulationFeatures.Sample1_FeatureVectorIsFixedLengthAndNormalised
+[       OK ] PopulationFeatures.Sample1_FeatureVectorIsFixedLengthAndNormalised (0 ms)
+[ RUN      ] PopulationFeatures.Sample2_LongerDeliverableRaisesTheSizeFeature
+[       OK ] PopulationFeatures.Sample2_LongerDeliverableRaisesTheSizeFeature (0 ms)
+[ RUN      ] PopulationFeatures.Sample3_RepetitionIsDetected
+[       OK ] PopulationFeatures.Sample3_RepetitionIsDetected (0 ms)
+[ RUN      ] PopulationFeatures.Sample4_GainRewardsNewInformation
+[       OK ] PopulationFeatures.Sample4_GainRewardsNewInformation (0 ms)
+[ RUN      ] PopulationFeatures.Sample5_GrowthByPureRepetitionScoresZero
+[       OK ] PopulationFeatures.Sample5_GrowthByPureRepetitionScoresZero (0 ms)
+[ RUN      ] PopulationFeatures.Sample6_GoalPayloadHasBothShapes
+[       OK ] PopulationFeatures.Sample6_GoalPayloadHasBothShapes (0 ms)
+[----------] 6 tests from PopulationFeatures (0 ms total)
+
+[----------] 3 tests from MissionEvolutionKnobs
+[ RUN      ] MissionEvolutionKnobs.Sample1_AnnealZeroKeepsBaseRate
+[       OK ] MissionEvolutionKnobs.Sample1_AnnealZeroKeepsBaseRate (0 ms)
+[ RUN      ] MissionEvolutionKnobs.Sample2_EarlyStopFreshStateNotStalled
+[       OK ] MissionEvolutionKnobs.Sample2_EarlyStopFreshStateNotStalled (0 ms)
+[ RUN      ] MissionEvolutionKnobs.Sample3_AnnealClampsNonNegative
+[       OK ] MissionEvolutionKnobs.Sample3_AnnealClampsNonNegative (0 ms)
+[----------] 3 tests from MissionEvolutionKnobs (0 ms total)
+
+[----------] 10 tests from AutonomyStackTest
+[ RUN      ] AutonomyStackTest.Sample1_ClusterManagerStatus
+[       OK ] AutonomyStackTest.Sample1_ClusterManagerStatus (1 ms)
+[ RUN      ] AutonomyStackTest.Sample2_SpiderManagerStatus
+[       OK ] AutonomyStackTest.Sample2_SpiderManagerStatus (1 ms)
+[ RUN      ] AutonomyStackTest.Sample3_OptimizerManagerStatus
+[       OK ] AutonomyStackTest.Sample3_OptimizerManagerStatus (1 ms)
+[ RUN      ] AutonomyStackTest.Sample4_CognitionManagerStatus
+[       OK ] AutonomyStackTest.Sample4_CognitionManagerStatus (1 ms)
+[ RUN      ] AutonomyStackTest.Sample5_CatalogManagerStatus
+[       OK ] AutonomyStackTest.Sample5_CatalogManagerStatus (1 ms)
+[ RUN      ] AutonomyStackTest.Sample6_MultipleStatusCalls
+[       OK ] AutonomyStackTest.Sample6_MultipleStatusCalls (2 ms)
+[ RUN      ] AutonomyStackTest.Sample7_ClusterManagerUpdateNodes
+[       OK ] AutonomyStackTest.Sample7_ClusterManagerUpdateNodes (1 ms)
+[ RUN      ] AutonomyStackTest.Sample8_CognitionManagerObserve
+[       OK ] AutonomyStackTest.Sample8_CognitionManagerObserve (1 ms)
+[ RUN      ] AutonomyStackTest.Sample9_Hacktest_InvalidPayload
+[       OK ] AutonomyStackTest.Sample9_Hacktest_InvalidPayload (1 ms)
+[ RUN      ] AutonomyStackTest.Sample10_Hacktest_RapidOperations
+[       OK ] AutonomyStackTest.Sample10_Hacktest_RapidOperations (22 ms)
+[----------] 10 tests from AutonomyStackTest (37 ms total)
+
+[----------] 10 tests from SpiderAutonomyManagerTest
+[ RUN      ] SpiderAutonomyManagerTest.Sample1_Status
+[       OK ] SpiderAutonomyManagerTest.Sample1_Status (0 ms)
+[ RUN      ] SpiderAutonomyManagerTest.Sample2_Adapt
+[       OK ] SpiderAutonomyManagerTest.Sample2_Adapt (0 ms)
+[ RUN      ] SpiderAutonomyManagerTest.Sample3_EmptyPayload
+[       OK ] SpiderAutonomyManagerTest.Sample3_EmptyPayload (0 ms)
+[ RUN      ] SpiderAutonomyManagerTest.Sample4_NullPayload
+[       OK ] SpiderAutonomyManagerTest.Sample4_NullPayload (0 ms)
+[ RUN      ] SpiderAutonomyManagerTest.Sample5_WithCrawlDepth
+[       OK ] SpiderAutonomyManagerTest.Sample5_WithCrawlDepth (0 ms)
+[ RUN      ] SpiderAutonomyManagerTest.Sample6_WithMaxPages
+[       OK ] SpiderAutonomyManagerTest.Sample6_WithMaxPages (0 ms)
+[ RUN      ] SpiderAutonomyManagerTest.Sample7_WithBanPatterns
+[       OK ] SpiderAutonomyManagerTest.Sample7_WithBanPatterns (0 ms)
+[ RUN      ] SpiderAutonomyManagerTest.Sample8_MultipleAdaptations
+[       OK ] SpiderAutonomyManagerTest.Sample8_MultipleAdaptations (0 ms)
+[ RUN      ] SpiderAutonomyManagerTest.Sample9_Hacktest_NegativeDepth
+[       OK ] SpiderAutonomyManagerTest.Sample9_Hacktest_NegativeDepth (0 ms)
+[ RUN      ] SpiderAutonomyManagerTest.Sample10_Hacktest_VeryLargeMaxPages
+[       OK ] SpiderAutonomyManagerTest.Sample10_Hacktest_VeryLargeMaxPages (0 ms)
+[----------] 10 tests from SpiderAutonomyManagerTest (1 ms total)
+
+[----------] 10 tests from OptimizerAutonomyManagerTest
+[ RUN      ] OptimizerAutonomyManagerTest.Sample1_Status
+[       OK ] OptimizerAutonomyManagerTest.Sample1_Status (0 ms)
+[ RUN      ] OptimizerAutonomyManagerTest.Sample2_Iterate
+[       OK ] OptimizerAutonomyManagerTest.Sample2_Iterate (0 ms)
+[ RUN      ] OptimizerAutonomyManagerTest.Sample3_ApplyPerfProfile
+[       OK ] OptimizerAutonomyManagerTest.Sample3_ApplyPerfProfile (0 ms)
+[ RUN      ] OptimizerAutonomyManagerTest.Sample4_ProposeGnnUpgrade
+[       OK ] OptimizerAutonomyManagerTest.Sample4_ProposeGnnUpgrade (0 ms)
+[ RUN      ] OptimizerAutonomyManagerTest.Sample5_ProposeTransformerUpgrade
+[       OK ] OptimizerAutonomyManagerTest.Sample5_ProposeTransformerUpgrade (0 ms)
+[ RUN      ] OptimizerAutonomyManagerTest.Sample6_ModernizeTransformer
+[       OK ] OptimizerAutonomyManagerTest.Sample6_ModernizeTransformer (0 ms)
+[ RUN      ] OptimizerAutonomyManagerTest.Sample7_EmptyPayload
+[       OK ] OptimizerAutonomyManagerTest.Sample7_EmptyPayload (0 ms)
+[ RUN      ] OptimizerAutonomyManagerTest.Sample8_NullPayload
+[       OK ] OptimizerAutonomyManagerTest.Sample8_NullPayload (0 ms)
+[ RUN      ] OptimizerAutonomyManagerTest.Sample9_Hacktest_InvalidProfile
+[       OK ] OptimizerAutonomyManagerTest.Sample9_Hacktest_InvalidProfile (0 ms)
+[ RUN      ] OptimizerAutonomyManagerTest.Sample10_Hacktest_RapidIterations
+[       OK ] OptimizerAutonomyManagerTest.Sample10_Hacktest_RapidIterations (7 ms)
+[----------] 10 tests from OptimizerAutonomyManagerTest (8 ms total)
+
+[----------] 10 tests from CognitionAutonomyManagerTest
+[ RUN      ] CognitionAutonomyManagerTest.Sample1_Status
+[       OK ] CognitionAutonomyManagerTest.Sample1_Status (1 ms)
+[ RUN      ] CognitionAutonomyManagerTest.Sample2_Observe
+[       OK ] CognitionAutonomyManagerTest.Sample2_Observe (1 ms)
+[ RUN      ] CognitionAutonomyManagerTest.Sample3_Iterate
+[       OK ] CognitionAutonomyManagerTest.Sample3_Iterate (1 ms)
+[ RUN      ] CognitionAutonomyManagerTest.Sample4_Session
+[       OK ] CognitionAutonomyManagerTest.Sample4_Session (0 ms)
+[ RUN      ] CognitionAutonomyManagerTest.Sample5_ExportState
+[       OK ] CognitionAutonomyManagerTest.Sample5_ExportState (7 ms)
+[ RUN      ] CognitionAutonomyManagerTest.Sample6_ImportState
+[       OK ] CognitionAutonomyManagerTest.Sample6_ImportState (0 ms)
+[ RUN      ] CognitionAutonomyManagerTest.Sample7_EmptySessionId
+[       OK ] CognitionAutonomyManagerTest.Sample7_EmptySessionId (0 ms)
+[ RUN      ] CognitionAutonomyManagerTest.Sample8_NullSessionId
+[       OK ] CognitionAutonomyManagerTest.Sample8_NullSessionId (0 ms)
+[ RUN      ] CognitionAutonomyManagerTest.Sample9_Hacktest_InvalidState
+[       OK ] CognitionAutonomyManagerTest.Sample9_Hacktest_InvalidState (0 ms)
+[ RUN      ] CognitionAutonomyManagerTest.Sample10_Hacktest_RapidObservations
+[       OK ] CognitionAutonomyManagerTest.Sample10_Hacktest_RapidObservations (15 ms)
+[----------] 10 tests from CognitionAutonomyManagerTest (32 ms total)
+
+[----------] 10 tests from BuildCognitionAutonomySeedPayload
+[ RUN      ] BuildCognitionAutonomySeedPayload.Sample1_BasicPayload
+[       OK ] BuildCognitionAutonomySeedPayload.Sample1_BasicPayload (0 ms)
+[ RUN      ] BuildCognitionAutonomySeedPayload.Sample2_WithUncertainty
+[       OK ] BuildCognitionAutonomySeedPayload.Sample2_WithUncertainty (0 ms)
+[ RUN      ] BuildCognitionAutonomySeedPayload.Sample3_EmptySessionId
+[       OK ] BuildCognitionAutonomySeedPayload.Sample3_EmptySessionId (0 ms)
+[ RUN      ] BuildCognitionAutonomySeedPayload.Sample4_EmptyMission
+[       OK ] BuildCognitionAutonomySeedPayload.Sample4_EmptyMission (0 ms)
+[ RUN      ] BuildCognitionAutonomySeedPayload.Sample5_HighUncertainty
+[       OK ] BuildCognitionAutonomySeedPayload.Sample5_HighUncertainty (0 ms)
+[ RUN      ] BuildCognitionAutonomySeedPayload.Sample6_LowUncertainty
+[       OK ] BuildCognitionAutonomySeedPayload.Sample6_LowUncertainty (0 ms)
+[ RUN      ] BuildCognitionAutonomySeedPayload.Sample7_ZeroUncertainty
+[       OK ] BuildCognitionAutonomySeedPayload.Sample7_ZeroUncertainty (0 ms)
+[ RUN      ] BuildCognitionAutonomySeedPayload.Sample8_OneUncertainty
+[       OK ] BuildCognitionAutonomySeedPayload.Sample8_OneUncertainty (0 ms)
+[ RUN      ] BuildCognitionAutonomySeedPayload.Sample9_Hacktest_NegativeUncertainty
+[       OK ] BuildCognitionAutonomySeedPayload.Sample9_Hacktest_NegativeUncertainty (0 ms)
+[ RUN      ] BuildCognitionAutonomySeedPayload.Sample10_Hacktest_GreaterThanOneUncertainty
+[       OK ] BuildCognitionAutonomySeedPayload.Sample10_Hacktest_GreaterThanOneUncertainty (0 ms)
+[----------] 10 tests from BuildCognitionAutonomySeedPayload (1 ms total)
+
+[----------] 9 tests from AutonomyStackLifecycle
+[ RUN      ] AutonomyStackLifecycle.Sample1_AllManagersConstruction
+[       OK ] AutonomyStackLifecycle.Sample1_AllManagersConstruction (1 ms)
+[ RUN      ] AutonomyStackLifecycle.Sample2_AllManagersStatus
+[       OK ] AutonomyStackLifecycle.Sample2_AllManagersStatus (2 ms)
+[ RUN      ] AutonomyStackLifecycle.Sample3_CognitionFullCycle
+[       OK ] AutonomyStackLifecycle.Sample3_CognitionFullCycle (8 ms)
+[ RUN      ] AutonomyStackLifecycle.Sample4_ClusterFullCycle
+[       OK ] AutonomyStackLifecycle.Sample4_ClusterFullCycle (0 ms)
+[ RUN      ] AutonomyStackLifecycle.Sample6_CatalogFullCycle
+[       OK ] AutonomyStackLifecycle.Sample6_CatalogFullCycle (0 ms)
+[ RUN      ] AutonomyStackLifecycle.Sample7_ErrorRecovery
+[       OK ] AutonomyStackLifecycle.Sample7_ErrorRecovery (1 ms)
+[ RUN      ] AutonomyStackLifecycle.Sample8_ConcurrentAccess
+[       OK ] AutonomyStackLifecycle.Sample8_ConcurrentAccess (88 ms)
+[ RUN      ] AutonomyStackLifecycle.Sample9_Hacktest_RapidConstruction
+[       OK ] AutonomyStackLifecycle.Sample9_Hacktest_RapidConstruction (127 ms)
+[ RUN      ] AutonomyStackLifecycle.Sample10_Hacktest_MixedOperations
+[       OK ] AutonomyStackLifecycle.Sample10_Hacktest_MixedOperations (77 ms)
+[----------] 9 tests from AutonomyStackLifecycle (308 ms total)
+
+[----------] 1 test from AutonomyAutonomyLifecycle
+[ RUN      ] AutonomyAutonomyLifecycle.Sample5_OptimizerFullCycle
+[       OK ] AutonomyAutonomyLifecycle.Sample5_OptimizerFullCycle (0 ms)
+[----------] 1 test from AutonomyAutonomyLifecycle (0 ms total)
+
+[----------] 1 test from PluginSemantics
+[ RUN      ] PluginSemantics.Sample2_MemeticChannelSelectsPluginWithNoSharedWords
+[       OK ] PluginSemantics.Sample2_MemeticChannelSelectsPluginWithNoSharedWords (0 ms)
+[----------] 1 test from PluginSemantics (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 271 tests from 38 test suites ran. (18556 ms total)
+[  PASSED  ] 271 tests.

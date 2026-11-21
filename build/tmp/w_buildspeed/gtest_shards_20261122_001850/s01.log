@@ -1,0 +1,152 @@
+========================================
+Phoenix GTest Suite
+========================================
+Note: Google Test filter = *Autonomy*:*Mission*:*Study*:*Population*:*Summon*:*Memetic*:*TinyExpert*:*Expert*
+Note: This is test shard 2 of 8.
+[==========] Running 34 tests from 23 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from SummonRegistryTest
+[ RUN      ] SummonRegistryTest.LoadsValidEntriesAndSkipsInvalid
+[       OK ] SummonRegistryTest.LoadsValidEntriesAndSkipsInvalid (0 ms)
+[----------] 1 test from SummonRegistryTest (0 ms total)
+
+[----------] 1 test from SummonActionTest
+[ RUN      ] SummonActionTest.SpawnMissionChildRejectsUnknownModel
+[       OK ] SummonActionTest.SpawnMissionChildRejectsUnknownModel (2 ms)
+[----------] 1 test from SummonActionTest (2 ms total)
+
+[----------] 2 tests from MissionUnitWorkflow
+[ RUN      ] MissionUnitWorkflow.PluginSearchQueriesBackgroundBeforeTitle
+[       OK ] MissionUnitWorkflow.PluginSearchQueriesBackgroundBeforeTitle (0 ms)
+[ RUN      ] MissionUnitWorkflow.IoEncKeepsSingleBlobAsOneUnit
+[       OK ] MissionUnitWorkflow.IoEncKeepsSingleBlobAsOneUnit (0 ms)
+[----------] 2 tests from MissionUnitWorkflow (0 ms total)
+
+[----------] 7 tests from MissionReplyParse
+[ RUN      ] MissionReplyParse.MetaReplyDetection
+[       OK ] MissionReplyParse.MetaReplyDetection (0 ms)
+[ RUN      ] MissionReplyParse.ScrubPollutedDeliverable
+[       OK ] MissionReplyParse.ScrubPollutedDeliverable (0 ms)
+[ RUN      ] MissionReplyParse.ContinuationResumeOmitsClosedFenceCloser
+[       OK ] MissionReplyParse.ContinuationResumeOmitsClosedFenceCloser (0 ms)
+[ RUN      ] MissionReplyParse.ScrubKeepsAuthorWrappers
+[       OK ] MissionReplyParse.ScrubKeepsAuthorWrappers (0 ms)
+[ RUN      ] MissionReplyParse.FitMissionPromptParts
+[       OK ] MissionReplyParse.FitMissionPromptParts (0 ms)
+[ RUN      ] MissionReplyParse.WorkingContextDropsCatalogHeaderBeforeChapters
+[       OK ] MissionReplyParse.WorkingContextDropsCatalogHeaderBeforeChapters (0 ms)
+[ RUN      ] MissionReplyParse.PrefixBeforeSelfRepeatCutsSloganLoop
+[       OK ] MissionReplyParse.PrefixBeforeSelfRepeatCutsSloganLoop (0 ms)
+[----------] 7 tests from MissionReplyParse (0 ms total)
+
+[----------] 1 test from MissionLifecycleTest
+[ RUN      ] MissionLifecycleTest.ReplicaLimitBoundsReproduction
+[       OK ] MissionLifecycleTest.ReplicaLimitBoundsReproduction (0 ms)
+[----------] 1 test from MissionLifecycleTest (0 ms total)
+
+[----------] 1 test from MissionEvolutionTest
+[ RUN      ] MissionEvolutionTest.CompletionTimeDecreasesAcrossGenerations
+[       OK ] MissionEvolutionTest.CompletionTimeDecreasesAcrossGenerations (0 ms)
+[----------] 1 test from MissionEvolutionTest (0 ms total)
+
+[----------] 1 test from AutonomyMissionTest
+[ RUN      ] AutonomyMissionTest.CompleteMissionStopsPainInjection
+[mission-report] wait-idle sec=0.152 budgetSec=692 idle=1 inFlight=0 slots=0
+[autonomy-state] could not move existing file aside: Resource device
+[autonomy-state] report persist failed; previous file kept
+[       OK ] AutonomyMissionTest.CompleteMissionStopsPainInjection (192 ms)
+[----------] 1 test from AutonomyMissionTest (192 ms total)
+
+[----------] 1 test from MissionPressureEdgeCases
+[ RUN      ] MissionPressureEdgeCases.ZeroGainKeepsPressureZero
+[       OK ] MissionPressureEdgeCases.ZeroGainKeepsPressureZero (0 ms)
+[----------] 1 test from MissionPressureEdgeCases (0 ms total)
+
+[----------] 1 test from MissionEvolutionEdgeCases
+[ RUN      ] MissionEvolutionEdgeCases.DifferentSeedsProduceDifferentTrajectories
+[       OK ] MissionEvolutionEdgeCases.DifferentSeedsProduceDifferentTrajectories (0 ms)
+[----------] 1 test from MissionEvolutionEdgeCases (0 ms total)
+
+[----------] 1 test from AutonomyMissionFixture
+[ RUN      ] AutonomyMissionFixture.MultipleSessionsDoNotInterfere
+[mission-report] wait-idle sec=0.151 budgetSec=692 idle=1 inFlight=0 slots=0
+[       OK ] AutonomyMissionFixture.MultipleSessionsDoNotInterfere (186 ms)
+[----------] 1 test from AutonomyMissionFixture (186 ms total)
+
+[----------] 1 test from MemoryScopeIsolationTest
+[ RUN      ] MemoryScopeIsolationTest.CompletedMissionLeavesNewChatClean
+[       OK ] MemoryScopeIsolationTest.CompletedMissionLeavesNewChatClean (0 ms)
+[----------] 1 test from MemoryScopeIsolationTest (0 ms total)
+
+[----------] 3 tests from MemeticExistenceTest
+[ RUN      ] MemeticExistenceTest.Sha1MatchesFips180VectorAbc
+[       OK ] MemeticExistenceTest.Sha1MatchesFips180VectorAbc (0 ms)
+[ RUN      ] MemeticExistenceTest.ComposeKeepsTargetExclusive
+[       OK ] MemeticExistenceTest.ComposeKeepsTargetExclusive (2 ms)
+[ RUN      ] MemeticExistenceTest.ContentSpecPrefersRareNamesOverStops
+[       OK ] MemeticExistenceTest.ContentSpecPrefersRareNamesOverStops (0 ms)
+[----------] 3 tests from MemeticExistenceTest (2 ms total)
+
+[----------] 2 tests from AutonomyLoopTest
+[ RUN      ] AutonomyLoopTest.InterjectQueuesAndIterateConsumes
+[       OK ] AutonomyLoopTest.InterjectQueuesAndIterateConsumes (5 ms)
+[ RUN      ] AutonomyLoopTest.ReportOutcomeDoesNotAbortLastTick
+[mission-report] wait-idle sec=0.247 budgetSec=692 idle=1 inFlight=0 slots=0
+[       OK ] AutonomyLoopTest.ReportOutcomeDoesNotAbortLastTick (282 ms)
+[----------] 2 tests from AutonomyLoopTest (287 ms total)
+
+[----------] 1 test from SummonSelect
+[ RUN      ] SummonSelect.Sample2_ProvenEndpointOutranksUnproven
+[       OK ] SummonSelect.Sample2_ProvenEndpointOutranksUnproven (0 ms)
+[----------] 1 test from SummonSelect (0 ms total)
+
+[----------] 1 test from GnnGALearnerEvolve
+[ RUN      ] GnnGALearnerEvolve.Sample10_Hacktest_ZeroPopulation
+[       OK ] GnnGALearnerEvolve.Sample10_Hacktest_ZeroPopulation (6 ms)
+[----------] 1 test from GnnGALearnerEvolve (6 ms total)
+
+[----------] 1 test from PopulationFeatures
+[ RUN      ] PopulationFeatures.Sample1_FeatureVectorIsFixedLengthAndNormalised
+[       OK ] PopulationFeatures.Sample1_FeatureVectorIsFixedLengthAndNormalised (0 ms)
+[----------] 1 test from PopulationFeatures (0 ms total)
+
+[----------] 1 test from MissionEvolutionKnobs
+[ RUN      ] MissionEvolutionKnobs.Sample3_AnnealClampsNonNegative
+[       OK ] MissionEvolutionKnobs.Sample3_AnnealClampsNonNegative (0 ms)
+[----------] 1 test from MissionEvolutionKnobs (0 ms total)
+
+[----------] 1 test from AutonomyStackTest
+[ RUN      ] AutonomyStackTest.Sample8_CognitionManagerObserve
+[       OK ] AutonomyStackTest.Sample8_CognitionManagerObserve (2 ms)
+[----------] 1 test from AutonomyStackTest (2 ms total)
+
+[----------] 1 test from SpiderAutonomyManagerTest
+[ RUN      ] SpiderAutonomyManagerTest.Sample6_WithMaxPages
+[       OK ] SpiderAutonomyManagerTest.Sample6_WithMaxPages (0 ms)
+[----------] 1 test from SpiderAutonomyManagerTest (0 ms total)
+
+[----------] 1 test from OptimizerAutonomyManagerTest
+[ RUN      ] OptimizerAutonomyManagerTest.Sample4_ProposeGnnUpgrade
+[       OK ] OptimizerAutonomyManagerTest.Sample4_ProposeGnnUpgrade (0 ms)
+[----------] 1 test from OptimizerAutonomyManagerTest (0 ms total)
+
+[----------] 2 tests from CognitionAutonomyManagerTest
+[ RUN      ] CognitionAutonomyManagerTest.Sample2_Observe
+[       OK ] CognitionAutonomyManagerTest.Sample2_Observe (1 ms)
+[ RUN      ] CognitionAutonomyManagerTest.Sample10_Hacktest_RapidObservations
+[       OK ] CognitionAutonomyManagerTest.Sample10_Hacktest_RapidObservations (15 ms)
+[----------] 2 tests from CognitionAutonomyManagerTest (16 ms total)
+
+[----------] 1 test from BuildCognitionAutonomySeedPayload
+[ RUN      ] BuildCognitionAutonomySeedPayload.Sample8_OneUncertainty
+[       OK ] BuildCognitionAutonomySeedPayload.Sample8_OneUncertainty (0 ms)
+[----------] 1 test from BuildCognitionAutonomySeedPayload (0 ms total)
+
+[----------] 1 test from AutonomyStackLifecycle
+[ RUN      ] AutonomyStackLifecycle.Sample7_ErrorRecovery
+[       OK ] AutonomyStackLifecycle.Sample7_ErrorRecovery (1 ms)
+[----------] 1 test from AutonomyStackLifecycle (1 ms total)
+
+[----------] Global test environment tear-down
+[==========] 34 tests from 23 test suites ran. (705 ms total)
+[  PASSED  ] 34 tests.

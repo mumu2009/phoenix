@@ -1,0 +1,158 @@
+========================================
+Phoenix GTest Suite
+========================================
+Note: Google Test filter = *Autonomy*:*Mission*:*Study*:*Population*:*Summon*:*Memetic*:*TinyExpert*:*Expert*
+Note: This is test shard 1 of 8.
+[==========] Running 34 tests from 24 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from SummonRegistryTest
+[ RUN      ] SummonRegistryTest.DisabledByDefaultRejectsEverything
+[       OK ] SummonRegistryTest.DisabledByDefaultRejectsEverything (0 ms)
+[----------] 1 test from SummonRegistryTest (0 ms total)
+
+[----------] 1 test from SummonActionTest
+[ RUN      ] SummonActionTest.SpawnMissionChildAcceptsModelField
+[       OK ] SummonActionTest.SpawnMissionChildAcceptsModelField (3 ms)
+[----------] 1 test from SummonActionTest (4 ms total)
+
+[----------] 2 tests from MissionUnitWorkflow
+[ RUN      ] MissionUnitWorkflow.PluginSearchSkipsTitleLineWithoutSentence
+[       OK ] MissionUnitWorkflow.PluginSearchSkipsTitleLineWithoutSentence (0 ms)
+[ RUN      ] MissionUnitWorkflow.CollapsedProseIsRejected
+[       OK ] MissionUnitWorkflow.CollapsedProseIsRejected (0 ms)
+[----------] 2 tests from MissionUnitWorkflow (0 ms total)
+
+[----------] 7 tests from MissionReplyParse
+[ RUN      ] MissionReplyParse.ExtractMultipleJsonObjects
+[       OK ] MissionReplyParse.ExtractMultipleJsonObjects (0 ms)
+[ RUN      ] MissionReplyParse.SanitizePlainChunk
+[       OK ] MissionReplyParse.SanitizePlainChunk (0 ms)
+[ RUN      ] MissionReplyParse.KeepCompleteParagraphIoDropsHeadingAndLabel
+[       OK ] MissionReplyParse.KeepCompleteParagraphIoDropsHeadingAndLabel (0 ms)
+[ RUN      ] MissionReplyParse.CollectPlanItemsIgnoresProse
+[       OK ] MissionReplyParse.CollectPlanItemsIgnoresProse (0 ms)
+[ RUN      ] MissionReplyParse.InferMinDeliverableChars
+[       OK ] MissionReplyParse.InferMinDeliverableChars (0 ms)
+[ RUN      ] MissionReplyParse.WorkingContextDefaultKeepsLongBrief
+[       OK ] MissionReplyParse.WorkingContextDefaultKeepsLongBrief (0 ms)
+[ RUN      ] MissionReplyParse.ContinuationSkipsTrailingRepeatedSlogan
+[       OK ] MissionReplyParse.ContinuationSkipsTrailingRepeatedSlogan (0 ms)
+[----------] 7 tests from MissionReplyParse (0 ms total)
+
+[----------] 1 test from MissionLifecycleTest
+[ RUN      ] MissionLifecycleTest.ReplicateMutatesAndRecords
+[       OK ] MissionLifecycleTest.ReplicateMutatesAndRecords (0 ms)
+[----------] 1 test from MissionLifecycleTest (0 ms total)
+
+[----------] 1 test from MissionGenomeTest
+[ RUN      ] MissionGenomeTest.ZeroMutationRateProducesIdenticalChild
+[       OK ] MissionGenomeTest.ZeroMutationRateProducesIdenticalChild (0 ms)
+[----------] 1 test from MissionGenomeTest (0 ms total)
+
+[----------] 1 test from AutonomyMissionTest
+[ RUN      ] AutonomyMissionTest.ReportOutcomeFalseKeepsMissionFailed
+[mission-report] wait-idle sec=0.164 budgetSec=692 idle=1 inFlight=0 slots=0
+[       OK ] AutonomyMissionTest.ReportOutcomeFalseKeepsMissionFailed (182 ms)
+[----------] 1 test from AutonomyMissionTest (182 ms total)
+
+[----------] 1 test from MissionWorkspaceTest
+[ RUN      ] MissionWorkspaceTest.AppendBeyondOld256KiBCapSucceeds
+[       OK ] MissionWorkspaceTest.AppendBeyondOld256KiBCapSucceeds (14 ms)
+[----------] 1 test from MissionWorkspaceTest (14 ms total)
+
+[----------] 1 test from MissionGenomeEdgeCases
+[ RUN      ] MissionGenomeEdgeCases.InstinctMutationsStayWithinBounds
+[       OK ] MissionGenomeEdgeCases.InstinctMutationsStayWithinBounds (0 ms)
+[----------] 1 test from MissionGenomeEdgeCases (0 ms total)
+
+[----------] 1 test from AutonomyMissionFixture
+[ RUN      ] AutonomyMissionFixture.CompleteMissionTwiceIsIdempotent
+[mission-report] wait-idle sec=0.151 budgetSec=692 idle=1 inFlight=0 slots=0
+[       OK ] AutonomyMissionFixture.CompleteMissionTwiceIsIdempotent (188 ms)
+[----------] 1 test from AutonomyMissionFixture (188 ms total)
+
+[----------] 1 test from MemoryScopeIsolationTest
+[ RUN      ] MemoryScopeIsolationTest.ChatDoesNotConsumeMissionIncrements
+[       OK ] MemoryScopeIsolationTest.ChatDoesNotConsumeMissionIncrements (0 ms)
+[----------] 1 test from MemoryScopeIsolationTest (0 ms total)
+
+[----------] 3 tests from MemeticExistenceTest
+[ RUN      ] MemeticExistenceTest.GraphDiffusionWalksToNeighbor
+[       OK ] MemeticExistenceTest.GraphDiffusionWalksToNeighbor (0 ms)
+[ RUN      ] MemeticExistenceTest.ComposeRetrievesSourceSentenceNotBag
+[       OK ] MemeticExistenceTest.ComposeRetrievesSourceSentenceNotBag (10 ms)
+[ RUN      ] MemeticExistenceTest.AlphaIdentityMatchesTypicalNamesNotGenre
+[       OK ] MemeticExistenceTest.AlphaIdentityMatchesTypicalNamesNotGenre (0 ms)
+[----------] 3 tests from MemeticExistenceTest (10 ms total)
+
+[----------] 1 test from MemoryScopeAutonomyTest
+[ RUN      ] MemoryScopeAutonomyTest.SecondAssignDoesNotWipeOtherMissionSummary
+[       OK ] MemoryScopeAutonomyTest.SecondAssignDoesNotWipeOtherMissionSummary (3 ms)
+[----------] 1 test from MemoryScopeAutonomyTest (3 ms total)
+
+[----------] 1 test from AutonomyLoopTest
+[ RUN      ] AutonomyLoopTest.FileEditEmptyReturnStillTicksAgain
+[autonomy-state] could not move existing file aside: Resource device
+[autonomy-state] loop-start persist failed; previous file kept
+[mission-loop] tick=0 start pressure=loop-revise-1=0.050000001
+[mission-loop] tick=0 done elapsed=0ms sleep=1000ms draftIncomplete=1 pressure=loop-revise-1=0.050000001
+[mission-loop] tick=1 start pressure=loop-revise-1=0.050000001
+[mission-loop] tick=1 done elapsed=0ms sleep=1000ms draftIncomplete=1 pressure=loop-revise-1=0.050000001
+[       OK ] AutonomyLoopTest.FileEditEmptyReturnStillTicksAgain (2009 ms)
+[----------] 1 test from AutonomyLoopTest (2009 ms total)
+
+[----------] 1 test from SummonSelect
+[ RUN      ] SummonSelect.Sample1_RequiresMatchingRole
+[       OK ] SummonSelect.Sample1_RequiresMatchingRole (0 ms)
+[----------] 1 test from SummonSelect (0 ms total)
+
+[----------] 1 test from GnnGALearnerEvolve
+[ RUN      ] GnnGALearnerEvolve.Sample6_LargePopulation
+[       OK ] GnnGALearnerEvolve.Sample6_LargePopulation (5 ms)
+[----------] 1 test from GnnGALearnerEvolve (5 ms total)
+
+[----------] 1 test from StudyConfigStateSplit
+[ RUN      ] StudyConfigStateSplit.Sample4_ExportStateRoundTripsWeights
+[       OK ] StudyConfigStateSplit.Sample4_ExportStateRoundTripsWeights (15 ms)
+[----------] 1 test from StudyConfigStateSplit (15 ms total)
+
+[----------] 1 test from MissionEvolutionKnobs
+[ RUN      ] MissionEvolutionKnobs.Sample2_EarlyStopFreshStateNotStalled
+[       OK ] MissionEvolutionKnobs.Sample2_EarlyStopFreshStateNotStalled (0 ms)
+[----------] 1 test from MissionEvolutionKnobs (0 ms total)
+
+[----------] 1 test from AutonomyStackTest
+[ RUN      ] AutonomyStackTest.Sample7_ClusterManagerUpdateNodes
+[       OK ] AutonomyStackTest.Sample7_ClusterManagerUpdateNodes (1 ms)
+[----------] 1 test from AutonomyStackTest (1 ms total)
+
+[----------] 1 test from SpiderAutonomyManagerTest
+[ RUN      ] SpiderAutonomyManagerTest.Sample5_WithCrawlDepth
+[       OK ] SpiderAutonomyManagerTest.Sample5_WithCrawlDepth (0 ms)
+[----------] 1 test from SpiderAutonomyManagerTest (0 ms total)
+
+[----------] 1 test from OptimizerAutonomyManagerTest
+[ RUN      ] OptimizerAutonomyManagerTest.Sample3_ApplyPerfProfile
+[       OK ] OptimizerAutonomyManagerTest.Sample3_ApplyPerfProfile (0 ms)
+[----------] 1 test from OptimizerAutonomyManagerTest (0 ms total)
+
+[----------] 2 tests from CognitionAutonomyManagerTest
+[ RUN      ] CognitionAutonomyManagerTest.Sample1_Status
+[       OK ] CognitionAutonomyManagerTest.Sample1_Status (1 ms)
+[ RUN      ] CognitionAutonomyManagerTest.Sample9_Hacktest_InvalidState
+[       OK ] CognitionAutonomyManagerTest.Sample9_Hacktest_InvalidState (0 ms)
+[----------] 2 tests from CognitionAutonomyManagerTest (2 ms total)
+
+[----------] 1 test from BuildCognitionAutonomySeedPayload
+[ RUN      ] BuildCognitionAutonomySeedPayload.Sample7_ZeroUncertainty
+[       OK ] BuildCognitionAutonomySeedPayload.Sample7_ZeroUncertainty (0 ms)
+[----------] 1 test from BuildCognitionAutonomySeedPayload (0 ms total)
+
+[----------] 1 test from AutonomyStackLifecycle
+[ RUN      ] AutonomyStackLifecycle.Sample6_CatalogFullCycle
+[       OK ] AutonomyStackLifecycle.Sample6_CatalogFullCycle (0 ms)
+[----------] 1 test from AutonomyStackLifecycle (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 34 tests from 24 test suites ran. (2442 ms total)
+[  PASSED  ] 34 tests.

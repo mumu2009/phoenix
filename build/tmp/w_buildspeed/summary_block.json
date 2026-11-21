@@ -1,0 +1,92 @@
+{
+  "generated_at": "2026-11-22T00:46:35.5339922+08:00",
+  "gtest_baseline": {
+    "wall_seconds": 2257.5,
+    "conan_install_s": 4.1,
+    "pkg_config_s": 0.6,
+    "compile_link_s": 2251.4,
+    "cpu_avg_cores": 1.09,
+    "peak_ws_gb": 3.58,
+    "exit": 0,
+    "exe": "build\\tmp\\w_buildspeed\\gtest_runner.baseline.exe",
+    "exe_bytes": 279393724,
+    "json": "build\\tmp\\w_buildspeed\\baseline_gtest_bat_20261121_232414.json"
+  },
+  "parallel_cold": {
+    "wall_seconds": 304.9,
+    "compile_s": 259.3,
+    "link_s": 41.6,
+    "sources": 181,
+    "exit": 0,
+    "peak_ws_gb": 10.58,
+    "last_tu_wall_s": 259,
+    "other_180_tu_s": 96,
+    "exe": "build\\tmp\\w_buildspeed\\gtest.parallel.exe",
+    "exe_bytes": 279331250
+  },
+  "incremental": {
+    "invalid": true,
+    "observed_wall_s": 335.8,
+    "recompiled_tus": 181,
+    "up_to_date": 0,
+    "reason": "build_parallel.ps1 Test-NeedCompile uses IndexOf(':'), hits the drive colon in the MinGW .d target; all deps appear missing"
+  },
+  "ccache_cold": {
+    "wall_s": 299.3,
+    "compile_s": 261.9,
+    "link_s": 34.1,
+    "hits": 0,
+    "misses": 181
+  },
+  "ccache_warm": {
+    "wall_s": 38.1,
+    "compile_s": 3.7,
+    "link_s": 31.8,
+    "hits": 181,
+    "misses": 0,
+    "hit_rate": 1.0,
+    "direct_cache_hit": 181
+  },
+  "ccache_warm_repeat": {
+    "wall_s": 40,
+    "link_s": 33,
+    "hits": 181
+  },
+  "object_set_proof": {
+    "objects_compared": 181,
+    "byte_identical": 181,
+    "differing": 0,
+    "exe_size_same": 279331250,
+    "exe_normalized_hash_equal": false,
+    "note": "objects reproducible across independent warm builds; ld output is not byte-reproducible"
+  },
+  "shard_proof": {
+    "scope": "268/271-test unit subset (Autonomy/Mission/Study/Population/Summon/Memetic/TinyExpert/Expert)",
+    "serial_wall_s": 19.92,
+    "shards": 8,
+    "parallel_wall_s": 7.12,
+    "speedup": 2.8,
+    "equivalent": true,
+    "tests": 271,
+    "suites": 38,
+    "path": "build\\tmp\\w_buildspeed\\gtest_shards_20261122_001850\\shard_proof.json"
+  },
+  "pch": {
+    "adopted": false,
+    "pch_build_s": 8.2,
+    "pch_mb": 163.8,
+    "tu_1": {
+      "name": "test_prompt_split.cpp",
+      "no_pch_s": 7.76,
+      "pch_s": 5.53,
+      "saved_pct": 28.8
+    },
+    "tu_2": {
+      "name": "security_core.cpp",
+      "no_pch_s": 22.38,
+      "pch_s": 20.66,
+      "saved_pct": 7.7
+    }
+  },
+  "notes": "All builds sidecar-only; no compile.bat; live gateway/llama-servers untouched. See doc/v10.1/build_test_speedup.md."
+}
