@@ -20,6 +20,22 @@ Meme proxy (explicitly a proxy; real FrameMemeSet needs the producer, see doc):
    the comparison IS the experiment: does the 4096 matrix trajectory segment
    better than the 128-d view?)
 
+FRAME EXTRACTION FIX (2026-11, mandatory)
+-----------------------------------------
+`decode_frames` is the single shared ffmpeg extractor for every T=8/T=16 cache.
+It must pass `-vsync 0` (output option, a.k.a. passthrough) so that each frame
+selected by the `select` filter is emitted ONCE.  Without it ffmpeg's default
+constant-frame-rate muxing re-duplicates each selected frame ~`step` times before
+`-frames:v` truncates the stream; the legacy T=16 HMDB caches therefore held only
+4.03/4.33 distinct images per 16-frame clip (74.8%/72.9% duplicate frames) even
+though the clip has 16 distinct samples.  That artifact inflated the published
+segmentation B/I (147x) and hub dominance (0.946).  `extract_live128` now:
+  * stamps every cache with `frame_mode="vsync0"`,
+  * archives (never silently reuses) a legacy cache that lacks the stamp,
+  * runs `audit_duplicates` and refuses to save a cache whose duplicate-frame
+    fraction exceeds MAX_DUP_FRACTION (5%),
+so the omission cannot silently return.
+
 Methods compared:
   fixed-frame   : every frame is a segment (T segments)
   fixed-window  : non-overlapping windows of w frames (T/w segments)
@@ -55,6 +71,8 @@ ENC = os.path.join(ROOT, "runtime_store", "models", "additive_jepa", "vision_enc
 OUT = os.path.join(ROOT, "build", "tmp", "video_meme_seg")
 TAU = 0.10
 SEED = 20261121
+FRAME_MODE = "vsync0"          # extractor stamp stored in every corrected cache
+MAX_DUP_FRACTION = 0.05        # fail extraction above this duplicate-frame rate
 
 
 def log(m):
@@ -68,6 +86,17 @@ def ffmpeg_exe():
 
 
 def decode_frames(ff, path, n_frames, res=224):
+    """Decode `n_frames` evenly-spaced frames from `path`.
+
+    The `-vsync 0` output option is REQUIRED: the `select` filter only keeps one
+    frame every `step` frames, but without passthrough ffmpeg re-duplicates each
+    kept frame `step` times while muxing to constant frame rate.  `-frames:v`
+    then truncates that padded stream, so a "16-frame" trajectory silently held
+    ~16/step distinct images (measured: 4.0 of 16).  Do not remove the flag, and
+    do not move it before the output (`pipe:1`) - it is an output option.
+    (`-fps_mode passthrough` is the newer spelling of the same setting; this
+    tool keeps `-vsync 0` because the caches/evidence were built with it.)
+    """
     import re
     r = subprocess.run([ff, "-hide_banner", "-i", path], capture_output=True, text=True,
                        errors="replace", timeout=30)
@@ -78,7 +107,8 @@ def decode_frames(ff, path, n_frames, res=224):
     step = max(1, int(round(max(1.0, dur * fps) / n_frames)))
     vf = "select='not(mod(n\\,%d))',scale=%d:%d" % (step, res, res)
     buf = subprocess.run([ff, "-hide_banner", "-loglevel", "error", "-i", path, "-vf", vf,
-                          "-frames:v", str(n_frames), "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"],
+                          "-frames:v", str(n_frames), "-vsync", "0",
+                          "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"],
                          capture_output=True, timeout=120).stdout or b""
     size = res * res * 3
     got = len(buf) // size
@@ -90,12 +120,114 @@ def decode_frames(ff, path, n_frames, res=224):
     return fr[:n_frames]
 
 
+def audit_duplicates(traj):
+    """Count exact duplicate frames per clip (single source of truth).
+
+    A duplicate is a frame whose L2-normalised 128-d concept vector is identical
+    (max abs difference < 1e-7) to an earlier frame in the same clip.  This is
+    the regression guard for the ffmpeg `-vsync 0` bug: a healthy T=16 cache has
+    ~15.8 unique frames; a CFR-duplicated cache has ~4.
+    """
+    traj = np.asarray(traj, np.float32)
+    N, T, D = traj.shape
+    u = traj / np.maximum(np.linalg.norm(traj, axis=-1, keepdims=True), 1e-8)
+    uniq, consec = [], []
+    for i in range(N):
+        seen = []
+        for j in range(T):
+            if not any(float(np.abs(u[i, j] - s).max()) < 1e-7 for s in seen):
+                seen.append(u[i, j])
+        uniq.append(len(seen))
+        c = (u[i, 1:] * u[i, :-1]).sum(axis=1)
+        consec.append(float(np.mean(c > 1 - 1e-7)))
+    uniq = np.asarray(uniq)
+    hist = {int(k): int(v) for k, v in zip(*np.unique(uniq, return_counts=True))}
+    frac = float(1.0 - uniq.mean() / T)
+    return {
+        "unique_frames_per_clip_mean": float(uniq.mean()),
+        "unique_frames_per_clip_median": int(np.median(uniq)),
+        "unique_frames_per_clip_min": int(uniq.min()),
+        "unique_frames_per_clip_max": int(uniq.max()),
+        "duplicate_frame_fraction": frac,
+        "consecutive_frame_duplicate_rate": float(np.mean(consec)),
+        "unique_count_histogram": hist,
+        "gate_max_duplicate_fraction": MAX_DUP_FRACTION,
+        "gate_ok": bool(frac <= MAX_DUP_FRACTION),
+        "interpretation": "low unique counts mean the T-frame trajectory is "
+                          "mostly repeated images; dominance over such a "
+                          "trajectory is inflated and segmentation is cut from "
+                          "duplicate runs",
+    }
+
+
+def assert_no_duplicate_regression(traj, where=""):
+    """Fail loudly if an extraction/cache carries more than MAX_DUP_FRACTION.
+
+    This is what makes the `-vsync 0` fix non-silent: a regression (flag dropped,
+    legacy cache reused, different ffmpeg semantics) raises instead of quietly
+    publishing a 74.8%-duplicate cache again.
+    """
+    a = audit_duplicates(traj)
+    if not a["gate_ok"]:
+        raise RuntimeError(
+            "duplicate-frame gate FAILED%s: %.1f%% duplicate frames (unique/clip "
+            "mean %.2f, gate %.0f%%).  The ffmpeg extractor is missing `-vsync 0` "
+            "or a legacy cache was reused." % (
+                (" for " + where) if where else "",
+                100.0 * a["duplicate_frame_fraction"],
+                a["unique_frames_per_clip_mean"], 100.0 * MAX_DUP_FRACTION))
+    return a
+
+
+def _cache_is_corrected(z):
+    if "frame_mode" not in z:
+        return False
+    try:
+        return str(z["frame_mode"]) == FRAME_MODE
+    except Exception:
+        return False
+
+
+def _archive_legacy_cache(path):
+    """Move a legacy (un-stamped) cache aside; never reuse or silently overwrite it."""
+    base = path[:-4] if path.endswith(".npz") else path
+    dst = base + ".legacy.npz"
+    n = 1
+    while os.path.exists(dst):
+        dst = base + ".legacy.%d.npz" % n
+        n += 1
+    os.replace(path, dst)
+    log("ARCHIVED legacy cache %s -> %s (re-extracting with -vsync 0)" % (path, dst))
+    return dst
+
+
 def extract_live128(clips, n_frames, cache_path):
+    """Extract/reuse a corrected (true n_frames distinct) live128 cache.
+
+    Cache policy (the regression guard):
+      * reuse only a cache stamped `frame_mode="vsync0"` whose clip paths/shape
+        match the requested clips;
+      * a legacy cache (no stamp) is ARCHIVED to `<name>.legacy.npz` and the
+        data is re-extracted - it is never silently reused;
+      * after extraction `audit_duplicates` must pass MAX_DUP_FRACTION or the
+        save is refused, so dropping `-vsync 0` fails loudly.
+    """
+    want = [p for _, p in clips]
     if os.path.isfile(cache_path):
         z = np.load(cache_path, allow_pickle=True)
-        if z["live128"].shape[1] == n_frames and int(z["clips"]) == len(clips):
-            log("using cached live128 %s %s" % (cache_path, z["live128"].shape))
+        got = [str(x) for x in z["paths"]]
+        same = (got == want and z["live128"].shape == (len(clips), n_frames, 128))
+        if same and _cache_is_corrected(z):
+            audit = assert_no_duplicate_regression(z["live128"], cache_path)
+            log("using cached live128 %s %s (unique/clip %.2f)"
+                % (cache_path, z["live128"].shape,
+                   audit["unique_frames_per_clip_mean"]))
             return z["live128"], z["labels"], z["paths"]
+        if same and not _cache_is_corrected(z):
+            _archive_legacy_cache(cache_path)
+        elif not same:
+            log("cache mismatch %s -> re-extracting" % cache_path)
+
     import onnxruntime as ort
     so = ort.SessionOptions()
     so.intra_op_num_threads = 16
@@ -119,10 +251,70 @@ def extract_live128(clips, n_frames, cache_path):
         paths.append(path)
         if (k + 1) % 20 == 0:
             log("  extract %d/%d (%.1fs)" % (k + 1, len(clips), time.time() - t0))
+    audit = assert_no_duplicate_regression(out, "fresh extraction")
     np.savez_compressed(cache_path, live128=out, labels=np.array(labels),
-                        paths=np.array(paths), clips=len(clips))
-    log("extracted %s %s in %.1fs" % (cache_path, out.shape, time.time() - t0))
+                        paths=np.array(paths), clips=len(clips),
+                        frame_mode=FRAME_MODE,
+                        dup_audit=json.dumps(audit))
+    log("extracted %s %s in %.1fs (unique/clip %.2f, dup fraction %.3f)"
+        % (cache_path, out.shape, time.time() - t0,
+           audit["unique_frames_per_clip_mean"],
+           audit["duplicate_frame_fraction"]))
     return out, np.array(labels), np.array(paths)
+
+
+def verify_extractor(path, n_frames, res=224):
+    """Independent self-check: prove `-vsync 0` is present and effective.
+
+    Decodes the same clip twice (with passthrough and explicitly WITHOUT it) and
+    asserts that the fixed path yields (almost) all-distinct frames while the
+    un-fixed path reproduces the legacy duplication.  Run with `--self-check`.
+    """
+    ff = ffmpeg_exe()
+    import re
+    r = subprocess.run([ff, "-hide_banner", "-i", path], capture_output=True, text=True,
+                       errors="replace", timeout=30)
+    m = re.search(r"Duration: (\d+):(\d+):(\d+\.\d+)", r.stderr or "")
+    f = re.search(r"(\d+(?:\.\d+)?) fps", r.stderr or "")
+    dur = (int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))) if m else 2.0
+    fps = float(f.group(1)) if f else 25.0
+    step = max(1, int(round(max(1.0, dur * fps) / n_frames)))
+    vf = "select='not(mod(n\\,%d))',scale=%d:%d" % (step, res, res)
+
+    def dec(extra):
+        cmd = ([ff, "-hide_banner", "-loglevel", "error", "-i", path, "-vf", vf,
+                "-frames:v", str(n_frames)] + extra +
+               ["-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"])
+        buf = subprocess.run(cmd, capture_output=True, timeout=120).stdout or b""
+        size = res * res * 3
+        got = len(buf) // size
+        if got == 0:
+            raise RuntimeError("no frames: %s" % path)
+        fr = np.frombuffer(buf[:got * size], np.uint8).reshape(got, res, res, 3)
+        if got < n_frames:
+            fr = np.concatenate([fr, np.repeat(fr[-1:], n_frames - got, axis=0)], 0)
+        return fr[:n_frames]
+
+    fixed = dec(["-vsync", "0"])
+    legacy = dec([])
+    fixed_unique = len({tuple(x) for x in fixed.reshape(n_frames, -1)})
+    legacy_unique = len({tuple(x) for x in legacy.reshape(n_frames, -1)})
+    ok = fixed_unique >= max(1, int(0.9 * n_frames))
+    out = {
+        "clip": path, "step": step, "n_frames": n_frames,
+        "fixed_unique_frames": fixed_unique,
+        "legacy_unique_frames": legacy_unique,
+        "fixed_duplicate_fraction": 1.0 - fixed_unique / n_frames,
+        "legacy_duplicate_fraction": 1.0 - legacy_unique / n_frames,
+        "pass": bool(ok),
+        "note": "fixed path must have -vsync 0; legacy path is decoded WITHOUT it "
+                "to reproduce the original bug",
+    }
+    log("self-check: fixed unique=%d/%d, legacy unique=%d/%d -> %s"
+        % (fixed_unique, n_frames, legacy_unique, n_frames, "PASS" if ok else "FAIL"))
+    if not ok:
+        raise RuntimeError("extractor self-check FAILED: -vsync 0 not effective")
+    return out
 
 
 # ------------------------------------------------------------------ vocab/memes
@@ -302,6 +494,9 @@ def main():
     ap.add_argument("--clips", type=int, default=120)
     ap.add_argument("--out-dir", default=OUT)
     ap.add_argument("--force-extract", action="store_true")
+    ap.add_argument("--self-check", action="store_true",
+                    help="verify the shared ffmpeg extractor really emits distinct "
+                         "frames with -vsync 0 (writes extractor_selfcheck.json)")
     args = ap.parse_args()
     os.makedirs(args.out_dir, exist_ok=True)
 
@@ -319,8 +514,17 @@ def main():
     clips = [(str(l), str(p)) for l, p in zip(labels4, paths4)]
     log("cached matrix: %s (T=%d), clips=%d" % (fm.shape, fm.shape[1], len(clips)))
 
+    if args.self_check:
+        rep = verify_extractor(clips[0][1], args.frames)
+        p = os.path.join(args.out_dir, "extractor_selfcheck.json")
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump(rep, f, ensure_ascii=False, indent=2)
+        log("wrote %s" % p)
+        return 0
+
     # --- longer live128 trajectory for the SAME clips ---
-    cache = os.path.join(args.out_dir, "live128_T%d.npz" % args.frames)
+    # NOTE: corrected cache name; a legacy `live128_T16.npz` is never reused.
+    cache = os.path.join(args.out_dir, "live128_T%d_vsync0.npz" % args.frames)
     if args.force_extract and os.path.isfile(cache):
         os.remove(cache)
     live, _, _ = extract_live128(clips, args.frames, cache)

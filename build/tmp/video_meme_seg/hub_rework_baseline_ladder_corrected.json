@@ -1,0 +1,137 @@
+{
+  "data_mode": "corrected",
+  "K_global": 16,
+  "tau": 0.1,
+  "sets": {
+    "discovery": {
+      "n_clips": 120,
+      "classes": 44,
+      "frames": 16,
+      "duplicate_audit": {
+        "unique_frames_per_clip_mean": 15.783333333333333,
+        "unique_frames_per_clip_median": 16,
+        "unique_frames_per_clip_min": 10,
+        "unique_frames_per_clip_max": 16,
+        "duplicate_frame_fraction": 0.013541666666666674,
+        "consecutive_frame_duplicate_rate": 0.013333333333333334,
+        "unique_count_histogram": {
+          "10": 1,
+          "14": 5,
+          "15": 10,
+          "16": 104
+        },
+        "gate_max_duplicate_fraction": 0.05,
+        "gate_ok": true,
+        "interpretation": "low unique counts mean the T-frame trajectory is mostly repeated images; dominance over such a trajectory is inflated and segmentation is cut from duplicate runs"
+      },
+      "ladder": [
+        {
+          "unit": "frame_T16",
+          "dominance_seg_common": 0.9505208333333334,
+          "dominance_seg_native": 0.9505208333333334,
+          "segments": 16.0,
+          "coverage_common": 0.08489583333333334,
+          "seg_mass": 0.18113927909483513,
+          "bi_pooled": null,
+          "inner_js_mean_frame": 0.0
+        },
+        {
+          "unit": "fixed_window_w2",
+          "dominance_seg_common": 0.9604166666666667,
+          "dominance_seg_native": 0.9604166666666667,
+          "segments": 8.0,
+          "coverage_common": 0.15104166666666666,
+          "seg_mass": 0.18075643001745145,
+          "bi_pooled": 0.865224369023394,
+          "inner_js_mean_frame": 0.002336253092871661
+        },
+        {
+          "unit": "fixed_window_w4",
+          "dominance_seg_common": 0.9729166666666667,
+          "dominance_seg_native": 0.9729166666666667,
+          "segments": 4.0,
+          "coverage_common": 0.275,
+          "seg_mass": 0.1801597647368908,
+          "bi_pooled": 0.2256395464525188,
+          "inner_js_mean_frame": 0.002370265229361658
+        },
+        {
+          "unit": "meaning_segments_js_p75",
+          "dominance_seg_common": 0.9333333333333333,
+          "dominance_seg_native": 0.9333333333333333,
+          "segments": 5.0,
+          "coverage_common": 0.25333333333333335,
+          "seg_mass": 0.17775000060598056,
+          "bi_pooled": 1.329573294382474,
+          "inner_js_mean_frame": 0.0013604165071895314
+        }
+      ]
+    },
+    "heldout": {
+      "n_clips": 60,
+      "classes": 40,
+      "frames": 16,
+      "duplicate_audit": {
+        "unique_frames_per_clip_mean": 15.716666666666667,
+        "unique_frames_per_clip_median": 16,
+        "unique_frames_per_clip_min": 12,
+        "unique_frames_per_clip_max": 16,
+        "duplicate_frame_fraction": 0.017708333333333326,
+        "consecutive_frame_duplicate_rate": 0.012222222222222223,
+        "unique_count_histogram": {
+          "12": 1,
+          "13": 1,
+          "14": 2,
+          "15": 6,
+          "16": 50
+        },
+        "gate_max_duplicate_fraction": 0.05,
+        "gate_ok": true,
+        "interpretation": "low unique counts mean the T-frame trajectory is mostly repeated images; dominance over such a trajectory is inflated and segmentation is cut from duplicate runs"
+      },
+      "ladder": [
+        {
+          "unit": "frame_T16",
+          "dominance_seg_common": 0.8145833333333333,
+          "dominance_seg_native": 0.8145833333333333,
+          "segments": 16.0,
+          "coverage_common": 0.13958333333333334,
+          "seg_mass": 0.1438682984560728,
+          "bi_pooled": null,
+          "inner_js_mean_frame": 0.0
+        },
+        {
+          "unit": "fixed_window_w2",
+          "dominance_seg_common": 0.8354166666666667,
+          "dominance_seg_native": 0.8354166666666667,
+          "segments": 8.0,
+          "coverage_common": 0.22291666666666668,
+          "seg_mass": 0.1433268758157889,
+          "bi_pooled": 1.003145632540356,
+          "inner_js_mean_frame": 0.001852725303521016
+        },
+        {
+          "unit": "fixed_window_w4",
+          "dominance_seg_common": 0.8625,
+          "dominance_seg_native": 0.8625,
+          "segments": 4.0,
+          "coverage_common": 0.37916666666666665,
+          "seg_mass": 0.1426975345859925,
+          "bi_pooled": 0.318229471076329,
+          "inner_js_mean_frame": 0.001876900636535805
+        },
+        {
+          "unit": "meaning_segments_js_p75",
+          "dominance_seg_common": 0.82,
+          "dominance_seg_native": 0.82,
+          "segments": 5.0,
+          "coverage_common": 0.3466666666666666,
+          "seg_mass": 0.14274638332426548,
+          "bi_pooled": 1.171925997676366,
+          "inner_js_mean_frame": 0.001242727289977363
+        }
+      ]
+    }
+  },
+  "seconds": 1.3
+}

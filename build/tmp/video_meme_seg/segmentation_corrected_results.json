@@ -1,0 +1,817 @@
+{
+  "created": "2026-11-22T09:59:05",
+  "prereg_sha256": "347f55676cae23c79f2d0f29c81f495990f9be11fbb33b75d9d390f551029f34",
+  "criteria_sha256": "8dcf44f4f8fdb7bddaf0339c1f2ea569ba2fc5e3b860e694033ba21280a4f330",
+  "doc_source_sha256": "66149f513b8c8481b848ae950890198b37bde67f22f521fdff06e2bd7abd8047",
+  "data_audit": {
+    "legacy": {
+      "discovery": {
+        "unique_frames_per_clip_mean": 4.025,
+        "unique_frames_per_clip_median": 4,
+        "unique_frames_per_clip_min": 1,
+        "unique_frames_per_clip_max": 9,
+        "duplicate_frame_fraction": 0.7484375,
+        "consecutive_frame_duplicate_rate": 0.6655555555555556,
+        "unique_count_histogram": {
+          "1": 3,
+          "2": 12,
+          "3": 25,
+          "4": 51,
+          "5": 9,
+          "6": 16,
+          "9": 4
+        },
+        "gate_max_duplicate_fraction": 0.05,
+        "gate_ok": false,
+        "interpretation": "low unique counts mean the T-frame trajectory is mostly repeated images; dominance over such a trajectory is inflated and segmentation is cut from duplicate runs"
+      },
+      "heldout": {
+        "unique_frames_per_clip_mean": 4.333333333333333,
+        "unique_frames_per_clip_median": 4,
+        "unique_frames_per_clip_min": 1,
+        "unique_frames_per_clip_max": 9,
+        "duplicate_frame_fraction": 0.7291666666666667,
+        "consecutive_frame_duplicate_rate": 0.632222222222222,
+        "unique_count_histogram": {
+          "1": 2,
+          "2": 4,
+          "3": 7,
+          "4": 26,
+          "5": 7,
+          "6": 12,
+          "9": 2
+        },
+        "gate_max_duplicate_fraction": 0.05,
+        "gate_ok": false,
+        "interpretation": "low unique counts mean the T-frame trajectory is mostly repeated images; dominance over such a trajectory is inflated and segmentation is cut from duplicate runs"
+      }
+    },
+    "corrected": {
+      "discovery": {
+        "unique_frames_per_clip_mean": 15.783333333333333,
+        "unique_frames_per_clip_median": 16,
+        "unique_frames_per_clip_min": 10,
+        "unique_frames_per_clip_max": 16,
+        "duplicate_frame_fraction": 0.013541666666666674,
+        "consecutive_frame_duplicate_rate": 0.013333333333333334,
+        "unique_count_histogram": {
+          "10": 1,
+          "14": 5,
+          "15": 10,
+          "16": 104
+        },
+        "gate_max_duplicate_fraction": 0.05,
+        "gate_ok": true,
+        "interpretation": "low unique counts mean the T-frame trajectory is mostly repeated images; dominance over such a trajectory is inflated and segmentation is cut from duplicate runs"
+      },
+      "heldout": {
+        "unique_frames_per_clip_mean": 15.716666666666667,
+        "unique_frames_per_clip_median": 16,
+        "unique_frames_per_clip_min": 12,
+        "unique_frames_per_clip_max": 16,
+        "duplicate_frame_fraction": 0.017708333333333326,
+        "consecutive_frame_duplicate_rate": 0.012222222222222223,
+        "unique_count_histogram": {
+          "12": 1,
+          "13": 1,
+          "14": 2,
+          "15": 6,
+          "16": 50
+        },
+        "gate_max_duplicate_fraction": 0.05,
+        "gate_ok": true,
+        "interpretation": "low unique counts mean the T-frame trajectory is mostly repeated images; dominance over such a trajectory is inflated and segmentation is cut from duplicate runs"
+      }
+    }
+  },
+  "cache_consistency": {
+    "discovery": {
+      "old_cache": "build/tmp/video_meme_seg/live128_T16_corrected.npz",
+      "max_abs_diff": 0.0
+    },
+    "heldout": {
+      "old_cache": "build/tmp/video_meme_seg/live128_T16_heldout60_corrected.npz",
+      "max_abs_diff": 0.0
+    }
+  },
+  "protocols": {
+    "primary_global_k16_shared": {
+      "role": "PRIMARY (decides the verdict)",
+      "vocabulary": "one global K=16 prototype set fit on the DISCOVERY frames (k-means, seed 20261121); every clip is only transformed; held-out never fits",
+      "rationale": "prevents private-vocabulary inflation (a per-clip vocabulary makes 'distinct top-1' ~1 by construction) and matches the corrected A7 hub baseline (0.933 discovery / 0.820 held-out)"
+    },
+    "secondary_perclip_k16_018045a": {
+      "role": "SECONDARY replication of the published protocol",
+      "vocabulary": "private per-clip k-means K=16 on the clip's own 16 frames (exactly the 018045a proxy)"
+    }
+  },
+  "estimators": {
+    "primary_bi": "pooled ratio = sum(boundary JS) / sum(interior JS) over all clips (robust to per-clip near-zero denominators; this is the estimator the A7 hub baseline reports)",
+    "secondary_bi": [
+      "ratio-of-means = (sum(boundary JS)/n_boundary) / (sum(interior JS)/n_interior) (the doc's literal formula)",
+      "legacy mean-of-ratios = mean over clips of (clip boundary mean / clip interior mean); this is what the old implementation computed and why it reported 147x on duplicate frames.  Reported, NOT gating."
+    ]
+  },
+  "runs": {
+    "primary_global_k16_shared": {
+      "legacy": {
+        "discovery": {
+          "aggregate": {
+            "n_clips": 120,
+            "segments": 4.8,
+            "segment_count_histogram": {
+              "3": 4,
+              "4": 16,
+              "5": 100
+            },
+            "n_inner_pairs": 1344,
+            "n_boundary_pairs": 456,
+            "inner_js_total": 0.023529244979795073,
+            "boundary_js_total": 1.0430788777331412,
+            "inner_js_mean": 1.7506878705204666e-05,
+            "boundary_js_mean": 0.002287453679239345,
+            "bi_pooled": 44.331166538868935,
+            "bi_ratio_of_means": 130.6602803250874,
+            "bi_legacy_mean_of_ratios": 104.57727454106569,
+            "bi_legacy_median": 40.50734473050257,
+            "within_top3_jaccard": 0.9958333333333333,
+            "cross_distinct_top1": 0.2469444444444445,
+            "prediction_gain_G": 0.026874463034784336
+          },
+          "criteria": {
+            "1_segments_compressed": {
+              "value": 4.8,
+              "threshold": "<= 5.333333333333333",
+              "op": "<=",
+              "pass": true
+            },
+            "2_boundary_inner_ratio": {
+              "value": 44.331166538868935,
+              "threshold": ">= 2.0",
+              "op": ">=",
+              "pass": true
+            },
+            "3_within_top3_jaccard": {
+              "value": 0.9958333333333333,
+              "threshold": ">= 0.60",
+              "op": ">=",
+              "pass": true
+            },
+            "4_cross_distinct_top1": {
+              "value": 0.2469444444444445,
+              "threshold": ">= 0.70",
+              "op": ">=",
+              "pass": false
+            },
+            "5_prediction_gain_G": {
+              "value": 0.026874463034784336,
+              "threshold": ">= +0.10",
+              "op": ">=",
+              "pass": false
+            },
+            "n_pass": 3,
+            "verdict": "FAIL"
+          },
+          "verdict": "FAIL",
+          "n_pass": 3
+        },
+        "heldout": {
+          "aggregate": {
+            "n_clips": 60,
+            "segments": 4.85,
+            "segment_count_histogram": {
+              "3": 2,
+              "4": 5,
+              "5": 53
+            },
+            "n_inner_pairs": 669,
+            "n_boundary_pairs": 231,
+            "inner_js_total": 0.02157618525471533,
+            "boundary_js_total": 0.4819147772816626,
+            "inner_js_mean": 3.225139798911111e-05,
+            "boundary_js_mean": 0.0020862111570634743,
+            "bi_pooled": 22.335494972464762,
+            "bi_ratio_of_means": 64.68591401116417,
+            "bi_legacy_mean_of_ratios": 80.92599997078977,
+            "bi_legacy_median": 21.48960877663598,
+            "within_top3_jaccard": 0.995,
+            "cross_distinct_top1": 0.2977777777777778,
+            "prediction_gain_G": 0.034991113026709174
+          },
+          "criteria": {
+            "1_segments_compressed": {
+              "value": 4.85,
+              "threshold": "<= 5.333333333333333",
+              "op": "<=",
+              "pass": true
+            },
+            "2_boundary_inner_ratio": {
+              "value": 22.335494972464762,
+              "threshold": ">= 2.0",
+              "op": ">=",
+              "pass": true
+            },
+            "3_within_top3_jaccard": {
+              "value": 0.995,
+              "threshold": ">= 0.60",
+              "op": ">=",
+              "pass": true
+            },
+            "4_cross_distinct_top1": {
+              "value": 0.2977777777777778,
+              "threshold": ">= 0.70",
+              "op": ">=",
+              "pass": false
+            },
+            "5_prediction_gain_G": {
+              "value": 0.034991113026709174,
+              "threshold": ">= +0.10",
+              "op": ">=",
+              "pass": false
+            },
+            "n_pass": 3,
+            "verdict": "FAIL"
+          },
+          "verdict": "FAIL",
+          "n_pass": 3
+        }
+      },
+      "corrected": {
+        "discovery": {
+          "aggregate": {
+            "n_clips": 120,
+            "segments": 5.0,
+            "segment_count_histogram": {
+              "5": 120
+            },
+            "n_inner_pairs": 1320,
+            "n_boundary_pairs": 480,
+            "inner_js_total": 1.7957499421211445,
+            "boundary_js_total": 2.387580966060019,
+            "inner_js_mean": 0.0013604166228190489,
+            "boundary_js_mean": 0.004974127012625039,
+            "bi_pooled": 1.3295731828006088,
+            "bi_ratio_of_means": 3.6563262527016738,
+            "bi_legacy_mean_of_ratios": 4.180346678950144,
+            "bi_legacy_median": 2.987198674638769,
+            "within_top3_jaccard": 0.825,
+            "cross_distinct_top1": 0.2566666666666667,
+            "prediction_gain_G": 0.21101832783182353
+          },
+          "criteria": {
+            "1_segments_compressed": {
+              "value": 5.0,
+              "threshold": "<= 5.333333333333333",
+              "op": "<=",
+              "pass": true
+            },
+            "2_boundary_inner_ratio": {
+              "value": 1.3295731828006088,
+              "threshold": ">= 2.0",
+              "op": ">=",
+              "pass": false
+            },
+            "3_within_top3_jaccard": {
+              "value": 0.825,
+              "threshold": ">= 0.60",
+              "op": ">=",
+              "pass": true
+            },
+            "4_cross_distinct_top1": {
+              "value": 0.2566666666666667,
+              "threshold": ">= 0.70",
+              "op": ">=",
+              "pass": false
+            },
+            "5_prediction_gain_G": {
+              "value": 0.21101832783182353,
+              "threshold": ">= +0.10",
+              "op": ">=",
+              "pass": true
+            },
+            "n_pass": 3,
+            "verdict": "FAIL"
+          },
+          "verdict": "FAIL",
+          "n_pass": 3
+        },
+        "heldout": {
+          "aggregate": {
+            "n_clips": 60,
+            "segments": 5.0,
+            "segment_count_histogram": {
+              "5": 60
+            },
+            "n_inner_pairs": 660,
+            "n_boundary_pairs": 240,
+            "inner_js_total": 0.8202000198234164,
+            "boundary_js_total": 0.9612137585384911,
+            "inner_js_mean": 0.001242727302762752,
+            "boundary_js_mean": 0.004005057327243713,
+            "bi_pooled": 1.171926036706795,
+            "bi_ratio_of_means": 3.222796600943687,
+            "bi_legacy_mean_of_ratios": 4.413021531074992,
+            "bi_legacy_median": 2.62424692339433,
+            "within_top3_jaccard": 0.8045454545454546,
+            "cross_distinct_top1": 0.3566666666666667,
+            "prediction_gain_G": 0.2509165375811013
+          },
+          "criteria": {
+            "1_segments_compressed": {
+              "value": 5.0,
+              "threshold": "<= 5.333333333333333",
+              "op": "<=",
+              "pass": true
+            },
+            "2_boundary_inner_ratio": {
+              "value": 1.171926036706795,
+              "threshold": ">= 2.0",
+              "op": ">=",
+              "pass": false
+            },
+            "3_within_top3_jaccard": {
+              "value": 0.8045454545454546,
+              "threshold": ">= 0.60",
+              "op": ">=",
+              "pass": true
+            },
+            "4_cross_distinct_top1": {
+              "value": 0.3566666666666667,
+              "threshold": ">= 0.70",
+              "op": ">=",
+              "pass": false
+            },
+            "5_prediction_gain_G": {
+              "value": 0.2509165375811013,
+              "threshold": ">= +0.10",
+              "op": ">=",
+              "pass": true
+            },
+            "n_pass": 3,
+            "verdict": "FAIL"
+          },
+          "verdict": "FAIL",
+          "n_pass": 3
+        }
+      }
+    },
+    "secondary_perclip_k16_018045a": {
+      "legacy": {
+        "discovery": {
+          "aggregate": {
+            "n_clips": 120,
+            "segments": 4.725,
+            "segment_count_histogram": {
+              "1": 3,
+              "2": 1,
+              "3": 2,
+              "4": 14,
+              "5": 100
+            },
+            "n_inner_pairs": 1353,
+            "n_boundary_pairs": 447,
+            "inner_js_total": 0.11873595315812056,
+            "boundary_js_total": 10.552291488390102,
+            "inner_js_mean": 8.775754113682229e-05,
+            "boundary_js_mean": 0.023606916081409624,
+            "bi_pooled": 88.87191459471104,
+            "bi_ratio_of_means": 269.00156699472944,
+            "bi_legacy_mean_of_ratios": 147.11803236998637,
+            "bi_legacy_median": 65.78484036906482,
+            "within_top3_jaccard": 0.9823484848484848,
+            "cross_distinct_top1": 0.7981944444444445,
+            "prediction_gain_G": 0.023310659693367587
+          },
+          "criteria": {
+            "1_segments_compressed": {
+              "value": 4.725,
+              "threshold": "<= 5.333333333333333",
+              "op": "<=",
+              "pass": true
+            },
+            "2_boundary_inner_ratio": {
+              "value": 88.87191459471104,
+              "threshold": ">= 2.0",
+              "op": ">=",
+              "pass": true
+            },
+            "3_within_top3_jaccard": {
+              "value": 0.9823484848484848,
+              "threshold": ">= 0.60",
+              "op": ">=",
+              "pass": true
+            },
+            "4_cross_distinct_top1": {
+              "value": 0.7981944444444445,
+              "threshold": ">= 0.70",
+              "op": ">=",
+              "pass": true
+            },
+            "5_prediction_gain_G": {
+              "value": 0.023310659693367587,
+              "threshold": ">= +0.10",
+              "op": ">=",
+              "pass": false
+            },
+            "n_pass": 4,
+            "verdict": "PARTIAL"
+          },
+          "verdict": "PARTIAL",
+          "n_pass": 4
+        },
+        "heldout": {
+          "aggregate": {
+            "n_clips": 60,
+            "segments": 4.75,
+            "segment_count_histogram": {
+              "1": 2,
+              "2": 1,
+              "4": 4,
+              "5": 53
+            },
+            "n_inner_pairs": 675,
+            "n_boundary_pairs": 225,
+            "inner_js_total": 0.08624556269954516,
+            "boundary_js_total": 4.3017586632836196,
+            "inner_js_mean": 0.00012777120399932616,
+            "boundary_js_mean": 0.019118927392371643,
+            "bi_pooled": 49.87802883575257,
+            "bi_ratio_of_means": 149.6340865072577,
+            "bi_legacy_mean_of_ratios": 223.19428751693957,
+            "bi_legacy_median": 27.11755398662841,
+            "within_top3_jaccard": 0.9769696969696969,
+            "cross_distinct_top1": 0.8558333333333332,
+            "prediction_gain_G": 0.031924174271349644
+          },
+          "criteria": {
+            "1_segments_compressed": {
+              "value": 4.75,
+              "threshold": "<= 5.333333333333333",
+              "op": "<=",
+              "pass": true
+            },
+            "2_boundary_inner_ratio": {
+              "value": 49.87802883575257,
+              "threshold": ">= 2.0",
+              "op": ">=",
+              "pass": true
+            },
+            "3_within_top3_jaccard": {
+              "value": 0.9769696969696969,
+              "threshold": ">= 0.60",
+              "op": ">=",
+              "pass": true
+            },
+            "4_cross_distinct_top1": {
+              "value": 0.8558333333333332,
+              "threshold": ">= 0.70",
+              "op": ">=",
+              "pass": true
+            },
+            "5_prediction_gain_G": {
+              "value": 0.031924174271349644,
+              "threshold": ">= +0.10",
+              "op": ">=",
+              "pass": false
+            },
+            "n_pass": 4,
+            "verdict": "PARTIAL"
+          },
+          "verdict": "PARTIAL",
+          "n_pass": 4
+        }
+      },
+      "corrected": {
+        "discovery": {
+          "aggregate": {
+            "n_clips": 120,
+            "segments": 5.0,
+            "segment_count_histogram": {
+              "5": 120
+            },
+            "n_inner_pairs": 1320,
+            "n_boundary_pairs": 480,
+            "inner_js_total": 9.405212994869416,
+            "boundary_js_total": 15.176126639886556,
+            "inner_js_mean": 0.007125161359749557,
+            "boundary_js_mean": 0.031616930499763655,
+            "bi_pooled": 1.6135867043271852,
+            "bi_ratio_of_means": 4.437363436899759,
+            "bi_legacy_mean_of_ratios": 7.481351906342446,
+            "bi_legacy_median": 3.7509048776086686,
+            "within_top3_jaccard": 0.6117424242424242,
+            "cross_distinct_top1": 1.0,
+            "prediction_gain_G": 0.07103454608091846
+          },
+          "criteria": {
+            "1_segments_compressed": {
+              "value": 5.0,
+              "threshold": "<= 5.333333333333333",
+              "op": "<=",
+              "pass": true
+            },
+            "2_boundary_inner_ratio": {
+              "value": 1.6135867043271852,
+              "threshold": ">= 2.0",
+              "op": ">=",
+              "pass": false
+            },
+            "3_within_top3_jaccard": {
+              "value": 0.6117424242424242,
+              "threshold": ">= 0.60",
+              "op": ">=",
+              "pass": true
+            },
+            "4_cross_distinct_top1": {
+              "value": 1.0,
+              "threshold": ">= 0.70",
+              "op": ">=",
+              "pass": true
+            },
+            "5_prediction_gain_G": {
+              "value": 0.07103454608091846,
+              "threshold": ">= +0.10",
+              "op": ">=",
+              "pass": false
+            },
+            "n_pass": 3,
+            "verdict": "FAIL"
+          },
+          "verdict": "FAIL",
+          "n_pass": 3
+        },
+        "heldout": {
+          "aggregate": {
+            "n_clips": 60,
+            "segments": 5.0,
+            "segment_count_histogram": {
+              "5": 60
+            },
+            "n_inner_pairs": 660,
+            "n_boundary_pairs": 240,
+            "inner_js_total": 3.7937832918164895,
+            "boundary_js_total": 7.817610357757004,
+            "inner_js_mean": 0.005748156502752257,
+            "boundary_js_mean": 0.032573376490654185,
+            "bi_pooled": 2.060637036021601,
+            "bi_ratio_of_means": 5.666751849059403,
+            "bi_legacy_mean_of_ratios": 19.809022220122184,
+            "bi_legacy_median": 3.2524429728237747,
+            "within_top3_jaccard": 0.5907575757575757,
+            "cross_distinct_top1": 1.0,
+            "prediction_gain_G": 0.08353725772856917
+          },
+          "criteria": {
+            "1_segments_compressed": {
+              "value": 5.0,
+              "threshold": "<= 5.333333333333333",
+              "op": "<=",
+              "pass": true
+            },
+            "2_boundary_inner_ratio": {
+              "value": 2.060637036021601,
+              "threshold": ">= 2.0",
+              "op": ">=",
+              "pass": true
+            },
+            "3_within_top3_jaccard": {
+              "value": 0.5907575757575757,
+              "threshold": ">= 0.60",
+              "op": ">=",
+              "pass": false
+            },
+            "4_cross_distinct_top1": {
+              "value": 1.0,
+              "threshold": ">= 0.70",
+              "op": ">=",
+              "pass": true
+            },
+            "5_prediction_gain_G": {
+              "value": 0.08353725772856917,
+              "threshold": ">= +0.10",
+              "op": ">=",
+              "pass": false
+            },
+            "n_pass": 3,
+            "verdict": "FAIL"
+          },
+          "verdict": "FAIL",
+          "n_pass": 3
+        }
+      }
+    }
+  },
+  "verdicts": {
+    "primary_protocol": "primary_global_k16_shared",
+    "corrected_discovery": "FAIL",
+    "corrected_heldout": "FAIL",
+    "corrected_discovery_n_pass": 3,
+    "corrected_heldout_n_pass": 3,
+    "published_018045a": "4/5 PARTIAL PASS (legacy per-clip protocol)",
+    "retracted": true,
+    "retraction_reason": "On clean frames the PRIMARY pooled B/I is 1.330 discovery / 1.172 held-out (<2.0) and cross-segment distinct top-1 is 0.257 / 0.357 (<0.70); the published 147x B/I and 0.80 distinct were duplicate-frame and private-vocabulary artifacts.",
+    "overall": "FAIL"
+  },
+  "extractor_validation": {
+    "self_check": {
+      "clip": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\datasets\\video\\hmdb51\\shoot_gun\\TanyaShooting_shoot_gun_u_cm_np1_ri_med_2.avi",
+      "step": 4,
+      "n_frames": 16,
+      "fixed_unique_frames": 16,
+      "legacy_unique_frames": 5,
+      "fixed_duplicate_fraction": 0.0,
+      "legacy_duplicate_fraction": 0.6875,
+      "pass": true,
+      "note": "fixed path must have -vsync 0; legacy path is decoded WITHOUT it to reproduce the original bug"
+    },
+    "cache_audits": {
+      "legacy": {
+        "discovery": {
+          "unique_frames_per_clip_mean": 4.025,
+          "unique_frames_per_clip_median": 4,
+          "unique_frames_per_clip_min": 1,
+          "unique_frames_per_clip_max": 9,
+          "duplicate_frame_fraction": 0.7484375,
+          "consecutive_frame_duplicate_rate": 0.6655555555555556,
+          "unique_count_histogram": {
+            "1": 3,
+            "2": 12,
+            "3": 25,
+            "4": 51,
+            "5": 9,
+            "6": 16,
+            "9": 4
+          },
+          "gate_max_duplicate_fraction": 0.05,
+          "gate_ok": false,
+          "interpretation": "low unique counts mean the T-frame trajectory is mostly repeated images; dominance over such a trajectory is inflated and segmentation is cut from duplicate runs"
+        },
+        "heldout": {
+          "unique_frames_per_clip_mean": 4.333333333333333,
+          "unique_frames_per_clip_median": 4,
+          "unique_frames_per_clip_min": 1,
+          "unique_frames_per_clip_max": 9,
+          "duplicate_frame_fraction": 0.7291666666666667,
+          "consecutive_frame_duplicate_rate": 0.632222222222222,
+          "unique_count_histogram": {
+            "1": 2,
+            "2": 4,
+            "3": 7,
+            "4": 26,
+            "5": 7,
+            "6": 12,
+            "9": 2
+          },
+          "gate_max_duplicate_fraction": 0.05,
+          "gate_ok": false,
+          "interpretation": "low unique counts mean the T-frame trajectory is mostly repeated images; dominance over such a trajectory is inflated and segmentation is cut from duplicate runs"
+        }
+      },
+      "corrected": {
+        "discovery": {
+          "unique_frames_per_clip_mean": 15.783333333333333,
+          "unique_frames_per_clip_median": 16,
+          "unique_frames_per_clip_min": 10,
+          "unique_frames_per_clip_max": 16,
+          "duplicate_frame_fraction": 0.013541666666666674,
+          "consecutive_frame_duplicate_rate": 0.013333333333333334,
+          "unique_count_histogram": {
+            "10": 1,
+            "14": 5,
+            "15": 10,
+            "16": 104
+          },
+          "gate_max_duplicate_fraction": 0.05,
+          "gate_ok": true,
+          "interpretation": "low unique counts mean the T-frame trajectory is mostly repeated images; dominance over such a trajectory is inflated and segmentation is cut from duplicate runs"
+        },
+        "heldout": {
+          "unique_frames_per_clip_mean": 15.716666666666667,
+          "unique_frames_per_clip_median": 16,
+          "unique_frames_per_clip_min": 12,
+          "unique_frames_per_clip_max": 16,
+          "duplicate_frame_fraction": 0.017708333333333326,
+          "consecutive_frame_duplicate_rate": 0.012222222222222223,
+          "unique_count_histogram": {
+            "12": 1,
+            "13": 1,
+            "14": 2,
+            "15": 6,
+            "16": 50
+          },
+          "gate_max_duplicate_fraction": 0.05,
+          "gate_ok": true,
+          "interpretation": "low unique counts mean the T-frame trajectory is mostly repeated images; dominance over such a trajectory is inflated and segmentation is cut from duplicate runs"
+        }
+      }
+    },
+    "gate": {
+      "max_duplicate_fraction": 0.05,
+      "corrected_discovery_ok": true,
+      "corrected_heldout_ok": true
+    }
+  },
+  "bootstrap": {
+    "legacy": {
+      "discovery": {
+        "n_clips": 120,
+        "resamples": 2000,
+        "seed": 20261121,
+        "point": {
+          "bi_pooled": 44.331166538868956,
+          "cross_distinct_top1": 0.2469444444444445,
+          "prediction_gain_G": 0.026874463034784336
+        },
+        "ci95": {
+          "bi_pooled": [
+            23.718600431818423,
+            110.33810225186072
+          ],
+          "cross_distinct_top1": [
+            0.23138541666666673,
+            0.2641701388888889
+          ],
+          "prediction_gain_G": [
+            0.003348756521381045,
+            0.05249620323510703
+          ]
+        }
+      },
+      "heldout": {
+        "n_clips": 60,
+        "resamples": 2000,
+        "seed": 20261121,
+        "point": {
+          "bi_pooled": 22.33549497246477,
+          "cross_distinct_top1": 0.2977777777777778,
+          "prediction_gain_G": 0.034991113026709174
+        },
+        "ci95": {
+          "bi_pooled": [
+            12.213252118335225,
+            52.497231072521885
+          ],
+          "cross_distinct_top1": [
+            0.26638888888888884,
+            0.3316736111111111
+          ],
+          "prediction_gain_G": [
+            0.0012910583728501655,
+            0.08432921071683543
+          ]
+        }
+      }
+    },
+    "corrected": {
+      "discovery": {
+        "n_clips": 120,
+        "resamples": 2000,
+        "seed": 20261121,
+        "point": {
+          "bi_pooled": 1.3295731828006092,
+          "cross_distinct_top1": 0.2566666666666667,
+          "prediction_gain_G": 0.21101832783182353
+        },
+        "ci95": {
+          "bi_pooled": [
+            1.153491346732873,
+            1.5799795511791181
+          ],
+          "cross_distinct_top1": [
+            0.23833333333333337,
+            0.27670833333333317
+          ],
+          "prediction_gain_G": [
+            0.19037128656133911,
+            0.23144537816718627
+          ]
+        }
+      },
+      "heldout": {
+        "n_clips": 60,
+        "resamples": 2000,
+        "seed": 20261121,
+        "point": {
+          "bi_pooled": 1.1719260367067954,
+          "cross_distinct_top1": 0.3566666666666667,
+          "prediction_gain_G": 0.2509165375811013
+        },
+        "ci95": {
+          "bi_pooled": [
+            0.964008979720877,
+            1.4627874550088769
+          ],
+          "cross_distinct_top1": [
+            0.31,
+            0.4066666666666667
+          ],
+          "prediction_gain_G": [
+            0.2194983833237328,
+            0.2825487453733056
+          ]
+        }
+      }
+    }
+  },
+  "seconds": 6.0
+}

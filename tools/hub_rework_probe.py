@@ -22,18 +22,26 @@ This tool fixes both:
 
 Modes (run in this order)
 -------------------------
-  --mode baseline : baseline dominance ladder only (discovery set, no variants).
+  --mode baseline [--data legacy|corrected]
+                  : baseline dominance ladder only, no variants.  On `corrected`
+                    it runs discovery AND held-out on the true-16-frame caches
+                    (corrected baseline: 0.933 / 0.820) and writes
+                    hub_rework_baseline_ladder_corrected.json.
   --mode prereg   : select the 60 held-out clips (paths only, no model use) and
                     write the pre-registration JSON.  MUST run before any run.
   --mode run      : evaluate every pre-registered candidate on both sets
                     (default --data legacy, i.e. the caches the earlier docs used).
-  --mode reextract: rebuild both caches with ffmpeg `-vsync 0` and write the
-                    duplicate-frame audit.  The legacy caches were decoded
-                    without that flag, so ffmpeg's CFR output re-duplicated each
-                    selected frame ~step times: T=16 trajectories held a mean of
-                    4.0 distinct images (74.8% duplicates).  The corrected caches
-                    hold 15.8.  Then `--mode run --data corrected` is the
-                    decisive replication of the SAME pre-registered test.
+  --mode reextract: rebuild both caches with the SHARED extractor (which now
+                    passes ffmpeg `-vsync 0`) and write the duplicate-frame
+                    audit.  The legacy caches were decoded without that flag, so
+                    ffmpeg's CFR output re-duplicated each selected frame ~step
+                    times: T=16 trajectories held a mean of 4.0 distinct images
+                    (74.8% duplicates).  The corrected caches hold 15.8.  A
+                    legacy cache is archived, never silently reused, and a cache
+                    above the 5% duplicate gate is refused by
+                    `video_meme_segmentation.extract_live128`.
+                    Then `--mode run --data corrected` is the decisive
+                    replication of the SAME pre-registered test.
 
 Data
 ----
@@ -61,8 +69,6 @@ import hashlib
 import importlib.util
 import json
 import os
-import re
-import subprocess
 import sys
 import time
 
@@ -436,40 +442,13 @@ def diagnostics(traj, labels, G):
 
 
 def duplicate_audit(traj):
-    """Count exact duplicate frames per clip (cosine == 1 to float precision).
+    """Delegate to the single shared audit in video_meme_segmentation.py.
 
-    This exists because the legacy T=16 caches were extracted without
-    `-vsync 0`: ffmpeg re-duplicated the selected frames to constant frame rate,
-    so most "16-frame" trajectories contain only ~4-6 distinct images.  The
-    audit makes that visible and is the reason a corrected-extraction rerun is
-    reported next to the legacy run.
+    The audit is the regression guard for the ffmpeg `-vsync 0` omission: it is
+    computed by the same module that decodes the frames, so a cache can never be
+    stamped corrected while carrying duplicate frames.
     """
-    N, T, D = traj.shape
-    u = unit(traj)
-    uniq, consec = [], []
-    for i in range(N):
-        seen = []
-        for j in range(T):
-            if not any(float(np.abs(u[i, j] - s).max()) < 1e-7 for s in seen):
-                seen.append(u[i, j])
-        uniq.append(len(seen))
-        c = (u[i, 1:] * u[i, :-1]).sum(axis=1)
-        consec.append(float(np.mean(c > 1 - 1e-7)))
-    uniq = np.asarray(uniq)
-    hist = {int(k): int(v) for k, v in zip(*np.unique(uniq, return_counts=True))}
-    return {
-        "unique_frames_per_clip_mean": float(uniq.mean()),
-        "unique_frames_per_clip_median": int(np.median(uniq)),
-        "unique_frames_per_clip_min": int(uniq.min()),
-        "unique_frames_per_clip_max": int(uniq.max()),
-        "duplicate_frame_fraction": float(1.0 - uniq.mean() / T),
-        "consecutive_frame_duplicate_rate": float(np.mean(consec)),
-        "unique_count_histogram": hist,
-        "interpretation": "low unique counts mean the T-frame trajectory is "
-                          "mostly repeated images; dominance over such a "
-                          "trajectory is inflated and segmentation is cut from "
-                          "duplicate runs",
-    }
+    return seg.audit_duplicates(traj)
 
 
 # ------------------------------------------------------------------ data
@@ -483,74 +462,14 @@ def load_discovery(path=DISCOVERY_CACHE):
     return traj, labels, paths
 
 
-def _decode_frames_fixed(ff, path, n_frames, res=224):
-    """Copy of seg.decode_frames with `-vsync 0` (a.k.a. passthrough).
-
-    Without it, ffmpeg's default constant-frame-rate output re-duplicates each
-    `select`-ed frame ~step times, so a "16-frame" clip ends up with only
-    ~16/step distinct images (measured: ~4).  This is a tooling bug, not a
-    property of the data, and it inflated the hub dominance metric.
-    """
-    r = subprocess.run([ff, "-hide_banner", "-i", path], capture_output=True,
-                       text=True, errors="replace", timeout=30)
-    m = re.search(r"Duration: (\d+):(\d+):(\d+\.\d+)", r.stderr or "")
-    f = re.search(r"(\d+(?:\.\d+)?) fps", r.stderr or "")
-    dur = (int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))) if m else 2.0
-    fps = float(f.group(1)) if f else 25.0
-    step = max(1, int(round(max(1.0, dur * fps) / n_frames)))
-    vf = "select='not(mod(n\\,%d))',scale=%d:%d" % (step, res, res)
-    buf = subprocess.run([ff, "-hide_banner", "-loglevel", "error", "-i", path,
-                          "-vf", vf, "-frames:v", str(n_frames), "-vsync", "0",
-                          "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"],
-                         capture_output=True, timeout=120).stdout or b""
-    size = res * res * 3
-    got = len(buf) // size
-    if got == 0:
-        raise RuntimeError("no frames: %s" % path)
-    fr = np.frombuffer(buf[:got * size], np.uint8).reshape(got, res, res, 3)
-    if got < n_frames:
-        fr = np.concatenate([fr, np.repeat(fr[-1:], n_frames - got, axis=0)], 0)
-    return fr[:n_frames]
-
-
 def extract_live128_fixed(clips, n_frames, cache_path):
-    """Same ONNX encoder/preprocessing as seg.extract_live128, but decodes with
-    `-vsync 0` so each selected frame is emitted once."""
-    want = [p for _, p in clips]
-    if os.path.isfile(cache_path):
-        z = np.load(cache_path, allow_pickle=True)
-        got = [str(x) for x in z["paths"]]
-        if got == want and z["live128"].shape == (len(clips), n_frames, 128):
-            log("using cached corrected live128 %s" % (z["live128"].shape,))
-            return z["live128"].astype(np.float32), got
-        log("corrected cache mismatch -> re-extracting")
-        os.remove(cache_path)
-    import onnxruntime as ort
-    so = ort.SessionOptions()
-    so.intra_op_num_threads = 16
-    so.log_severity_level = 3
-    enc = ort.InferenceSession(seg.ENC, so, providers=["CPUExecutionProvider"])
-    ff = seg.ffmpeg_exe()
-    mean = np.array([0.485, 0.456, 0.406], np.float32).reshape(3, 1, 1)
-    std = np.array([0.229, 0.224, 0.225], np.float32).reshape(3, 1, 1)
-    out = np.zeros((len(clips), n_frames, 128), np.float32)
-    labels, paths = [], []
-    t0 = time.time()
-    for k, (cls, path) in enumerate(clips):
-        frames = _decode_frames_fixed(ff, path, n_frames, res=224)
-        for j in range(n_frames):
-            x = frames[j].astype(np.float32) / 255.0
-            x = np.transpose(x, (2, 0, 1))
-            x = (x - mean) / std
-            out[k, j] = np.asarray(enc.run(["concept"], {"pixel_values": x[None]})[0],
-                                   np.float32).reshape(-1)
-        labels.append(cls)
-        paths.append(path)
-        if (k + 1) % 20 == 0:
-            log("  corrected extract %d/%d (%.1fs)" % (k + 1, len(clips), time.time() - t0))
-    np.savez_compressed(cache_path, live128=out, labels=np.array(labels),
-                        paths=np.array(paths), clips=len(clips), frame_mode="vsync0")
-    log("extracted %s %s in %.1fs" % (cache_path, out.shape, time.time() - t0))
+    """Corrected extraction via the SINGLE shared extractor.
+
+    `video_meme_segmentation.decode_frames` owns the ffmpeg command and now emits
+    `-vsync 0`; `extract_live128` stamps and audits the cache.  This wrapper only
+    adapts the return shape, so there is no second decoder to drift out of sync.
+    """
+    out, labels, paths = seg.extract_live128(clips, n_frames, cache_path)
     return out, np.array(paths)
 
 
@@ -558,7 +477,9 @@ def ensure_discovery_corrected(labels, paths):
     if os.path.isfile(CORR_DISCOVERY_CACHE):
         z = np.load(CORR_DISCOVERY_CACHE, allow_pickle=True)
         got = [str(x) for x in z["paths"]]
-        if got == list(paths) and z["live128"].shape == (len(paths), FRAMES, 128):
+        if (got == list(paths) and z["live128"].shape == (len(paths), FRAMES, 128)
+                and _is_corrected_cache(z)):
+            seg.assert_no_duplicate_regression(z["live128"], CORR_DISCOVERY_CACHE)
             log("using cached corrected discovery %s" % (z["live128"].shape,))
             return z["live128"].astype(np.float32), list(labels), got
         os.remove(CORR_DISCOVERY_CACHE)
@@ -620,13 +541,23 @@ def select_heldout(labels, paths, n=60, seed=SEED):
     }
 
 
+def _is_corrected_cache(z):
+    try:
+        return str(z["frame_mode"]) == seg.FRAME_MODE
+    except Exception:
+        return False
+
+
 def ensure_heldout(selection, cache_path=HELDOUT_CACHE, corrected=False):
     clips = [(c["class"], c["abs"]) for c in selection["clips"]]
     want = [c["abs"] for c in selection["clips"]]
     if os.path.isfile(cache_path):
         z = np.load(cache_path, allow_pickle=True)
         got = [str(x) for x in z["paths"]]
-        if got == want and z["live128"].shape == (len(want), FRAMES, 128):
+        if (got == want and z["live128"].shape == (len(want), FRAMES, 128)
+                and (not corrected or _is_corrected_cache(z))):
+            if corrected:
+                seg.assert_no_duplicate_regression(z["live128"], cache_path)
             log("using cached held-out live128 %s%s" % (
                 z["live128"].shape, " (corrected)" if corrected else ""))
             return z["live128"].astype(np.float32), got
@@ -710,12 +641,8 @@ def baseline_ladder(traj, G):
     return rows
 
 
-def mode_baseline():
-    t0 = time.time()
-    traj, labels, paths = load_discovery()
-    G = build_global(traj)
-    rows = baseline_ladder(traj, G)
-    print("\n== baseline dominance ladder (discovery %d clips, global K=16, tau=0.10) ==" % len(traj))
+def _print_ladder(rows, n_clips, header):
+    print("\n== %s (%d clips, global K=16, tau=0.10) ==" % (header, n_clips))
     print("| unit | segments | dom_seg_common | dom_seg_native | coverage | mass | B/I pooled |")
     print("|---|---|---|---|---|---|---|")
     for r in rows:
@@ -723,13 +650,44 @@ def mode_baseline():
             r["unit"], r["segments"], r["dominance_seg_common"],
             r["dominance_seg_native"], r["coverage_common"], r["seg_mass"],
             "n/a" if r["bi_pooled"] is None else "%.1f" % r["bi_pooled"]))
-    out = {"n_clips": int(len(traj)), "frames": int(traj.shape[1]),
-           "K_global": K_GLOBAL, "tau": TAU, "ladder": rows,
-           "seconds": round(time.time() - t0, 1)}
-    p = os.path.join(SEG_DIR, "hub_rework_baseline_ladder.json")
-    with open(p, "w", encoding="utf-8") as f:
+
+
+def mode_baseline(data="legacy"):
+    """Baseline dominance ladder (no variants).
+
+    `--data corrected` re-runs the ladder on the true-16-frame caches; this is the
+    corrected hub baseline (0.933 discovery / 0.820 held-out), replacing the
+    legacy duplicate-frame numbers (0.946 / 0.893).
+    """
+    t0 = time.time()
+    if data == "corrected":
+        _prereg, sel = load_prereg()
+        _legacy, labels, paths = load_discovery(DISCOVERY_CACHE)
+        disc, dlabels, dpaths = ensure_discovery_corrected(labels, paths)
+        held, hpaths = ensure_heldout(sel, CORR_HELDOUT_CACHE, corrected=True)
+        sets = [("discovery", disc, dlabels),
+                ("heldout", held, [c["class"] for c in sel["clips"]])]
+        out_path = os.path.join(SEG_DIR, "hub_rework_baseline_ladder_corrected.json")
+    else:
+        traj, labels, paths = load_discovery()
+        sets = [("discovery", traj, labels)]
+        out_path = os.path.join(SEG_DIR, "hub_rework_baseline_ladder.json")
+    G = build_global(sets[0][1])            # discovery-only vocabulary
+    out = {"data_mode": data, "K_global": K_GLOBAL, "tau": TAU, "sets": {},
+           "seconds": None}
+    for set_name, traj, labels in sets:
+        rows = baseline_ladder(traj, G)
+        _print_ladder(rows, len(traj), "baseline dominance ladder [%s, %s]" % (data, set_name))
+        out["sets"][set_name] = {
+            "n_clips": int(len(traj)), "classes": len(set(labels)),
+            "frames": int(traj.shape[1]),
+            "duplicate_audit": duplicate_audit(traj),
+            "ladder": rows,
+        }
+    out["seconds"] = round(time.time() - t0, 1)
+    with open(out_path, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
-    log("wrote %s (%.1fs)" % (p, time.time() - t0))
+    log("wrote %s (%.1fs)" % (out_path, time.time() - t0))
     return out
 
 
@@ -1089,7 +1047,7 @@ def main():
     args = ap.parse_args()
     os.makedirs(SEG_DIR, exist_ok=True)
     if args.mode == "baseline":
-        mode_baseline()
+        mode_baseline(args.data)
     elif args.mode == "prereg":
         mode_prereg()
     elif args.mode == "reextract":

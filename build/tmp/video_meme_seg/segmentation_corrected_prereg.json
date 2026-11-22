@@ -1,0 +1,111 @@
+{
+  "created": "2026-11-22T09:52:53",
+  "task": "Re-run the v10.1 video meaning-segmentation validity study on CLEAN (true T=16) frames after the ffmpeg -vsync 0 fix.",
+  "parent_item": "018045a (the published 4/5 PARTIAL PASS is retracted by this study; the PASS was measured on ~75% duplicate frames)",
+  "rules": [
+    "tools-only",
+    "no product source change",
+    "no build",
+    "no git",
+    "no production touch"
+  ],
+  "doc_source": {
+    "path": "doc/v10.1/video_meme_segmentation.md",
+    "sha256": "66149f513b8c8481b848ae950890198b37bde67f22f521fdff06e2bd7abd8047",
+    "criteria_section": "section 2 (可测指标与预注册阈值) + section 3.3 (成功判据)"
+  },
+  "criteria": {
+    "1_segments_compressed": {
+      "definition": "mean js_p75 segment count k vs T=16; k <= T/3",
+      "threshold": "<= 5.333333333333333",
+      "op": "<=",
+      "bound": 5.333333333333333,
+      "doc_row": "段数压缩 | k vs T (及固定窗 T/4) | k <= T/3"
+    },
+    "2_boundary_inner_ratio": {
+      "definition": "PRIMARY estimator: pooled sum(boundary JS)/sum(interior JS). SECONDARY (reported, not gating): ratio-of-means and the legacy mean-of-ratios.",
+      "threshold": ">= 2.0",
+      "op": ">=",
+      "bound": 2.0,
+      "doc_row": "边界/内部 JS 比 | mean JS(相邻段边界)/mean JS(段内相邻帧) | >= 2.0"
+    },
+    "3_within_top3_jaccard": {
+      "definition": "mean Jaccard of adjacent frames' top-3 meme sets inside a segment",
+      "threshold": ">= 0.60",
+      "op": ">=",
+      "bound": 0.6,
+      "doc_row": "段内 top-3 Jaccard | 段内相邻帧 top-3 模因集 Jaccard 均值 | >= 0.60"
+    },
+    "4_cross_distinct_top1": {
+      "definition": "distinct first-frame top-1 ids across a clip's segments / #segments",
+      "threshold": ">= 0.70",
+      "op": ">=",
+      "bound": 0.7,
+      "doc_row": "跨段 distinct top-1 | 各段首帧 top-1 的 distinct 比例 | >= 0.70"
+    },
+    "5_prediction_gain_G": {
+      "definition": "G = 1 - mean JS(P_t+1, segment mean) / mean JS(P_t+1, P_t)",
+      "threshold": ">= +0.10",
+      "op": ">=",
+      "bound": 0.1,
+      "doc_row": "预测增益 G | 1 - mean JS(...)/mean JS(...) | >= +0.10"
+    }
+  },
+  "criteria_sha256": "8dcf44f4f8fdb7bddaf0339c1f2ea569ba2fc5e3b860e694033ba21280a4f330",
+  "estimators": {
+    "primary_bi": "pooled ratio = sum(boundary JS) / sum(interior JS) over all clips (robust to per-clip near-zero denominators; this is the estimator the A7 hub baseline reports)",
+    "secondary_bi": [
+      "ratio-of-means = (sum(boundary JS)/n_boundary) / (sum(interior JS)/n_interior) (the doc's literal formula)",
+      "legacy mean-of-ratios = mean over clips of (clip boundary mean / clip interior mean); this is what the old implementation computed and why it reported 147x on duplicate frames.  Reported, NOT gating."
+    ]
+  },
+  "protocols": {
+    "primary_global_k16_shared": {
+      "role": "PRIMARY (decides the verdict)",
+      "vocabulary": "one global K=16 prototype set fit on the DISCOVERY frames (k-means, seed 20261121); every clip is only transformed; held-out never fits",
+      "rationale": "prevents private-vocabulary inflation (a per-clip vocabulary makes 'distinct top-1' ~1 by construction) and matches the corrected A7 hub baseline (0.933 discovery / 0.820 held-out)"
+    },
+    "secondary_perclip_k16_018045a": {
+      "role": "SECONDARY replication of the published protocol",
+      "vocabulary": "private per-clip k-means K=16 on the clip's own 16 frames (exactly the 018045a proxy)"
+    }
+  },
+  "data": {
+    "discovery": {
+      "n_clips": 120,
+      "frames": 16,
+      "classes": 44,
+      "before_cache": "build/tmp/video_meme_seg/live128_T16.npz",
+      "after_cache": "build/tmp/video_meme_seg/live128_T16_vsync0.npz",
+      "note": "same 120 HMDB51 clips and order as the legacy cache"
+    },
+    "heldout": {
+      "n_clips": 60,
+      "frames": 16,
+      "selection_file": "build/tmp/video_meme_seg/hub_rework_heldout_selection.json",
+      "selection_sha256": "a3e44e839ebcf7dab0436ef2535939e5bc8c2bbe3d4c9a6a25dd8ab0c2fa5e24",
+      "selection_file_sha256": "9f7f654928dc88b9e99cb198055083a161ab7a96648e1500bed245fa1a962956",
+      "before_cache": "build/tmp/video_meme_seg/live128_T16_heldout60.npz",
+      "after_cache": "build/tmp/video_meme_seg/live128_T16_heldout60_vsync0.npz",
+      "note": "disjoint video files, class-stratified; only feature extraction uses them, never vocabulary fitting. selection_sha256 is the in-file sha of the relative-path list; selection_file_sha256 is the file hash cited by hub_dominance_rework.md."
+    },
+    "extraction": {
+      "fixed_extractor": "tools/video_meme_segmentation.py:decode_frames",
+      "fix": "pass ffmpeg `-vsync 0` (output option) so each `select`-ed frame is emitted once",
+      "stamp": "frame_mode=vsync0 in every after cache",
+      "duplicate_gate": "seg.audit_duplicates must show duplicate_frame_fraction <= 0.05 or the cache is refused"
+    }
+  },
+  "verdict_rule": {
+    "per_set": "each criterion is PASS iff its value meets the doc bound; n_pass = count of the five",
+    "PASS": "all 5 criteria pass on BOTH sets",
+    "PARTIAL": "exactly 4/5 on BOTH sets (the doc's '4/5 PARTIAL PASS' shape)",
+    "FAIL": "anything else; the 018045a PASS is retracted if this study does not reproduce 4/5 on both sets under the PRIMARY protocol",
+    "sets": [
+      "discovery",
+      "held-out"
+    ]
+  },
+  "falsification": "If the corrected PRIMARY protocol yields <4/5 on either set, or its pooled B/I <2.0, the published PASS is invalidated; the legacy 147x B/I must then be attributed to duplicate frames, not to meaning segmentation.",
+  "note": "Written BEFORE any evaluation.  --mode run records this file's sha256 and refuses to run without it."
+}
