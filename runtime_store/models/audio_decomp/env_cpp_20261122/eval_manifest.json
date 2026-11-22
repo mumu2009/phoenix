@@ -1,0 +1,840 @@
+{
+ "schema": "phoenix.audio_env_eval.v1",
+ "root": "E:\\079\\v6.0Alixander\\phoenix",
+ "model": "env_decomposer.v1.json",
+ "weights": "env_decomposer.v1.f32",
+ "hopMs": 40,
+ "maxFramesPerFile": 40,
+ "truncateSamples": 480000,
+ "referencePredFile": "heldout_ref_pred.i8",
+ "referenceProbsFile": "heldout_ref_probs.f32",
+ "heldout": [
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0009.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0198.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0039.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0785.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0040.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0052.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0062.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0114.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0034.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/fma/music-fma-0077.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/hd-classical/music-hd-0043.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0008.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0501.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0063.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0087.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0170.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0084.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0108.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0035.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0139.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0034.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0581.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/fma/music-fma-0051.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0160.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0056.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0208.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/hd-classical/music-hd-0037.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0099.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/sound-bible/noise-sound-bible-0008.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0065.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0096.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/sound-bible/noise-sound-bible-0034.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0311.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0566.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0059.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0179.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0078.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0075.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0170.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0187.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0137.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0223.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0079.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/fma-western-art/music-fma-wa-0090.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/fma/music-fma-0042.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/fma/music-fma-0012.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/sound-bible/noise-sound-bible-0080.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/hd-classical/music-hd-0028.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0000.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/fma/music-fma-0072.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0707.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0834.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/fma-western-art/music-fma-wa-0089.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0185.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0036.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0157.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0373.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0764.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0065.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/fma/music-fma-0032.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0000.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0066.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/sound-bible/noise-sound-bible-0046.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0076.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0164.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0397.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/fma/music-fma-0041.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0827.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0097.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0134.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0004.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/fma-western-art/music-fma-wa-0059.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0052.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/fma-western-art/music-fma-wa-0084.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/fma/music-fma-0104.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0031.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0001.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0545.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0080.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0191.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0162.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0091.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0151.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0085.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0214.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0629.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0783.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0812.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0120.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0041.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0148.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0094.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0071.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0639.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0126.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0222.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0182.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0486.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0009.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0244.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0542.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0048.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0589.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/fma/music-fma-0038.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/fma-western-art/music-fma-wa-0077.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0134.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/fma/music-fma-0119.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0158.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0055.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0124.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0790.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0169.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0167.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0205.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0388.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/sound-bible/noise-sound-bible-0048.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0098.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0159.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0320.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0028.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0402.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0793.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0302.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0108.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0150.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0210.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0081.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/fma/music-fma-0010.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/hd-classical/music-hd-0014.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0694.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0517.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0235.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0047.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0179.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0044.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0124.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0077.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0162.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0489.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0146.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0198.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0084.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0017.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0002.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0117.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/fma/music-fma-0022.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0082.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0123.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0006.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0166.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/sound-bible/noise-sound-bible-0038.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0074.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0097.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0137.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0105.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0614.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0762.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0601.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0072.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0045.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0205.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0020.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0060.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/hd-classical/music-hd-0002.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/hd-classical/music-hd-0070.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0220.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0116.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/fma/music-fma-0004.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/fma-western-art/music-fma-wa-0057.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/hd-classical/music-hd-0016.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0132.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0056.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0746.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0017.wav",
+   "label": "noise"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0031.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0053.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0113.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0073.wav",
+   "label": "music"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0195.wav",
+   "label": "speech"
+  },
+  {
+   "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0142.wav",
+   "label": "speech"
+  }
+ ],
+ "referenceFrameAccuracy": 0.6248057635259218,
+ "referenceHeldoutFrames": 7079,
+ "clips": [
+  {
+   "name": "fsc_speech",
+   "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/4BrX8aDqK2cLZRYl/cbdf5700-452c-11e9-b1e4-e5985dca719e.wav",
+   "label": "speech",
+   "ref": "Turn on the lights",
+   "asrWords": [
+    {
+     "text": "TURN",
+     "start_ms": 680,
+     "end_ms": 920,
+     "conf": 0.9730819662412008
+    },
+    {
+     "text": "ON",
+     "start_ms": 1000,
+     "end_ms": 1080,
+     "conf": 0.8372596700986227
+    },
+    {
+     "text": "THE",
+     "start_ms": 1140,
+     "end_ms": 1200,
+     "conf": 0.9991613229115804
+    },
+    {
+     "text": "LIGHTS",
+     "start_ms": 1280,
+     "end_ms": 1600,
+     "conf": 0.9800410545789279
+    }
+   ]
+  },
+  {
+   "name": "musan_music",
+   "path": "runtime_store/models/audio_decomp/env_cpp_20261122/demo_musan_music_3s.wav",
+   "label": "music",
+   "ref": "",
+   "asrWords": [
+    {
+     "text": "O",
+     "start_ms": 440,
+     "end_ms": 580,
+     "conf": 0.8632096350193024
+    },
+    {
+     "text": "LALY",
+     "start_ms": 640,
+     "end_ms": 1100,
+     "conf": 0.897033547100268
+    },
+    {
+     "text": "E",
+     "start_ms": 1340,
+     "end_ms": 1400,
+     "conf": 0.6576239615678787
+    },
+    {
+     "text": "OLALY",
+     "start_ms": 1740,
+     "end_ms": 2380,
+     "conf": 0.8300723908124147
+    }
+   ]
+  },
+  {
+   "name": "musan_noise",
+   "path": "runtime_store/models/audio_decomp/env_cpp_20261122/demo_musan_noise_3s.wav",
+   "label": "noise",
+   "ref": "",
+   "asrWords": []
+  },
+  {
+   "name": "fsc_speech_plus_noise10dB",
+   "path": "runtime_store/models/audio_decomp/env_cpp_20261122/demo_fsc_speech_plus_noise10dB.wav",
+   "label": "speech",
+   "ref": "Turn on the lights",
+   "asrWords": [
+    {
+     "text": "TURN",
+     "start_ms": 680,
+     "end_ms": 920,
+     "conf": 0.9801240828302171
+    },
+    {
+     "text": "ON",
+     "start_ms": 1000,
+     "end_ms": 1080,
+     "conf": 0.9879661003748575
+    },
+    {
+     "text": "THE",
+     "start_ms": 1140,
+     "end_ms": 1200,
+     "conf": 0.9982367753982544
+    },
+    {
+     "text": "LIGHTS",
+     "start_ms": 1280,
+     "end_ms": 1620,
+     "conf": 0.9764378529328567
+    }
+   ]
+  }
+ ]
+}

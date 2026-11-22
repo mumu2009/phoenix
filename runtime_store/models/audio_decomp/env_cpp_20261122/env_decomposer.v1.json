@@ -1,0 +1,70 @@
+{
+  "format": "phoenix.audio_env_model.v1",
+  "decomposer": "environment_sound",
+  "extractorId": "env-audio/1",
+  "classes": [
+    "speech",
+    "music",
+    "noise"
+  ],
+  "memePrefix": "meme_env_",
+  "memeThreshold": 0.35,
+  "hopMs": 40,
+  "sampleRate": 16000,
+  "nFft": 640,
+  "featureDim": 36,
+  "stateDim": 8,
+  "stateFields": [
+    "p_speech",
+    "p_music",
+    "p_noise",
+    "log_rms",
+    "zcr",
+    "centroid_norm",
+    "spectral_flatness",
+    "max_prob"
+  ],
+  "classifier": "multinomial logistic regression (sklearn), softmax",
+  "weightLayout": "mean[36] | scale[36] | coef[3][36] row-major | intercept[3]",
+  "weightFile": "env_decomposer.v1.f32",
+  "weightFloats": 183,
+  "weightBytes": 732,
+  "weightSha256": "a14710ca9d71861eaa067a89e71453b4b63c86831f8b4ac93bddb5c042be7382",
+  "sourceNpz": "runtime_store/models/audio_decomp/decomp_20261121/env_decomposer.npz",
+  "sourceNpzSha256": "e7077b3901d84564a39915fb9fc6e78dae68ff1171640a9e53beeea758011cec",
+  "training": {
+    "data": "MUSAN (local): speech/music/noise directory labels",
+    "train_files": 720,
+    "heldout_files": 180,
+    "train_frames": 28414,
+    "heldout_frames": 7079,
+    "frame_accuracy": 0.6248057635259218,
+    "features": 36
+  },
+  "referenceEval": {
+    "split": "MUSAN file-disjoint, seed/procedure of tools/audio_decomp_prototype.py",
+    "heldoutFiles": 180,
+    "heldoutFrames": 7079,
+    "frameAccuracy": 0.6248057635259218,
+    "chance": 0.333333,
+    "confusionTruePred": [
+      [
+        1717,
+        417,
+        546
+      ],
+      [
+        342,
+        1529,
+        729
+      ],
+      [
+        152,
+        470,
+        1177
+      ]
+    ]
+  },
+  "evalSeed": 20261121,
+  "notes": "Weights are the prototype's, exported unchanged. The C++ decomposer reproduces the same 36 features (640-sample Hann frame, 32-mel filterbank, 4 scene stats) at 40 ms hop."
+}

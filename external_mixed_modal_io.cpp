@@ -9,6 +9,7 @@
 #include "io_matrix_artifact_store.hpp"
 #include "matrix_respawn_policy.hpp"
 #include "meme_producer.hpp"
+#include "audio_env_unit_wiring.hpp"
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -1886,6 +1887,36 @@ phoenix::multimodal::SemanticUnit MixedModalConceptBridge::encode(const MixedMod
         auto set = phoenix::memetic::memeProducerService().produce(
             view, text, &usedText, &usedSignal);
         if (!set.empty()) unit.memeSet = std::move(set);
+    }
+
+    /* v10.1 audio environment-sound decomposer (io.decomp.audioEnv.enabled,
+       default OFF).  OUR decomposer, contract-exact per 40 ms: audio payload ->
+       per-frame [F,4096] signal rows + `meme_env_*` hits fused into
+       unit.memeSet, plus word gating by the env stream
+       (doc/v10.1/audio_signal_matrix.md §A.7 limitation 3).
+       Precedence/fail-open rules live in audio_env_unit_wiring.hpp, which the
+       isolated probe exercises on the same eval clips. */
+    if (packet.modality == MixedModalModality::Audio && !packet.payload.empty() &&
+        phoenix::io::decomp::audioenv::audioEnvEnabled()) {
+        std::string asrWordsJson;
+        auto wordsIt = packet.metadata.find("asrWords");
+        if (wordsIt != packet.metadata.end()) {
+            /* nlohmann object iterators dereference to the value itself */
+            asrWordsJson = wordsIt->is_string() ? wordsIt->get<std::string>()
+                                                : wordsIt->dump();
+        }
+        const bool attached = phoenix::io::decomp::audioenv::applyAudioEnvToUnit(
+            unit, packet.payload, packet.mimeType, asrWordsJson);
+        auto envMeta = [&](const char *k) -> std::string {
+            auto it = unit.metadata.find(k);
+            return it == unit.metadata.end() ? std::string("-") : it->second;
+        };
+        std::cout << "[io-decomp] audio env unit attached="
+                  << (attached ? "true" : "false") << " rows="
+                  << unit.unitQuerySequence.size() << " hits="
+                  << unit.memeSet.hits.size() << " gate="
+                  << envMeta("envWordsKept") << "/" << envMeta("envWordsIn")
+                  << std::endl;
     }
 
     auto matrixResult = gConceptMatrix.addOrUpdate(unit, false);

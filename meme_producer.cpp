@@ -19,6 +19,7 @@
 #include <nlohmann/json.hpp>
 
 #include "phoenix_config.hpp"
+#include "audio_env_decomposer.hpp"
 
 namespace phoenix {
 namespace memetic {
@@ -494,6 +495,16 @@ void MemeProducerService::configure(const TextMemeSettings &text,
     auto sp = std::make_shared<SignalMemeProducer>(source, signal);
     (void)registry_->registerExtractor(tp);
     (void)registry_->registerExtractor(sp);
+  }
+  /* v10.1 audio environment-sound decomposer (io.decomp.audioEnv.enabled,
+     default off): register OUR audio channel extractor in the same registry as
+     the meme producers.  It is intentionally NOT an IMemeProducer: it consumes
+     raw 16 kHz PCM (not a pooled matrix view) and the audio unit path calls it
+     through decomposeAudioUnit(); registration keeps the IExtractor contract
+     live (list/find/extract) without touching the producer fusion. */
+  if (phoenix::io::decomp::audioenv::audioEnvEnabled()) {
+    auto env = phoenix::io::decomp::audioenv::audioEnvDecomposer();
+    if (env && env->ready()) (void)registry_->registerExtractor(env);
   }
   configured_ = true;
   enabled_ = text.base.enabled || signal.base.enabled;
