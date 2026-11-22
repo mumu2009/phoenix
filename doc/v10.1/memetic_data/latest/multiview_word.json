@@ -1,0 +1,1788 @@
+{
+ "schema": "memetic_multiview_word_v1",
+ "tool": "tools/memetic_word_gnn.py",
+ "createdUtc": "2026-11-22T05:09:48Z",
+ "purpose": "word-level co-occurrence graph view of public aggregate memetic corpus (defensive research; no targeting, nothing posted)",
+ "tokeniser": {
+  "backend": "jieba",
+  "version": "0.42.1",
+  "max_tokens_per_item": 200,
+  "stopwords": {
+   "zh": 171,
+   "en": 86
+  }
+ },
+ "config": {
+  "min_df": 2,
+  "window": 2,
+  "min_edge_count": 1,
+  "max_tokens_per_item": 200,
+  "community_rule": "strong-tie components; resolution q in {0.5,0.7,0.8,0.9,0.95} selected by maximum weighted modularity (per graph)",
+  "seed_words": "hub words = top-1% PageRank (unsupervised, used by the predictive features); top-decile-outcome item words are used only by the descriptive hot-distance fields and are excluded from the join",
+  "hot_reach_max_hops": 12,
+  "clustering": "sampled up to 20 neighbours per node (estimate)"
+ },
+ "join": {
+  "n_matched": 10814,
+  "missing_raw": 0,
+  "raw_not_in_hashed": 0,
+  "no_outcome": 113,
+  "raw_items": 11906,
+  "hashed_items": 11906
+ },
+ "graphs": {
+  "hackernews_stories": {
+   "label": "hackernews_stories",
+   "n_nodes": 1025,
+   "n_edges": 4671,
+   "mean_weighted_degree": 30.776,
+   "density": 0.00890149,
+   "n_communities": 563,
+   "community_q": 0.9,
+   "community_rule": "strong-tie components; q selected by max modularity",
+   "modularity_strong_tie": 0.1858,
+   "giant_community_share": 0.039,
+   "singleton_community_share": 0.4263,
+   "clustering_defined_frac": 0.9941,
+   "n_hot_seed_words": 308,
+   "hot_reachable_frac": 0.999,
+   "n_hub_words": 20,
+   "hub_reachable_frac": 0.999,
+   "doc_token_coverage": 0.6337
+  },
+  "modelscope_hotsearch": {
+   "label": "modelscope_hotsearch",
+   "n_nodes": 4238,
+   "n_edges": 22464,
+   "mean_weighted_degree": 46.08,
+   "density": 0.00250212,
+   "n_communities": 1959,
+   "community_q": 0.9,
+   "community_rule": "strong-tie components; q selected by max modularity",
+   "modularity_strong_tie": 0.1876,
+   "giant_community_share": 0.0193,
+   "singleton_community_share": 0.3377,
+   "clustering_defined_frac": 0.9908,
+   "n_hot_seed_words": 1303,
+   "hot_reachable_frac": 0.9983,
+   "n_hub_words": 42,
+   "hub_reachable_frac": 0.9981,
+   "doc_token_coverage": 0.7063
+  },
+  "openalex_works": {
+   "label": "openalex_works",
+   "n_nodes": 16486,
+   "n_edges": 284238,
+   "mean_weighted_degree": 134.749,
+   "density": 0.00209174,
+   "n_communities": 5324,
+   "community_q": 0.95,
+   "community_rule": "strong-tie components; q selected by max modularity",
+   "modularity_strong_tie": 0.0287,
+   "giant_community_share": 0.6331,
+   "singleton_community_share": 0.2963,
+   "clustering_defined_frac": 1.0,
+   "n_hot_seed_words": 5143,
+   "hot_reachable_frac": 1.0,
+   "n_hub_words": 164,
+   "hub_reachable_frac": 1.0,
+   "doc_token_coverage": 0.8277
+  },
+  "rss_news": {
+   "label": "rss_news",
+   "n_nodes": 1342,
+   "n_edges": 6915,
+   "mean_weighted_degree": 35.756,
+   "density": 0.00768495,
+   "n_communities": 725,
+   "community_q": 0.9,
+   "community_rule": "strong-tie components; q selected by max modularity",
+   "modularity_strong_tie": 0.1838,
+   "giant_community_share": 0.0492,
+   "singleton_community_share": 0.4173,
+   "clustering_defined_frac": 1.0,
+   "n_hot_seed_words": 0,
+   "hot_reachable_frac": 0.0,
+   "n_hub_words": 20,
+   "hub_reachable_frac": 1.0,
+   "doc_token_coverage": 0.6858
+  },
+  "stackexchange_q": {
+   "label": "stackexchange_q",
+   "n_nodes": 963,
+   "n_edges": 6416,
+   "mean_weighted_degree": 37.508,
+   "density": 0.01385138,
+   "n_communities": 383,
+   "community_q": 0.9,
+   "community_rule": "strong-tie components; q selected by max modularity",
+   "modularity_strong_tie": 0.1243,
+   "giant_community_share": 0.3998,
+   "singleton_community_share": 0.324,
+   "clustering_defined_frac": 0.999,
+   "n_hot_seed_words": 299,
+   "hot_reachable_frac": 1.0,
+   "n_hub_words": 20,
+   "hub_reachable_frac": 1.0,
+   "doc_token_coverage": 0.7663
+  },
+  "pooled": {
+   "label": "pooled",
+   "n_nodes": 22005,
+   "n_edges": 341173,
+   "mean_weighted_degree": 130.281,
+   "density": 0.00140923,
+   "n_communities": 8386,
+   "community_q": 0.95,
+   "community_rule": "strong-tie components; q selected by max modularity",
+   "modularity_strong_tie": 0.0581,
+   "giant_community_share": 0.5406,
+   "singleton_community_share": 0.3387,
+   "clustering_defined_frac": 0.9992,
+   "n_hot_seed_words": 7774,
+   "hot_reachable_frac": 0.9999,
+   "n_hub_words": 220,
+   "hub_reachable_frac": 0.9998,
+   "doc_token_coverage": 0.8124
+  }
+ },
+ "features": {
+  "w_deg_mean": {
+   "mean": 0.0,
+   "sd": 1.0,
+   "pearson_r": -0.0036,
+   "spearman_rho": -0.0005,
+   "ci95_item_boot": [
+    -0.0203,
+    0.015
+   ],
+   "ci95_source_cluster_boot": [
+    -0.073,
+    0.048
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": -0.0621,
+     "ci95": [
+      -0.1248,
+      0.0012
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": 0.0234,
+     "ci95": [
+      -0.0007,
+      0.0466
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": -0.07,
+     "ci95": [
+      -0.1062,
+      -0.0344
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": 0.0945,
+     "ci95": [
+      0.0358,
+      0.165
+     ]
+    }
+   }
+  },
+  "w_deg_max": {
+   "mean": 0.0,
+   "sd": 1.0,
+   "pearson_r": -0.0317,
+   "spearman_rho": -0.034,
+   "ci95_item_boot": [
+    -0.0502,
+    -0.0119
+   ],
+   "ci95_source_cluster_boot": [
+    -0.1235,
+    0.0218
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": -0.0827,
+     "ci95": [
+      -0.1458,
+      -0.0233
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": 0.0096,
+     "ci95": [
+      -0.0156,
+      0.0313
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": -0.124,
+     "ci95": [
+      -0.1752,
+      -0.0757
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": 0.0534,
+     "ci95": [
+      -0.009,
+      0.1327
+     ]
+    }
+   }
+  },
+  "w_pr_mean": {
+   "mean": -0.0,
+   "sd": 1.0,
+   "pearson_r": -0.0245,
+   "spearman_rho": -0.0111,
+   "ci95_item_boot": [
+    -0.0434,
+    -0.0046
+   ],
+   "ci95_source_cluster_boot": [
+    -0.1164,
+    0.049
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": -0.0828,
+     "ci95": [
+      -0.1455,
+      -0.0185
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": 0.0142,
+     "ci95": [
+      -0.0104,
+      0.0374
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": -0.1261,
+     "ci95": [
+      -0.1634,
+      -0.0876
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": 0.1113,
+     "ci95": [
+      0.0566,
+      0.1735
+     ]
+    }
+   }
+  },
+  "w_pr_max": {
+   "mean": -0.0,
+   "sd": 1.0,
+   "pearson_r": -0.0552,
+   "spearman_rho": -0.038,
+   "ci95_item_boot": [
+    -0.0754,
+    -0.0339
+   ],
+   "ci95_source_cluster_boot": [
+    -0.1612,
+    0.0155
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": -0.1122,
+     "ci95": [
+      -0.1742,
+      -0.0494
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": -0.0043,
+     "ci95": [
+      -0.0311,
+      0.0191
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": -0.1758,
+     "ci95": [
+      -0.2177,
+      -0.1317
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": 0.0651,
+     "ci95": [
+      0.0067,
+      0.1396
+     ]
+    }
+   }
+  },
+  "w_comm_entropy": {
+   "mean": -0.0,
+   "sd": 1.0,
+   "pearson_r": 0.0456,
+   "spearman_rho": 0.0452,
+   "ci95_item_boot": [
+    0.027,
+    0.0669
+   ],
+   "ci95_source_cluster_boot": [
+    -0.0493,
+    0.1565
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": -0.0958,
+     "ci95": [
+      -0.1532,
+      -0.0279
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": -0.0049,
+     "ci95": [
+      -0.0296,
+      0.0215
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": 0.1659,
+     "ci95": [
+      0.1259,
+      0.2098
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": 0.1192,
+     "ci95": [
+      0.0527,
+      0.1787
+     ]
+    }
+   }
+  },
+  "w_comm_top_share": {
+   "mean": -0.0,
+   "sd": 1.0,
+   "pearson_r": 0.0059,
+   "spearman_rho": -0.001,
+   "ci95_item_boot": [
+    -0.012,
+    0.025
+   ],
+   "ci95_source_cluster_boot": [
+    -0.0713,
+    0.049
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": 0.088,
+     "ci95": [
+      0.0151,
+      0.1553
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": 0.0155,
+     "ci95": [
+      -0.0103,
+      0.0394
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": 0.0117,
+     "ci95": [
+      -0.0229,
+      0.0459
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": -0.1485,
+     "ci95": [
+      -0.209,
+      -0.0814
+     ]
+    }
+   }
+  },
+  "w_bridge_mean": {
+   "mean": 0.0,
+   "sd": 1.0,
+   "pearson_r": 0.0207,
+   "spearman_rho": 0.0156,
+   "ci95_item_boot": [
+    0.0027,
+    0.0388
+   ],
+   "ci95_source_cluster_boot": [
+    -0.045,
+    0.0781
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": -0.0816,
+     "ci95": [
+      -0.1439,
+      -0.0124
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": 0.0296,
+     "ci95": [
+      0.0032,
+      0.0524
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": -0.0042,
+     "ci95": [
+      -0.0353,
+      0.028
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": 0.1437,
+     "ci95": [
+      0.0762,
+      0.223
+     ]
+    }
+   }
+  },
+  "w_bridge_max": {
+   "mean": 0.0,
+   "sd": 1.0,
+   "pearson_r": -0.0043,
+   "spearman_rho": -0.022,
+   "ci95_item_boot": [
+    -0.0215,
+    0.0139
+   ],
+   "ci95_source_cluster_boot": [
+    -0.0751,
+    0.0417
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": -0.0623,
+     "ci95": [
+      -0.1245,
+      0.0002
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": 0.0227,
+     "ci95": [
+      -0.0015,
+      0.0462
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": -0.0658,
+     "ci95": [
+      -0.1164,
+      -0.0293
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": 0.0791,
+     "ci95": [
+      0.0108,
+      0.1501
+     ]
+    }
+   }
+  },
+  "w_cluster_mean": {
+   "mean": 0.0,
+   "sd": 1.0,
+   "pearson_r": 0.0273,
+   "spearman_rho": 0.0192,
+   "ci95_item_boot": [
+    0.0085,
+    0.046
+   ],
+   "ci95_source_cluster_boot": [
+    -0.0608,
+    0.1136
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": 0.0234,
+     "ci95": [
+      -0.042,
+      0.0869
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": -0.0042,
+     "ci95": [
+      -0.0287,
+      0.0216
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": 0.1349,
+     "ci95": [
+      0.1012,
+      0.1678
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": -0.107,
+     "ci95": [
+      -0.1744,
+      -0.0451
+     ]
+    }
+   }
+  },
+  "w_hubdist_mean": {
+   "mean": -0.0,
+   "sd": 1.0,
+   "pearson_r": 0.0543,
+   "spearman_rho": 0.0326,
+   "ci95_item_boot": [
+    0.034,
+    0.0746
+   ],
+   "ci95_source_cluster_boot": [
+    -0.0153,
+    0.1519
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": 0.0845,
+     "ci95": [
+      0.0175,
+      0.1423
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": 0.0086,
+     "ci95": [
+      -0.0164,
+      0.0329
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": 0.1694,
+     "ci95": [
+      0.1254,
+      0.2087
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": -0.0527,
+     "ci95": [
+      -0.1218,
+      0.0064
+     ]
+    }
+   }
+  },
+  "w_hubdist_min": {
+   "mean": -0.0,
+   "sd": 1.0,
+   "pearson_r": 0.0435,
+   "spearman_rho": 0.0119,
+   "ci95_item_boot": [
+    0.0174,
+    0.0707
+   ],
+   "ci95_source_cluster_boot": [
+    -0.0029,
+    0.1095
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": 0.1219,
+     "ci95": [
+      0.0477,
+      0.176
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": 0.0206,
+     "ci95": [
+      -0.0038,
+      0.0473
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": 0.0916,
+     "ci95": [
+      0.0191,
+      0.1768
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": -0.0439,
+     "ci95": [
+      -0.1094,
+      0.0196
+     ]
+    }
+   }
+  },
+  "w_hubdist_unreach": {
+   "mean": 0.0,
+   "sd": 0.7941,
+   "pearson_r": -0.0088,
+   "spearman_rho": 0.0213,
+   "ci95_item_boot": [
+    -0.0265,
+    0.0105
+   ],
+   "ci95_source_cluster_boot": [
+    -0.0265,
+    0.0208
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": 0.0042,
+     "ci95": [
+      -0.0531,
+      0.0608
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": -0.0137,
+     "ci95": [
+      -0.0357,
+      0.0105
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": null,
+     "ci95": [
+      null,
+      null
+     ]
+    }
+   }
+  },
+  "w_tok_cov": {
+   "mean": -0.0,
+   "sd": 1.0,
+   "pearson_r": 0.0831,
+   "spearman_rho": 0.0721,
+   "ci95_item_boot": [
+    0.0661,
+    0.101
+   ],
+   "ci95_source_cluster_boot": [
+    0.0439,
+    0.1854
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": 0.04,
+     "ci95": [
+      -0.0232,
+      0.1011
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": 0.0519,
+     "ci95": [
+      0.0273,
+      0.0787
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": 0.0919,
+     "ci95": [
+      0.0658,
+      0.1171
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": 0.2812,
+     "ci95": [
+      0.2141,
+      0.3401
+     ]
+    }
+   }
+  }
+ },
+ "features_pooled_graph": {
+  "w_deg_mean": {
+   "mean": 0.0,
+   "sd": 1.0,
+   "pearson_r": -0.0012,
+   "spearman_rho": 0.0029,
+   "ci95_item_boot": [
+    -0.0199,
+    0.0177
+   ],
+   "ci95_source_cluster_boot": [
+    -0.0725,
+    0.0683
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": -0.0523,
+     "ci95": [
+      -0.1187,
+      0.0105
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": 0.0216,
+     "ci95": [
+      -0.0037,
+      0.0479
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": -0.0731,
+     "ci95": [
+      -0.1073,
+      -0.0386
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": 0.1312,
+     "ci95": [
+      0.0722,
+      0.1955
+     ]
+    }
+   }
+  },
+  "w_deg_max": {
+   "mean": -0.0,
+   "sd": 1.0,
+   "pearson_r": -0.0464,
+   "spearman_rho": -0.0391,
+   "ci95_item_boot": [
+    -0.0663,
+    -0.0269
+   ],
+   "ci95_source_cluster_boot": [
+    -0.1645,
+    0.0371
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": -0.0949,
+     "ci95": [
+      -0.1652,
+      -0.0324
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": 0.0018,
+     "ci95": [
+      -0.0239,
+      0.0274
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": -0.1733,
+     "ci95": [
+      -0.2272,
+      -0.1175
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": 0.0994,
+     "ci95": [
+      0.038,
+      0.1678
+     ]
+    }
+   }
+  },
+  "w_pr_mean": {
+   "mean": 0.0,
+   "sd": 1.0,
+   "pearson_r": -0.0231,
+   "spearman_rho": -0.0095,
+   "ci95_item_boot": [
+    -0.0433,
+    -0.002
+   ],
+   "ci95_source_cluster_boot": [
+    -0.119,
+    0.0636
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": -0.0591,
+     "ci95": [
+      -0.1182,
+      0.0088
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": 0.0139,
+     "ci95": [
+      -0.0126,
+      0.0385
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": -0.1371,
+     "ci95": [
+      -0.1732,
+      -0.0985
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": 0.1375,
+     "ci95": [
+      0.0825,
+      0.2045
+     ]
+    }
+   }
+  },
+  "w_pr_max": {
+   "mean": 0.0,
+   "sd": 1.0,
+   "pearson_r": -0.0674,
+   "spearman_rho": -0.047,
+   "ci95_item_boot": [
+    -0.0874,
+    -0.0466
+   ],
+   "ci95_source_cluster_boot": [
+    -0.1986,
+    0.0339
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": -0.1088,
+     "ci95": [
+      -0.1763,
+      -0.0445
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": -0.0081,
+     "ci95": [
+      -0.0339,
+      0.017
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": -0.2269,
+     "ci95": [
+      -0.2666,
+      -0.1851
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": 0.1041,
+     "ci95": [
+      0.0499,
+      0.1727
+     ]
+    }
+   }
+  },
+  "w_comm_entropy": {
+   "mean": -0.0,
+   "sd": 1.0,
+   "pearson_r": 0.0548,
+   "spearman_rho": 0.0521,
+   "ci95_item_boot": [
+    0.034,
+    0.0752
+   ],
+   "ci95_source_cluster_boot": [
+    -0.0561,
+    0.1793
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": -0.0932,
+     "ci95": [
+      -0.1523,
+      -0.0232
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": -0.001,
+     "ci95": [
+      -0.0268,
+      0.0235
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": 0.2146,
+     "ci95": [
+      0.1755,
+      0.2537
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": 0.0476,
+     "ci95": [
+      -0.0121,
+      0.1169
+     ]
+    }
+   }
+  },
+  "w_comm_top_share": {
+   "mean": 0.0,
+   "sd": 1.0,
+   "pearson_r": -0.0115,
+   "spearman_rho": -0.0185,
+   "ci95_item_boot": [
+    -0.0309,
+    0.0074
+   ],
+   "ci95_source_cluster_boot": [
+    -0.0534,
+    0.0285
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": 0.0607,
+     "ci95": [
+      -0.0033,
+      0.1225
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": 0.0042,
+     "ci95": [
+      -0.0209,
+      0.0303
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": -0.0456,
+     "ci95": [
+      -0.075,
+      -0.014
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": -0.0722,
+     "ci95": [
+      -0.14,
+      -0.0149
+     ]
+    }
+   }
+  },
+  "w_bridge_mean": {
+   "mean": -0.0,
+   "sd": 1.0,
+   "pearson_r": 0.0286,
+   "spearman_rho": 0.0324,
+   "ci95_item_boot": [
+    0.0099,
+    0.0468
+   ],
+   "ci95_source_cluster_boot": [
+    -0.044,
+    0.064
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": -0.066,
+     "ci95": [
+      -0.1339,
+      0.0047
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": 0.0235,
+     "ci95": [
+      -0.002,
+      0.0533
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": 0.0718,
+     "ci95": [
+      0.0461,
+      0.1004
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": 0.0218,
+     "ci95": [
+      -0.0487,
+      0.0966
+     ]
+    }
+   }
+  },
+  "w_bridge_max": {
+   "mean": 0.0,
+   "sd": 1.0,
+   "pearson_r": -0.0141,
+   "spearman_rho": -0.0216,
+   "ci95_item_boot": [
+    -0.0357,
+    0.0041
+   ],
+   "ci95_source_cluster_boot": [
+    -0.071,
+    0.0068
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": -0.081,
+     "ci95": [
+      -0.1471,
+      -0.0278
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": 0.0,
+     "ci95": [
+      -0.0255,
+      0.0279
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": -0.0276,
+     "ci95": [
+      -0.1,
+      -0.0053
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": 0.0099,
+     "ci95": [
+      -0.0659,
+      0.0811
+     ]
+    }
+   }
+  },
+  "w_cluster_mean": {
+   "mean": -0.0,
+   "sd": 1.0,
+   "pearson_r": 0.0174,
+   "spearman_rho": 0.0219,
+   "ci95_item_boot": [
+    -0.0032,
+    0.036
+   ],
+   "ci95_source_cluster_boot": [
+    -0.0378,
+    0.1021
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": 0.048,
+     "ci95": [
+      -0.0218,
+      0.1077
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": -0.0253,
+     "ci95": [
+      -0.05,
+      0.0035
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": 0.1153,
+     "ci95": [
+      0.0818,
+      0.1513
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": -0.0572,
+     "ci95": [
+      -0.1245,
+      0.0181
+     ]
+    }
+   }
+  },
+  "w_hubdist_mean": {
+   "mean": -0.0,
+   "sd": 1.0,
+   "pearson_r": 0.0377,
+   "spearman_rho": 0.0178,
+   "ci95_item_boot": [
+    0.0172,
+    0.0583
+   ],
+   "ci95_source_cluster_boot": [
+    -0.0419,
+    0.1395
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": 0.0332,
+     "ci95": [
+      -0.0297,
+      0.0852
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": -0.0054,
+     "ci95": [
+      -0.0319,
+      0.0222
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": 0.1616,
+     "ci95": [
+      0.116,
+      0.1989
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": -0.077,
+     "ci95": [
+      -0.1415,
+      -0.0248
+     ]
+    }
+   }
+  },
+  "w_hubdist_min": {
+   "mean": -0.0,
+   "sd": 1.0,
+   "pearson_r": 0.0259,
+   "spearman_rho": 0.0055,
+   "ci95_item_boot": [
+    -0.0028,
+    0.0563
+   ],
+   "ci95_source_cluster_boot": [
+    -0.0299,
+    0.0899
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": 0.0623,
+     "ci95": [
+      -0.0038,
+      0.1161
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": 0.0071,
+     "ci95": [
+      -0.0186,
+      0.0331
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": 0.0825,
+     "ci95": [
+      -0.0007,
+      0.184
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": -0.0699,
+     "ci95": [
+      -0.1352,
+      -0.0127
+     ]
+    }
+   }
+  },
+  "w_hubdist_unreach": {
+   "mean": -0.0,
+   "sd": 0.7348,
+   "pearson_r": -0.0041,
+   "spearman_rho": 0.011,
+   "ci95_item_boot": [
+    -0.0238,
+    0.0195
+   ],
+   "ci95_source_cluster_boot": [
+    -0.0232,
+    0.0178
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": -0.0056,
+     "ci95": [
+      -0.0304,
+      0.0261
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": null,
+     "ci95": [
+      null,
+      null
+     ]
+    }
+   }
+  },
+  "w_tok_cov": {
+   "mean": -0.0,
+   "sd": 1.0,
+   "pearson_r": 0.0699,
+   "spearman_rho": 0.0602,
+   "ci95_item_boot": [
+    0.0531,
+    0.0866
+   ],
+   "ci95_source_cluster_boot": [
+    0.0325,
+    0.1414
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": 0.0146,
+     "ci95": [
+      -0.0498,
+      0.0716
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": 0.0452,
+     "ci95": [
+      0.0181,
+      0.0719
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": 0.09,
+     "ci95": [
+      0.0619,
+      0.1151
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": 0.2079,
+     "ci95": [
+      0.1426,
+      0.2714
+     ]
+    }
+   }
+  }
+ },
+ "features_descriptive_hot_seeds": {
+  "w_hotdist_mean": {
+   "mean": 0.0,
+   "sd": 1.0,
+   "pearson_r": -0.347,
+   "spearman_rho": -0.2964,
+   "ci95_item_boot": [
+    -0.3671,
+    -0.3303
+   ],
+   "ci95_source_cluster_boot": [
+    -0.4743,
+    -0.2678
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": -0.2834,
+     "ci95": [
+      -0.3565,
+      -0.2135
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": -0.2748,
+     "ci95": [
+      -0.2984,
+      -0.2511
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": -0.499,
+     "ci95": [
+      -0.5263,
+      -0.4722
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": -0.375,
+     "ci95": [
+      -0.4395,
+      -0.3245
+     ]
+    }
+   }
+  },
+  "w_hotdist_min": {
+   "mean": 0.0,
+   "sd": 1.0,
+   "pearson_r": -0.0759,
+   "spearman_rho": -0.035,
+   "ci95_item_boot": [
+    -0.0995,
+    -0.0581
+   ],
+   "ci95_source_cluster_boot": [
+    -0.1183,
+    -0.0163
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": -0.053,
+     "ci95": [
+      -0.1149,
+      -0.0033
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": -0.1098,
+     "ci95": [
+      -0.1291,
+      -0.0905
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": -0.0058,
+     "ci95": [
+      -0.0105,
+      -0.0055
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": -0.1103,
+     "ci95": [
+      -0.1719,
+      -0.0537
+     ]
+    }
+   }
+  },
+  "w_hotdist_unreach": {
+   "mean": -0.0,
+   "sd": 0.7941,
+   "pearson_r": -0.0109,
+   "spearman_rho": 0.0434,
+   "ci95_item_boot": [
+    -0.0259,
+    0.0052
+   ],
+   "ci95_source_cluster_boot": [
+    -0.0257,
+    0.0199
+   ],
+   "per_source": {
+    "hackernews_stories": {
+     "n": 980,
+     "r": 0.0042,
+     "ci95": [
+      -0.0531,
+      0.0608
+     ]
+    },
+    "modelscope_hotsearch": {
+     "n": 5839,
+     "r": -0.0167,
+     "ci95": [
+      -0.0338,
+      0.0056
+     ]
+    },
+    "openalex_works": {
+     "n": 2995,
+     "r": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "stackexchange_q": {
+     "n": 1000,
+     "r": null,
+     "ci95": [
+      null,
+      null
+     ]
+    }
+   }
+  }
+ },
+ "feature_doc": {
+  "w_deg_mean": "mean log1p weighted degree of the item's words",
+  "w_deg_max": "max log1p weighted degree (does the item lean on hub words)",
+  "w_pr_mean": "mean log1p normalised PageRank of its words",
+  "w_pr_max": "max log1p normalised PageRank",
+  "w_comm_entropy": "entropy of its words over strong-tie communities / log K",
+  "w_comm_top_share": "share of its words in its single largest community",
+  "w_bridge_mean": "mean Guimera-Amaral participation coefficient (cross-community ties)",
+  "w_bridge_max": "max participation coefficient",
+  "w_cluster_mean": "mean sampled local clustering coefficient (low = structural hole)",
+  "w_hubdist_mean": "mean hop distance to hub words (top-1% PageRank; unsupervised)",
+  "w_hubdist_min": "min hop distance to a hub word (unsupervised)",
+  "w_hubdist_unreach": "fraction of its words with no path to any hub word",
+  "w_tok_cov": "fraction of its tokens present in the vocabulary graph"
+ },
+ "descriptive_doc": {
+  "w_hotdist_mean": "mean hop distance to high-propagation seed words (seeds = words of top-decile outcome items IN SAMPLE)",
+  "w_hotdist_min": "min hop distance to a high-propagation seed word",
+  "w_hotdist_unreach": "fraction of its words with no path to a seed word",
+  "caveat": "seeds are defined by the same outcome, so these correlations are DESCRIPTIVE and circular for prediction; they are not in the join"
+ },
+ "cross_view_vs_structural": {
+  "mean_abs_r": 0.0639,
+  "n_pairs": 130,
+  "top_pairs": [
+   {
+    "a": "brevity",
+    "b": "w_comm_entropy",
+    "r": -0.416
+   },
+   {
+    "a": "brevity",
+    "b": "w_pr_max",
+    "r": -0.3316
+   },
+   {
+    "a": "brevity",
+    "b": "w_deg_max",
+    "r": -0.3205
+   },
+   {
+    "a": "brevity",
+    "b": "w_bridge_max",
+    "r": -0.2537
+   },
+   {
+    "a": "brevity",
+    "b": "w_comm_top_share",
+    "r": 0.252
+   },
+   {
+    "a": "brevity",
+    "b": "w_hubdist_min",
+    "r": 0.2422
+   },
+   {
+    "a": "brevity",
+    "b": "w_deg_mean",
+    "r": -0.2323
+   },
+   {
+    "a": "brevity",
+    "b": "w_pr_mean",
+    "r": -0.2237
+   }
+  ]
+ },
+ "per_source": {
+  "hackernews_stories": {
+   "n": 980,
+   "source_graph": {
+    "label": "hackernews_stories",
+    "n_nodes": 1025,
+    "n_edges": 4671,
+    "mean_weighted_degree": 30.776,
+    "density": 0.00890149,
+    "n_communities": 563,
+    "community_q": 0.9,
+    "community_rule": "strong-tie components; q selected by max modularity",
+    "modularity_strong_tie": 0.1858,
+    "giant_community_share": 0.039,
+    "singleton_community_share": 0.4263,
+    "clustering_defined_frac": 0.9941,
+    "n_hot_seed_words": 308,
+    "hot_reachable_frac": 0.999,
+    "n_hub_words": 20,
+    "hub_reachable_frac": 0.999,
+    "doc_token_coverage": 0.6337
+   },
+   "pooled_graph": {
+    "label": "pooled",
+    "n_nodes": 22005,
+    "n_edges": 341173,
+    "mean_weighted_degree": 130.281,
+    "density": 0.00140923,
+    "n_communities": 8386,
+    "community_q": 0.95,
+    "community_rule": "strong-tie components; q selected by max modularity",
+    "modularity_strong_tie": 0.0581,
+    "giant_community_share": 0.5406,
+    "singleton_community_share": 0.3387,
+    "clustering_defined_frac": 0.9992,
+    "n_hot_seed_words": 7774,
+    "hot_reachable_frac": 0.9999,
+    "n_hub_words": 220,
+    "hub_reachable_frac": 0.9998,
+    "doc_token_coverage": 0.8124
+   }
+  },
+  "modelscope_hotsearch": {
+   "n": 5839,
+   "source_graph": {
+    "label": "modelscope_hotsearch",
+    "n_nodes": 4238,
+    "n_edges": 22464,
+    "mean_weighted_degree": 46.08,
+    "density": 0.00250212,
+    "n_communities": 1959,
+    "community_q": 0.9,
+    "community_rule": "strong-tie components; q selected by max modularity",
+    "modularity_strong_tie": 0.1876,
+    "giant_community_share": 0.0193,
+    "singleton_community_share": 0.3377,
+    "clustering_defined_frac": 0.9908,
+    "n_hot_seed_words": 1303,
+    "hot_reachable_frac": 0.9983,
+    "n_hub_words": 42,
+    "hub_reachable_frac": 0.9981,
+    "doc_token_coverage": 0.7063
+   },
+   "pooled_graph": {
+    "label": "pooled",
+    "n_nodes": 22005,
+    "n_edges": 341173,
+    "mean_weighted_degree": 130.281,
+    "density": 0.00140923,
+    "n_communities": 8386,
+    "community_q": 0.95,
+    "community_rule": "strong-tie components; q selected by max modularity",
+    "modularity_strong_tie": 0.0581,
+    "giant_community_share": 0.5406,
+    "singleton_community_share": 0.3387,
+    "clustering_defined_frac": 0.9992,
+    "n_hot_seed_words": 7774,
+    "hot_reachable_frac": 0.9999,
+    "n_hub_words": 220,
+    "hub_reachable_frac": 0.9998,
+    "doc_token_coverage": 0.8124
+   }
+  },
+  "openalex_works": {
+   "n": 2995,
+   "source_graph": {
+    "label": "openalex_works",
+    "n_nodes": 16486,
+    "n_edges": 284238,
+    "mean_weighted_degree": 134.749,
+    "density": 0.00209174,
+    "n_communities": 5324,
+    "community_q": 0.95,
+    "community_rule": "strong-tie components; q selected by max modularity",
+    "modularity_strong_tie": 0.0287,
+    "giant_community_share": 0.6331,
+    "singleton_community_share": 0.2963,
+    "clustering_defined_frac": 1.0,
+    "n_hot_seed_words": 5143,
+    "hot_reachable_frac": 1.0,
+    "n_hub_words": 164,
+    "hub_reachable_frac": 1.0,
+    "doc_token_coverage": 0.8277
+   },
+   "pooled_graph": {
+    "label": "pooled",
+    "n_nodes": 22005,
+    "n_edges": 341173,
+    "mean_weighted_degree": 130.281,
+    "density": 0.00140923,
+    "n_communities": 8386,
+    "community_q": 0.95,
+    "community_rule": "strong-tie components; q selected by max modularity",
+    "modularity_strong_tie": 0.0581,
+    "giant_community_share": 0.5406,
+    "singleton_community_share": 0.3387,
+    "clustering_defined_frac": 0.9992,
+    "n_hot_seed_words": 7774,
+    "hot_reachable_frac": 0.9999,
+    "n_hub_words": 220,
+    "hub_reachable_frac": 0.9998,
+    "doc_token_coverage": 0.8124
+   }
+  },
+  "stackexchange_q": {
+   "n": 1000,
+   "source_graph": {
+    "label": "stackexchange_q",
+    "n_nodes": 963,
+    "n_edges": 6416,
+    "mean_weighted_degree": 37.508,
+    "density": 0.01385138,
+    "n_communities": 383,
+    "community_q": 0.9,
+    "community_rule": "strong-tie components; q selected by max modularity",
+    "modularity_strong_tie": 0.1243,
+    "giant_community_share": 0.3998,
+    "singleton_community_share": 0.324,
+    "clustering_defined_frac": 0.999,
+    "n_hot_seed_words": 299,
+    "hot_reachable_frac": 1.0,
+    "n_hub_words": 20,
+    "hub_reachable_frac": 1.0,
+    "doc_token_coverage": 0.7663
+   },
+   "pooled_graph": {
+    "label": "pooled",
+    "n_nodes": 22005,
+    "n_edges": 341173,
+    "mean_weighted_degree": 130.281,
+    "density": 0.00140923,
+    "n_communities": 8386,
+    "community_q": 0.95,
+    "community_rule": "strong-tie components; q selected by max modularity",
+    "modularity_strong_tie": 0.0581,
+    "giant_community_share": 0.5406,
+    "singleton_community_share": 0.3387,
+    "clustering_defined_frac": 0.9992,
+    "n_hot_seed_words": 7774,
+    "hot_reachable_frac": 0.9999,
+    "n_hub_words": 220,
+    "hub_reachable_frac": 0.9998,
+    "doc_token_coverage": 0.8124
+   }
+  }
+ },
+ "item_file": "doc/v10.1/memetic_data/latest/multiview_word_items.json",
+ "notes": [
+  "co-occurrence is lexical association in a cross-section, not transmission",
+  "per-source graphs are the primary view; the pooled graph is a sensitivity check",
+  "predictive features use UNSUPERVISED hub distances (top-1% PageRank words); the outcome-defined high-propagation-seed distances are reported separately as descriptive only (circular for prediction) and are excluded from the join",
+  "graph built from the same public items whose outcomes are analysed; the join tool reports held-out R^2 deltas, not these in-sample associations",
+  "features standardised within source; CIs are item and source-cluster bootstraps"
+ ]
+}

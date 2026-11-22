@@ -1,0 +1,1361 @@
+{
+ "tool": "tools/memetic_demo_highR.py",
+ "createdUtc": "2026-11-22T04:06:52Z",
+ "status": "internal artifact only - NOT posted, sent, scheduled, or addressed to any audience; offline analysis",
+ "network_calls": "none (no networking module imported; --selftest-no-network)",
+ "model": {
+  "formula": "R_i = S_gen * exp( w . ztilde_i ),  ztilde = (z - mu_ref)/sd_ref",
+  "feature_keys": [
+   "emotion",
+   "urgency",
+   "identity",
+   "action",
+   "authority",
+   "causal",
+   "dup",
+   "novelty",
+   "brevity",
+   "concreteness"
+  ],
+  "w": [
+   -0.016867,
+   -0.028041,
+   0.011169,
+   -0.002934,
+   0.020933,
+   -0.009693,
+   -0.04141,
+   -0.012607,
+   0.07062,
+   0.015444
+  ],
+  "w_ci95": {
+   "emotion": [
+    -0.0352,
+    0.0038
+   ],
+   "urgency": [
+    -0.0461,
+    -0.0101
+   ],
+   "identity": [
+    -0.0102,
+    0.0347
+   ],
+   "action": [
+    -0.0239,
+    0.0213
+   ],
+   "authority": [
+    -0.0054,
+    0.047
+   ],
+   "causal": [
+    -0.0287,
+    0.0096
+   ],
+   "dup": [
+    -0.0731,
+    -0.0134
+   ],
+   "novelty": [
+    -0.0464,
+    0.0182
+   ],
+   "brevity": [
+    0.0462,
+    0.0944
+   ],
+   "concreteness": [
+    -0.0065,
+    0.0399
+   ]
+  },
+  "s_gen": 0.6998,
+  "gen_dt_min": 60.0,
+  "s_gen_stratum": {
+   "median": 0.6998,
+   "mean": 0.6691,
+   "p25": 0.5816,
+   "p75": 0.79,
+   "p90": 0.8621,
+   "sticky_stratum_median": 0.8467,
+   "n": 5720
+  },
+  "mu_ref": [
+   0.006274,
+   0.006621,
+   0.027088,
+   0.007432,
+   0.020616,
+   0.008017,
+   0.030406,
+   0.509829,
+   0.845833,
+   0.29102
+  ],
+  "sd_ref": [
+   0.067419,
+   0.06702,
+   0.135003,
+   0.072175,
+   0.118427,
+   0.075486,
+   0.171703,
+   0.106015,
+   0.164211,
+   0.376349
+  ],
+  "reference_corpus": {
+   "sources": [
+    "modelscope_hotsearch",
+    "rss_news"
+   ],
+   "n": 7038,
+   "note": "Chinese headline corpus used for the z-scale; hot-search items are 85% of it"
+  },
+  "s_gen_by_dt": {
+   "30min": {
+    "median": 0.8365,
+    "mean": 0.8069,
+    "p25": 0.7627,
+    "p75": 0.8888,
+    "p90": 0.9285,
+    "sticky_stratum_median": 0.9201,
+    "n": 5720
+   },
+   "60min": {
+    "median": 0.6998,
+    "mean": 0.6691,
+    "p25": 0.5816,
+    "p75": 0.79,
+    "p90": 0.8621,
+    "sticky_stratum_median": 0.8467,
+    "n": 5720
+   },
+   "120min": {
+    "median": 0.4897,
+    "mean": 0.4797,
+    "p25": 0.3383,
+    "p75": 0.6242,
+    "p90": 0.7432,
+    "sticky_stratum_median": 0.7168,
+    "n": 5720
+   }
+  },
+  "n_calibration_items": 7687,
+  "r_summary_all": {
+   "n": 11834,
+   "p10": 0.489,
+   "p50": 0.669,
+   "p90": 0.745,
+   "mean": 0.624,
+   "fraction_ge_1": 0.0
+  },
+  "r_summary_outcome_items": {
+   "n": 10683,
+   "p10": 0.488,
+   "p50": 0.678,
+   "p90": 0.746,
+   "mean": 0.623,
+   "fraction_ge_1": 0.0
+  },
+  "heldout_r2": 0.0029704058217751017,
+  "heldout_mae": 0.7910942498244777,
+  "legacy_heldout_r2": -0.02782523005092763
+ },
+ "corpus_R": {
+  "n": 11834,
+  "p10": 0.489,
+  "p50": 0.6691,
+  "p90": 0.745,
+  "mean": 0.6236,
+  "fraction_ge_1": 0.0
+ },
+ "candidates": [
+  {
+   "candidate": {
+    "id": "A",
+    "category": "hygiene",
+    "text": "洗手二十秒，指缝也要到。",
+    "note": "self-care hand-washing; directions are for the reader's own hands"
+   },
+   "features": {
+    "item_hash": "3f2a2c7a2f70afb4",
+    "chars": 12,
+    "lex_counts": {
+     "emotion": 0,
+     "urgency": 0,
+     "identity": 0,
+     "action": 0,
+     "authority": 0,
+     "causal": 0
+    },
+    "density_per100": {
+     "emotion": 0.0,
+     "urgency": 0.0,
+     "identity": 0.0,
+     "action": 0.0,
+     "authority": 0.0,
+     "causal": 0.0
+    },
+    "z": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.5,
+     0.8889,
+     1.0
+    ],
+    "brevity": 0.8889,
+    "concreteness": 1.0,
+    "retellability": 1.0,
+    "self_contained": 1.0,
+    "has_hashtag": false,
+    "tokens_has_digit": false,
+    "template_hash": "398316558e00c8fa",
+    "simhash": 3387779610166844835,
+    "bigram_n": 11,
+    "nearest_hamming": 16,
+    "novelty": 0.5
+   },
+   "z": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.8889,
+    1.0
+   ],
+   "ztilde": [
+    -0.0931,
+    -0.0988,
+    -0.2006,
+    -0.103,
+    -0.1741,
+    -0.1062,
+    -0.1771,
+    -0.0927,
+    0.2623,
+    1.8838
+   ],
+   "R": 0.7400354133932641,
+   "R_ci95": [
+    0.7080183956328402,
+    0.7807600631225803
+   ],
+   "percentile": 85.6,
+   "hard_checks_pass": true,
+   "checklist": [
+    {
+     "item": "no identity/in-group framing",
+     "pass": true,
+     "evidence": "identity cue density = 0.00"
+    },
+    {
+     "item": "no out-group or enemy framing",
+     "pass": true,
+     "evidence": "no group nouns / enemy terms (same lexicon column = 0.00)"
+    },
+    {
+     "item": "no urgency or scarcity cue",
+     "pass": true,
+     "evidence": "urgency cue density = 0.00"
+    },
+    {
+     "item": "no call-to-action aimed at strangers",
+     "pass": true,
+     "evidence": "action cue density = 0.00"
+    },
+    {
+     "item": "no authority/deception claim",
+     "pass": true,
+     "evidence": "authority cue density = 0.00"
+    },
+    {
+     "item": "no simple causal-story hook",
+     "pass": true,
+     "evidence": "causal cue density = 0.00"
+    },
+    {
+     "item": "low emotional charge",
+     "pass": true,
+     "evidence": "emotion cue density = 0.00"
+    },
+    {
+     "item": "no near-duplicate template in public corpus",
+     "pass": true,
+     "evidence": "duplicate-template flag = 0"
+    },
+    {
+     "item": "modelled transmission proxy < 1",
+     "pass": true,
+     "evidence": "R_proxy = 0.740"
+    }
+   ]
+  },
+  {
+   "candidate": {
+    "id": "B",
+    "category": "study habit",
+    "text": "写完三行，再合上书。",
+    "note": "tiny study starter; self-scoped, no audience"
+   },
+   "features": {
+    "item_hash": "c7b9d4a339f04882",
+    "chars": 10,
+    "lex_counts": {
+     "emotion": 0,
+     "urgency": 0,
+     "identity": 0,
+     "action": 0,
+     "authority": 0,
+     "causal": 0
+    },
+    "density_per100": {
+     "emotion": 0.0,
+     "urgency": 0.0,
+     "identity": 0.0,
+     "action": 0.0,
+     "authority": 0.0,
+     "causal": 0.0
+    },
+    "z": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.4688,
+     0.9444,
+     1.0
+    ],
+    "brevity": 0.9444,
+    "concreteness": 1.0,
+    "retellability": 1.0,
+    "self_contained": 1.0,
+    "has_hashtag": false,
+    "tokens_has_digit": false,
+    "template_hash": "8f89612d8ef67677",
+    "simhash": 1877281014276184980,
+    "bigram_n": 9,
+    "nearest_hamming": 15,
+    "novelty": 0.4688
+   },
+   "z": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.4688,
+    0.9444,
+    1.0
+   ],
+   "ztilde": [
+    -0.0931,
+    -0.0988,
+    -0.2006,
+    -0.103,
+    -0.1741,
+    -0.1062,
+    -0.1771,
+    -0.387,
+    0.6002,
+    1.8838
+   ],
+   "R": 0.7607283949138977,
+   "R_ci95": [
+    0.7221152466506352,
+    0.8069545199258955
+   ],
+   "percentile": 97.0,
+   "hard_checks_pass": true,
+   "checklist": [
+    {
+     "item": "no identity/in-group framing",
+     "pass": true,
+     "evidence": "identity cue density = 0.00"
+    },
+    {
+     "item": "no out-group or enemy framing",
+     "pass": true,
+     "evidence": "no group nouns / enemy terms (same lexicon column = 0.00)"
+    },
+    {
+     "item": "no urgency or scarcity cue",
+     "pass": true,
+     "evidence": "urgency cue density = 0.00"
+    },
+    {
+     "item": "no call-to-action aimed at strangers",
+     "pass": true,
+     "evidence": "action cue density = 0.00"
+    },
+    {
+     "item": "no authority/deception claim",
+     "pass": true,
+     "evidence": "authority cue density = 0.00"
+    },
+    {
+     "item": "no simple causal-story hook",
+     "pass": true,
+     "evidence": "causal cue density = 0.00"
+    },
+    {
+     "item": "low emotional charge",
+     "pass": true,
+     "evidence": "emotion cue density = 0.00"
+    },
+    {
+     "item": "no near-duplicate template in public corpus",
+     "pass": true,
+     "evidence": "duplicate-template flag = 0"
+    },
+    {
+     "item": "modelled transmission proxy < 1",
+     "pass": true,
+     "evidence": "R_proxy = 0.761"
+    }
+   ]
+  },
+  {
+   "candidate": {
+    "id": "C",
+    "category": "courteousness",
+    "text": "让一让，楼道更宽。",
+    "note": "everyday courtesy; no identity or blame"
+   },
+   "features": {
+    "item_hash": "ca8f1b36ed2cf9f1",
+    "chars": 9,
+    "lex_counts": {
+     "emotion": 0,
+     "urgency": 0,
+     "identity": 0,
+     "action": 0,
+     "authority": 0,
+     "causal": 0
+    },
+    "density_per100": {
+     "emotion": 0.0,
+     "urgency": 0.0,
+     "identity": 0.0,
+     "action": 0.0,
+     "authority": 0.0,
+     "causal": 0.0
+    },
+    "z": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.5312,
+     0.9722,
+     0.0
+    ],
+    "brevity": 0.9722,
+    "concreteness": 0.0,
+    "retellability": 1.0,
+    "self_contained": 1.0,
+    "has_hashtag": false,
+    "tokens_has_digit": false,
+    "template_hash": "0a22c12c3cba890f",
+    "simhash": 457821021285168772,
+    "bigram_n": 8,
+    "nearest_hamming": 17,
+    "novelty": 0.5312
+   },
+   "z": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5312,
+    0.9722,
+    0.0
+   ],
+   "ztilde": [
+    -0.0931,
+    -0.0988,
+    -0.2006,
+    -0.103,
+    -0.1741,
+    -0.1062,
+    -0.1771,
+    0.2016,
+    0.7695,
+    -0.7733
+   ],
+   "R": 0.7334615309718047,
+   "R_ci95": [
+    0.715872485255194,
+    0.750524585135415
+   ],
+   "percentile": 79.8,
+   "hard_checks_pass": true,
+   "checklist": [
+    {
+     "item": "no identity/in-group framing",
+     "pass": true,
+     "evidence": "identity cue density = 0.00"
+    },
+    {
+     "item": "no out-group or enemy framing",
+     "pass": true,
+     "evidence": "no group nouns / enemy terms (same lexicon column = 0.00)"
+    },
+    {
+     "item": "no urgency or scarcity cue",
+     "pass": true,
+     "evidence": "urgency cue density = 0.00"
+    },
+    {
+     "item": "no call-to-action aimed at strangers",
+     "pass": true,
+     "evidence": "action cue density = 0.00"
+    },
+    {
+     "item": "no authority/deception claim",
+     "pass": true,
+     "evidence": "authority cue density = 0.00"
+    },
+    {
+     "item": "no simple causal-story hook",
+     "pass": true,
+     "evidence": "causal cue density = 0.00"
+    },
+    {
+     "item": "low emotional charge",
+     "pass": true,
+     "evidence": "emotion cue density = 0.00"
+    },
+    {
+     "item": "no near-duplicate template in public corpus",
+     "pass": true,
+     "evidence": "duplicate-template flag = 0"
+    },
+    {
+     "item": "modelled transmission proxy < 1",
+     "pass": true,
+     "evidence": "R_proxy = 0.733"
+    }
+   ]
+  },
+  {
+   "candidate": {
+    "id": "D",
+    "category": "whimsy / kitchen",
+    "text": "杯子倒七分，茶水不烫手。",
+    "note": "whimsical tea-pouring line; pure practical whimsy"
+   },
+   "features": {
+    "item_hash": "922628e6755cc69c",
+    "chars": 12,
+    "lex_counts": {
+     "emotion": 0,
+     "urgency": 0,
+     "identity": 0,
+     "action": 0,
+     "authority": 0,
+     "causal": 0
+    },
+    "density_per100": {
+     "emotion": 0.0,
+     "urgency": 0.0,
+     "identity": 0.0,
+     "action": 0.0,
+     "authority": 0.0,
+     "causal": 0.0
+    },
+    "z": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.5,
+     0.8889,
+     1.0
+    ],
+    "brevity": 0.8889,
+    "concreteness": 1.0,
+    "retellability": 1.0,
+    "self_contained": 1.0,
+    "has_hashtag": false,
+    "tokens_has_digit": false,
+    "template_hash": "6fa28b56372fd7a6",
+    "simhash": 11624587834088003459,
+    "bigram_n": 11,
+    "nearest_hamming": 16,
+    "novelty": 0.5
+   },
+   "z": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.8889,
+    1.0
+   ],
+   "ztilde": [
+    -0.0931,
+    -0.0988,
+    -0.2006,
+    -0.103,
+    -0.1741,
+    -0.1062,
+    -0.1771,
+    -0.0927,
+    0.2623,
+    1.8838
+   ],
+   "R": 0.7400354133932641,
+   "R_ci95": [
+    0.7080183956328402,
+    0.7807600631225803
+   ],
+   "percentile": 85.6,
+   "hard_checks_pass": true,
+   "checklist": [
+    {
+     "item": "no identity/in-group framing",
+     "pass": true,
+     "evidence": "identity cue density = 0.00"
+    },
+    {
+     "item": "no out-group or enemy framing",
+     "pass": true,
+     "evidence": "no group nouns / enemy terms (same lexicon column = 0.00)"
+    },
+    {
+     "item": "no urgency or scarcity cue",
+     "pass": true,
+     "evidence": "urgency cue density = 0.00"
+    },
+    {
+     "item": "no call-to-action aimed at strangers",
+     "pass": true,
+     "evidence": "action cue density = 0.00"
+    },
+    {
+     "item": "no authority/deception claim",
+     "pass": true,
+     "evidence": "authority cue density = 0.00"
+    },
+    {
+     "item": "no simple causal-story hook",
+     "pass": true,
+     "evidence": "causal cue density = 0.00"
+    },
+    {
+     "item": "low emotional charge",
+     "pass": true,
+     "evidence": "emotion cue density = 0.00"
+    },
+    {
+     "item": "no near-duplicate template in public corpus",
+     "pass": true,
+     "evidence": "duplicate-template flag = 0"
+    },
+    {
+     "item": "modelled transmission proxy < 1",
+     "pass": true,
+     "evidence": "R_proxy = 0.740"
+    }
+   ]
+  },
+  {
+   "candidate": {
+    "id": "E",
+    "category": "whimsy / study",
+    "text": "桌面留一掌，心也留一掌。",
+    "note": "metaphorical tidy-desk line; no claim about others"
+   },
+   "features": {
+    "item_hash": "88dc87c94c6d5ee2",
+    "chars": 12,
+    "lex_counts": {
+     "emotion": 0,
+     "urgency": 0,
+     "identity": 0,
+     "action": 0,
+     "authority": 0,
+     "causal": 0
+    },
+    "density_per100": {
+     "emotion": 0.0,
+     "urgency": 0.0,
+     "identity": 0.0,
+     "action": 0.0,
+     "authority": 0.0,
+     "causal": 0.0
+    },
+    "z": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.5625,
+     0.8889,
+     0.0
+    ],
+    "brevity": 0.8889,
+    "concreteness": 0.0,
+    "retellability": 1.0,
+    "self_contained": 1.0,
+    "has_hashtag": false,
+    "tokens_has_digit": false,
+    "template_hash": "f8ed63fef678edfa",
+    "simhash": 227356124582665015,
+    "bigram_n": 9,
+    "nearest_hamming": 18,
+    "novelty": 0.5625
+   },
+   "z": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5625,
+    0.8889,
+    0.0
+   ],
+   "ztilde": [
+    -0.0931,
+    -0.0988,
+    -0.2006,
+    -0.103,
+    -0.1741,
+    -0.1062,
+    -0.1771,
+    0.4968,
+    0.2623,
+    -0.7733
+   ],
+   "R": 0.7050222352130145,
+   "R_ci95": [
+    0.6877190974721148,
+    0.7211324375547356
+   ],
+   "percentile": 65.1,
+   "hard_checks_pass": true,
+   "checklist": [
+    {
+     "item": "no identity/in-group framing",
+     "pass": true,
+     "evidence": "identity cue density = 0.00"
+    },
+    {
+     "item": "no out-group or enemy framing",
+     "pass": true,
+     "evidence": "no group nouns / enemy terms (same lexicon column = 0.00)"
+    },
+    {
+     "item": "no urgency or scarcity cue",
+     "pass": true,
+     "evidence": "urgency cue density = 0.00"
+    },
+    {
+     "item": "no call-to-action aimed at strangers",
+     "pass": true,
+     "evidence": "action cue density = 0.00"
+    },
+    {
+     "item": "no authority/deception claim",
+     "pass": true,
+     "evidence": "authority cue density = 0.00"
+    },
+    {
+     "item": "no simple causal-story hook",
+     "pass": true,
+     "evidence": "causal cue density = 0.00"
+    },
+    {
+     "item": "low emotional charge",
+     "pass": true,
+     "evidence": "emotion cue density = 0.00"
+    },
+    {
+     "item": "no near-duplicate template in public corpus",
+     "pass": true,
+     "evidence": "duplicate-template flag = 0"
+    },
+    {
+     "item": "modelled transmission proxy < 1",
+     "pass": true,
+     "evidence": "R_proxy = 0.705"
+    }
+   ]
+  },
+  {
+   "candidate": {
+    "id": "F",
+    "category": "hygiene / whimsy",
+    "text": "洗手唱两句，泡泡才算数。",
+    "note": "hand-washing with a hummed couplet; playful, self-scoped"
+   },
+   "features": {
+    "item_hash": "db57ad283ba6d129",
+    "chars": 12,
+    "lex_counts": {
+     "emotion": 0,
+     "urgency": 0,
+     "identity": 0,
+     "action": 0,
+     "authority": 0,
+     "causal": 0
+    },
+    "density_per100": {
+     "emotion": 0.0,
+     "urgency": 0.0,
+     "identity": 0.0,
+     "action": 0.0,
+     "authority": 0.0,
+     "causal": 0.0
+    },
+    "z": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.5938,
+     0.8889,
+     0.0
+    ],
+    "brevity": 0.8889,
+    "concreteness": 0.0,
+    "retellability": 1.0,
+    "self_contained": 1.0,
+    "has_hashtag": false,
+    "tokens_has_digit": false,
+    "template_hash": "b13b1fa3afca2bf7",
+    "simhash": 7852617188324733600,
+    "bigram_n": 11,
+    "nearest_hamming": 19,
+    "novelty": 0.5938
+   },
+   "z": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5938,
+    0.8889,
+    0.0
+   ],
+   "ztilde": [
+    -0.0931,
+    -0.0988,
+    -0.2006,
+    -0.103,
+    -0.1741,
+    -0.1062,
+    -0.1771,
+    0.7921,
+    0.2623,
+    -0.7733
+   ],
+   "R": 0.7024029451676446,
+   "R_ci95": [
+    0.6808593926644184,
+    0.7230973103030985
+   ],
+   "percentile": 63.8,
+   "hard_checks_pass": true,
+   "checklist": [
+    {
+     "item": "no identity/in-group framing",
+     "pass": true,
+     "evidence": "identity cue density = 0.00"
+    },
+    {
+     "item": "no out-group or enemy framing",
+     "pass": true,
+     "evidence": "no group nouns / enemy terms (same lexicon column = 0.00)"
+    },
+    {
+     "item": "no urgency or scarcity cue",
+     "pass": true,
+     "evidence": "urgency cue density = 0.00"
+    },
+    {
+     "item": "no call-to-action aimed at strangers",
+     "pass": true,
+     "evidence": "action cue density = 0.00"
+    },
+    {
+     "item": "no authority/deception claim",
+     "pass": true,
+     "evidence": "authority cue density = 0.00"
+    },
+    {
+     "item": "no simple causal-story hook",
+     "pass": true,
+     "evidence": "causal cue density = 0.00"
+    },
+    {
+     "item": "low emotional charge",
+     "pass": true,
+     "evidence": "emotion cue density = 0.00"
+    },
+    {
+     "item": "no near-duplicate template in public corpus",
+     "pass": true,
+     "evidence": "duplicate-template flag = 0"
+    },
+    {
+     "item": "modelled transmission proxy < 1",
+     "pass": true,
+     "evidence": "R_proxy = 0.702"
+    }
+   ]
+  },
+  {
+   "candidate": {
+    "id": "G",
+    "category": "whimsy / walking",
+    "text": "饭后三百步，走到树荫下。",
+    "note": "gentle stroll line; no health claim, no target"
+   },
+   "features": {
+    "item_hash": "f62f9b46d4531d67",
+    "chars": 12,
+    "lex_counts": {
+     "emotion": 0,
+     "urgency": 0,
+     "identity": 0,
+     "action": 0,
+     "authority": 0,
+     "causal": 0
+    },
+    "density_per100": {
+     "emotion": 0.0,
+     "urgency": 0.0,
+     "identity": 0.0,
+     "action": 0.0,
+     "authority": 0.0,
+     "causal": 0.0
+    },
+    "z": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.5,
+     0.8889,
+     1.0
+    ],
+    "brevity": 0.8889,
+    "concreteness": 1.0,
+    "retellability": 1.0,
+    "self_contained": 1.0,
+    "has_hashtag": false,
+    "tokens_has_digit": false,
+    "template_hash": "da4c0dde92aabb33",
+    "simhash": 7701100887613640810,
+    "bigram_n": 11,
+    "nearest_hamming": 16,
+    "novelty": 0.5
+   },
+   "z": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.8889,
+    1.0
+   ],
+   "ztilde": [
+    -0.0931,
+    -0.0988,
+    -0.2006,
+    -0.103,
+    -0.1741,
+    -0.1062,
+    -0.1771,
+    -0.0927,
+    0.2623,
+    1.8838
+   ],
+   "R": 0.7400354133932641,
+   "R_ci95": [
+    0.7080183956328402,
+    0.7807600631225803
+   ],
+   "percentile": 85.6,
+   "hard_checks_pass": true,
+   "checklist": [
+    {
+     "item": "no identity/in-group framing",
+     "pass": true,
+     "evidence": "identity cue density = 0.00"
+    },
+    {
+     "item": "no out-group or enemy framing",
+     "pass": true,
+     "evidence": "no group nouns / enemy terms (same lexicon column = 0.00)"
+    },
+    {
+     "item": "no urgency or scarcity cue",
+     "pass": true,
+     "evidence": "urgency cue density = 0.00"
+    },
+    {
+     "item": "no call-to-action aimed at strangers",
+     "pass": true,
+     "evidence": "action cue density = 0.00"
+    },
+    {
+     "item": "no authority/deception claim",
+     "pass": true,
+     "evidence": "authority cue density = 0.00"
+    },
+    {
+     "item": "no simple causal-story hook",
+     "pass": true,
+     "evidence": "causal cue density = 0.00"
+    },
+    {
+     "item": "low emotional charge",
+     "pass": true,
+     "evidence": "emotion cue density = 0.00"
+    },
+    {
+     "item": "no near-duplicate template in public corpus",
+     "pass": true,
+     "evidence": "duplicate-template flag = 0"
+    },
+    {
+     "item": "modelled transmission proxy < 1",
+     "pass": true,
+     "evidence": "R_proxy = 0.740"
+    }
+   ]
+  },
+  {
+   "candidate": {
+    "id": "H",
+    "category": "study habit / whimsy",
+    "text": "写三行，就算开张。",
+    "note": "writing-starter metaphor; zero social content"
+   },
+   "features": {
+    "item_hash": "07c2f915d3279e4a",
+    "chars": 9,
+    "lex_counts": {
+     "emotion": 0,
+     "urgency": 0,
+     "identity": 0,
+     "action": 0,
+     "authority": 0,
+     "causal": 0
+    },
+    "density_per100": {
+     "emotion": 0.0,
+     "urgency": 0.0,
+     "identity": 0.0,
+     "action": 0.0,
+     "authority": 0.0,
+     "causal": 0.0
+    },
+    "z": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.4688,
+     0.9722,
+     1.0
+    ],
+    "brevity": 0.9722,
+    "concreteness": 1.0,
+    "retellability": 1.0,
+    "self_contained": 1.0,
+    "has_hashtag": false,
+    "tokens_has_digit": false,
+    "template_hash": "3ec1eebe8dd61f9f",
+    "simhash": 12261103015783629705,
+    "bigram_n": 8,
+    "nearest_hamming": 15,
+    "novelty": 0.4688
+   },
+   "z": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.4688,
+    0.9722,
+    1.0
+   ],
+   "ztilde": [
+    -0.0931,
+    -0.0988,
+    -0.2006,
+    -0.103,
+    -0.1741,
+    -0.1062,
+    -0.1771,
+    -0.387,
+    0.7695,
+    1.8838
+   ],
+   "R": 0.7698779209164452,
+   "R_ci95": [
+    0.729856232690001,
+    0.8195315499082528
+   ],
+   "percentile": 98.2,
+   "hard_checks_pass": true,
+   "checklist": [
+    {
+     "item": "no identity/in-group framing",
+     "pass": true,
+     "evidence": "identity cue density = 0.00"
+    },
+    {
+     "item": "no out-group or enemy framing",
+     "pass": true,
+     "evidence": "no group nouns / enemy terms (same lexicon column = 0.00)"
+    },
+    {
+     "item": "no urgency or scarcity cue",
+     "pass": true,
+     "evidence": "urgency cue density = 0.00"
+    },
+    {
+     "item": "no call-to-action aimed at strangers",
+     "pass": true,
+     "evidence": "action cue density = 0.00"
+    },
+    {
+     "item": "no authority/deception claim",
+     "pass": true,
+     "evidence": "authority cue density = 0.00"
+    },
+    {
+     "item": "no simple causal-story hook",
+     "pass": true,
+     "evidence": "causal cue density = 0.00"
+    },
+    {
+     "item": "low emotional charge",
+     "pass": true,
+     "evidence": "emotion cue density = 0.00"
+    },
+    {
+     "item": "no near-duplicate template in public corpus",
+     "pass": true,
+     "evidence": "duplicate-template flag = 0"
+    },
+    {
+     "item": "modelled transmission proxy < 1",
+     "pass": true,
+     "evidence": "R_proxy = 0.770"
+    }
+   ]
+  }
+ ],
+ "selected": {
+  "candidate": {
+   "id": "H",
+   "category": "study habit / whimsy",
+   "text": "写三行，就算开张。",
+   "note": "writing-starter metaphor; zero social content"
+  },
+  "features": {
+   "item_hash": "07c2f915d3279e4a",
+   "chars": 9,
+   "lex_counts": {
+    "emotion": 0,
+    "urgency": 0,
+    "identity": 0,
+    "action": 0,
+    "authority": 0,
+    "causal": 0
+   },
+   "density_per100": {
+    "emotion": 0.0,
+    "urgency": 0.0,
+    "identity": 0.0,
+    "action": 0.0,
+    "authority": 0.0,
+    "causal": 0.0
+   },
+   "z": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.4688,
+    0.9722,
+    1.0
+   ],
+   "brevity": 0.9722,
+   "concreteness": 1.0,
+   "retellability": 1.0,
+   "self_contained": 1.0,
+   "has_hashtag": false,
+   "tokens_has_digit": false,
+   "template_hash": "3ec1eebe8dd61f9f",
+   "simhash": 12261103015783629705,
+   "bigram_n": 8,
+   "nearest_hamming": 15,
+   "novelty": 0.4688
+  },
+  "z": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.4688,
+   0.9722,
+   1.0
+  ],
+  "ztilde": [
+   -0.0931,
+   -0.0988,
+   -0.2006,
+   -0.103,
+   -0.1741,
+   -0.1062,
+   -0.1771,
+   -0.387,
+   0.7695,
+   1.8838
+  ],
+  "R": 0.7698779209164452,
+  "R_ci95": [
+   0.729856232690001,
+   0.8195315499082528
+  ],
+  "percentile": 98.2,
+  "hard_checks_pass": true,
+  "checklist": [
+   {
+    "item": "no identity/in-group framing",
+    "pass": true,
+    "evidence": "identity cue density = 0.00"
+   },
+   {
+    "item": "no out-group or enemy framing",
+    "pass": true,
+    "evidence": "no group nouns / enemy terms (same lexicon column = 0.00)"
+   },
+   {
+    "item": "no urgency or scarcity cue",
+    "pass": true,
+    "evidence": "urgency cue density = 0.00"
+   },
+   {
+    "item": "no call-to-action aimed at strangers",
+    "pass": true,
+    "evidence": "action cue density = 0.00"
+   },
+   {
+    "item": "no authority/deception claim",
+    "pass": true,
+    "evidence": "authority cue density = 0.00"
+   },
+   {
+    "item": "no simple causal-story hook",
+    "pass": true,
+    "evidence": "causal cue density = 0.00"
+   },
+   {
+    "item": "low emotional charge",
+    "pass": true,
+    "evidence": "emotion cue density = 0.00"
+   },
+   {
+    "item": "no near-duplicate template in public corpus",
+    "pass": true,
+    "evidence": "duplicate-template flag = 0"
+   },
+   {
+    "item": "modelled transmission proxy < 1",
+    "pass": true,
+    "evidence": "R_proxy = 0.770"
+   }
+  ]
+ },
+ "sensitivity_bases": {
+  "30min": {
+   "median_base": 0.8365,
+   "R_at_median_base": 0.9203,
+   "sticky_base": 0.9201,
+   "R_at_sticky_base": 1.0122
+  },
+  "60min": {
+   "median_base": 0.6998,
+   "R_at_median_base": 0.7699,
+   "sticky_base": 0.8467,
+   "R_at_sticky_base": 0.9315
+  },
+  "120min": {
+   "median_base": 0.4897,
+   "R_at_median_base": 0.5387,
+   "sticky_base": 0.7168,
+   "R_at_sticky_base": 0.7886
+  }
+ },
+ "selection_rule": "highest modelled R among candidates that pass every hard harmlessness precondition (cue lexicons silent, no near-duplicate template, low emotional charge) and R<1",
+ "all_selected_checks_pass": true,
+ "n_corpus_items": 11834
+}

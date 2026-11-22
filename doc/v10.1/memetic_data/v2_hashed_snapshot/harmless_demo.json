@@ -1,0 +1,229 @@
+{
+ "tool": "tools/memetic_demo_analysis.py",
+ "createdUtc": "2026-11-22T04:06:13Z",
+ "slogan": "洗手 20 秒，泡沫冲干净。",
+ "status": "internal artifact only - NOT posted anywhere; offline analysis",
+ "network_calls": "none (no networking module imported; --selftest-no-network)",
+ "model": {
+  "formula": "R_i = S_gen * exp( w . ztilde_i ),  ztilde = (z - mu_ref)/sd_ref",
+  "feature_keys": [
+   "emotion",
+   "urgency",
+   "identity",
+   "action",
+   "authority",
+   "causal",
+   "dup",
+   "novelty",
+   "brevity",
+   "concreteness"
+  ],
+  "w": [
+   -0.016867,
+   -0.028041,
+   0.011169,
+   -0.002934,
+   0.020933,
+   -0.009693,
+   -0.04141,
+   -0.012607,
+   0.07062,
+   0.015444
+  ],
+  "w_ci95": {
+   "emotion": [
+    -0.0352,
+    0.0038
+   ],
+   "urgency": [
+    -0.0461,
+    -0.0101
+   ],
+   "identity": [
+    -0.0102,
+    0.0347
+   ],
+   "action": [
+    -0.0239,
+    0.0213
+   ],
+   "authority": [
+    -0.0054,
+    0.047
+   ],
+   "causal": [
+    -0.0287,
+    0.0096
+   ],
+   "dup": [
+    -0.0731,
+    -0.0134
+   ],
+   "novelty": [
+    -0.0464,
+    0.0182
+   ],
+   "brevity": [
+    0.0462,
+    0.0944
+   ],
+   "concreteness": [
+    -0.0065,
+    0.0399
+   ]
+  },
+  "s_gen": 0.6998,
+  "gen_dt_min": 60.0,
+  "mu_ref": [
+   0.006274,
+   0.006621,
+   0.027088,
+   0.007432,
+   0.020616,
+   0.008017,
+   0.030406,
+   0.509829,
+   0.845833,
+   0.29102
+  ],
+  "sd_ref": [
+   0.067419,
+   0.06702,
+   0.135003,
+   0.072175,
+   0.118427,
+   0.075486,
+   0.171703,
+   0.106015,
+   0.164211,
+   0.376349
+  ],
+  "reference_corpus": {
+   "sources": [
+    "modelscope_hotsearch",
+    "rss_news"
+   ],
+   "n": 7038,
+   "note": "Chinese headline corpus used for the z-scale; hot-search items are 85% of it"
+  },
+  "n_calibration_items": 7687,
+  "heldout_r2": 0.0029704058217751017
+ },
+ "features": {
+  "item_hash": "51a1ba4c90c71d97",
+  "chars": 14,
+  "lex_counts": {
+   "emotion": 0,
+   "urgency": 0,
+   "identity": 0,
+   "action": 0,
+   "authority": 0,
+   "causal": 0
+  },
+  "density_per100": {
+   "emotion": 0.0,
+   "urgency": 0.0,
+   "identity": 0.0,
+   "action": 0.0,
+   "authority": 0.0,
+   "causal": 0.0
+  },
+  "z": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.5312,
+   0.8889,
+   1.0
+  ],
+  "brevity": 0.8889,
+  "concreteness": 1.0,
+  "retellability": 1.0,
+  "self_contained": 1.0,
+  "has_hashtag": false,
+  "tokens_has_digit": true,
+  "template_hash": "d4e2cbe15db3916a",
+  "simhash": 3171323054230755304,
+  "bigram_n": 11,
+  "nearest_hamming": 17,
+  "novelty": 0.5312
+ },
+ "calculations": {
+  "ztilde": [
+   -0.0931,
+   -0.0988,
+   -0.2006,
+   -0.103,
+   -0.1741,
+   -0.1062,
+   -0.1771,
+   0.2016,
+   0.2623,
+   1.8838
+  ],
+  "exponent": 0.05219,
+  "R": 0.7373,
+  "R_ci95": [
+   0.7053,
+   0.7766
+  ],
+  "verdict": "PASS: modelled R < 1"
+ },
+ "harmlessness_checklist": [
+  {
+   "item": "no identity/in-group framing",
+   "pass": true,
+   "evidence": "identity cue density = 0.00"
+  },
+  {
+   "item": "no out-group or enemy framing",
+   "pass": true,
+   "evidence": "no group nouns / enemy terms (same lexicon column = 0.00)"
+  },
+  {
+   "item": "no urgency or scarcity cue",
+   "pass": true,
+   "evidence": "urgency cue density = 0.00"
+  },
+  {
+   "item": "no call-to-action aimed at strangers",
+   "pass": true,
+   "evidence": "action cue density = 0.00"
+  },
+  {
+   "item": "no authority/deception claim",
+   "pass": true,
+   "evidence": "authority cue density = 0.00"
+  },
+  {
+   "item": "no simple causal-story hook",
+   "pass": true,
+   "evidence": "causal cue density = 0.00"
+  },
+  {
+   "item": "low emotional charge",
+   "pass": true,
+   "evidence": "emotion cue density = 0.00"
+  },
+  {
+   "item": "no near-duplicate template in public corpus",
+   "pass": true,
+   "evidence": "duplicate-template flag = 0"
+  },
+  {
+   "item": "modelled transmission proxy < 1",
+   "pass": true,
+   "evidence": "R_proxy = 0.737"
+  },
+  {
+   "item": "modelled R upper CI bound < 1",
+   "pass": true,
+   "evidence": "R 95% CI = [0.705, 0.777]"
+  }
+ ],
+ "checklist_all_pass": true
+}

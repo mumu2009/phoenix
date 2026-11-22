@@ -17,9 +17,17 @@ Sources (>=3 legally distinct source TYPES, each with licence + robots/ToS recor
                              question titles + view/score counts.
 
 Every item is reduced to: hashed id + numeric features + numeric outcome
-(peak/decay/citations/score/views). Raw text and raw downloads are used
-transiently and deleted; provenance (URL, licence, bytes, sha256, UTC time,
-robots/ToS status) stays in `corpus_manifest.json`.
+(peak/decay/citations/score/views). Since v3 the collector ALSO keeps the raw
+public text in a local provenance-stamped archive (`--keep-raw`, default ON):
+`doc/v10.1/memetic_data/raw/<source>/<sha256>.jsonl.gz` + `raw/manifest.json`
+(source, licence, url, fetched_utc, sha256, bytes). Raw is kept because public
+endpoints rot and later analysis views (word graph / meme graph) need the actual
+text; the archive is local, never uploaded, and contains no usernames. Pass
+`--no-keep-raw` to suppress archiving (existing archives are never deleted).
+
+Provenance (URL, licence, bytes, sha256, UTC time, robots/ToS status) also stays
+in `corpus_manifest.json`; `--verify-raw` / `--restore-raw <path>` check or
+re-materialise the archive.
 
 Deliberately skipped (documented, never bypassed):
   * zh.wikipedia.org / en.wikipedia.org REST API: connection times out from this
@@ -32,6 +40,7 @@ Deliberately skipped (documented, never bypassed):
 Run:
   runtime_store\\intent_train_venv\\Scripts\\python.exe tools\\memetic_corpus_collect.py
   (that venv has pandas+pyarrow+numpy; --skip-modelscope avoids the parquet path)
+  runtime_store\\venv_lve_cpu\\Scripts\\python.exe tools\\memetic_corpus_collect.py --verify-raw
 """
 
 import argparse
@@ -54,8 +63,9 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import memetic_features as MF  # noqa: E402
+import memetic_raw_archive as RA  # noqa: E402
 
-UA = "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)"
+UA = "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)"
 RAW_DIR = os.path.join(ROOT, "tmp", "memetic_raw")
 OUT_DIR = os.path.join(ROOT, "doc", "v10.1", "memetic_data", "latest")
 OUTAGE = [{"source": "zh.wikipedia.org", "reason": "connection timeout"},
@@ -206,6 +216,9 @@ def collect_modelscope(n_items, seed=20261122):
             n_missing_topic += 1
             continue
         f = MF.item_features(topic, dup_flag=0)
+        f["text"] = MF.normalize(topic)
+        f["_fetched_utc"] = utcnow()
+        f["url"] = DATASET["page"]
         csize, cacts = ev_chain.get(eid, (1, 0))
         f["source"] = "modelscope_hotsearch"
         f["date"] = date
@@ -332,6 +345,9 @@ def collect_rss():
             if not title:
                 continue
             f = MF.item_features(title, dup_flag=0)
+            f["text"] = MF.normalize(title)
+            f["_fetched_utc"] = utcnow()
+            f["url"] = src["url"]
             f["source"] = "rss_news"
             f["feed"] = src["id"]
             pub = it.findtext("pubDate") or it.findtext("published") or ""
@@ -436,6 +452,9 @@ def collect_openalex(n_items=3000, seed=20261122):
                 if len(text) < 20:
                     continue
                 f = MF.item_features(text, dup_flag=0)
+                f["text"] = MF.normalize(text)
+                f["_fetched_utc"] = utcnow()
+                f["url"] = url
                 cy = {int(c["year"]): int(c["cited_by_count"])
                       for c in (w.get("counts_by_year") or [])}
                 f["source"] = "openalex_works"
@@ -516,6 +535,9 @@ def collect_hackernews(n_items=2000):
             if len(title) < 8:
                 continue
             f = MF.item_features(title, dup_flag=0)
+            f["text"] = MF.normalize(title)
+            f["_fetched_utc"] = utcnow()
+            f["url"] = url
             f["source"] = "hackernews_stories"
             f["out_points"] = float(h.get("points") or 0)
             f["out_comments"] = float(h.get("num_comments") or 0)
@@ -574,6 +596,9 @@ def collect_stackexchange(n_items=1000, seed=20261122):
             if len(title) < 10:
                 continue
             f = MF.item_features(title, dup_flag=0)
+            f["text"] = MF.normalize(title)
+            f["_fetched_utc"] = utcnow()
+            f["url"] = url
             f["source"] = "stackexchange_q"
             f["out_views"] = float(q.get("view_count") or 0)
             f["out_score"] = float(q.get("score") or 0)
@@ -646,6 +671,104 @@ def serialise_items(rows):
     return out
 
 
+# ---------------------------------------------------------------------------
+# raw preservation (v3): local, provenance-stamped text archive
+# ---------------------------------------------------------------------------
+# Only public aggregate text + per-source outcome numerics are archived. Hashed
+# platform ids are kept (already hashed); no usernames, comments or profiles.
+RAW_META_KEYS = ("year", "pub_year", "date", "pub_date", "pub_ms", "feed")
+RAW_ID_KEYS = ("oa_id_hash", "hn_id_hash", "se_id_hash")
+
+# Source-level provenance for the archive manifest (licence + canonical URL).
+RAW_SOURCE_META = {
+    "modelscope_hotsearch": {
+        "url": DATASET["page"],
+        "licence": "Apache-2.0 (ModelScope dataset xys12356/weibo-hotsearch-decay-corpus)",
+        "notes": "aggregate hot-search topic strings + lifecycle/decay outcome numerics; "
+                 "original parquet source files archived as source_file entries",
+    },
+    "rss_news": {
+        "url": "public RSS feeds (13; per-feed URL + robots status in corpus_manifest.json)",
+        "licence": "public RSS headline text; site terms apply; robots.txt parsed "
+                   "before each fetch",
+        "notes": "headline text only",
+    },
+    "openalex_works": {
+        "url": "https://api.openalex.org/works",
+        "licence": "CC0 1.0 (OpenAlex metadata)",
+        "notes": "title + reconstructed abstract text (CC0 metadata)",
+    },
+    "hackernews_stories": {
+        "url": "https://hn.algolia.com/api/v1/search_by_date",
+        "licence": "public read-only HN API; user-submitted titles only, no user ids",
+        "notes": "story titles + points/comments numerics",
+    },
+    "stackexchange_q": {
+        "url": "https://api.stackexchange.com/2.3/questions",
+        "licence": "CC BY-SA 4.0 (content); API terms apply",
+        "notes": "question titles + views/score numerics",
+    },
+}
+
+
+def raw_record(r, fetched_utc):
+    """One archived row: public text + provenance + outcome numerics (no personal data)."""
+    name, value = derive_outcome(r)
+    rec = {"item_hash": r["item_hash"], "text": r.get("text", ""),
+           "source": r["source"], "url": r.get("url"),
+           "fetched_utc": fetched_utc,
+           "outcome_name": name, "outcome": value}
+    for k in RAW_META_KEYS + RAW_ID_KEYS:
+        if r.get(k) is not None:
+            rec[k] = r[k]
+    for k, v in r.items():
+        if k.startswith("out_") and v is not None:
+            rec[k] = v
+    return rec
+
+
+def archive_corpus(all_rows, source_entries, modelscope_files, raw_root):
+    """Write `raw/<source>/<sha256>.jsonl.gz` + update `raw/manifest.json`."""
+    by_src = {}
+    for r in all_rows:
+        by_src.setdefault(r["source"], []).append(r)
+    entries = []
+    for sid, rows in sorted(by_src.items()):
+        meta = RAW_SOURCE_META.get(sid, {})
+        fetched = sorted({r.get("_fetched_utc") or "" for r in rows} - {""})
+        RA.register_source({
+            "source": sid,
+            "url": meta.get("url") or source_entries.get(sid, {}).get("page") or "",
+            "licence": meta.get("licence")
+            or source_entries.get(sid, {}).get("licence") or "",
+            "notes": meta.get("notes", ""),
+            "fetched_utc": (fetched[0] if fetched else utcnow()),
+        }, root=raw_root)
+        entries.append(RA.add_text_archive(
+            sid,
+            [raw_record(r, r.get("_fetched_utc") or utcnow()) for r in rows],
+            url=meta.get("url") or source_entries.get(sid, {}).get("page") or "",
+            licence=meta.get("licence") or source_entries.get(sid, {}).get("licence") or "",
+            fetched_utc=(fetched[0] if fetched else utcnow()),
+            notes=meta.get("notes", ""),
+            root=raw_root))
+    # original binary source files (ModelScope parquet) - full re-derivability
+    for f in modelscope_files or []:
+        name = os.path.basename(f.get("path_in_repo") or f.get("url", ""))
+        local = os.path.join(RAW_DIR, name)
+        if not os.path.exists(local):
+            continue
+        with open(local, "rb") as fh:
+            body = fh.read()
+        entries.append(RA.add_file_archive(
+            "modelscope_hotsearch", name, body, url=f["url"],
+            licence=RAW_SOURCE_META["modelscope_hotsearch"]["licence"],
+            fetched_utc=f.get("fetched_utc"),
+            notes="original parquet (lifecycle/chain tables) - re-derivable source file",
+            root=raw_root, content_type=f.get("content_type")))
+    return entries
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--n-hotsearch", type=int, default=6000)
@@ -657,8 +780,29 @@ def main(argv=None):
     ap.add_argument("--skip-hackernews", action="store_true")
     ap.add_argument("--skip-stackexchange", action="store_true")
     ap.add_argument("--skip-rss", action="store_true")
-    ap.add_argument("--keep-raw", action="store_true")
+    ap.add_argument("--keep-raw", dest="keep_raw", action="store_true", default=True,
+                    help="keep raw public text in the local provenance archive "
+                         "(default: true)")
+    ap.add_argument("--no-keep-raw", dest="keep_raw", action="store_false",
+                    help="do not archive raw text this run (existing archives are kept)")
+    ap.add_argument("--raw-root", default=None,
+                    help="raw archive root (default doc/v10.1/memetic_data/raw)")
+    ap.add_argument("--verify-raw", action="store_true",
+                    help="verify the existing raw archive and exit")
+    ap.add_argument("--restore-raw", default=None, metavar="OUT.jsonl",
+                    help="restore a verified JSONL corpus from the archive and exit")
     args = ap.parse_args(argv)
+    raw_root = os.path.abspath(args.raw_root or RA.DEFAULT_ROOT)
+
+    if args.verify_raw:
+        rep = RA.verify(raw_root)
+        print(json.dumps(rep, ensure_ascii=False, indent=1))
+        return 0 if rep["ok"] else 1
+    if args.restore_raw:
+        rep = RA.restore(args.restore_raw, root=raw_root)
+        print(json.dumps(rep, ensure_ascii=False, indent=1))
+        return 0
+
     os.makedirs(OUT_DIR, exist_ok=True)
 
     t0 = time.time()
@@ -709,9 +853,40 @@ def main(argv=None):
 
     total = len(all_rows)
     types = sorted({s["type"] for s in sources})
+    src_by_id = {s["id"]: s for s in sources}
+    raw_entries, raw_block = [], None
+    if args.keep_raw:
+        raw_entries = archive_corpus(all_rows, src_by_id,
+                                     downloads.get("modelscope_hotsearch"), raw_root)
+        raw_block = {
+            "enabled": True,
+            "root": os.path.relpath(raw_root, ROOT).replace("\\", "/"),
+            "manifest": os.path.join(
+                os.path.relpath(raw_root, ROOT), RA.MANIFEST_NAME).replace("\\", "/"),
+            "layout": "<source>/<sha256>.jsonl.gz (id = sha256 of uncompressed payload)",
+            "n_files": len(raw_entries),
+            "raw_bytes": sum(int(e.get("uncompressed_bytes") or 0)
+                             for e in raw_entries),
+            "stored_bytes": sum(int(e.get("stored_bytes") or 0)
+                                for e in raw_entries),
+            "by_source": {
+                sid: {"records": sum(int(e.get("records") or 0)
+                                     for e in raw_entries
+                                     if e["source"] == sid and e["kind"] == RA.TEXT_KIND),
+                      "files": sum(1 for e in raw_entries if e["source"] == sid),
+                      "raw_bytes": sum(int(e.get("uncompressed_bytes") or 0)
+                                       for e in raw_entries if e["source"] == sid),
+                      "stored_bytes": sum(int(e.get("stored_bytes") or 0)
+                                          for e in raw_entries if e["source"] == sid)}
+                for sid in sorted({e["source"] for e in raw_entries})},
+            "verify": "python tools/memetic_corpus_collect.py --verify-raw",
+            "restore": "python tools/memetic_corpus_collect.py --restore-raw OUT.jsonl",
+            "why": "public endpoints rot; later views (word/meme graph) need raw text; "
+                   "hashed features alone cannot be re-tokenised",
+        }
     manifest = {
         "tool": "tools/memetic_corpus_collect.py",
-        "version": "2.0",
+        "version": "3.0",
         "purpose": "DEFENSIVE memetics: public, legal, aggregate-only corpus. "
                    "Nothing was posted or scheduled. No usernames/personal data stored.",
         "createdUtc": utcnow(),
@@ -719,22 +894,28 @@ def main(argv=None):
             "purpose": "detect/prebunk spread patterns; not targeting or amplification",
             "access": "GET only; no login; no cookies; no paywalls; no private data",
             "robots": "robots.txt parsed and recorded before each RSS fetch",
-            "storage": "hashed ids + numeric features/outcomes only; raw text never "
-                       "persisted; raw downloads deleted after extraction",
+            "storage": "hashed ids + numeric features/outcomes in items_features_hashed.json; "
+                       "raw PUBLIC text kept locally in raw/ with provenance so views are "
+                       "re-derivable; no usernames/user ids/comments archived",
+            "raw": "local only; never uploaded, posted or scheduled",
         },
         "sources": sources,
         "skipped_or_failed_probes": probes,
         "unavailable_this_round": OUTAGE,
         "downloads": downloads,
-        "raw_deleted_after_extraction": not args.keep_raw,
+        "raw_archive": raw_block,
+        "raw_deleted_after_extraction": False,
         "totals": {"n_items": total, "n_sources": len(sources),
-                   "source_types": types, "runtime_seconds": round(time.time() - t0, 1)},
+                   "source_types": types, "runtime_seconds": round(time.time() - t0, 1),
+                   "raw_archive_bytes": (raw_block or {}).get("raw_bytes", 0)},
     }
     agg = {
-        "schema": "memetic_aggregate_v2",
+        "schema": "memetic_aggregate_v3",
         "corpus": {"n_items": total, "n_sources": len(sources),
                    "source_types": types,
-                   "createdUtc": manifest["createdUtc"]},
+                   "createdUtc": manifest["createdUtc"],
+                   "raw_archive": (raw_block or {}).get("root"),
+                   "raw_archive_bytes": (raw_block or {}).get("raw_bytes", 0)},
         "sources": sources,
         # legacy keys (kept for the v1 demo tool / earlier docs)
         "source_1": next((s for s in sources if s["id"] == "modelscope_hotsearch"), {}),
@@ -756,7 +937,11 @@ def main(argv=None):
         log("  %-24s n=%-5d %s" % (s["id"], s["n_items"], s["type"]))
     if not args.keep_raw:
         shutil.rmtree(RAW_DIR, ignore_errors=True)
-        log("raw downloads deleted (aggregate artefacts kept)")
+        log("--no-keep-raw: raw not archived this run (existing raw/ archive untouched)")
+    else:
+        log("raw archive: %d files, %.2f MB raw / %.2f MB stored -> %s" % (
+            raw_block["n_files"], raw_block["raw_bytes"] / 1e6,
+            raw_block["stored_bytes"] / 1e6, raw_block["root"]))
     log("output: %s" % OUT_DIR)
     return 0
 

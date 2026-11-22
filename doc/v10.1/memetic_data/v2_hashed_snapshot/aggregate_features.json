@@ -1,0 +1,831 @@
+{
+ "schema": "memetic_aggregate_v2",
+ "corpus": {
+  "n_items": 11834,
+  "n_sources": 5,
+  "source_types": [
+   "Q&A question titles (programming)",
+   "aggregate social hot-search trend/decay tables",
+   "public RSS news headlines",
+   "scholarly metadata (title+abstract+citation series)",
+   "tech link-aggregator story titles"
+  ],
+  "createdUtc": "2026-11-22T04:02:22Z"
+ },
+ "sources": [
+  {
+   "id": "modelscope_hotsearch",
+   "type": "aggregate social hot-search trend/decay tables",
+   "licence": "Apache-2.0",
+   "page": "https://modelscope.cn/datasets/xys12356/weibo-hotsearch-decay-corpus",
+   "n_items": 6000,
+   "rows_available": {
+    "lifecycle": 108809,
+    "unit_chain": 49156
+   },
+   "years": [
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "replication": {
+    "n": 6000,
+    "near_dup_pair_fraction": 5e-06,
+    "replication_ratio": 0.014,
+    "mean_pair_hamming": 31.48,
+    "template_reuse_groups": 34,
+    "max_group": 8,
+    "exact_skeleton_dups": 96,
+    "novelty_mean": 0.5124,
+    "novelty_p50": 0.5312,
+    "dup_flag_fraction": 0.014
+   },
+   "burstiness_daily_sample": {
+    "B": -0.272,
+    "mean": 5.52,
+    "sd": 3.159,
+    "n_bins": 1087
+   },
+   "burstiness_daily_full_corpus": {
+    "B": -0.7337,
+    "mean": 98.827,
+    "sd": 15.18,
+    "n_bins": 1101
+   },
+   "half_life_min": {
+    "p10": 51.3,
+    "p50": 116.5,
+    "p75": 176.5,
+    "p90": 280.3,
+    "n": 5720
+   },
+   "attention_survival_per_generation": {
+    "30min": {
+     "median": 0.8365,
+     "mean": 0.8069,
+     "p75": 0.8888,
+     "p90": 0.9285,
+     "n": 5720
+    },
+    "60min": {
+     "median": 0.6998,
+     "mean": 0.6691,
+     "p75": 0.79,
+     "p90": 0.8621,
+     "n": 5720
+    },
+    "120min": {
+     "median": 0.4897,
+     "mean": 0.4797,
+     "p75": 0.6242,
+     "p90": 0.7432,
+     "n": 5720
+    }
+   },
+   "chain": {
+    "n_units": 49156,
+    "n_chains": 40668,
+    "mean_followers": 0.1815
+   }
+  },
+  {
+   "id": "rss_news",
+   "type": "public RSS news headlines",
+   "licence": "public RSS feed headline text; site terms + robots.txt apply; feed-level status recorded below",
+   "terms": "robots.txt parsed before each fetch; one request per feed; crawl-delay honoured",
+   "n_items": 1038,
+   "feeds": [
+    {
+     "id": "xinhua_politics",
+     "url": "http://www.xinhuanet.com/politics/news_politics.xml",
+     "robots": {
+      "robots_url": "http://www.xinhuanet.com/robots.txt",
+      "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
+      "checked_utc": "2026-11-22T03:55:01Z",
+      "http_status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "bytes": 74,
+      "is_html_not_robots": false,
+      "decision": "allowed",
+      "crawl_delay_sec": null
+     },
+     "licence": "public RSS feed (site terms apply); headline text only",
+     "http_status": 200,
+     "bytes": 174092,
+     "sha256": "f5452d416ffdaab4587f2a0912930392cda6b81ca78e0ecf7af506a8fb54e8a8",
+     "fetched_utc": "2026-11-22T03:55:02Z",
+     "n_items": 300
+    },
+    {
+     "id": "xinhua_world",
+     "url": "https://www.xinhuanet.com/world/news_world.xml",
+     "robots": {
+      "robots_url": "https://www.xinhuanet.com/robots.txt",
+      "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
+      "checked_utc": "2026-11-22T03:55:02Z",
+      "http_status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "bytes": 74,
+      "is_html_not_robots": false,
+      "decision": "allowed",
+      "crawl_delay_sec": null
+     },
+     "licence": "public RSS feed (site terms apply); headline text only",
+     "http_status": 200,
+     "bytes": 155195,
+     "sha256": "24f7b8a82fbe65798b20dd5182dcc8baa074924020815187286aff882d887d18",
+     "fetched_utc": "2026-11-22T03:55:03Z",
+     "n_items": 300
+    },
+    {
+     "id": "people_politics",
+     "url": "http://www.people.com.cn/rss/politics.xml",
+     "robots": {
+      "robots_url": "http://www.people.com.cn/robots.txt",
+      "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
+      "checked_utc": "2026-11-22T03:55:03Z",
+      "http_status": 200,
+      "content_type": "text/plain",
+      "bytes": 90,
+      "is_html_not_robots": false,
+      "decision": "allowed",
+      "crawl_delay_sec": 120
+     },
+     "licence": "public RSS feed (site terms apply); headline text only",
+     "http_status": 200,
+     "bytes": 382202,
+     "sha256": "e9ca4bf1f9fdfa53a3cbcbdfeb97009ee55119e628506cccf7574aa3385b3b00",
+     "fetched_utc": "2026-11-22T03:55:08Z",
+     "n_items": 100
+    },
+    {
+     "id": "people_world",
+     "url": "http://www.people.com.cn/rss/world.xml",
+     "robots": {
+      "robots_url": "http://www.people.com.cn/robots.txt",
+      "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
+      "checked_utc": "2026-11-22T03:55:09Z",
+      "http_status": 200,
+      "content_type": "text/plain",
+      "bytes": 90,
+      "is_html_not_robots": false,
+      "decision": "allowed",
+      "crawl_delay_sec": 120
+     },
+     "licence": "public RSS feed (site terms apply); headline text only",
+     "http_status": 200,
+     "bytes": 289265,
+     "sha256": "05de8de7474a1b6304407e4c5325fdd2e5eaf1b463b4043d99183b4558ac8a5e",
+     "fetched_utc": "2026-11-22T03:55:14Z",
+     "n_items": 100
+    },
+    {
+     "id": "chinanews_scroll",
+     "url": "https://www.chinanews.com.cn/rss/scroll-news.xml",
+     "robots": {
+      "robots_url": "https://www.chinanews.com.cn/robots.txt",
+      "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
+      "checked_utc": "2026-11-22T03:55:14Z",
+      "http_status": 200,
+      "content_type": "text/plain",
+      "bytes": 858,
+      "is_html_not_robots": false,
+      "decision": "allowed",
+      "crawl_delay_sec": null
+     },
+     "licence": "public RSS feed (site terms apply); headline text only",
+     "http_status": 200,
+     "bytes": 14743,
+     "sha256": "1a3575276cc3eef20da6b52ca6e1c44687f7af34f35b1005e28978beea10fe40",
+     "fetched_utc": "2026-11-22T03:55:14Z",
+     "n_items": 30
+    },
+    {
+     "id": "chinanews_china",
+     "url": "https://www.chinanews.com.cn/rss/china.xml",
+     "robots": {
+      "robots_url": "https://www.chinanews.com.cn/robots.txt",
+      "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
+      "checked_utc": "2026-11-22T03:55:14Z",
+      "http_status": 200,
+      "content_type": "text/plain",
+      "bytes": 858,
+      "is_html_not_robots": false,
+      "decision": "allowed",
+      "crawl_delay_sec": null
+     },
+     "licence": "public RSS feed (site terms apply); headline text only",
+     "http_status": 200,
+     "bytes": 15194,
+     "sha256": "ddbab7f03e0f1e58bb4f203d5222ca0bb642356c0f71a1269a0dc2ae6b08b93c",
+     "fetched_utc": "2026-11-22T03:55:15Z",
+     "n_items": 30
+    },
+    {
+     "id": "chinanews_society",
+     "url": "https://www.chinanews.com.cn/rss/society.xml",
+     "robots": {
+      "robots_url": "https://www.chinanews.com.cn/robots.txt",
+      "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
+      "checked_utc": "2026-11-22T03:55:15Z",
+      "http_status": 200,
+      "content_type": "text/plain",
+      "bytes": 858,
+      "is_html_not_robots": false,
+      "decision": "allowed",
+      "crawl_delay_sec": null
+     },
+     "licence": "public RSS feed (site terms apply); headline text only",
+     "http_status": 200,
+     "bytes": 15887,
+     "sha256": "493198a256488019e98e1deb2e8065e1d3283614c0d8c613955fdee5ca10f162",
+     "fetched_utc": "2026-11-22T03:55:15Z",
+     "n_items": 30
+    },
+    {
+     "id": "chinanews_finance",
+     "url": "https://www.chinanews.com.cn/rss/finance.xml",
+     "robots": {
+      "robots_url": "https://www.chinanews.com.cn/robots.txt",
+      "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
+      "checked_utc": "2026-11-22T03:55:15Z",
+      "http_status": 200,
+      "content_type": "text/plain",
+      "bytes": 858,
+      "is_html_not_robots": false,
+      "decision": "allowed",
+      "crawl_delay_sec": null
+     },
+     "licence": "public RSS feed (site terms apply); headline text only",
+     "http_status": 200,
+     "bytes": 16730,
+     "sha256": "c4b08a2e565488a5e010a1a5c65532c7e25281e8d4ccec08ad835fb755ea39e8",
+     "fetched_utc": "2026-11-22T03:55:16Z",
+     "n_items": 30
+    },
+    {
+     "id": "chinanews_world",
+     "url": "https://www.chinanews.com.cn/rss/world.xml",
+     "robots": {
+      "robots_url": "https://www.chinanews.com.cn/robots.txt",
+      "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
+      "checked_utc": "2026-11-22T03:55:16Z",
+      "http_status": 200,
+      "content_type": "text/plain",
+      "bytes": 858,
+      "is_html_not_robots": false,
+      "decision": "allowed",
+      "crawl_delay_sec": null
+     },
+     "licence": "public RSS feed (site terms apply); headline text only",
+     "http_status": 200,
+     "bytes": 15099,
+     "sha256": "55256dcddc284712e3c597176330fdb6332dae08d373bf45bff7a64db3b080ba",
+     "fetched_utc": "2026-11-22T03:55:16Z",
+     "n_items": 30
+    },
+    {
+     "id": "chinanews_sports",
+     "url": "https://www.chinanews.com.cn/rss/sports.xml",
+     "robots": {
+      "robots_url": "https://www.chinanews.com.cn/robots.txt",
+      "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
+      "checked_utc": "2026-11-22T03:55:16Z",
+      "http_status": 200,
+      "content_type": "text/plain",
+      "bytes": 858,
+      "is_html_not_robots": false,
+      "decision": "allowed",
+      "crawl_delay_sec": null
+     },
+     "licence": "public RSS feed (site terms apply); headline text only",
+     "http_status": 200,
+     "bytes": 16329,
+     "sha256": "76aea700c033808235904f460b9e05f0beab82219cc89b4126e67dd132b09ce1",
+     "fetched_utc": "2026-11-22T03:55:17Z",
+     "n_items": 30
+    },
+    {
+     "id": "chinanews_edu",
+     "url": "http://www.chinanews.com.cn/rss/edu.xml",
+     "robots": {
+      "robots_url": "http://www.chinanews.com.cn/robots.txt",
+      "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
+      "checked_utc": "2026-11-22T03:55:17Z",
+      "http_status": 200,
+      "content_type": "text/plain",
+      "bytes": 858,
+      "is_html_not_robots": false,
+      "decision": "allowed",
+      "crawl_delay_sec": null
+     },
+     "licence": "public RSS feed (site terms apply); headline text only",
+     "http_status": 200,
+     "bytes": 15610,
+     "sha256": "2aff075387213c648317e432b391d0ee77b3e6b306a5714e3e596d339940393e",
+     "fetched_utc": "2026-11-22T03:55:17Z",
+     "n_items": 28
+    },
+    {
+     "id": "solidot",
+     "url": "https://www.solidot.org/index.rss",
+     "robots": {
+      "robots_url": "https://www.solidot.org/robots.txt",
+      "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
+      "checked_utc": "2026-11-22T03:55:17Z",
+      "http_status": 200,
+      "content_type": "text/plain; charset=UTF-8",
+      "bytes": 155,
+      "is_html_not_robots": false,
+      "decision": "allowed",
+      "crawl_delay_sec": null
+     },
+     "licence": "public RSS feed (site terms apply); headline text only",
+     "http_status": 200,
+     "bytes": 23560,
+     "sha256": "2dfb83c9f680854fe19a1f7d0876d25f69813bd764bba8d959964c4cc396d94a",
+     "fetched_utc": "2026-11-22T03:55:18Z",
+     "n_items": 20
+    },
+    {
+     "id": "sspai",
+     "url": "https://sspai.com/feed",
+     "robots": {
+      "robots_url": "https://sspai.com/robots.txt",
+      "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
+      "checked_utc": "2026-11-22T03:55:18Z",
+      "http_status": 200,
+      "content_type": "text/plain",
+      "bytes": 153,
+      "is_html_not_robots": false,
+      "decision": "allowed",
+      "crawl_delay_sec": null
+     },
+     "licence": "public RSS feed (site terms apply); headline text only",
+     "http_status": 200,
+     "bytes": 6568,
+     "sha256": "a616f2f52af6c53c0cd4d61b3992ddae984f7dc9fe72fea9f9b1cc24973785b9",
+     "fetched_utc": "2026-11-22T03:55:19Z",
+     "n_items": 10
+    }
+   ],
+   "replication": {
+    "n": 1038,
+    "near_dup_pair_fraction": 0.000126,
+    "replication_ratio": 0.1252,
+    "mean_pair_hamming": 31.63,
+    "template_reuse_groups": 64,
+    "max_group": 3,
+    "exact_skeleton_dups": 66,
+    "novelty_mean": 0.4951,
+    "novelty_p50": 0.5625,
+    "dup_flag_fraction": 0.1252
+   },
+   "burstiness_publish_intervals": {
+    "B": 0.5395,
+    "mean": 2215493.7,
+    "sd": 7405952.9,
+    "n_intervals": 237
+   }
+  },
+  {
+   "id": "openalex_works",
+   "type": "scholarly metadata (title+abstract+citation series)",
+   "licence": "CC0 1.0 (OpenAlex metadata)",
+   "page": "https://openalex.org",
+   "terms": "https://help.openalex.org/ (public read API, no account used)",
+   "n_items": 2996,
+   "requests": 140,
+   "cost_usd": 0.014,
+   "replication": {
+    "n": 2996,
+    "near_dup_pair_fraction": 1e-06,
+    "replication_ratio": 0.003,
+    "mean_pair_hamming": 31.29,
+    "template_reuse_groups": 4,
+    "max_group": 3,
+    "exact_skeleton_dups": 2,
+    "novelty_mean": 0.5127,
+    "novelty_p50": 0.5625,
+    "dup_flag_fraction": 0.003
+   }
+  },
+  {
+   "id": "hackernews_stories",
+   "type": "tech link-aggregator story titles",
+   "licence": "public read-only API (https://github.com/HackerNews/API); user-submitted content not stored",
+   "n_items": 1000,
+   "replication": {
+    "n": 1000,
+    "near_dup_pair_fraction": 4.8e-05,
+    "replication_ratio": 0.037,
+    "mean_pair_hamming": 28.83,
+    "template_reuse_groups": 17,
+    "max_group": 4,
+    "exact_skeleton_dups": 475,
+    "novelty_mean": 0.4841,
+    "novelty_p50": 0.5,
+    "dup_flag_fraction": 0.037
+   },
+   "requests": 1
+  },
+  {
+   "id": "stackexchange_q",
+   "type": "Q&A question titles (programming)",
+   "licence": "CC BY-SA 4.0 (content); API terms: https://api.stackexchange.com/",
+   "n_items": 800,
+   "replication": {
+    "n": 800,
+    "near_dup_pair_fraction": 3e-06,
+    "replication_ratio": 0.0025,
+    "mean_pair_hamming": 28.27,
+    "template_reuse_groups": 1,
+    "max_group": 2,
+    "exact_skeleton_dups": 342,
+    "novelty_mean": 0.4973,
+    "novelty_p50": 0.5,
+    "dup_flag_fraction": 0.0025
+   },
+   "requests": 16,
+   "quota_remaining": 239
+  }
+ ],
+ "source_1": {
+  "id": "modelscope_hotsearch",
+  "type": "aggregate social hot-search trend/decay tables",
+  "licence": "Apache-2.0",
+  "page": "https://modelscope.cn/datasets/xys12356/weibo-hotsearch-decay-corpus",
+  "n_items": 6000,
+  "rows_available": {
+   "lifecycle": 108809,
+   "unit_chain": 49156
+  },
+  "years": [
+   2022,
+   2023,
+   2024,
+   2025
+  ],
+  "replication": {
+   "n": 6000,
+   "near_dup_pair_fraction": 5e-06,
+   "replication_ratio": 0.014,
+   "mean_pair_hamming": 31.48,
+   "template_reuse_groups": 34,
+   "max_group": 8,
+   "exact_skeleton_dups": 96,
+   "novelty_mean": 0.5124,
+   "novelty_p50": 0.5312,
+   "dup_flag_fraction": 0.014
+  },
+  "burstiness_daily_sample": {
+   "B": -0.272,
+   "mean": 5.52,
+   "sd": 3.159,
+   "n_bins": 1087
+  },
+  "burstiness_daily_full_corpus": {
+   "B": -0.7337,
+   "mean": 98.827,
+   "sd": 15.18,
+   "n_bins": 1101
+  },
+  "half_life_min": {
+   "p10": 51.3,
+   "p50": 116.5,
+   "p75": 176.5,
+   "p90": 280.3,
+   "n": 5720
+  },
+  "attention_survival_per_generation": {
+   "30min": {
+    "median": 0.8365,
+    "mean": 0.8069,
+    "p75": 0.8888,
+    "p90": 0.9285,
+    "n": 5720
+   },
+   "60min": {
+    "median": 0.6998,
+    "mean": 0.6691,
+    "p75": 0.79,
+    "p90": 0.8621,
+    "n": 5720
+   },
+   "120min": {
+    "median": 0.4897,
+    "mean": 0.4797,
+    "p75": 0.6242,
+    "p90": 0.7432,
+    "n": 5720
+   }
+  },
+  "chain": {
+   "n_units": 49156,
+   "n_chains": 40668,
+   "mean_followers": 0.1815
+  }
+ },
+ "source_2": {
+  "id": "rss_news",
+  "type": "public RSS news headlines",
+  "licence": "public RSS feed headline text; site terms + robots.txt apply; feed-level status recorded below",
+  "terms": "robots.txt parsed before each fetch; one request per feed; crawl-delay honoured",
+  "n_items": 1038,
+  "feeds": [
+   {
+    "id": "xinhua_politics",
+    "url": "http://www.xinhuanet.com/politics/news_politics.xml",
+    "robots": {
+     "robots_url": "http://www.xinhuanet.com/robots.txt",
+     "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-22T03:55:01Z",
+     "http_status": 200,
+     "content_type": "text/plain; charset=utf-8",
+     "bytes": 74,
+     "is_html_not_robots": false,
+     "decision": "allowed",
+     "crawl_delay_sec": null
+    },
+    "licence": "public RSS feed (site terms apply); headline text only",
+    "http_status": 200,
+    "bytes": 174092,
+    "sha256": "f5452d416ffdaab4587f2a0912930392cda6b81ca78e0ecf7af506a8fb54e8a8",
+    "fetched_utc": "2026-11-22T03:55:02Z",
+    "n_items": 300
+   },
+   {
+    "id": "xinhua_world",
+    "url": "https://www.xinhuanet.com/world/news_world.xml",
+    "robots": {
+     "robots_url": "https://www.xinhuanet.com/robots.txt",
+     "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-22T03:55:02Z",
+     "http_status": 200,
+     "content_type": "text/plain; charset=utf-8",
+     "bytes": 74,
+     "is_html_not_robots": false,
+     "decision": "allowed",
+     "crawl_delay_sec": null
+    },
+    "licence": "public RSS feed (site terms apply); headline text only",
+    "http_status": 200,
+    "bytes": 155195,
+    "sha256": "24f7b8a82fbe65798b20dd5182dcc8baa074924020815187286aff882d887d18",
+    "fetched_utc": "2026-11-22T03:55:03Z",
+    "n_items": 300
+   },
+   {
+    "id": "people_politics",
+    "url": "http://www.people.com.cn/rss/politics.xml",
+    "robots": {
+     "robots_url": "http://www.people.com.cn/robots.txt",
+     "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-22T03:55:03Z",
+     "http_status": 200,
+     "content_type": "text/plain",
+     "bytes": 90,
+     "is_html_not_robots": false,
+     "decision": "allowed",
+     "crawl_delay_sec": 120
+    },
+    "licence": "public RSS feed (site terms apply); headline text only",
+    "http_status": 200,
+    "bytes": 382202,
+    "sha256": "e9ca4bf1f9fdfa53a3cbcbdfeb97009ee55119e628506cccf7574aa3385b3b00",
+    "fetched_utc": "2026-11-22T03:55:08Z",
+    "n_items": 100
+   },
+   {
+    "id": "people_world",
+    "url": "http://www.people.com.cn/rss/world.xml",
+    "robots": {
+     "robots_url": "http://www.people.com.cn/robots.txt",
+     "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-22T03:55:09Z",
+     "http_status": 200,
+     "content_type": "text/plain",
+     "bytes": 90,
+     "is_html_not_robots": false,
+     "decision": "allowed",
+     "crawl_delay_sec": 120
+    },
+    "licence": "public RSS feed (site terms apply); headline text only",
+    "http_status": 200,
+    "bytes": 289265,
+    "sha256": "05de8de7474a1b6304407e4c5325fdd2e5eaf1b463b4043d99183b4558ac8a5e",
+    "fetched_utc": "2026-11-22T03:55:14Z",
+    "n_items": 100
+   },
+   {
+    "id": "chinanews_scroll",
+    "url": "https://www.chinanews.com.cn/rss/scroll-news.xml",
+    "robots": {
+     "robots_url": "https://www.chinanews.com.cn/robots.txt",
+     "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-22T03:55:14Z",
+     "http_status": 200,
+     "content_type": "text/plain",
+     "bytes": 858,
+     "is_html_not_robots": false,
+     "decision": "allowed",
+     "crawl_delay_sec": null
+    },
+    "licence": "public RSS feed (site terms apply); headline text only",
+    "http_status": 200,
+    "bytes": 14743,
+    "sha256": "1a3575276cc3eef20da6b52ca6e1c44687f7af34f35b1005e28978beea10fe40",
+    "fetched_utc": "2026-11-22T03:55:14Z",
+    "n_items": 30
+   },
+   {
+    "id": "chinanews_china",
+    "url": "https://www.chinanews.com.cn/rss/china.xml",
+    "robots": {
+     "robots_url": "https://www.chinanews.com.cn/robots.txt",
+     "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-22T03:55:14Z",
+     "http_status": 200,
+     "content_type": "text/plain",
+     "bytes": 858,
+     "is_html_not_robots": false,
+     "decision": "allowed",
+     "crawl_delay_sec": null
+    },
+    "licence": "public RSS feed (site terms apply); headline text only",
+    "http_status": 200,
+    "bytes": 15194,
+    "sha256": "ddbab7f03e0f1e58bb4f203d5222ca0bb642356c0f71a1269a0dc2ae6b08b93c",
+    "fetched_utc": "2026-11-22T03:55:15Z",
+    "n_items": 30
+   },
+   {
+    "id": "chinanews_society",
+    "url": "https://www.chinanews.com.cn/rss/society.xml",
+    "robots": {
+     "robots_url": "https://www.chinanews.com.cn/robots.txt",
+     "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-22T03:55:15Z",
+     "http_status": 200,
+     "content_type": "text/plain",
+     "bytes": 858,
+     "is_html_not_robots": false,
+     "decision": "allowed",
+     "crawl_delay_sec": null
+    },
+    "licence": "public RSS feed (site terms apply); headline text only",
+    "http_status": 200,
+    "bytes": 15887,
+    "sha256": "493198a256488019e98e1deb2e8065e1d3283614c0d8c613955fdee5ca10f162",
+    "fetched_utc": "2026-11-22T03:55:15Z",
+    "n_items": 30
+   },
+   {
+    "id": "chinanews_finance",
+    "url": "https://www.chinanews.com.cn/rss/finance.xml",
+    "robots": {
+     "robots_url": "https://www.chinanews.com.cn/robots.txt",
+     "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-22T03:55:15Z",
+     "http_status": 200,
+     "content_type": "text/plain",
+     "bytes": 858,
+     "is_html_not_robots": false,
+     "decision": "allowed",
+     "crawl_delay_sec": null
+    },
+    "licence": "public RSS feed (site terms apply); headline text only",
+    "http_status": 200,
+    "bytes": 16730,
+    "sha256": "c4b08a2e565488a5e010a1a5c65532c7e25281e8d4ccec08ad835fb755ea39e8",
+    "fetched_utc": "2026-11-22T03:55:16Z",
+    "n_items": 30
+   },
+   {
+    "id": "chinanews_world",
+    "url": "https://www.chinanews.com.cn/rss/world.xml",
+    "robots": {
+     "robots_url": "https://www.chinanews.com.cn/robots.txt",
+     "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-22T03:55:16Z",
+     "http_status": 200,
+     "content_type": "text/plain",
+     "bytes": 858,
+     "is_html_not_robots": false,
+     "decision": "allowed",
+     "crawl_delay_sec": null
+    },
+    "licence": "public RSS feed (site terms apply); headline text only",
+    "http_status": 200,
+    "bytes": 15099,
+    "sha256": "55256dcddc284712e3c597176330fdb6332dae08d373bf45bff7a64db3b080ba",
+    "fetched_utc": "2026-11-22T03:55:16Z",
+    "n_items": 30
+   },
+   {
+    "id": "chinanews_sports",
+    "url": "https://www.chinanews.com.cn/rss/sports.xml",
+    "robots": {
+     "robots_url": "https://www.chinanews.com.cn/robots.txt",
+     "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-22T03:55:16Z",
+     "http_status": 200,
+     "content_type": "text/plain",
+     "bytes": 858,
+     "is_html_not_robots": false,
+     "decision": "allowed",
+     "crawl_delay_sec": null
+    },
+    "licence": "public RSS feed (site terms apply); headline text only",
+    "http_status": 200,
+    "bytes": 16329,
+    "sha256": "76aea700c033808235904f460b9e05f0beab82219cc89b4126e67dd132b09ce1",
+    "fetched_utc": "2026-11-22T03:55:17Z",
+    "n_items": 30
+   },
+   {
+    "id": "chinanews_edu",
+    "url": "http://www.chinanews.com.cn/rss/edu.xml",
+    "robots": {
+     "robots_url": "http://www.chinanews.com.cn/robots.txt",
+     "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-22T03:55:17Z",
+     "http_status": 200,
+     "content_type": "text/plain",
+     "bytes": 858,
+     "is_html_not_robots": false,
+     "decision": "allowed",
+     "crawl_delay_sec": null
+    },
+    "licence": "public RSS feed (site terms apply); headline text only",
+    "http_status": 200,
+    "bytes": 15610,
+    "sha256": "2aff075387213c648317e432b391d0ee77b3e6b306a5714e3e596d339940393e",
+    "fetched_utc": "2026-11-22T03:55:17Z",
+    "n_items": 28
+   },
+   {
+    "id": "solidot",
+    "url": "https://www.solidot.org/index.rss",
+    "robots": {
+     "robots_url": "https://www.solidot.org/robots.txt",
+     "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-22T03:55:17Z",
+     "http_status": 200,
+     "content_type": "text/plain; charset=UTF-8",
+     "bytes": 155,
+     "is_html_not_robots": false,
+     "decision": "allowed",
+     "crawl_delay_sec": null
+    },
+    "licence": "public RSS feed (site terms apply); headline text only",
+    "http_status": 200,
+    "bytes": 23560,
+    "sha256": "2dfb83c9f680854fe19a1f7d0876d25f69813bd764bba8d959964c4cc396d94a",
+    "fetched_utc": "2026-11-22T03:55:18Z",
+    "n_items": 20
+   },
+   {
+    "id": "sspai",
+    "url": "https://sspai.com/feed",
+    "robots": {
+     "robots_url": "https://sspai.com/robots.txt",
+     "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-22T03:55:18Z",
+     "http_status": 200,
+     "content_type": "text/plain",
+     "bytes": 153,
+     "is_html_not_robots": false,
+     "decision": "allowed",
+     "crawl_delay_sec": null
+    },
+    "licence": "public RSS feed (site terms apply); headline text only",
+    "http_status": 200,
+    "bytes": 6568,
+    "sha256": "a616f2f52af6c53c0cd4d61b3992ddae984f7dc9fe72fea9f9b1cc24973785b9",
+    "fetched_utc": "2026-11-22T03:55:19Z",
+    "n_items": 10
+   }
+  ],
+  "replication": {
+   "n": 1038,
+   "near_dup_pair_fraction": 0.000126,
+   "replication_ratio": 0.1252,
+   "mean_pair_hamming": 31.63,
+   "template_reuse_groups": 64,
+   "max_group": 3,
+   "exact_skeleton_dups": 66,
+   "novelty_mean": 0.4951,
+   "novelty_p50": 0.5625,
+   "dup_flag_fraction": 0.1252
+  },
+  "burstiness_publish_intervals": {
+   "B": 0.5395,
+   "mean": 2215493.7,
+   "sd": 7405952.9,
+   "n_intervals": 237
+  }
+ },
+ "runtime_seconds": 448.7
+}

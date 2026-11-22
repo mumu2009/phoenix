@@ -1,7 +1,7 @@
 {
- "schema": "memetic_aggregate_v2",
+ "schema": "memetic_aggregate_v3",
  "corpus": {
-  "n_items": 11834,
+  "n_items": 12034,
   "n_sources": 5,
   "source_types": [
    "Q&A question titles (programming)",
@@ -10,7 +10,9 @@
    "scholarly metadata (title+abstract+citation series)",
    "tech link-aggregator story titles"
   ],
-  "createdUtc": "2026-11-22T04:02:22Z"
+  "createdUtc": "2026-11-22T04:43:08Z",
+  "raw_archive": "doc/v10.1/memetic_data/raw",
+  "raw_archive_bytes": 17611314
  },
  "sources": [
   {
@@ -101,8 +103,8 @@
      "url": "http://www.xinhuanet.com/politics/news_politics.xml",
      "robots": {
       "robots_url": "http://www.xinhuanet.com/robots.txt",
-      "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
-      "checked_utc": "2026-11-22T03:55:01Z",
+      "user_agent": "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)",
+      "checked_utc": "2026-11-22T04:37:05Z",
       "http_status": 200,
       "content_type": "text/plain; charset=utf-8",
       "bytes": 74,
@@ -114,7 +116,7 @@
      "http_status": 200,
      "bytes": 174092,
      "sha256": "f5452d416ffdaab4587f2a0912930392cda6b81ca78e0ecf7af506a8fb54e8a8",
-     "fetched_utc": "2026-11-22T03:55:02Z",
+     "fetched_utc": "2026-11-22T04:37:05Z",
      "n_items": 300
     },
     {
@@ -122,8 +124,8 @@
      "url": "https://www.xinhuanet.com/world/news_world.xml",
      "robots": {
       "robots_url": "https://www.xinhuanet.com/robots.txt",
-      "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
-      "checked_utc": "2026-11-22T03:55:02Z",
+      "user_agent": "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)",
+      "checked_utc": "2026-11-22T04:37:05Z",
       "http_status": 200,
       "content_type": "text/plain; charset=utf-8",
       "bytes": 74,
@@ -135,7 +137,7 @@
      "http_status": 200,
      "bytes": 155195,
      "sha256": "24f7b8a82fbe65798b20dd5182dcc8baa074924020815187286aff882d887d18",
-     "fetched_utc": "2026-11-22T03:55:03Z",
+     "fetched_utc": "2026-11-22T04:37:06Z",
      "n_items": 300
     },
     {
@@ -143,8 +145,8 @@
      "url": "http://www.people.com.cn/rss/politics.xml",
      "robots": {
       "robots_url": "http://www.people.com.cn/robots.txt",
-      "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
-      "checked_utc": "2026-11-22T03:55:03Z",
+      "user_agent": "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)",
+      "checked_utc": "2026-11-22T04:37:06Z",
       "http_status": 200,
       "content_type": "text/plain",
       "bytes": 90,
@@ -156,7 +158,7 @@
      "http_status": 200,
      "bytes": 382202,
      "sha256": "e9ca4bf1f9fdfa53a3cbcbdfeb97009ee55119e628506cccf7574aa3385b3b00",
-     "fetched_utc": "2026-11-22T03:55:08Z",
+     "fetched_utc": "2026-11-22T04:37:12Z",
      "n_items": 100
     },
     {
@@ -164,8 +166,8 @@
      "url": "http://www.people.com.cn/rss/world.xml",
      "robots": {
       "robots_url": "http://www.people.com.cn/robots.txt",
-      "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
-      "checked_utc": "2026-11-22T03:55:09Z",
+      "user_agent": "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)",
+      "checked_utc": "2026-11-22T04:37:12Z",
       "http_status": 200,
       "content_type": "text/plain",
       "bytes": 90,
@@ -177,7 +179,7 @@
      "http_status": 200,
      "bytes": 289265,
      "sha256": "05de8de7474a1b6304407e4c5325fdd2e5eaf1b463b4043d99183b4558ac8a5e",
-     "fetched_utc": "2026-11-22T03:55:14Z",
+     "fetched_utc": "2026-11-22T04:37:17Z",
      "n_items": 100
     },
     {
@@ -185,8 +187,8 @@
      "url": "https://www.chinanews.com.cn/rss/scroll-news.xml",
      "robots": {
       "robots_url": "https://www.chinanews.com.cn/robots.txt",
-      "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
-      "checked_utc": "2026-11-22T03:55:14Z",
+      "user_agent": "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)",
+      "checked_utc": "2026-11-22T04:37:17Z",
       "http_status": 200,
       "content_type": "text/plain",
       "bytes": 858,
@@ -196,9 +198,9 @@
      },
      "licence": "public RSS feed (site terms apply); headline text only",
      "http_status": 200,
-     "bytes": 14743,
-     "sha256": "1a3575276cc3eef20da6b52ca6e1c44687f7af34f35b1005e28978beea10fe40",
-     "fetched_utc": "2026-11-22T03:55:14Z",
+     "bytes": 20630,
+     "sha256": "ee0b144446489048c808ed5450993717f0cfb530d5b28986f1c27c9529d5509f",
+     "fetched_utc": "2026-11-22T04:37:17Z",
      "n_items": 30
     },
     {
@@ -206,8 +208,8 @@
      "url": "https://www.chinanews.com.cn/rss/china.xml",
      "robots": {
       "robots_url": "https://www.chinanews.com.cn/robots.txt",
-      "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
-      "checked_utc": "2026-11-22T03:55:14Z",
+      "user_agent": "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)",
+      "checked_utc": "2026-11-22T04:37:17Z",
       "http_status": 200,
       "content_type": "text/plain",
       "bytes": 858,
@@ -217,9 +219,9 @@
      },
      "licence": "public RSS feed (site terms apply); headline text only",
      "http_status": 200,
-     "bytes": 15194,
-     "sha256": "ddbab7f03e0f1e58bb4f203d5222ca0bb642356c0f71a1269a0dc2ae6b08b93c",
-     "fetched_utc": "2026-11-22T03:55:15Z",
+     "bytes": 14973,
+     "sha256": "0dfcbbbcfe1c6fc3f298eef94f0530cd882f02e8aa794bc8d9cbb152d500b6c3",
+     "fetched_utc": "2026-11-22T04:37:18Z",
      "n_items": 30
     },
     {
@@ -227,8 +229,8 @@
      "url": "https://www.chinanews.com.cn/rss/society.xml",
      "robots": {
       "robots_url": "https://www.chinanews.com.cn/robots.txt",
-      "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
-      "checked_utc": "2026-11-22T03:55:15Z",
+      "user_agent": "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)",
+      "checked_utc": "2026-11-22T04:37:18Z",
       "http_status": 200,
       "content_type": "text/plain",
       "bytes": 858,
@@ -238,9 +240,9 @@
      },
      "licence": "public RSS feed (site terms apply); headline text only",
      "http_status": 200,
-     "bytes": 15887,
-     "sha256": "493198a256488019e98e1deb2e8065e1d3283614c0d8c613955fdee5ca10f162",
-     "fetched_utc": "2026-11-22T03:55:15Z",
+     "bytes": 15935,
+     "sha256": "adc5c54d0e4d501c3e385ef8289efb27568a5e6c3e7beccb227313cca9a20c0c",
+     "fetched_utc": "2026-11-22T04:37:19Z",
      "n_items": 30
     },
     {
@@ -248,8 +250,8 @@
      "url": "https://www.chinanews.com.cn/rss/finance.xml",
      "robots": {
       "robots_url": "https://www.chinanews.com.cn/robots.txt",
-      "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
-      "checked_utc": "2026-11-22T03:55:15Z",
+      "user_agent": "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)",
+      "checked_utc": "2026-11-22T04:37:19Z",
       "http_status": 200,
       "content_type": "text/plain",
       "bytes": 858,
@@ -259,9 +261,9 @@
      },
      "licence": "public RSS feed (site terms apply); headline text only",
      "http_status": 200,
-     "bytes": 16730,
-     "sha256": "c4b08a2e565488a5e010a1a5c65532c7e25281e8d4ccec08ad835fb755ea39e8",
-     "fetched_utc": "2026-11-22T03:55:16Z",
+     "bytes": 16815,
+     "sha256": "105f229bb4daa02b6f3712d35f5ed591943536e8bbc78f592ed32f8390b1515a",
+     "fetched_utc": "2026-11-22T04:37:19Z",
      "n_items": 30
     },
     {
@@ -269,8 +271,8 @@
      "url": "https://www.chinanews.com.cn/rss/world.xml",
      "robots": {
       "robots_url": "https://www.chinanews.com.cn/robots.txt",
-      "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
-      "checked_utc": "2026-11-22T03:55:16Z",
+      "user_agent": "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)",
+      "checked_utc": "2026-11-22T04:37:19Z",
       "http_status": 200,
       "content_type": "text/plain",
       "bytes": 858,
@@ -282,7 +284,7 @@
      "http_status": 200,
      "bytes": 15099,
      "sha256": "55256dcddc284712e3c597176330fdb6332dae08d373bf45bff7a64db3b080ba",
-     "fetched_utc": "2026-11-22T03:55:16Z",
+     "fetched_utc": "2026-11-22T04:37:20Z",
      "n_items": 30
     },
     {
@@ -290,8 +292,8 @@
      "url": "https://www.chinanews.com.cn/rss/sports.xml",
      "robots": {
       "robots_url": "https://www.chinanews.com.cn/robots.txt",
-      "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
-      "checked_utc": "2026-11-22T03:55:16Z",
+      "user_agent": "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)",
+      "checked_utc": "2026-11-22T04:37:20Z",
       "http_status": 200,
       "content_type": "text/plain",
       "bytes": 858,
@@ -303,7 +305,7 @@
      "http_status": 200,
      "bytes": 16329,
      "sha256": "76aea700c033808235904f460b9e05f0beab82219cc89b4126e67dd132b09ce1",
-     "fetched_utc": "2026-11-22T03:55:17Z",
+     "fetched_utc": "2026-11-22T04:37:20Z",
      "n_items": 30
     },
     {
@@ -311,8 +313,8 @@
      "url": "http://www.chinanews.com.cn/rss/edu.xml",
      "robots": {
       "robots_url": "http://www.chinanews.com.cn/robots.txt",
-      "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
-      "checked_utc": "2026-11-22T03:55:17Z",
+      "user_agent": "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)",
+      "checked_utc": "2026-11-22T04:37:20Z",
       "http_status": 200,
       "content_type": "text/plain",
       "bytes": 858,
@@ -324,7 +326,7 @@
      "http_status": 200,
      "bytes": 15610,
      "sha256": "2aff075387213c648317e432b391d0ee77b3e6b306a5714e3e596d339940393e",
-     "fetched_utc": "2026-11-22T03:55:17Z",
+     "fetched_utc": "2026-11-22T04:37:21Z",
      "n_items": 28
     },
     {
@@ -332,8 +334,8 @@
      "url": "https://www.solidot.org/index.rss",
      "robots": {
       "robots_url": "https://www.solidot.org/robots.txt",
-      "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
-      "checked_utc": "2026-11-22T03:55:17Z",
+      "user_agent": "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)",
+      "checked_utc": "2026-11-22T04:37:21Z",
       "http_status": 200,
       "content_type": "text/plain; charset=UTF-8",
       "bytes": 155,
@@ -344,8 +346,8 @@
      "licence": "public RSS feed (site terms apply); headline text only",
      "http_status": 200,
      "bytes": 23560,
-     "sha256": "2dfb83c9f680854fe19a1f7d0876d25f69813bd764bba8d959964c4cc396d94a",
-     "fetched_utc": "2026-11-22T03:55:18Z",
+     "sha256": "f7423f213b1fe35512ce9e0e950972ba3e5ce3a1928de1deeff4a7cec560f986",
+     "fetched_utc": "2026-11-22T04:37:21Z",
      "n_items": 20
     },
     {
@@ -353,8 +355,8 @@
      "url": "https://sspai.com/feed",
      "robots": {
       "robots_url": "https://sspai.com/robots.txt",
-      "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
-      "checked_utc": "2026-11-22T03:55:18Z",
+      "user_agent": "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)",
+      "checked_utc": "2026-11-22T04:37:21Z",
       "http_status": 200,
       "content_type": "text/plain",
       "bytes": 153,
@@ -366,26 +368,26 @@
      "http_status": 200,
      "bytes": 6568,
      "sha256": "a616f2f52af6c53c0cd4d61b3992ddae984f7dc9fe72fea9f9b1cc24973785b9",
-     "fetched_utc": "2026-11-22T03:55:19Z",
+     "fetched_utc": "2026-11-22T04:37:22Z",
      "n_items": 10
     }
    ],
    "replication": {
     "n": 1038,
-    "near_dup_pair_fraction": 0.000126,
-    "replication_ratio": 0.1252,
+    "near_dup_pair_fraction": 0.000124,
+    "replication_ratio": 0.1233,
     "mean_pair_hamming": 31.63,
-    "template_reuse_groups": 64,
+    "template_reuse_groups": 63,
     "max_group": 3,
-    "exact_skeleton_dups": 66,
-    "novelty_mean": 0.4951,
+    "exact_skeleton_dups": 65,
+    "novelty_mean": 0.4969,
     "novelty_p50": 0.5625,
-    "dup_flag_fraction": 0.1252
+    "dup_flag_fraction": 0.1233
    },
    "burstiness_publish_intervals": {
-    "B": 0.5395,
-    "mean": 2215493.7,
-    "sd": 7405952.9,
+    "B": 0.5383,
+    "mean": 2225071.7,
+    "sd": 7412517.6,
     "n_intervals": 237
    }
   },
@@ -400,15 +402,15 @@
    "cost_usd": 0.014,
    "replication": {
     "n": 2996,
-    "near_dup_pair_fraction": 1e-06,
-    "replication_ratio": 0.003,
-    "mean_pair_hamming": 31.29,
-    "template_reuse_groups": 4,
-    "max_group": 3,
-    "exact_skeleton_dups": 2,
-    "novelty_mean": 0.5127,
+    "near_dup_pair_fraction": 0.0,
+    "replication_ratio": 0.0013,
+    "mean_pair_hamming": 31.27,
+    "template_reuse_groups": 2,
+    "max_group": 2,
+    "exact_skeleton_dups": 1,
+    "novelty_mean": 0.5147,
     "novelty_p50": 0.5625,
-    "dup_flag_fraction": 0.003
+    "dup_flag_fraction": 0.0013
    }
   },
   {
@@ -420,35 +422,35 @@
     "n": 1000,
     "near_dup_pair_fraction": 4.8e-05,
     "replication_ratio": 0.037,
-    "mean_pair_hamming": 28.83,
+    "mean_pair_hamming": 28.82,
     "template_reuse_groups": 17,
     "max_group": 4,
     "exact_skeleton_dups": 475,
-    "novelty_mean": 0.4841,
+    "novelty_mean": 0.4838,
     "novelty_p50": 0.5,
     "dup_flag_fraction": 0.037
    },
-   "requests": 1
+   "requests": 2
   },
   {
    "id": "stackexchange_q",
    "type": "Q&A question titles (programming)",
    "licence": "CC BY-SA 4.0 (content); API terms: https://api.stackexchange.com/",
-   "n_items": 800,
+   "n_items": 1000,
    "replication": {
-    "n": 800,
-    "near_dup_pair_fraction": 3e-06,
-    "replication_ratio": 0.0025,
-    "mean_pair_hamming": 28.27,
+    "n": 1000,
+    "near_dup_pair_fraction": 2e-06,
+    "replication_ratio": 0.002,
+    "mean_pair_hamming": 28.18,
     "template_reuse_groups": 1,
     "max_group": 2,
-    "exact_skeleton_dups": 342,
-    "novelty_mean": 0.4973,
+    "exact_skeleton_dups": 424,
+    "novelty_mean": 0.4899,
     "novelty_p50": 0.5,
-    "dup_flag_fraction": 0.0025
+    "dup_flag_fraction": 0.002
    },
-   "requests": 16,
-   "quota_remaining": 239
+   "requests": 20,
+   "quota_remaining": 215
   }
  ],
  "source_1": {
@@ -539,8 +541,8 @@
     "url": "http://www.xinhuanet.com/politics/news_politics.xml",
     "robots": {
      "robots_url": "http://www.xinhuanet.com/robots.txt",
-     "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
-     "checked_utc": "2026-11-22T03:55:01Z",
+     "user_agent": "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-22T04:37:05Z",
      "http_status": 200,
      "content_type": "text/plain; charset=utf-8",
      "bytes": 74,
@@ -552,7 +554,7 @@
     "http_status": 200,
     "bytes": 174092,
     "sha256": "f5452d416ffdaab4587f2a0912930392cda6b81ca78e0ecf7af506a8fb54e8a8",
-    "fetched_utc": "2026-11-22T03:55:02Z",
+    "fetched_utc": "2026-11-22T04:37:05Z",
     "n_items": 300
    },
    {
@@ -560,8 +562,8 @@
     "url": "https://www.xinhuanet.com/world/news_world.xml",
     "robots": {
      "robots_url": "https://www.xinhuanet.com/robots.txt",
-     "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
-     "checked_utc": "2026-11-22T03:55:02Z",
+     "user_agent": "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-22T04:37:05Z",
      "http_status": 200,
      "content_type": "text/plain; charset=utf-8",
      "bytes": 74,
@@ -573,7 +575,7 @@
     "http_status": 200,
     "bytes": 155195,
     "sha256": "24f7b8a82fbe65798b20dd5182dcc8baa074924020815187286aff882d887d18",
-    "fetched_utc": "2026-11-22T03:55:03Z",
+    "fetched_utc": "2026-11-22T04:37:06Z",
     "n_items": 300
    },
    {
@@ -581,8 +583,8 @@
     "url": "http://www.people.com.cn/rss/politics.xml",
     "robots": {
      "robots_url": "http://www.people.com.cn/robots.txt",
-     "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
-     "checked_utc": "2026-11-22T03:55:03Z",
+     "user_agent": "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-22T04:37:06Z",
      "http_status": 200,
      "content_type": "text/plain",
      "bytes": 90,
@@ -594,7 +596,7 @@
     "http_status": 200,
     "bytes": 382202,
     "sha256": "e9ca4bf1f9fdfa53a3cbcbdfeb97009ee55119e628506cccf7574aa3385b3b00",
-    "fetched_utc": "2026-11-22T03:55:08Z",
+    "fetched_utc": "2026-11-22T04:37:12Z",
     "n_items": 100
    },
    {
@@ -602,8 +604,8 @@
     "url": "http://www.people.com.cn/rss/world.xml",
     "robots": {
      "robots_url": "http://www.people.com.cn/robots.txt",
-     "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
-     "checked_utc": "2026-11-22T03:55:09Z",
+     "user_agent": "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-22T04:37:12Z",
      "http_status": 200,
      "content_type": "text/plain",
      "bytes": 90,
@@ -615,7 +617,7 @@
     "http_status": 200,
     "bytes": 289265,
     "sha256": "05de8de7474a1b6304407e4c5325fdd2e5eaf1b463b4043d99183b4558ac8a5e",
-    "fetched_utc": "2026-11-22T03:55:14Z",
+    "fetched_utc": "2026-11-22T04:37:17Z",
     "n_items": 100
    },
    {
@@ -623,8 +625,8 @@
     "url": "https://www.chinanews.com.cn/rss/scroll-news.xml",
     "robots": {
      "robots_url": "https://www.chinanews.com.cn/robots.txt",
-     "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
-     "checked_utc": "2026-11-22T03:55:14Z",
+     "user_agent": "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-22T04:37:17Z",
      "http_status": 200,
      "content_type": "text/plain",
      "bytes": 858,
@@ -634,9 +636,9 @@
     },
     "licence": "public RSS feed (site terms apply); headline text only",
     "http_status": 200,
-    "bytes": 14743,
-    "sha256": "1a3575276cc3eef20da6b52ca6e1c44687f7af34f35b1005e28978beea10fe40",
-    "fetched_utc": "2026-11-22T03:55:14Z",
+    "bytes": 20630,
+    "sha256": "ee0b144446489048c808ed5450993717f0cfb530d5b28986f1c27c9529d5509f",
+    "fetched_utc": "2026-11-22T04:37:17Z",
     "n_items": 30
    },
    {
@@ -644,8 +646,8 @@
     "url": "https://www.chinanews.com.cn/rss/china.xml",
     "robots": {
      "robots_url": "https://www.chinanews.com.cn/robots.txt",
-     "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
-     "checked_utc": "2026-11-22T03:55:14Z",
+     "user_agent": "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-22T04:37:17Z",
      "http_status": 200,
      "content_type": "text/plain",
      "bytes": 858,
@@ -655,9 +657,9 @@
     },
     "licence": "public RSS feed (site terms apply); headline text only",
     "http_status": 200,
-    "bytes": 15194,
-    "sha256": "ddbab7f03e0f1e58bb4f203d5222ca0bb642356c0f71a1269a0dc2ae6b08b93c",
-    "fetched_utc": "2026-11-22T03:55:15Z",
+    "bytes": 14973,
+    "sha256": "0dfcbbbcfe1c6fc3f298eef94f0530cd882f02e8aa794bc8d9cbb152d500b6c3",
+    "fetched_utc": "2026-11-22T04:37:18Z",
     "n_items": 30
    },
    {
@@ -665,8 +667,8 @@
     "url": "https://www.chinanews.com.cn/rss/society.xml",
     "robots": {
      "robots_url": "https://www.chinanews.com.cn/robots.txt",
-     "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
-     "checked_utc": "2026-11-22T03:55:15Z",
+     "user_agent": "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-22T04:37:18Z",
      "http_status": 200,
      "content_type": "text/plain",
      "bytes": 858,
@@ -676,9 +678,9 @@
     },
     "licence": "public RSS feed (site terms apply); headline text only",
     "http_status": 200,
-    "bytes": 15887,
-    "sha256": "493198a256488019e98e1deb2e8065e1d3283614c0d8c613955fdee5ca10f162",
-    "fetched_utc": "2026-11-22T03:55:15Z",
+    "bytes": 15935,
+    "sha256": "adc5c54d0e4d501c3e385ef8289efb27568a5e6c3e7beccb227313cca9a20c0c",
+    "fetched_utc": "2026-11-22T04:37:19Z",
     "n_items": 30
    },
    {
@@ -686,8 +688,8 @@
     "url": "https://www.chinanews.com.cn/rss/finance.xml",
     "robots": {
      "robots_url": "https://www.chinanews.com.cn/robots.txt",
-     "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
-     "checked_utc": "2026-11-22T03:55:15Z",
+     "user_agent": "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-22T04:37:19Z",
      "http_status": 200,
      "content_type": "text/plain",
      "bytes": 858,
@@ -697,9 +699,9 @@
     },
     "licence": "public RSS feed (site terms apply); headline text only",
     "http_status": 200,
-    "bytes": 16730,
-    "sha256": "c4b08a2e565488a5e010a1a5c65532c7e25281e8d4ccec08ad835fb755ea39e8",
-    "fetched_utc": "2026-11-22T03:55:16Z",
+    "bytes": 16815,
+    "sha256": "105f229bb4daa02b6f3712d35f5ed591943536e8bbc78f592ed32f8390b1515a",
+    "fetched_utc": "2026-11-22T04:37:19Z",
     "n_items": 30
    },
    {
@@ -707,8 +709,8 @@
     "url": "https://www.chinanews.com.cn/rss/world.xml",
     "robots": {
      "robots_url": "https://www.chinanews.com.cn/robots.txt",
-     "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
-     "checked_utc": "2026-11-22T03:55:16Z",
+     "user_agent": "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-22T04:37:19Z",
      "http_status": 200,
      "content_type": "text/plain",
      "bytes": 858,
@@ -720,7 +722,7 @@
     "http_status": 200,
     "bytes": 15099,
     "sha256": "55256dcddc284712e3c597176330fdb6332dae08d373bf45bff7a64db3b080ba",
-    "fetched_utc": "2026-11-22T03:55:16Z",
+    "fetched_utc": "2026-11-22T04:37:20Z",
     "n_items": 30
    },
    {
@@ -728,8 +730,8 @@
     "url": "https://www.chinanews.com.cn/rss/sports.xml",
     "robots": {
      "robots_url": "https://www.chinanews.com.cn/robots.txt",
-     "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
-     "checked_utc": "2026-11-22T03:55:16Z",
+     "user_agent": "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-22T04:37:20Z",
      "http_status": 200,
      "content_type": "text/plain",
      "bytes": 858,
@@ -741,7 +743,7 @@
     "http_status": 200,
     "bytes": 16329,
     "sha256": "76aea700c033808235904f460b9e05f0beab82219cc89b4126e67dd132b09ce1",
-    "fetched_utc": "2026-11-22T03:55:17Z",
+    "fetched_utc": "2026-11-22T04:37:20Z",
     "n_items": 30
    },
    {
@@ -749,8 +751,8 @@
     "url": "http://www.chinanews.com.cn/rss/edu.xml",
     "robots": {
      "robots_url": "http://www.chinanews.com.cn/robots.txt",
-     "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
-     "checked_utc": "2026-11-22T03:55:17Z",
+     "user_agent": "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-22T04:37:20Z",
      "http_status": 200,
      "content_type": "text/plain",
      "bytes": 858,
@@ -762,7 +764,7 @@
     "http_status": 200,
     "bytes": 15610,
     "sha256": "2aff075387213c648317e432b391d0ee77b3e6b306a5714e3e596d339940393e",
-    "fetched_utc": "2026-11-22T03:55:17Z",
+    "fetched_utc": "2026-11-22T04:37:21Z",
     "n_items": 28
    },
    {
@@ -770,8 +772,8 @@
     "url": "https://www.solidot.org/index.rss",
     "robots": {
      "robots_url": "https://www.solidot.org/robots.txt",
-     "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
-     "checked_utc": "2026-11-22T03:55:17Z",
+     "user_agent": "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-22T04:37:21Z",
      "http_status": 200,
      "content_type": "text/plain; charset=UTF-8",
      "bytes": 155,
@@ -782,8 +784,8 @@
     "licence": "public RSS feed (site terms apply); headline text only",
     "http_status": 200,
     "bytes": 23560,
-    "sha256": "2dfb83c9f680854fe19a1f7d0876d25f69813bd764bba8d959964c4cc396d94a",
-    "fetched_utc": "2026-11-22T03:55:18Z",
+    "sha256": "f7423f213b1fe35512ce9e0e950972ba3e5ce3a1928de1deeff4a7cec560f986",
+    "fetched_utc": "2026-11-22T04:37:21Z",
     "n_items": 20
    },
    {
@@ -791,8 +793,8 @@
     "url": "https://sspai.com/feed",
     "robots": {
      "robots_url": "https://sspai.com/robots.txt",
-     "user_agent": "phoenix-defensive-memetics-research/2.0 (public aggregate analysis; no crawler)",
-     "checked_utc": "2026-11-22T03:55:18Z",
+     "user_agent": "phoenix-defensive-memetics-research/3.0 (public aggregate analysis; no crawler)",
+     "checked_utc": "2026-11-22T04:37:21Z",
      "http_status": 200,
      "content_type": "text/plain",
      "bytes": 153,
@@ -804,28 +806,28 @@
     "http_status": 200,
     "bytes": 6568,
     "sha256": "a616f2f52af6c53c0cd4d61b3992ddae984f7dc9fe72fea9f9b1cc24973785b9",
-    "fetched_utc": "2026-11-22T03:55:19Z",
+    "fetched_utc": "2026-11-22T04:37:22Z",
     "n_items": 10
    }
   ],
   "replication": {
    "n": 1038,
-   "near_dup_pair_fraction": 0.000126,
-   "replication_ratio": 0.1252,
+   "near_dup_pair_fraction": 0.000124,
+   "replication_ratio": 0.1233,
    "mean_pair_hamming": 31.63,
-   "template_reuse_groups": 64,
+   "template_reuse_groups": 63,
    "max_group": 3,
-   "exact_skeleton_dups": 66,
-   "novelty_mean": 0.4951,
+   "exact_skeleton_dups": 65,
+   "novelty_mean": 0.4969,
    "novelty_p50": 0.5625,
-   "dup_flag_fraction": 0.1252
+   "dup_flag_fraction": 0.1233
   },
   "burstiness_publish_intervals": {
-   "B": 0.5395,
-   "mean": 2215493.7,
-   "sd": 7405952.9,
+   "B": 0.5383,
+   "mean": 2225071.7,
+   "sd": 7412517.6,
    "n_intervals": 237
   }
  },
- "runtime_seconds": 448.7
+ "runtime_seconds": 371.6
 }
