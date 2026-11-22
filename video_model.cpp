@@ -2,6 +2,7 @@
  */
 
 #include "video_model.hpp"
+#include "io_image_head.hpp"
 #include "local_onnx.hpp"
 #include "model_deployment.hpp"
 #include "phoenix_config.hpp"
@@ -581,6 +582,7 @@ class VideoLocalOnnxModel : public VideoModel {
     }
     loadManifest("encoder", encoderInputName_, encoderOutputName_, encoderInputShape_, encoderOutputShape_, conceptDim_);
     loadManifest("decoder", decoderInputName_, decoderOutputName_, decoderInputShape_, decoderOutputShape_, conceptDim_);
+    configureImageHead();
     if (conceptDim_ <= 0) conceptDim_ = kDefaultConceptDim;
     if (modelPath_.empty()) {
       lastError_ = "local ONNX image encoder model (best.onnx) is not configured";
@@ -612,6 +614,45 @@ class VideoLocalOnnxModel : public VideoModel {
     if (static_cast<int>(values.size()) != conceptDim_) {
       lastError_ = "ONNX image encoder output dimension mismatch";
       return {};
+    }
+    /* 2026-11-22 io-image-head: the trained image head (phoenix.io_head.v1,
+       128->128 linear) is applied to the RAW encoder output, i.e. exactly where
+       doc/v10.1/io_training.md §7 puts it: after runLocalOnnx() -> `values` and
+       before projectToDimension()/normalizeVector().  The head output therefore
+       becomes the concept vector every downstream consumer sees (bridge
+       SemanticUnit -> ConceptMatrix + image unit rows -> inference pipeline,
+       /vision/analyze embedding).  Flag off => this block is a no-op. */
+    if (headState_.enabled) {
+      if (headState_.require && !headState_.loaded) {
+        lastError_ = headState_.error.empty() ? "image head required but not loaded"
+                                             : headState_.error;
+        return {};
+      }
+      if (head_ && head_->loaded) {
+        if (values.size() == head_->inDim) {
+          const std::vector<float> baseline = values;
+          std::vector<float> projected = imagehead::apply(*head_, baseline);
+          if (projected.size() == baseline.size()) {
+            const std::vector<float> baselineUnit = imagehead::l2Normalize(baseline);
+            const std::vector<float> headUnit =
+                head_->normalize ? imagehead::l2Normalize(projected) : projected;
+            values = std::move(projected);
+            const double bNorm =
+                std::sqrt(imagehead::dot(baseline, baseline));
+            const double hNorm = std::sqrt(imagehead::dot(values, values));
+            headState_.lastBaselineNorm.store(bNorm);
+            headState_.lastOutputNorm.store(hNorm);
+            headState_.lastCosineToBaseline.store(
+                imagehead::dot(headUnit, baselineUnit));
+            headState_.lastOutputHash.store(imagehead::fingerprint(values));
+            headState_.applied.fetch_add(1);
+          } else {
+            headState_.skipped.fetch_add(1);
+          }
+        } else {
+          headState_.skipped.fetch_add(1);
+        }
+      }
     }
     if (targetDim_ != conceptDim_) {
       values = phoenix::multimodal::projectToDimension(values, static_cast<size_t>(targetDim_), 0x57494D47U);
@@ -676,12 +717,58 @@ class VideoLocalOnnxModel : public VideoModel {
                           {"resolution", cfg_.resolution}, {"targetDim", targetDim_},
                           {"conceptDim", conceptDim_}, {"samples", samples_},
                           {"modelPath", modelPath_}, {"decoderPath", decoderPath_},
+                          {"imageHead", imagehead::statusJson(headState_)},
                           {"ready", modelReady}, {"decoderReady", decoderReady}, {"error", lastError_}};
   }
 
   const VideoModelConfig &config() const override { return cfg_; }
 
  private:
+  /* 2026-11-22 io-image-head: load the trained image head once, at model
+     construction (the same lifetime as conceptDim_/modelPath_).  Flag off =>
+     no file is read and encode() is byte-identical to the legacy path.
+     Flag on + unusable contract => fail OPEN (baseline concept + one log line)
+     unless io.imageHead.require=true, which fails CLOSED with an encode error. */
+  void configureImageHead() {
+    const imagehead::Config cfg = imagehead::loadConfig();
+    headState_.enabled = cfg.enabled;
+    headState_.checkpoint = cfg.checkpoint;
+    headState_.variants = cfg.variants;
+    headState_.require = cfg.require;
+    if (!cfg.enabled) return;
+    headState_.variantAllowed = imagehead::variantAllowed(cfg, cfg_.id);
+    if (!headState_.variantAllowed) {
+      std::cout << "[io-image-head] enabled but variant=" << cfg_.id
+                << " is not listed in io.imageHead.variants=" << cfg.variants
+                << " -> baseline concept" << std::endl;
+      return;
+    }
+    auto head = std::make_shared<imagehead::Head>();
+    std::string error;
+    if (!imagehead::loadHead(cfg.checkpoint, *head, &error)) {
+      headState_.error = error;
+      std::cout << "[io-image-head] load FAILED checkpoint=" << cfg.checkpoint
+                << " error=" << error << " -> "
+                << (cfg.require ? "fail-closed" : "fail-open (baseline)")
+                << std::endl;
+      return;
+    }
+    head_ = std::move(head);
+    headState_.loaded = true;
+    headState_.inDim = head_->inDim;
+    headState_.outDim = head_->outDim;
+    headState_.normalize = head_->normalize;
+    headState_.weightBytes = std::to_string(head_->weightBytes);
+    headState_.weightSha256 = head_->weightSha256;
+    std::cout << "[io-image-head] loaded in=" << head_->inDim
+              << " out=" << head_->outDim
+              << " normalize=" << (head_->normalize ? "1" : "0")
+              << " bytes=" << head_->weightBytes
+              << " sha256=" << head_->weightSha256
+              << " variant=" << cfg_.id
+              << " checkpoint=" << cfg.checkpoint << std::endl;
+  }
+
   void loadManifest(const std::string &kind, std::string &inputName, std::string &outputName,
                     std::vector<int> &inputShape, std::vector<int> &outputShape, int &conceptDim) {
     std::error_code ec;
@@ -859,6 +946,9 @@ class VideoLocalOnnxModel : public VideoModel {
   std::vector<int> decoderInputShape_;
   std::vector<int> decoderOutputShape_;
   int conceptDim_ = 0;
+  /* 2026-11-22 io-image-head (flag io.imageHead.enabled, default false). */
+  std::shared_ptr<imagehead::Head> head_;
+  imagehead::RuntimeState headState_;
 };
 
 class VideoHbdnnModel : public VideoModel {

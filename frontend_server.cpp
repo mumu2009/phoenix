@@ -66,6 +66,135 @@ using phoenix::resolveConfig;
 
 namespace
 {
+    /* ---------------------------------------------------------------------
+       v10.1 PAD stimulus helpers (frontend channels).
+
+       The v10.1 word layer is gone: EmotionSystem::processMessage() takes its
+       affect from the 4th argument (an EmotionTensor).  Passing nullptr makes
+       the sample neutral, so the frontend must supply a real signal when it
+       has one.  Three sources are supported, in this order:
+         1. an explicit "stimulus" object in the request body (PAD or 8-d),
+         2. a "signals" object (benefit/harm/novelty/control/uncertainty/
+            otherAgency) mapped through the canonical fine-appraisal function,
+         3. channel signal: speech acoustic features, or the mechanical-mind
+            lexical score for chat.
+       --------------------------------------------------------------------- */
+    static bool readEmotionStimulus(const Json::Value &body,
+                                    phoenix::emotion::EmotionTensor &out)
+    {
+        if (!body.isObject())
+            return false;
+        const Json::Value *src = &body;
+        if (body.isMember("stimulus") && body["stimulus"].isObject())
+            src = &body["stimulus"];
+        auto num = [&](const char *key, float &dst) -> bool {
+            if (src->isMember(key) && (*src)[key].isNumeric())
+            {
+                dst = static_cast<float>((*src)[key].asDouble());
+                return true;
+            }
+            return false;
+        };
+        float v = 0.0f, a = 0.0f, d = 0.0f;
+        bool any = num("valence", v);
+        any = num("arousal", a) || any;
+        any = num("dominance", d) || any;
+        if (!any)
+            return false;
+        out = phoenix::emotion::padToTensor(v, a, d);
+        float x = 0.0f;
+        if (num("trust", x)) out.trust = std::clamp(x, -1.0f, 1.0f);
+        if (num("joy", x)) out.joy = std::clamp(x, -1.0f, 1.0f);
+        if (num("fear", x)) out.fear = std::clamp(x, -1.0f, 1.0f);
+        if (num("anger", x)) out.anger = std::clamp(x, -1.0f, 1.0f);
+        if (num("surprise", x)) out.surprise = std::clamp(x, -1.0f, 1.0f);
+        return true;
+    }
+
+    static bool readEmotionSignals(const Json::Value &body,
+                                   phoenix::emotion::EmotionTensor &out)
+    {
+        if (!body.isObject())
+            return false;
+        const Json::Value *src = nullptr;
+        if (body.isMember("signals") && body["signals"].isObject())
+            src = &body["signals"];
+        else if (body.isMember("instinct") && body["instinct"].isObject())
+            src = &body["instinct"];
+        if (!src)
+            return false;
+        auto num = [&](const char *key, float fallback) -> float {
+            if (src->isMember(key) && (*src)[key].isNumeric())
+                return static_cast<float>((*src)[key].asDouble());
+            return fallback;
+        };
+        const bool any = src->isMember("benefit") || src->isMember("harm") ||
+                         src->isMember("novelty") || src->isMember("control") ||
+                         src->isMember("uncertainty") ||
+                         src->isMember("otherAgency");
+        if (!any)
+            return false;
+        phoenix::emotion::FineAppraisal fa;
+        fa.benefit = num("benefit", 0.0f);
+        fa.harm = num("harm", 0.0f);
+        fa.novelty = num("novelty", 0.0f);
+        fa.control = num("control", 0.5f);
+        fa.uncertainty = num("uncertainty", 0.0f);
+        fa.otherAgency = num("otherAgency", 0.0f);
+        out = phoenix::emotion::fromFineAppraisal(fa);
+        return true;
+    }
+
+    /* Prosody -> PAD heuristic (Mehrabian): arousal tracks vocal energy
+       (sqrt of RMS), dominance tracks inversely with F0 (lower pitch =
+       more assertive).  Valence is deliberately left at 0: prosody alone
+       does not identify approach/avoidance, and guessing it would fabricate
+       affect.  Documented in doc/v10.1/pad_and_corpus_fix.md. */
+    static phoenix::emotion::EmotionTensor
+    speechAcousticStimulus(const Json::Value &speech)
+    {
+        float rms = 0.0f;
+        float pitch = 0.0f;
+        bool haveRms = false, havePitch = false;
+        if (speech.isObject())
+        {
+            if (speech.isMember("environment") &&
+                speech["environment"].isObject() &&
+                speech["environment"].isMember("rms") &&
+                speech["environment"]["rms"].isNumeric())
+            {
+                rms = static_cast<float>(speech["environment"]["rms"].asDouble());
+                haveRms = true;
+            }
+            else if (speech.isMember("rms") && speech["rms"].isNumeric())
+            {
+                rms = static_cast<float>(speech["rms"].asDouble());
+                haveRms = true;
+            }
+            if (speech.isMember("tone") && speech["tone"].isObject() &&
+                speech["tone"].isMember("pitch") &&
+                speech["tone"]["pitch"].isNumeric())
+            {
+                pitch = static_cast<float>(speech["tone"]["pitch"].asDouble());
+                havePitch = true;
+            }
+            else if (speech.isMember("pitch") && speech["pitch"].isNumeric())
+            {
+                pitch = static_cast<float>(speech["pitch"].asDouble());
+                havePitch = true;
+            }
+        }
+        if (!haveRms && !havePitch)
+            return phoenix::emotion::EmotionTensor();
+        if (pitch <= 0.0f)
+            pitch = 180.0f; /* unvoiced fallback = neutral F0 */
+        const float arousal = std::clamp(
+            (std::sqrt(std::max(0.0f, rms)) - 0.25f) * 2.0f, -1.0f, 1.0f);
+        const float dominance =
+            std::clamp((180.0f - pitch) / 120.0f, -1.0f, 1.0f);
+        return phoenix::emotion::padToTensor(0.0f, arousal, dominance);
+    }
+
     // 获取当前 Unix 毫秒时间戳。
     // 调用方式：用于记录用户创建时间、令牌过期时间等。
     // 实现思路：system_clock 转毫秒并返回 int64。
@@ -7259,6 +7388,12 @@ drogon::app().registerHandler("/world/ingest", [&worldModel](const drogon::HttpR
             result["model"] = imageWorldModel->config().id;
             result["architecture"] = imageWorldModel->config().arch;
             result["backend"] = imageWorldModel->status().value("backend", std::string("unknown"));
+            /* 2026-11-22 io-image-head: expose the head's runtime state so an
+               isolated run can prove (a) the flag is on, (b) the head actually
+               loaded and (c) it was applied to this request (applied counter,
+               output norm / fingerprint / cosine to the baseline concept). */
+            result["imageHead"] = nlohmannToJsonCpp(
+                imageWorldModel->status().value("imageHead", nlohmann::json::object()));
             result["imageSize"]["w"] = img.cols;
             result["imageSize"]["h"] = img.rows;
             result["detections"] = Json::Value(Json::arrayValue);
@@ -7437,8 +7572,11 @@ drogon::app().registerHandler("/world/ingest", [&worldModel](const drogon::HttpR
             if (!sessionId.empty() && !spokenText.empty()) {
                 phoenix::emotion::EmotionSampleMeta emeta;
                 emeta.source = "speech";
-                auto state = emotionSystem.processMessage(sessionId, spokenText, turnNumber,
-                                                          nullptr, emeta);
+                /* v10.1: the acoustic analysis is the stimulus (no word layer). */
+                const auto speechStimulus = speechAcousticStimulus(result);
+                auto state = emotionSystem.processMessage(sessionId, spokenText,
+                                                          turnNumber,
+                                                          &speechStimulus, emeta);
                 Json::Value emo(Json::objectValue);
                 emo["valence"] = state.current.valence;
                 emo["arousal"] = state.current.arousal;
@@ -7520,10 +7658,13 @@ drogon::app().registerHandler("/world/ingest", [&worldModel](const drogon::HttpR
             }
             int turnNumber = 1;
             if (json->isMember("turnNumber")) turnNumber = (*json)["turnNumber"].asInt();
-            if (!text.empty())
+            if (!text.empty()) {
+                /* v10.1: speech/ingest shares the same acoustic stimulus path. */
+                const auto speechStimulus = speechAcousticStimulus(speech);
                 emotionSystem.processMessage(
-                    sessionId, text, turnNumber, nullptr,
+                    sessionId, text, turnNumber, &speechStimulus,
                     phoenix::emotion::EmotionSampleMeta{"speech"});
+            }
             auto context = contextService.ingest(sessionId, combined, mode);
 
             Json::Value out;
@@ -7680,8 +7821,14 @@ drogon::app().registerHandler("/world/ingest", [&worldModel](const drogon::HttpR
             std::string sessionId = (*json)["sessionId"].asString();
             std::string text = (*json)["text"].asString();
             int turnNumber = json->isMember("turnNumber") ? (*json)["turnNumber"].asInt() : 1;
+            /* v10.1 PAD: accept an explicit stimulus/signals object.  When
+               the caller has no signal, pass an explicit neutral tensor
+               rather than nullptr (the contract is stimulus-based). */
+            phoenix::emotion::EmotionTensor stimulus;
+            if (!readEmotionStimulus(*json, stimulus))
+                (void)readEmotionSignals(*json, stimulus);
             auto state = emotionSystem.processMessage(
-                sessionId, text, turnNumber, nullptr,
+                sessionId, text, turnNumber, &stimulus,
                 phoenix::emotion::EmotionSampleMeta{"chat"});
             Json::Value out;
             out["ok"] = true;
@@ -7823,8 +7970,24 @@ drogon::app().registerHandler("/world/ingest", [&worldModel](const drogon::HttpR
             phoenix::emotion::EmotionTensor baseline;
             if (!sessionId.empty()) {
                 if (updateEmotion && !text.empty()) {
+                    /* v10.1 PAD: same stimulus contract as /emotion/observe.
+                       Without an explicit stimulus/signals object, the
+                       mechanical-mind lexical score is the appraisal signal
+                       (0 = benign -> neutral; high = threat/anthropomorphic
+                       penalty -> negative valence, high arousal). */
+                    phoenix::emotion::EmotionTensor stimulus;
+                    bool haveStimulus = readEmotionStimulus(*json, stimulus);
+                    if (!haveStimulus)
+                        haveStimulus = readEmotionSignals(*json, stimulus);
+                    if (!haveStimulus) {
+                        auto prescreen =
+                            mechanicalMindFilter.analyzeAndSanitize(text, force);
+                        const float s = std::clamp(
+                            static_cast<float>(prescreen.score), 0.0f, 1.0f);
+                        stimulus = phoenix::emotion::padToTensor(-s, s, -0.5f * s);
+                    }
                     emotionSystem.processMessage(
-                        sessionId, text, turnNumber, nullptr,
+                        sessionId, text, turnNumber, &stimulus,
                         phoenix::emotion::EmotionSampleMeta{"chat"});
                 }
                 auto stateOpt = emotionSystem.getEmotionState(sessionId);

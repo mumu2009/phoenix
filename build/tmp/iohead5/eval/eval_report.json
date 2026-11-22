@@ -1,0 +1,54 @@
+{
+  "protocol": "io_train/20261117_2220 fixed file-disjoint split (doc/v10.1/io_training.md \u00a75.1)",
+  "contract": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store/models/io_train2/20261117_2330/image/head_a_linear128_deploy.contract.json",
+  "contractFormat": "phoenix.io_head.v1",
+  "weightSha256": "3216baa2200cadfaef4087d62a68e842ddac4b358d9d9afde7f00934289afb2e",
+  "normalize": true,
+  "cache": {
+    "train": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store/models/io_train/20261117_2220/image\\features_image.npz.train.npz",
+    "held": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store/models/io_train/20261117_2220/image\\features_image.npz.held.npz",
+    "trainSamples": 6000,
+    "heldSamples": 2000,
+    "classes": 200,
+    "encoderDim": 128
+  },
+  "cpp_head": {
+    "rowsTrain": 6000,
+    "rowsHeld": 2000,
+    "meanOutputNorm": 1.000000000366956,
+    "firstRowFingerprint": "11405460596341665113",
+    "maxAbsDiffVsNumpy": 2.086162567138672e-07
+  },
+  "arms": {
+    "baseline_normalize": {
+      "knn_top1": 0.321,
+      "knn_top5": 0.563,
+      "linear_probe_acc": 0.4985,
+      "linear_probe_mse": 0.004647704306989908
+    },
+    "wired_cpp_head": {
+      "knn_top1": 0.377,
+      "knn_top5": 0.6265,
+      "linear_probe_acc": 0.505,
+      "linear_probe_mse": 0.004669588059186935
+    },
+    "numpy_reference_head": {
+      "knn_top1": 0.377,
+      "knn_top5": 0.6265,
+      "linear_probe_acc": 0.505,
+      "linear_probe_mse": 0.004669587593525648
+    }
+  },
+  "delta_wired_vs_baseline": {
+    "knn_top1": 0.055999999999999994,
+    "knn_top5": 0.0635,
+    "linear_probe_acc": 0.006500000000000006,
+    "linear_probe_mse": 2.1883752197027206e-05
+  },
+  "delta_numpy_vs_baseline": {
+    "knn_top1": 0.055999999999999994,
+    "knn_top5": 0.0635,
+    "linear_probe_acc": 0.006500000000000006,
+    "linear_probe_mse": 2.18832865357399e-05
+  }
+}
