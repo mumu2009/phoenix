@@ -1,0 +1,47 @@
+{
+  "_meta": {
+    "name": "summary_tuned",
+    "schema": "phoenix_research_profile_overlay_v1",
+    "created": "2026-11-22T11:45:00+08:00",
+    "round": "v10.1 summary_model autotune",
+    "evidence": "doc/v10.1/summary_config_autotune.md",
+    "eval_set_sha256": "304e382ee3151bbe779812f63b3eb133e2e1af0cc2189a4028851eca9b8a8636",
+    "sweep_results": "build/tmp/summarytune/sweep_results.json",
+    "activation": "research.profile=summary_tuned or AI_RESEARCH_PROFILE=summary_tuned (deep-merged over config/phoenix.json by loadSharedRuntimeConfig)",
+    "note": "research overlay only; config/phoenix.json was NOT edited and production was not restarted",
+    "prerequisites": "auth.preferLocalToken stays at the safe fallback true until auth.jwtSecret is set to a strong non-empty secret; then switch to false (stateless JWT). auth.jwtSecret is currently empty, which would make JWT tokens forgeable with an empty/default key."
+  },
+  "summary_model": {
+    "enabled": true,
+    "useTinyllama": true,
+    "pretrainLines": 1000,
+    "trainEpochs": 1,
+    "vocabSize": 4096,
+    "dModel": 64,
+    "nHeads": 2,
+    "nLayers": 1,
+    "dFF": 128,
+    "maxLen": 128,
+    "maxTokens": 32,
+    "lr": 0.001,
+    "tokenizerMode": "bpe",
+    "checkpointPath": "runtime_store/summary_model.json"
+  },
+  "context": {
+    "adaptive": {
+      "shortWindowMaxTokens": 2048
+    }
+  },
+  "chat": {
+    "upstreamTimeoutMs": 360000
+  },
+  "auth": {
+    "preferLocalToken": true
+  },
+  "knowledge_probe": {
+    "crossSessionLearnEnabled": true
+  },
+  "frontend_server": {
+    "httpLog": false
+  }
+}
