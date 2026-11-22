@@ -660,6 +660,41 @@ public:
                   packOpt.ngramMerge = 1;
               } catch (...) {
               }
+              /* v10.1 fix 2 (context starvation): the live llama-server slot
+                 is main.inference.slotCtxTokens (682 on --ctx-size 2048
+                 --parallel 3), NOT mission.ctxSize (4096).  Planning 4096 x
+                 ngram causal tokens made the gateway ship a prompt the server
+                 had to cut silently.  Resolve the real slot ONCE here and make
+                 the packer, the splitter below, the client trimmer and the
+                 opts["ctxTokenBudget"] all use it. */
+              const int slotCtxTokens = std::max(
+                  64, phoenix::resolveConfig<int>(
+                          "main.inference.slotCtxTokens", 682,
+                          "AI_SLOT_CTX_TOKENS"));
+              const bool packOnPlan =
+                  phoenix::cfgOr<bool>("main.inference.packPrompt", false);
+              const int ngramFacPlan = phoenix::inference::causalBudgetNgram(
+                  packOnPlan, packOpt.ngramMerge);
+              const int planGenReserve = std::max(
+                  16, phoenix::cfgOr<int>("mission.deliberateMaxTokens", 48));
+              const int planCtxCap = std::max(
+                  64, std::min(std::max(256, packOpt.ctxTokens),
+                               slotCtxTokens));
+              const auto planBudget = phoenix::context::slotPromptBudget(
+                  planCtxCap, planGenReserve,
+                  phoenix::cfgOr<int>("mission.templateOverheadTokens", 64),
+                  ngramFacPlan);
+              packOpt.causalTokenOverride = planBudget.promptTokens;
+              if (config_.httpLog)
+                std::cout << "[ctx-budget] stage=plan slot=" << slotCtxTokens
+                          << " missionCtx=" << packOpt.ctxTokens
+                          << " cap=" << planCtxCap
+                          << " gen_reserve=" << planBudget.genReserveTokens
+                          << " overhead=" << planBudget.overheadTokens
+                          << " prompt_positions=" << planBudget.promptPositions
+                          << " prompt_tokens=" << planBudget.promptTokens
+                          << " prompt_chars=" << planBudget.promptChars
+                          << std::endl;
               const auto packed =
                   phoenix::context::packContext(currentFile, gnnText, packOpt);
               const std::string packedBody = packed.packed;
@@ -2149,7 +2184,7 @@ public:
                   {"max_side_tokens",
                    phoenix::cfgOr<int>("mission.maxSideTokens", 768)},
                   {"timeoutMs", phoenix::cfgOr<int>("mission.llmTimeoutMs", 5400000)},
-                  {"ctxTokenBudget", packOpt.ctxTokens},
+                  {"ctxTokenBudget", slotCtxTokens},
                   {"stop", nlohmann::json::array({
                        "Is there anything else",
                        "Would you like me to",
@@ -2637,17 +2672,50 @@ public:
                           : phoenix::cfgOr<int>("mission.deliberateMaxTokens", 48));
               const int tmplReserve =
                   phoenix::cfgOr<int>("mission.templateOverheadTokens", 64);
-              const int safePromptTokens = std::max(
-                  512, packOpt.ctxTokens - genReserve - tmplReserve -
-                           packOpt.overheadTokens);
               const bool packOn =
                   phoenix::cfgOr<bool>("main.inference.packPrompt", false);
               const int ngramFac = phoenix::inference::causalBudgetNgram(
                   packOn, packOpt.ngramMerge);
-              const size_t maxPromptChars =
-                  static_cast<size_t>(safePromptTokens) *
-                  phoenix::context::charsPerPackedToken() *
-                  static_cast<size_t>(ngramFac);
+              /* v10.1 fix 2: the exact tick budget is also slot-derived.  The
+                 old formula used packOpt.ctxTokens (4096) and then max(512,...)
+                 so it guaranteed a prompt larger than the 682-token slot. */
+              const int fitCtxCap = std::max(
+                  64, std::min(std::max(256, packOpt.ctxTokens),
+                               slotCtxTokens));
+              const auto promptBudget = phoenix::context::slotPromptBudget(
+                  fitCtxCap, genReserve,
+                  tmplReserve + packOpt.overheadTokens, ngramFac);
+              const size_t maxPromptChars = promptBudget.promptChars;
+              if (config_.httpLog)
+                std::cout << "[ctx-budget] stage=fit slot=" << slotCtxTokens
+                          << " gen_reserve=" << promptBudget.genReserveTokens
+                          << " overhead=" << promptBudget.overheadTokens
+                          << " prompt_positions=" << promptBudget.promptPositions
+                          << " prompt_tokens=" << promptBudget.promptTokens
+                          << " prompt_chars=" << promptBudget.promptChars
+                          << std::endl;
+              /* v10.1 fix 2: never starve the prompt silently again.  The
+                 exact prompt is static brief + dynamic tip + the resume suffix
+                 (the packed deliverable tail) that hiddenStatePipeline appends
+                 later.  When the deliverable no longer fits the real slot,
+                 record sent/budget/slot/dropped before the call.
+                 Grep-able line: [llama] ctx-truncated ... */
+              {
+                const size_t promptChars = staticPrompt.size() +
+                                           dynamicPrompt.size() +
+                                           resumeSuffix.size();
+                const size_t deliverableChars = currentFile.size();
+                if (deliverableChars > promptChars) {
+                  std::cout << "[llama] ctx-truncated sent=" << promptChars
+                            << " budget=" << promptBudget.promptTokens
+                            << " slot=" << slotCtxTokens
+                            << " dropped=" << (deliverableChars - promptChars)
+                            << " deliverable=" << deliverableChars
+                            << " resume=" << resumeSuffix.size()
+                            << " scope=" << scope << " stage=pack"
+                            << std::endl;
+                }
+              }
               /* Plain-continuation contract.  The goal text is not enough;
                  the worker's RAG stream advertises tools, so the system
                  side has to say no. */

@@ -13,6 +13,7 @@
 
 #include "inference_abort.hpp"
 #include "inference_unit_pipeline.hpp"
+#include "context_window_pack.hpp"
 #include "phoenix_config.hpp"
 
 #include <algorithm>
@@ -756,15 +757,28 @@ std::string clipPromptHeadAndTail(const std::string &s, size_t charBudget) {
 }
 
 // Truncate formatted prompt so prompt_tokens + genReserve fits ctx budget.
+// v10.1 fix 2: explicitBudgetTokens (>0) is the slot-derived budget computed
+// from main.inference.slotCtxTokens; the old implicit path used a hard-coded
+// 3584-token default, 5.2x the live 682-token slot.  outTruncated reports
+// whether the prompt was actually cut so the caller can log an explicit
+// [llama] ctx-truncated statistic instead of dropping context silently.
 std::string fitPromptToTokenBudget(const std::string &host, int port,
                                    std::string prompt, int ctxTokens,
                                    int genReserve, int timeoutMs,
-                                   int ngramMerge = 1) {
+                                   int ngramMerge = 1,
+                                   int explicitBudgetTokens = 0,
+                                   bool *outTruncated = nullptr,
+                                   int *outBudgetTokens = nullptr) {
   const int fac = ngramMerge >= 2 ? std::min(ngramMerge, 3) : 1;
   const int budget =
-      std::max(256, (ctxTokens - genReserve - 64) * fac);
+      explicitBudgetTokens > 0
+          ? std::max(1, explicitBudgetTokens)
+          : std::max(256, (ctxTokens - genReserve - 64) * fac);
+  if (outBudgetTokens) *outBudgetTokens = budget;
+  if (outTruncated) *outTruncated = false;
   int nTok = countContentTokens(host, port, prompt, timeoutMs);
   if (nTok <= budget) return prompt;
+  if (outTruncated) *outTruncated = true;
   size_t lo = prompt.size() / 4;
   size_t hi = prompt.size();
   std::string best = clipPromptHeadAndTail(prompt, lo);
@@ -1451,20 +1465,38 @@ json hiddenStatePipeline(const std::string &host, int port,
       genOpts.erase("resume_suffix");
     }
 
-    const int ctxBudget =
-        inferenceOptions.is_object() &&
-                inferenceOptions.contains("ctxTokenBudget") &&
-                inferenceOptions["ctxTokenBudget"].is_number_integer()
-            ? std::max(512, inferenceOptions["ctxTokenBudget"].get<int>())
-            : 3584;
+    /* v10.1 fix 2 (context starvation): the only authoritative prompt budget
+       is the server's real per-slot context.  The old default was 3584 tokens
+       while the live 8B server (--ctx-size 2048 --parallel 3) reports
+       n_ctx = 682 per slot: a 5.2x mismatch that let the client "fit" a prompt
+       to a size the server could never hold, so the tail was cut server-side
+       with no client-side statistic.  ctxTokenBudget from the gateway is a
+       request, never an override of the physical slot. */
+    const int slotTokens = std::max(
+        64, phoenix::resolveConfig<int>("main.inference.slotCtxTokens", 682,
+                                        "AI_SLOT_CTX_TOKENS"));
+    int ctxBudget = slotTokens;
+    if (inferenceOptions.is_object() &&
+        inferenceOptions.contains("ctxTokenBudget") &&
+        inferenceOptions["ctxTokenBudget"].is_number_integer())
+      ctxBudget = inferenceOptions["ctxTokenBudget"].get<int>();
+    ctxBudget = std::max(64, std::min(ctxBudget, slotTokens));
     const bool packOn = genOpts.value("pack_prompt", false);
     const int ngramCfg = genOpts.value("ngram_merge", 2);
     const int ngramFit = phoenix::inference::causalBudgetNgram(packOn, ngramCfg);
     /* v10.2: reserve the pooled unit soft positions in the prompt budget. */
     const int unitPositions = estimateUnitSoftPositions(genOpts);
+    const auto promptBudget = phoenix::context::slotPromptBudget(
+        ctxBudget, effectiveMaxTokens + 64 + unitPositions, 0, ngramFit);
+    bool ctxTruncated = false;
+    int ctxBudgetTokens = promptBudget.promptTokens;
+    const size_t promptCharsBefore = formattedPrompt.size();
     /* Short asks fit in ctx; an extra /tokenize (or worse /phx/enc)
        on --parallel 1 races the generate we are about to run. */
-    if (formattedPrompt.size() > 2048) {
+    const bool needsFit =
+        formattedPrompt.size() > 2048 ||
+        static_cast<int>(formattedPrompt.size()) > promptBudget.promptChars;
+    if (needsFit) {
       const int fitMs = std::min(1500, std::max(0, remainMs()));
       if (fitMs < 200) {
         out["ok"] = false;
@@ -1473,7 +1505,19 @@ json hiddenStatePipeline(const std::string &host, int port,
       }
       formattedPrompt = fitPromptToTokenBudget(
           host, port, std::move(formattedPrompt), ctxBudget,
-          effectiveMaxTokens + 64 + unitPositions, fitMs, ngramFit);
+          effectiveMaxTokens + 64 + unitPositions, fitMs, ngramFit,
+          promptBudget.promptTokens, &ctxTruncated, &ctxBudgetTokens);
+      if (ctxTruncated) {
+        /* Explicit truncation statistic: sent chars, token budget, physical
+           slot and the size the prompt would have had.  No silent drop. */
+        std::cerr << "[llama] ctx-truncated sent=" << formattedPrompt.size()
+                  << " budget=" << ctxBudgetTokens
+                  << " slot=" << slotTokens
+                  << " orig=" << promptCharsBefore
+                  << " gen_reserve="
+                  << (effectiveMaxTokens + 64 + unitPositions)
+                  << " ngram=" << ngramFit << std::endl;
+      }
     } else {
       (void)ctxBudget;
       (void)ngramFit;
@@ -1502,6 +1546,10 @@ json hiddenStatePipeline(const std::string &host, int port,
       json unit = unitIterationPipeline(host, port, formattedPrompt,
                                         effectiveMaxTokens, genMs,
                                         genOpts);
+      unit["ctxSentChars"] = static_cast<int>(formattedPrompt.size());
+      unit["ctxBudgetTokens"] = ctxBudgetTokens;
+      unit["ctxSlotTokens"] = slotTokens;
+      unit["ctxTruncated"] = ctxTruncated;
       if (unit.value("ok", false) &&
           !unit.value("reply", std::string()).empty())
         return unit;
@@ -1545,7 +1593,13 @@ json hiddenStatePipeline(const std::string &host, int port,
                                         effectiveMaxTokens, remainMs(),
                                         genOpts);
       }
-      if (native.value("ok", false)) return native;
+      if (native.value("ok", false)) {
+        native["ctxSentChars"] = static_cast<int>(formattedPrompt.size());
+        native["ctxBudgetTokens"] = ctxBudgetTokens;
+        native["ctxSlotTokens"] = slotTokens;
+        native["ctxTruncated"] = ctxTruncated;
+        return native;
+      }
       if (isAbortErr(native)) {
         out["ok"] = false;
         out["error"] = "aborted";

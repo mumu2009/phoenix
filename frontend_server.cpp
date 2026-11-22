@@ -20,6 +20,7 @@
 #include <cstdlib>
 #include <type_traits>
 #include "frontend_server.hpp"
+#include "hint_cache.hpp"
 #include "memory_scope.hpp"
 #include "phoenix_config.hpp"
 #include "scoped_trainable_memory.hpp"
@@ -3262,6 +3263,26 @@ namespace
             episodicPerScopeCap_ = static_cast<size_t>(std::max(1, resolveConfig<int>("knowledge_probe.episodicPerScopeCap", 32, "FRONTEND_EPISODIC_PER_SCOPE_CAP")));
             episodicGlobalCap_ = static_cast<size_t>(std::max(8, resolveConfig<int>("knowledge_probe.episodicGlobalCap", 512, "FRONTEND_EPISODIC_GLOBAL_CAP")));
 
+            /* v10.1 fix 1 (GPU audit Table 10 #5): the one-sentence hint was
+               regenerated on every /context/hint poll although the
+               conversation had not changed between polls (92 % of GPU
+               requests, ~90 % of GPU busy time).  frontend.hintCacheMs=0
+               disables the cache (pre-fix behaviour); 30000 ms keeps a
+               one-line hint fresh enough while collapsing ~9 of every 10
+               polls to a cache hit. */
+            hintCacheTtlMs_ = resolveConfig<int>("frontend.hintCacheMs", 30000,
+                                                 "AI_FRONTEND_HINT_CACHE_MS");
+            const int hintCacheMaxEntries = resolveConfig<int>(
+                "frontend.hintCacheMaxEntries", 256,
+                "AI_FRONTEND_HINT_CACHE_MAX");
+            hintCache_.setTtlMs(std::max(0, hintCacheTtlMs_));
+            hintCache_.setMaxEntries(
+                static_cast<size_t>(std::max(1, hintCacheMaxEntries)));
+            std::cout << "[hint-cache] ttlMs=" << hintCacheTtlMs_
+                      << " maxEntries=" << std::max(1, hintCacheMaxEntries)
+                      << " key=sessionId+hash(conversationWindow)"
+                      << (hintCacheTtlMs_ <= 0 ? " (disabled)" : "") << std::endl;
+
             embeddings_.dim = std::max(32, resolveConfig<int>("context.embeddings.dim", 128, "FRONTEND_EMB_DIM"));
             embeddings_.window = std::max(1, resolveConfig<int>("context.embeddings.window", 4, "FRONTEND_EMB_WINDOW"));
             embeddings_.minCount = std::max(1, resolveConfig<int>("context.embeddings.minCount", 2, "FRONTEND_EMB_MIN_COUNT"));
@@ -4077,6 +4098,115 @@ namespace
         }
         bool summaryReady() const { return summaryModel_.ready.load(); }
         int summaryLastHttpStatus() const { return summaryModel_.lastHttpStatus_.load(); }
+        long summaryModelCalls() const { return summaryModel_.modelCalls_.load(); }
+
+        /* v10.1 fix 1: TTL-cached hint lookup.  Used ONLY by /context/hint
+           (the polling path).  The chat path keeps calling
+           prepareChatContext() directly on every real user turn and
+           invalidates the cache, so a cached sentence can never be served
+           after the conversation actually changed.
+           A hit returns the stored bytes without touching the summary model;
+           a miss regenerates and stores.  forceRefresh (=true or
+           refresh=1) regenerates immediately. */
+        struct HintResult
+        {
+            std::string context;
+            bool cached{false};
+            bool refreshed{false};
+            int64_t ageMs{0};
+            int64_t savedTokens{0};
+            std::string reason; /* fresh|expired|disabled|refresh */
+        };
+
+        HintResult hintFor(const std::string &sessionId, const std::string &text,
+                           const std::string &modeHint, bool forceRefresh = false)
+        {
+            HintResult out;
+            const uint64_t convHash =
+                phoenix::hint::hashConversation(sessionId, text, modeHint);
+            const std::string sid = sessionId.empty() ? std::string("-") : sessionId;
+            if (forceRefresh)
+            {
+                hintCache_.invalidateSession(sessionId);
+                out.refreshed = true;
+                out.reason = "refresh";
+                std::cout << "[hint-cache] miss session=" << sid
+                          << " hash=" << std::hex << convHash << std::dec
+                          << " reason=refresh (explicit)" << std::endl;
+            }
+            else
+            {
+                const auto hit = hintCache_.lookup(sessionId, convHash);
+                if (hit.hit)
+                {
+                    out.context = hit.hint;
+                    out.cached = true;
+                    out.ageMs = hit.ageMs;
+                    out.savedTokens = hit.savedTokens;
+                    out.reason = "hit";
+                    const auto st = hintCache_.stats();
+                    std::cout << "[hint-cache] hit session=" << sid
+                              << " hash=" << std::hex << convHash << std::dec
+                              << " age_ms=" << hit.ageMs
+                              << " saved_calls=1 saved_tokens=" << hit.savedTokens
+                              << " hits_total=" << st.hits
+                              << " misses_total=" << st.misses
+                              << " saved_tokens_total=" << st.savedTokens
+                              << std::endl;
+                    return out;
+                }
+                out.reason = hit.reason;
+                std::cout << "[hint-cache] miss session=" << sid
+                          << " hash=" << std::hex << convHash << std::dec
+                          << " reason=" << hit.reason
+                          << " ttl_ms=" << hintCache_.ttlMs() << std::endl;
+            }
+            const long callsBefore = summaryModel_.modelCalls_.load();
+            out.context = prepareChatContext(sessionId, text, modeHint);
+            const long calls = summaryModel_.modelCalls_.load() - callsBefore;
+            if (!out.context.empty())
+            {
+                const int64_t spent =
+                    calls > 0 ? static_cast<int64_t>(summaryModel_.lastCallTokens_.load()) : 0;
+                hintCache_.store(sessionId, convHash, out.context,
+                                 phoenix::hint::nowMs(), spent);
+                out.savedTokens = spent;
+                std::cout << "[hint-cache] store session=" << sid
+                          << " hash=" << std::hex << convHash << std::dec
+                          << " chars=" << out.context.size()
+                          << " model_calls=" << calls
+                          << " est_tokens=" << spent << std::endl;
+            }
+            return out;
+        }
+
+        void invalidateHintCache(const std::string &sessionId, const char *reason)
+        {
+            if (hintCache_.invalidateSession(sessionId))
+                std::cout << "[hint-cache] invalidate session="
+                          << (sessionId.empty() ? std::string("-") : sessionId)
+                          << " reason=" << (reason ? reason : "unknown")
+                          << std::endl;
+        }
+
+        Json::Value hintCacheStatus() const
+        {
+            Json::Value out;
+            const auto st = hintCache_.stats();
+            out["ttlMs"] = static_cast<Json::Int64>(hintCache_.ttlMs());
+            out["maxEntries"] = static_cast<Json::UInt64>(hintCache_.maxEntries());
+            out["entries"] = static_cast<Json::UInt64>(hintCache_.size());
+            out["hits"] = static_cast<Json::Int64>(st.hits);
+            out["misses"] = static_cast<Json::Int64>(st.misses);
+            out["stores"] = static_cast<Json::Int64>(st.stores);
+            out["invalidations"] = static_cast<Json::Int64>(st.invalidations);
+            out["evictions"] = static_cast<Json::Int64>(st.evictions);
+            out["expired"] = static_cast<Json::Int64>(st.expired);
+            out["savedCalls"] = static_cast<Json::Int64>(st.savedCalls);
+            out["savedTokens"] = static_cast<Json::Int64>(st.savedTokens);
+            out["summaryModelCalls"] = static_cast<Json::Int64>(summaryModel_.modelCalls_.load());
+            return out;
+        }
 
     private:
         static std::string truncateContextText(const std::string &value, size_t limit)
@@ -4279,6 +4409,14 @@ namespace
             // 0 = no call yet, >0 = HTTP status, -1 transport error, -2 timeout.
             std::atomic<int> lastHttpStatus_{0};
             std::atomic<bool> localUnsupportedLogged_{false};
+            /* v10.1 fix 1: call/token accounting for the hint cache.  Every
+               actual /v1/chat/completions summary request increments
+               modelCalls_; lastCallTokens_ is the estimated prompt+generation
+               cost of the most recent call, so a cache hit can report the
+               tokens it did not burn. */
+            std::atomic<long> modelCalls_{0};
+            std::atomic<int> lastPromptTokens_{0};
+            std::atomic<long long> lastCallTokens_{0};
             std::string tinyllamaModel_{"tinyllama"};
             int tinyllamaSummaryTimeoutMs_{60000};
 
@@ -4459,6 +4597,18 @@ namespace
                                                "\nDescribe in one complete sentence what the conversation was about."}}})},
                         {"max_tokens", params.maxTokens},
                         {"temperature", 0.7}};
+                    /* v10.1 fix 1 accounting: one model call is about to run.
+                       Estimate its cost conservatively (prompt chars / 4 plus
+                       the max_tokens reservation); a successful reply refines
+                       the generation part to the actual length. */
+                    lastPromptTokens_ =
+                        std::max(1, static_cast<int>(std::string("You are a helpful assistant.").size() +
+                                                     std::string("These are key terms from a conversation: ").size() +
+                                                     keywords.size() + 76) /
+                                        4);
+                    lastCallTokens_ =
+                        static_cast<long long>(lastPromptTokens_.load()) + params.maxTokens;
+                    modelCalls_.fetch_add(1, std::memory_order_relaxed);
 
                     auto req = drogon::HttpRequest::newHttpRequest();
                     req->setMethod(drogon::Post);
@@ -4563,6 +4713,12 @@ namespace
                                 finish(-3, "");
                                 return;
                             }
+                            /* v10.1 fix 1: refine the accounting to the actual
+                               generated length (a cache hit on this
+                               conversation will report this as saved tokens). */
+                            lastCallTokens_ =
+                                static_cast<long long>(lastPromptTokens_.load()) +
+                                std::max<long long>(1, static_cast<long long>(reply.size()) / 4);
                             finish(status, std::move(reply));
                         }
                         catch (const std::exception &)
@@ -4607,6 +4763,11 @@ namespace
         };
 
         SummaryModel summaryModel_;  // 小型 seq2seq 组句模型（WikiText 预训练）
+        /* v10.1 fix 1: bounded TTL cache for /context/hint.  Key is
+           sessionId + hash(conversation window, mode); configured by
+           frontend.hintCacheMs / frontend.hintCacheMaxEntries. */
+        phoenix::hint::HintCache hintCache_{30000, 256};
+        int hintCacheTtlMs_{30000};
 
         std::mutex mu_;
         EmbeddingStore embeddings_;
@@ -5294,6 +5455,10 @@ void setupFrontendServer()
                                 (*chatJson)["missionId"].isString())
                                 missionId = (*chatJson)["missionId"].asString();
                             std::string routedHint = contextService.prepareChatContext(sid, userText, modeHint, 0.0f, missionId);
+                            /* v10.1 fix 1: a real user turn invalidates the
+                               cached one-sentence hint for this session, so a
+                               stale sentence is never served after new input. */
+                            contextService.invalidateHintCache(sid, "new-user-turn");
                             bool frontendHint = chatJson->isMember("contextHint") && (*chatJson)["contextHint"].isString() && !(*chatJson)["contextHint"].asString().empty();
                             if (frontendHttpLog)
                             {
@@ -6730,13 +6895,28 @@ void setupFrontendServer()
             if (json->isMember("mode") && (*json)["mode"].isString())
                 mode = (*json)["mode"].asString();
             const std::string text = (*json)["text"].asString();
-            std::string hint = contextService.prepareChatContext(sessionId, text, mode);
+            bool refresh = false;
+            if (json->isMember("refresh") && (*json)["refresh"].isBool())
+                refresh = (*json)["refresh"].asBool();
+            const std::string refreshParam = req->getParameter("refresh");
+            if (refreshParam == "1" || refreshParam == "true" ||
+                refreshParam == "yes")
+                refresh = true;
+            auto hintRes = contextService.hintFor(sessionId, text, mode, refresh);
             Json::Value out;
             out["ok"] = true;
-            out["contextHint"] = hint;
+            out["contextHint"] = hintRes.context;
             out["mode"] = mode;
             out["weight"] = 0.9;
             out["sessionId"] = sessionId;
+            /* v10.1 fix 1: cache provenance.  cached=true means no model call
+               was made for this poll; savedTokens is the estimated
+               prompt+generation cost that call would have burned. */
+            out["cached"] = hintRes.cached;
+            out["refreshed"] = hintRes.refreshed;
+            out["cacheAgeMs"] = static_cast<Json::Int64>(hintRes.ageMs);
+            out["savedTokens"] = static_cast<Json::Int64>(hintRes.savedTokens);
+            out["hintCache"] = contextService.hintCacheStatus();
             // Summary backend provenance: "tinyllama:/v1/chat/completions" or
             // "local-transformer:unsupported", plus the last HTTP status of the
             // summary call (0 = no call yet, >0 = HTTP, -1 transport, -2 timeout,
@@ -6773,6 +6953,10 @@ void setupFrontendServer()
                 reply = (*json)["reply"].asString();
             if (!sessionId.empty() && !reply.empty())
                 contextService.recordAssistantReply(sessionId, reply);
+            /* v10.1 fix 1: the assistant reply changes the conversation
+               window; the next hint poll must regenerate, not serve stale. */
+            if (!sessionId.empty())
+                contextService.invalidateHintCache(sessionId, "assistant-reply");
             Json::Value out;
             out["ok"] = true;
             resp->setStatusCode(drogon::k200OK);

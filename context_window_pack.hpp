@@ -31,6 +31,13 @@ struct PackOptions {
   std::string mode{"full_and_summary"}; /* summary | full_and_summary */
   bool includeGnnSummary{false};
   int ctxTokens{4096};          /* 4096 or 16384 typical */
+  /* v10.1 fix 2: authoritative causal-token budget.  When > 0 it REPLACES the
+     ctxTokens × ngram estimate.  The live 8B server is started with
+     `--ctx-size 2048 --parallel 3`, i.e. n_ctx_slot = 682 tokens; a packer that
+     plans 4096 × 2 = 8192 causal tokens therefore ships a prompt the server
+     must silently cut.  Callers that know the real slot set this from
+     slotPromptBudget(). */
+  int causalTokenOverride{0};
   int replyReserveTokens{512};  /* leave room for model output */
   int summaryBudgetTokens{512}; /* pinned summary slot (RAG) */
   int gnnBudgetTokens{256};     /* pinned GNN slot when enabled (RAG) */
@@ -116,6 +123,61 @@ inline std::string fitTokensHead(const std::string &s, size_t budgetTokens) {
   return takeHeadChars(s, budgetTokens * charsPerPackedToken());
 }
 
+/* v10.1 fix 2: the ONE budget calculation used by both the gateway planner and
+   the gateway→llama client trimmer.
+
+   slotTokens            server's real per-slot context (main.inference.
+                         slotCtxTokens; 682 on the live --parallel 3 server)
+   genReserveTokens      output tokens this tick (mission.deliberateMaxTokens /
+                         genome budget)
+   overheadTokens        chat template / control overhead
+   ngramMerge            pack_prompt n-gram factor: 2 means two text tokens
+                         occupy one model position
+   -> promptPositions    positions left for the prompt in the slot
+   -> promptTokens       equivalent text tokens (positions × ngram factor)
+   -> promptChars        chars at ~6 chars per packed token
+
+   This replaces the old implicit "mission.ctxSize (4096) × ngram" planning,
+   which promised the model ~8192 tokens while the slot only held 682 and thus
+   truncated silently. */
+struct SlotPromptBudget {
+  int slotTokens{682};
+  int genReserveTokens{0};
+  int overheadTokens{0};
+  int ngramFactor{1};
+  int promptPositions{0};
+  int promptTokens{0};
+  size_t promptChars{0};
+  bool fits{false};
+};
+
+inline SlotPromptBudget slotPromptBudget(int slotTokens, int genReserveTokens,
+                                         int overheadTokens, int ngramMerge) {
+  SlotPromptBudget b;
+  b.slotTokens = std::max(1, slotTokens);
+  b.ngramFactor = (ngramMerge >= 2) ? std::min(ngramMerge, 3) : 1;
+  /* Generation is a real output requirement: never clamp it away.  The
+     template/overhead allowance is what shrinks when configuration designed
+     for a 4096-token slot (mission.templateOverheadTokens=384 +
+     PackOptions.overheadTokens=256) meets the real 682-token slot.  The
+     prompt keeps at least half the slot *unless* generation itself needs more
+     than that, in which case the prompt shrinks so the request still fits. */
+  const int gen = std::min(std::max(0, genReserveTokens), b.slotTokens);
+  const int available = b.slotTokens - gen;
+  const int minPromptPositions = std::min(std::max(1, b.slotTokens / 2), available);
+  int overhead = std::max(0, overheadTokens);
+  const int maxOverhead = std::max(0, available - minPromptPositions);
+  if (overhead > maxOverhead) overhead = maxOverhead;
+  b.genReserveTokens = gen;
+  b.overheadTokens = overhead;
+  b.promptPositions = b.slotTokens - gen - overhead;
+  if (b.promptPositions < 0) b.promptPositions = 0;
+  b.promptTokens = b.promptPositions * b.ngramFactor;
+  b.promptChars = static_cast<size_t>(b.promptTokens) * charsPerPackedToken();
+  b.fits = b.promptTokens > 0;
+  return b;
+}
+
 /**
  * Split full text (+ optional GNN summary) into causal recent + RAG pins.
  * Causal budget uses n-gram compaction: 4096 slots * ngram=2 ≈ 8k tokens
@@ -129,8 +191,10 @@ inline PackResult packContext(const std::string &fullText,
   /* Recent window = ctxSize × n-gram. 4096 slots × 2 ≈ 8192 tokens.
      Reply reserve is generation, not a cut of this window. */
   const size_t causalBudget =
-      static_cast<size_t>(std::max(256, opt.ctxTokens)) *
-      static_cast<size_t>(ngram);
+      opt.causalTokenOverride > 0
+          ? static_cast<size_t>(opt.causalTokenOverride)
+          : static_cast<size_t>(std::max(256, opt.ctxTokens)) *
+                static_cast<size_t>(ngram);
   (void)opt.replyReserveTokens;
   (void)opt.overheadTokens;
   out.causalTokenBudget = causalBudget;
