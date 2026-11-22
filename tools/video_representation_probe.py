@@ -133,7 +133,19 @@ def clip_mean_normalize(feats):
 
 
 # ------------------------------------------------------------------ main
-def main():
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--matrix-dir", default=MATRIX_DIR,
+                    help="dir holding l2_shard_0.npz (use the -vsync 0 corrected dir "
+                         "to re-test variant D after the duplicate-frame audit)")
+    ap.add_argument("--out", default=OUT)
+    ap.add_argument("--d-live-out", default=os.path.join(SEG, "live128_T8_matrix40.npz"))
+    ap.add_argument("--only-d", action="store_true",
+                    help="run only variant D (matrix4096 vs live128, same clips)")
+    args = ap.parse_args(argv)
+    matrix_dir = args.matrix_dir
+
     z = np.load(CACHE, allow_pickle=True)
     traj = z["live128"].astype(np.float32)
     N, T, D = traj.shape
@@ -146,8 +158,13 @@ def main():
               base["segments"], base["boundary_inner_ratio"] or 0,
               base["within_top3_jaccard"], base["prediction_gain_G"]))
     out = {"n_clips": N, "frames": T, "baseline": base,
+           "matrixDir": matrix_dir,
            "acceptance_rule": "dominance_clip drop>=20% AND B/I ratio>=0.90",
            "A": {}, "B": {}, "C": {}, "D": {}}
+    if args.only_d:
+        return _variant_d(matrix_dir, args, out)
+
+    # ---- A per-clip normalization ----
 
     # ---- A per-clip normalization ----
     for name, feat in (("A1_causal_running_mean", causal_running_normalize(traj)),
@@ -198,7 +215,11 @@ def main():
                   v["acceptance"]["pass"]))
 
     # ---- D matrix4096 vs live128 (only if extraction finished) ----
-    shard = os.path.join(MATRIX_DIR, "l2_shard_0.npz")
+    return _variant_d(matrix_dir, args, out)
+
+
+def _variant_d(matrix_dir, args, out):
+    shard = os.path.join(matrix_dir, "l2_shard_0.npz")
     if os.path.isfile(shard):
         zz = np.load(shard, allow_pickle=True)
         fm = zz["frame_means"].astype(np.float32)          # (n,T,4096)
@@ -208,11 +229,12 @@ def main():
         print("[D] matrix T=%d clips=%d -> extracting same-clip live128 T=%d" % (
             fm.shape[1], fm.shape[0], fm.shape[1]))
         live8, _, _ = seg.extract_live128(
-            clips, fm.shape[1], os.path.join(SEG, "live128_T8_matrix40.npz"))
+            clips, fm.shape[1], args.d_live_out)
         v_live = measure(live8, K, TAU)
         v_mat = measure(fm, K, TAU)
         v_mat["acceptance_vs_live128_same_clips"] = acceptance(v_mat, v_live)
         out["D"] = {"clips": int(fm.shape[0]), "frames": int(fm.shape[1]),
+                    "matrixShard": os.path.relpath(shard, ROOT),
                     "live128": v_live, "matrix4096": v_mat}
         print("[D] live128 T=%d: dom_clip=%.3f B/I=%.1f jac=%.3f G=%.4f" % (
             fm.shape[1], v_live["dominance_clip"],
@@ -230,9 +252,9 @@ def main():
         out["D"] = {"skipped": "matrix extraction not finished: %s" % shard}
         print("[D] skipped (no %s)" % shard)
 
-    with open(OUT, "w", encoding="utf-8") as f:
+    with open(args.out, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
-    print("\nwrote", OUT)
+    print("\nwrote", args.out)
     return 0
 
 

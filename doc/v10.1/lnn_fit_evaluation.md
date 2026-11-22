@@ -81,6 +81,14 @@
 
 ### 4.3 (c) multimodal 任务（4096 矩阵 T=8，196 train / 84 test transitions）
 
+> **Corrigendum（2026-11-22，`doc/v10.1/matrix_vsync_audit.md`）**：本表的 4096 矩阵缓存
+> （`matrix_T8_40`）含 **83.75% 重复帧**（`llava_signal_matrix.py` 缺 `-vsync 0`），
+> 所以 identity MSE 0.00095、PCA 解释方差 1.000、"LNN 差 170×" 全是该 artifact。
+> 用 `-vsync 0` 重提取的同一 40 clips 重跑同一协议：identity **0.09992**、mean 0.47626、
+> ridge 0.29904（cos 0.651）、LTC-8 **0.44089±0.01082**、CfC 0.49074、GRU 0.53445、
+> PCA 解释方差 **0.9855** → 仍 **NOT SUPPORTED**（LTC 差 4.4×，而非 170×）。
+> 结论方向不变；本表所有幅度与"矩阵本身冗余"的说法作废。
+
 | 模型 | 测试 MSE | ±sd | cos | 参数 | CPU/step |
 |---|---|---|---|---|---|
 | **identity** | **0.00095** | — | — | 0 | ~0 |

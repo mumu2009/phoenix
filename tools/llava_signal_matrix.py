@@ -390,8 +390,23 @@ def _ffmpeg_exe():
     return imageio_ffmpeg.get_ffmpeg_exe()
 
 
-def decode_clip_frames(ff, path, n_frames=4, res=336):
-    """Decode n_frames evenly spaced RGB frames at res x res (336 for the CLIP teacher)."""
+FRAME_MODE = "vsync0"   # extractor stamp: every cache built by this tool is passthrough
+
+
+def decode_clip_frames(ff, path, n_frames=4, res=336, vsync0=True, step_out=None):
+    """Decode n_frames evenly spaced RGB frames at res x res (336 for the CLIP teacher).
+
+    `-vsync 0` (a.k.a. `-fps_mode passthrough`) is REQUIRED and this is the
+    2026-11 fix for the same bug that invalidated the 128-d segmentation PASS.
+    The `select` filter keeps one source frame every `step` frames, but ffmpeg's
+    default constant-frame-rate muxing re-emits each selected frame `step`
+    times; `-frames:v n_frames` then truncates that padded stream, so a
+    "T=8" trajectory silently held ~ceil(8/step) distinct images (measured:
+    1 per clip for HMDB clips, i.e. 87.5% duplicate frame_means rows).
+
+    `vsync0=False` is kept only for regression demos (it reproduces the bug);
+    caches produced that way are stamped `frame_mode="legacy-cfr"` by callers.
+    """
     import re, subprocess
     def probe(p):
         r = subprocess.run([ff, "-hide_banner", "-i", p], capture_output=True, text=True,
@@ -403,10 +418,15 @@ def decode_clip_frames(ff, path, n_frames=4, res=336):
     dur, fps = probe(path)
     est = max(1.0, (dur or 2.0) * (fps or 25.0))
     step = max(1, int(round(est / n_frames)))
+    if step_out is not None:
+        step_out.append(step)
     vf = "select='not(mod(n\\,%d))',scale=%d:%d" % (step, res, res)
-    buf = subprocess.run([ff, "-hide_banner", "-loglevel", "error", "-i", path, "-vf", vf,
-                          "-frames:v", str(n_frames), "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"],
-                         capture_output=True, timeout=180).stdout or b""
+    cmd = [ff, "-hide_banner", "-loglevel", "error", "-i", path, "-vf", vf,
+           "-frames:v", str(n_frames)]
+    if vsync0:
+        cmd += ["-vsync", "0"]
+    cmd += ["-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"]
+    buf = subprocess.run(cmd, capture_output=True, timeout=180).stdout or b""
     size = res * res * 3
     got = len(buf) // size
     frames = np.frombuffer(buf[:got * size], np.uint8).reshape(got, res, res, 3)
@@ -460,10 +480,12 @@ def run_l2_extract(args):
     out = os.path.join(args.out_dir, "l2_shard_%d.npz" % args.shard)
     os.makedirs(args.out_dir, exist_ok=True)
     np.savez_compressed(out, frame_means=means, live128=live,
-                        labels=np.array(labels), paths=np.array(paths))
+                        labels=np.array(labels), paths=np.array(paths),
+                        frame_mode=np.array(FRAME_MODE))
     sec = time.time() - t0
     side = {"createdAt": now(), "shard": args.shard, "numShards": args.num_shards,
             "clips": len(shard), "frames": args.frames,
+            "frameMode": FRAME_MODE,
             "shapes": {"frame_means": list(means.shape), "live128": list(live.shape)},
             "seconds": sec, "perFrameSeconds": sec / max(1, len(shard) * args.frames),
             "peakRssMB": peak_rss_mb(), "out": out, "meta": meta}

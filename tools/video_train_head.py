@@ -724,13 +724,21 @@ def _probe_clip(ff, path):
 
 
 def extract_clip_frames(ff, path, n_frames=8, res=224):
-    """Decode n_frames evenly-spaced RGB frames (res x res x 3 uint8); pad by repeating last."""
+    """Decode n_frames evenly-spaced RGB frames (res x res x 3 uint8); pad by repeating last.
+
+    `-vsync 0` (output option) is REQUIRED alongside the `select` filter: without
+    it the default CFR muxer re-emits each selected frame `step` times and
+    `-frames:v` truncates that padded stream, so a "T=8" clip holds ~1 distinct
+    image (same bug that invalidated the 4096-d and 128-d video caches; see
+    doc/v10.1/matrix_vsync_audit.md and video_segmentation_corrected.md).
+    """
     dur, fps = _probe_clip(ff, path)
     est = max(1.0, (dur or 2.0) * (fps or 25.0))
     step = max(1, int(round(est / float(n_frames)))) if est >= n_frames else 1
     vf = "select='not(mod(n\\,%d))',scale=%d:%d" % (step, res, res)
     cmd = [ff, "-hide_banner", "-loglevel", "error", "-i", path, "-vf", vf,
-           "-frames:v", str(n_frames), "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"]
+           "-frames:v", str(n_frames), "-vsync", "0",
+           "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"]
     r = subprocess.run(cmd, capture_output=True, timeout=180)
     size = res * res * 3
     buf = r.stdout or b""

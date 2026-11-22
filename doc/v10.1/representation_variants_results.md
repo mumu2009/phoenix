@@ -68,6 +68,15 @@ B 的"best K"按预注册规则：在 B/I 比 ≥0.9 的 K 中选主导率最低
 
 ## 4. D：4096 矩阵 vs live128（同 40 clips，T=8）
 
+> **Corrigendum（2026-11-22，`doc/v10.1/matrix_vsync_audit.md`）**：本节 D 的四个数字是在
+> **83.75% 重复帧**的 legacy 缓存上测的（`llava_signal_matrix.py` 缺 `-vsync 0`；40 clips 里
+> 29 个只有 1 张不同画面）。B/I=0 是"相邻帧完全相同 ⇒ 内部 JS=0"的必然结果，不是表示性质。
+> 用 `-vsync 0` 重提取的同一 40 clips（`matrix_T8_40_vsync0`）重跑：live128 dom 0.9625 / B/I **3.61**，
+> matrix4096 dom **0.9469** / B/I **7.44**（= 128 的 2.06×）/ 段内 Jaccard 0.8375 / G 0.177。
+> 预注册判据（主导率降 ≥20% 且 B/I 比 ≥0.90）仍然 **FAIL**（降幅 −1.6%），
+> 但"4096 的丰富性没有减轻 top-1 主导率"的**机制**应改为"4096 的边界对比是 128 的 2.06×，
+> 只是没有降低主导率"；表中 B/I=0、段数=1.0、G=0.725 三列作废。
+
 - 4096：`build/tmp/video_meme_seg/matrix_T8_40/l2_shard_0.npz`（LLaVA 576×4096 mean-token，40 clips×8 帧，1.73 s/帧）；
 - live128：同一 40 clips、同 T=8，用 ONNX 概念编码器现场提取（11 s）；
 - 同 probe（K=16, τ=0.1，js_p75）。

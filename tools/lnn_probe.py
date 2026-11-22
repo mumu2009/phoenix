@@ -52,13 +52,15 @@ def log(m):
 
 
 # ----------------------------------------------------------------- data
-def load_dataset(name):
+def load_dataset(name, matrix_path=None):
     if name == "latent":
         z = np.load(os.path.join(SEG, "live128_T16.npz"), allow_pickle=True)
         traj = z["live128"].astype(np.float32)          # (N,T,128)
         pca_dim = 32
     else:
-        shard = os.path.join(SEG, "matrix_T8_40", "l2_shard_0.npz")
+        # matrix_path lets the 4096-d arm be re-run on the corrected (`-vsync 0`)
+        # cache after the duplicate-frame audit; default keeps the legacy cache.
+        shard = matrix_path or os.path.join(SEG, "matrix_T8_40", "l2_shard_0.npz")
         z = np.load(shard, allow_pickle=True)
         traj = z["frame_means"].astype(np.float32)      # (N,T,4096)
         pca_dim = 64
@@ -197,14 +199,24 @@ def cpu_ms_per_step(model, d_in, n=500):
         return (time.perf_counter() - t0) / n * 1000.0
 
 
-def main():
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--matrix", default="",
+                    help="override the 4096-d matrix npz (e.g. the corrected "
+                         "matrix_T8_40_vsync0/l2_shard_0.npz)")
+    ap.add_argument("--out", default=OUT)
+    ap.add_argument("--only", default="latent,matrix")
+    args = ap.parse_args(argv)
     results = {"protocol": {"split_seed": SPLIT_SEED, "ridge_lambda": RIDGE_LAMBDA,
                             "epochs": EPOCHS, "lr": LR, "seeds": list(SEEDS),
+                            "matrixPath": args.matrix or os.path.join(
+                                SEG, "matrix_T8_40", "l2_shard_0.npz"),
                             "acceptance": "mean test MSE <= 0.90*min(identity,ridge) and "
                                           "forward CPU <= 10x ridge"},
                "datasets": {}}
-    for name in ("latent", "matrix"):
-        traj, pca_dim = load_dataset(name)
+    for name in [v.strip() for v in args.only.split(",") if v.strip()]:
+        traj, pca_dim = load_dataset(name, args.matrix or None)
         Xtr, Ytr, Xte, Yte, meta = make_transitions(traj, pca_dim)
         log("%s: %s pca=%d explained=%.3f train=%d test=%d" % (
             name, {k: v for k, v in meta.items() if k in ("n_clips",)}, pca_dim,
@@ -264,9 +276,9 @@ def main():
         log("  best baseline %.5f (%s) vs best LNN %.5f -> %s" % (
             best_base, res["best_baseline"]["name"], best_lnn,
             "SUPPORTED" if res["supported"] else "NOT SUPPORTED"))
-    with open(OUT, "w", encoding="utf-8") as f:
+    with open(args.out, "w", encoding="utf-8") as f:
         json.dump(results, f, ensure_ascii=False, indent=2)
-    log("wrote " + OUT)
+    log("wrote " + args.out)
     return 0
 
 

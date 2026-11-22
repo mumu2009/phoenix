@@ -198,6 +198,16 @@ Pre-registered acceptance (fixed before the run):
 
 ### Result (clean run, PASS)
 
+> **Corrigendum（2026-11-22，`doc/v10.1/matrix_vsync_audit.md`）**：本节 MEDIA 行来自
+> `matrix_T8_40` frame_means，该缓存含 **83.75% 重复帧**（`llava_signal_matrix.py` 缺
+> `-vsync 0`；64 行 = 8 clips × 8 帧，其中 **289/320 行与各自 clip 的第 0 行逐位相同**）。
+> 因此表里的 `dedup before=64 after=8` 不是 dedup 生效的证据，而是重复帧的直接体现
+> （修正后同一路径为 64→17）。**下发类结论仍然成立**（rows sent 8 / used 8 / skipped 0 /
+> 无 fallback / row-norm 24.36→0.55；修正后 norm 25.30），但"这些行是一条媒体轨迹"
+> 以及任何 gold-vs-shuffled 媒体行比较作废（旧行对帧序反转不变：29/40 clips 逐位相同）。
+> A4 投影器用修正后的 320 个**互异**行重拟合：centred cosine 0.206→0.273、
+> residual R² −0.225→−0.028（仍 ≤0，仍不达标）。
+
 Evidence bundle: `doc/v10.1/stability_evidence/a1_delivery_2026-11-21/`
 (`a1_delivery_evidence.json`, `ticks.csv`, `server_arm_probe.json`,
 `a1_delivery_proof.txt`). Gateway exe sha256
