@@ -1,0 +1,9 @@
+[1/3] asr word-span contract test 
+    EXIT=0 
+[2/3] 4-class env probe 
+    EXIT=0 
+[3/4] product-seam unit harness 
+    EXIT=0 
+[4/4] attachAudio metadata type check (116_section_tail.inc block) 
+    EXIT=0 
+done 

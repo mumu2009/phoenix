@@ -1,0 +1,72 @@
+[env-v2] out dir: E:\079\v6.0Alixander\phoenix\runtime_store/models/audio_decomp/env_cmd4_20261122
+[env-v2] front-end parity: 32-mel filterbank == prototype (640-pt/40 ms unchanged)
+[env-v2] MUSAN split: 720 train / 180 held-out files
+[env-v2] FSC: 600 train utterances (official train split) / 200 held-out (official test split, unseen speakers)
+[env-v2] train frames: MUSAN 28414 from 720 files + FSC 23663 from 600 files = 52077 total
+[env-v2]   class speech            9320 frames
+[env-v2]   class command_speech   23663 frames
+[env-v2]   class music             9400 frames
+[env-v2]   class noise             9694 frames
+[env-v2] trained: coef (4, 36) intercept (4,) (class_weight=none)
+[env-v2] MUSAN held-out: 7079 frames / 180 files  frame accuracy 0.4369261195084052  (3-class prototype 0.6248057635259218, 4-class chance 0.25)
+[env-v2]   per-class recall: speech=0.4205 command_speech=n/a music=0.4385 noise=0.4591
+[env-v2]   confusion true\pred: [[1127, 1196, 204, 153], [0, 0, 0, 0], [86, 811, 1140, 563], [11, 576, 386, 826]]
+[env-v2]   merged-3 view (speech+command -> speech): accuracy 0.6058765362339313  confusion [[2323, 204, 153], [897, 1140, 563], [587, 386, 826]]
+[env-v2] FSC held-out (command_speech): 7948 frames / 200 files  accuracy 0.8241066935078007
+[env-v2]   confusion true\pred: [[0, 0, 0, 0], [480, 6550, 317, 601], [0, 0, 0, 0], [0, 0, 0, 0]]
+[env-v2]   mean merged p_speech: MUSAN-heldout 0.5349  FSC-heldout 0.7483
+[env-v2] wrote E:\079\v6.0Alixander\phoenix\runtime_store/models/audio_decomp/env_cmd4_20261122\env_decomposer.v2.f32 (220 floats, 880 bytes)
+[env-v2] wrote reference predictions/probs for both held-out sets
+Some weights of Wav2Vec2ForCTC were not initialized from the model checkpoint at E:\079\v6.0Alixander\phoenix\runtime_store/models/audio_encoder/base_wav2vec2_base_960h and are newly initialized: ['wav2vec2.masked_spec_embed']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[env-v2] ASR loaded: wav2vec2-base-960h (frame 20 ms)
+[env-v2]   clip fsc_cmd_00             true   frames= 58 words= 3
+[env-v2]   clip fsc_cmd_01             true   frames= 55 words= 3
+[env-v2]   clip fsc_cmd_02             true   frames= 76 words= 7
+[env-v2]   clip fsc_cmd_03             true   frames= 60 words= 4
+[env-v2]   clip fsc_cmd_04             true   frames= 59 words= 3
+[env-v2]   clip fsc_cmd_05             true   frames= 57 words= 4
+[env-v2]   clip fsc_cmd_06             true   frames= 53 words= 4
+[env-v2]   clip fsc_cmd_07             true   frames= 68 words= 7
+[env-v2]   clip fsc_cmd_08             true   frames= 57 words= 6
+[env-v2]   clip fsc_cmd_09             true   frames= 64 words= 4
+[env-v2]   clip fsc_cmd_10             true   frames= 68 words= 3
+[env-v2]   clip fsc_cmd_11             true   frames= 67 words= 7
+[env-v2]   clip fsc_cmd_12             true   frames= 64 words= 2
+[env-v2]   clip fsc_cmd_13             true   frames= 91 words= 7
+[env-v2]   clip fsc_cmd_14             true   frames= 64 words= 5
+[env-v2]   clip fsc_cmd_15             true   frames= 38 words= 5
+[env-v2]   clip fsc_cmd_16             true   frames= 58 words= 3
+[env-v2]   clip fsc_cmd_17             true   frames= 72 words= 4
+[env-v2]   clip fsc_cmd_18             true   frames= 87 words= 6
+[env-v2]   clip fsc_cmd_19             true   frames= 36 words= 2
+[env-v2]   clip musan_music_00         music  frames= 75 words= 4
+[env-v2]   clip musan_music_01         music  frames= 75 words= 2
+[env-v2]   clip musan_music_02         music  frames= 75 words= 2
+[env-v2]   clip musan_music_03         music  frames= 75 words= 2
+[env-v2]   clip musan_music_04         music  frames= 75 words= 1
+[env-v2]   clip musan_music_05         music  frames= 75 words= 2
+[env-v2]   clip musan_music_06         music  frames= 75 words= 1
+[env-v2]   clip musan_music_07         music  frames= 75 words= 0
+[env-v2]   clip musan_music_08         music  frames= 75 words= 0
+[env-v2]   clip musan_music_09         music  frames= 75 words= 2
+[env-v2]   clip musan_music_10         music  frames= 75 words= 5
+[env-v2]   clip musan_music_11         music  frames= 75 words= 2
+[env-v2]   clip musan_music_12         music  frames= 75 words= 3
+[env-v2]   clip musan_music_13         music  frames= 75 words= 3
+[env-v2]   clip musan_music_14         music  frames= 75 words= 0
+[env-v2]   clip musan_music_15         music  frames= 75 words= 0
+[env-v2]   clip musan_noise_00         noise  frames= 75 words= 0
+[env-v2]   clip musan_noise_01         noise  frames= 75 words= 0
+[env-v2]   clip musan_noise_02         noise  frames= 75 words= 0
+[env-v2]   clip musan_noise_03         noise  frames= 75 words= 0
+[env-v2]   clip musan_noise_04         noise  frames= 74 words= 3
+[env-v2]   clip musan_noise_05         noise  frames= 75 words= 2
+[env-v2]   clip musan_noise_06         noise  frames= 75 words= 0
+[env-v2]   clip musan_noise_07         noise  frames= 75 words= 0
+[env-v2] word clips: 89 true words / 29 music words / 5 noise words
+[env-v2] gating: trueMean=0.702530 musicMean=0.414400 diff=0.288130 CI=[0.218379,0.357881]
+[env-v2] gating sweep best th=0.50 trueKept=0.899 musicSuppressed=0.759 balAcc=0.829
+[env-v2] wrote E:\079\v6.0Alixander\phoenix\runtime_store/models/audio_decomp/env_cmd4_20261122\env_decomposer.v2.json (sha256 1c09bd13815eb7520da6884d9498905e321ae4e31cf233924cddf14f6777265b)
+[env-v2] wrote E:\079\v6.0Alixander\phoenix\runtime_store/models/audio_decomp/env_cmd4_20261122\eval_manifest.json (clips 44, wordScores 123)
+[env-v2] done in 60.7 s

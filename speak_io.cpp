@@ -1,6 +1,7 @@
 /* speak_io.cpp - Speech I/O implementation */
 
 #include "speak_io.hpp"
+#include "asr_words_spans.hpp"
 #include "loggerCXXH.hpp"
 #include "phoenix_config.hpp"
 
@@ -198,6 +199,14 @@ Json::Value SpeakIO::analyzePcm(const AudioData &audio)
     out["ok"] = true;
     out["text"] = text;
     out["asr"] = asrMeta;
+    /* v10.1 defect-1 handoff (doc/v10.1/audio_env_decomp_wiring.md §3.4):
+       `asr` IS the phoenix.asr.v1 object (schema + words[] with spans), so a
+       caller can copy it straight into packet.metadata["asrWords"], which is
+       what audio_env_unit_wiring.hpp reads.  `asrWords` is the bare array for
+       consumers that only need the words.  When Vosk is unavailable the object
+       is present but ok=false with an empty (never fabricated) word list. */
+    out["asrWords"] = asrMeta.isMember("words") ? asrMeta["words"]
+                                                : Json::Value(Json::arrayValue);
     out["separation"] = separation;
     out["environment"] = env;
     out["tone"] = tone;
@@ -291,33 +300,43 @@ Json::Value SpeakIO::analyzeTone(const AudioData &audio)
 // 调用方式：传入音频样本并通过 asrMeta 返回原始识别信息。
 // 实现思路：在 HAVE_VOSK 下分块喂入 PCM 并解析 JSON 结果。
 // 注意事项：未启用 vosk 时会返回空串并在元信息中给出错误。
+//
+// v10.1 defect-1 fix: the Vosk `result[]` word timings are KEPT, not discarded.
+// asrMeta becomes the `phoenix.asr.v1` object (schema/model/words[] with
+// start_ms/end_ms/conf + spansPresent/spansCoverage + the untouched raw JSON),
+// i.e. exactly the shape the env word gate parses
+// (audio_env_decomposer.cpp::parseAsrWordsJson via audio_env_unit_wiring.hpp).
+// Words whose timings the engine did not provide are emitted WITHOUT spans and
+// flagged timed=false - no span is ever fabricated - and an unavailable engine
+// yields ok=false with an empty word list (fail-open, backward compatible).
 std::string SpeakIO::recognizeSpeech(const AudioData &audio, Json::Value &asrMeta)
 {
     if (speakLogger().enabled())
         speakLogger().log(LoggerCXX::Type::COMPUTE, std::string("speak recognizeSpeech samples=") + std::to_string(audio.mono.size()));
+
+    /* Single fail-open shape for every "ASR cannot run" path: versioned
+       contract object, ok=false, reason recorded, zero words, zero spans. */
+    auto failAsr = [&asrMeta](const std::string &reason) -> std::string
+    {
+        asrMeta = phoenix::speech::asrWordsUnavailable(reason);
+        asrMeta["ok"] = false;
+        asrMeta["error"] = reason;
+        return "";
+    };
+
 #ifdef HAVE_VOSK
     std::string modelPath = phoenix::resolveConfig<std::string>("speech.voskModelPath", "", "VOSK_MODEL");
     if (modelPath.empty())
-    {
-        asrMeta["ok"] = false;
-        asrMeta["error"] = "VOSK_MODEL not set";
-        return "";
-    }
+        return failAsr("VOSK_MODEL not set");
     vosk_set_log_level(0);
     VoskModel *model = vosk_model_new(modelPath.c_str());
     if (!model)
-    {
-        asrMeta["ok"] = false;
-        asrMeta["error"] = "vosk model load failed";
-        return "";
-    }
+        return failAsr("vosk model load failed");
     VoskRecognizer *rec = vosk_recognizer_new(model, (float)audio.sampleRate);
     if (!rec)
     {
         vosk_model_free(model);
-        asrMeta["ok"] = false;
-        asrMeta["error"] = "vosk recognizer create failed";
-        return "";
+        return failAsr("vosk recognizer create failed");
     }
     thread_local std::vector<int16_t> pcm;
     pcm.resize(audio.mono.size());
@@ -333,32 +352,32 @@ std::string SpeakIO::recognizeSpeech(const AudioData &audio, Json::Value &asrMet
         vosk_recognizer_accept_waveform(rec, (const char *)(pcm.data() + i), (int)(len * sizeof(int16_t)));
     }
     const char *result = vosk_recognizer_final_result(rec);
-    std::string jsonStr = result ? result : "{}";
-    asrMeta["ok"] = true;
-    asrMeta["raw"] = jsonStr;
-    std::string text;
-    try
-    {
-        Json::CharReaderBuilder builder;
-        std::unique_ptr<Json::CharReader> reader(builder.newCharReader());
-        Json::Value root;
-        std::string errs;
-        if (reader->parse(jsonStr.data(), jsonStr.data() + jsonStr.size(), &root, &errs))
-        {
-            text = root.get("text", "").asString();
-        }
-    }
-    catch (...)
-    {
-        text = "";
-    }
+    const std::string jsonStr = result ? result : "{}";
     vosk_recognizer_free(rec);
     vosk_model_free(model);
-    return text;
+
+    const phoenix::speech::AsrWordsParseResult parsed =
+        phoenix::speech::parseVoskResultWords(jsonStr);
+    if (!parsed.ok)
+    {
+        /* unusable payload: keep the text empty and record the reason; the raw
+           JSON stays for audit, and no word/span is invented */
+        Json::Value unavailable = phoenix::speech::asrWordsUnavailable(
+            parsed.error.empty() ? "vosk result unusable" : parsed.error);
+        unavailable["raw"] = jsonStr;
+        asrMeta = unavailable;
+        return "";
+    }
+    asrMeta = phoenix::speech::asrWordsV1(
+        parsed.words, "vosk",
+        "Vosk result[] word start/end (engine seconds -> ms); spans are never "
+        "invented",
+        parsed.text);
+    asrMeta["ok"] = true;
+    asrMeta["raw"] = jsonStr;
+    return parsed.text;
 #else
-    asrMeta["ok"] = false;
-    asrMeta["error"] = "vosk not enabled";
-    return "";
+    return failAsr("vosk not enabled");
 #endif
 }
 

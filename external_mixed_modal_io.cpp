@@ -1810,6 +1810,14 @@ phoenix::multimodal::SemanticUnit MixedModalConceptBridge::encode(const MixedMod
         unit.semanticVector = speechModel.encode(packet.payload, sampleRate, packet.mimeType);
         unit.metadata["conceptEncoder"] = speechVariantFromMetadata(packet.metadata);
         unit.metadata["multimodalBackend"] = speechModel.status().value("backend", std::string("audio-encoder"));
+        /* v10.1 defect-1: an audio packet may carry the ASR transcript and/or
+           word spans.  The word spans stay in packet.metadata["asrWords"] (read
+           by audio_env_unit_wiring.hpp); the plain transcript is the honest
+           fallback when the engine gave no per-word timings, and the
+           utterance-level gate reads it from unit.metadata. */
+        if (packet.metadata.contains("transcript") &&
+            packet.metadata["transcript"].is_string())
+            unit.metadata["transcript"] = packet.metadata["transcript"].get<std::string>();
         if (unit.semanticVector.empty()) {
             unit.confidence = 0.0f;
             std::string err = speechModel.status().value("error", std::string());

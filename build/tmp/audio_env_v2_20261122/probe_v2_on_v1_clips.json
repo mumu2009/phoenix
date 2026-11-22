@@ -1,0 +1,1252 @@
+{
+ "allSetsReproduceTo1e3": false,
+ "clips": [
+  {
+   "distinctMemePatterns": 4,
+   "distinctTopMemes": [
+    "meme_env_command_speech",
+    "meme_env_noise"
+   ],
+   "durationMs": 3120,
+   "expectedClass": "speech",
+   "expectedClassDominance": 0.0,
+   "firstFrames": [
+    {
+     "probs": [
+      0.10966545343399048,
+      0.8480103611946106,
+      0.021213186904788017,
+      0.021110989153385162
+     ],
+     "state": [
+      0.9576758146286011,
+      0.021213186904788017,
+      0.021110989153385162,
+      -6.53786563873291,
+      0.306729257106781,
+      1.2702529430389404,
+      0.6142910122871399,
+      0.8480103611946106
+     ],
+     "t_ms": 0,
+     "topClass": "command_speech"
+    },
+    {
+     "probs": [
+      0.09884126484394073,
+      0.7678952813148499,
+      0.05350096523761749,
+      0.07976247370243073
+     ],
+     "state": [
+      0.8667365312576294,
+      0.05350096523761749,
+      0.07976247370243073,
+      -7.2440032958984375,
+      0.31455397605895996,
+      1.0325512886047363,
+      0.6287343502044678,
+      0.7678952813148499
+     ],
+     "t_ms": 40,
+     "topClass": "command_speech"
+    },
+    {
+     "probs": [
+      0.09120994061231613,
+      0.7031300067901611,
+      0.07810599356889725,
+      0.1275540590286255
+     ],
+     "state": [
+      0.7943399548530579,
+      0.07810599356889725,
+      0.1275540590286255,
+      -7.157254219055176,
+      0.11737088859081268,
+      0.7045373320579529,
+      0.5566741228103638,
+      0.7031300067901611
+     ],
+     "t_ms": 80,
+     "topClass": "command_speech"
+    }
+   ],
+   "firstRowStateNonZero": 8,
+   "frames": 78,
+   "gateSweep": [
+    {
+     "gatingRate": 0.0,
+     "kept": 4,
+     "keptWords": [
+      "TURN",
+      "ON",
+      "THE",
+      "LIGHTS"
+     ],
+     "minSpeech": 0.2,
+     "mode": "spans",
+     "suppressed": 0
+    },
+    {
+     "gatingRate": 0.0,
+     "kept": 4,
+     "keptWords": [
+      "TURN",
+      "ON",
+      "THE",
+      "LIGHTS"
+     ],
+     "minSpeech": 0.35,
+     "mode": "spans",
+     "suppressed": 0
+    },
+    {
+     "gatingRate": 0.0,
+     "kept": 4,
+     "keptWords": [
+      "TURN",
+      "ON",
+      "THE",
+      "LIGHTS"
+     ],
+     "minSpeech": 0.5,
+     "mode": "spans",
+     "suppressed": 0
+    },
+    {
+     "gatingRate": 0.5,
+     "kept": 2,
+     "keptWords": [
+      "ON",
+      "LIGHTS"
+     ],
+     "minSpeech": 0.7,
+     "mode": "spans",
+     "suppressed": 2
+    }
+   ],
+   "group": "clip",
+   "hitCoverage": 1.0,
+   "maxHitsPerFrame": 2,
+   "meanClassProbs": {
+    "command_speech": 0.571767888772182,
+    "music": 0.14636147101051533,
+    "noise": 0.18986256492252535,
+    "speech": 0.09200806908596021
+   },
+   "meanHitsPerFrame": 1.0384615384615385,
+   "meanSpeechMerged": 0.6637759581208229,
+   "name": "fsc_speech",
+   "nonDegenerate": true,
+   "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/4BrX8aDqK2cLZRYl/cbdf5700-452c-11e9-b1e4-e5985dca719e.wav",
+   "productSeam": {
+    "error": "",
+    "frames": 78,
+    "gateMode": "spans",
+    "gatingRate": 0.0,
+    "matchesDirectFrames": true,
+    "matchesDirectGate": true,
+    "matchesDirectRows": true,
+    "memeHits": 2,
+    "ok": true,
+    "rowDim": 4096,
+    "rows": 78,
+    "statsHasMeanSpeechMerged": true,
+    "topMeme": "meme_env_command_speech"
+   },
+   "rowDim": 4096,
+   "rowDimIs4096": true,
+   "rows": 78,
+   "topClassCounts": {
+    "command_speech": 76,
+    "music": 0,
+    "noise": 2,
+    "speech": 0
+   },
+   "unitSetHits": [
+    {
+     "conf": 0.5770783923663102,
+     "meme": "meme_env_command_speech",
+     "span": [
+      0,
+      78
+     ],
+     "weight": 0.6244607297289404
+    },
+    {
+     "conf": 0.41921255737543106,
+     "meme": "meme_env_noise",
+     "span": [
+      7,
+      51
+     ],
+     "weight": 0.37553927027105966
+    }
+   ],
+   "unitSetTop": "meme_env_command_speech",
+   "wordGate": {
+    "gatingRate": 0.0,
+    "kept": [
+     "TURN",
+     "ON",
+     "THE",
+     "LIGHTS"
+    ],
+    "keptText": "TURN ON THE LIGHTS",
+    "mode": "spans",
+    "suppressed": [],
+    "suppressedText": "",
+    "utteranceSpeechShare": 0.6637759581208229,
+    "wordsIn": 4,
+    "wordsKept": 4,
+    "wordsSuppressed": 0
+   },
+   "wordScores": [
+    {
+     "end_ms": 920,
+     "score": 0.5656961426138878,
+     "start_ms": 680,
+     "word": "TURN"
+    },
+    {
+     "end_ms": 1080,
+     "score": 0.7484757602214813,
+     "start_ms": 1000,
+     "word": "ON"
+    },
+    {
+     "end_ms": 1200,
+     "score": 0.5696045160293579,
+     "start_ms": 1140,
+     "word": "THE"
+    },
+    {
+     "end_ms": 1600,
+     "score": 0.7478261217474937,
+     "start_ms": 1280,
+     "word": "LIGHTS"
+    }
+   ]
+  },
+  {
+   "distinctMemePatterns": 8,
+   "distinctTopMemes": [
+    "meme_env_command_speech",
+    "meme_env_music",
+    "meme_env_speech"
+   ],
+   "durationMs": 3000,
+   "expectedClass": "music",
+   "expectedClassDominance": 0.49333333333333335,
+   "firstFrames": [
+    {
+     "probs": [
+      0.2125176042318344,
+      0.6620882153511047,
+      0.028515808284282684,
+      0.09687838703393936
+     ],
+     "state": [
+      0.8746058344841003,
+      0.028515808284282684,
+      0.09687838703393936,
+      -8.417766571044922,
+      0.26291078329086304,
+      0.32068005204200745,
+      0.3505542278289795,
+      0.6620882153511047
+     ],
+     "t_ms": 0,
+     "topClass": "command_speech"
+    },
+    {
+     "probs": [
+      0.4789969027042389,
+      0.27851852774620056,
+      0.14265215396881104,
+      0.09983242303133011
+     ],
+     "state": [
+      0.7575154304504395,
+      0.14265215396881104,
+      0.09983242303133011,
+      -7.172900199890137,
+      0.048513300716876984,
+      0.20094315707683563,
+      0.14785799384117126,
+      0.4789969027042389
+     ],
+     "t_ms": 40,
+     "topClass": "speech"
+    },
+    {
+     "probs": [
+      0.4709121286869049,
+      0.2949996888637543,
+      0.13177818059921265,
+      0.10230999439954758
+     ],
+     "state": [
+      0.7659118175506592,
+      0.13177818059921265,
+      0.10230999439954758,
+      -7.343777656555176,
+      0.051643192768096924,
+      0.23438920080661774,
+      0.1640530824661255,
+      0.4709121286869049
+     ],
+     "t_ms": 80,
+     "topClass": "speech"
+    }
+   ],
+   "firstRowStateNonZero": 8,
+   "frames": 75,
+   "gateSweep": [
+    {
+     "gatingRate": 0.0,
+     "kept": 4,
+     "keptWords": [
+      "O",
+      "LALY",
+      "E",
+      "OLALY"
+     ],
+     "minSpeech": 0.2,
+     "mode": "spans",
+     "suppressed": 0
+    },
+    {
+     "gatingRate": 0.0,
+     "kept": 4,
+     "keptWords": [
+      "O",
+      "LALY",
+      "E",
+      "OLALY"
+     ],
+     "minSpeech": 0.35,
+     "mode": "spans",
+     "suppressed": 0
+    },
+    {
+     "gatingRate": 1.0,
+     "kept": 0,
+     "keptWords": [],
+     "minSpeech": 0.5,
+     "mode": "spans",
+     "suppressed": 4
+    },
+    {
+     "gatingRate": 1.0,
+     "kept": 0,
+     "keptWords": [],
+     "minSpeech": 0.7,
+     "mode": "spans",
+     "suppressed": 4
+    }
+   ],
+   "group": "clip",
+   "hitCoverage": 0.9466666666666667,
+   "maxHitsPerFrame": 2,
+   "meanClassProbs": {
+    "command_speech": 0.3105525240798791,
+    "music": 0.32262392406662305,
+    "noise": 0.09434129821757475,
+    "speech": 0.27248225241899493
+   },
+   "meanHitsPerFrame": 1.16,
+   "meanSpeechMerged": 0.5830347756544749,
+   "name": "musan_music",
+   "nonDegenerate": true,
+   "path": "runtime_store/models/audio_decomp/env_cpp_20261122/demo_musan_music_3s.wav",
+   "productSeam": {
+    "error": "",
+    "frames": 75,
+    "gateMode": "spans",
+    "gatingRate": 1.0,
+    "matchesDirectFrames": true,
+    "matchesDirectGate": true,
+    "matchesDirectRows": true,
+    "memeHits": 3,
+    "ok": true,
+    "rowDim": 4096,
+    "rows": 75,
+    "statsHasMeanSpeechMerged": true,
+    "topMeme": "meme_env_command_speech"
+   },
+   "rowDim": 4096,
+   "rowDimIs4096": true,
+   "rows": 75,
+   "topClassCounts": {
+    "command_speech": 19,
+    "music": 37,
+    "noise": 1,
+    "speech": 18
+   },
+   "unitSetHits": [
+    {
+     "conf": 0.4881253743171692,
+     "meme": "meme_env_command_speech",
+     "span": [
+      0,
+      75
+     ],
+     "weight": 0.3735699327010679
+    },
+    {
+     "conf": 0.5024545652170976,
+     "meme": "meme_env_speech",
+     "span": [
+      1,
+      72
+     ],
+     "weight": 0.34192719267650434
+    },
+    {
+     "conf": 0.4702835435930051,
+     "meme": "meme_env_music",
+     "span": [
+      8,
+      75
+     ],
+     "weight": 0.28450287462242774
+    }
+   ],
+   "unitSetTop": "meme_env_command_speech",
+   "wordGate": {
+    "gatingRate": 1.0,
+    "kept": [],
+    "keptText": "",
+    "mode": "spans",
+    "suppressed": [
+     "O",
+     "LALY",
+     "E",
+     "OLALY"
+    ],
+    "suppressedText": "O LALY E OLALY",
+    "utteranceSpeechShare": 0.5830347756544749,
+    "wordsIn": 4,
+    "wordsKept": 0,
+    "wordsSuppressed": 4
+   },
+   "wordScores": [
+    {
+     "end_ms": 580,
+     "score": 0.4127078726887703,
+     "start_ms": 440,
+     "word": "O"
+    },
+    {
+     "end_ms": 1100,
+     "score": 0.4521009847521782,
+     "start_ms": 640,
+     "word": "LALY"
+    },
+    {
+     "end_ms": 1400,
+     "score": 0.44487155973911285,
+     "start_ms": 1340,
+     "word": "E"
+    },
+    {
+     "end_ms": 2380,
+     "score": 0.49040520366500406,
+     "start_ms": 1740,
+     "word": "OLALY"
+    }
+   ]
+  },
+  {
+   "distinctMemePatterns": 4,
+   "distinctTopMemes": [
+    "meme_env_command_speech",
+    "meme_env_music",
+    "meme_env_noise",
+    "meme_env_speech"
+   ],
+   "durationMs": 3000,
+   "expectedClass": "noise",
+   "expectedClassDominance": 0.04,
+   "firstFrames": [
+    {
+     "probs": [
+      0.20460644364356995,
+      0.5040150880813599,
+      0.029644563794136047,
+      0.26173391938209534
+     ],
+     "state": [
+      0.7086215019226074,
+      0.029644563794136047,
+      0.26173391938209534,
+      -7.638166427612305,
+      0.3693270683288574,
+      0.5985864996910095,
+      0.5150182843208313,
+      0.5040150880813599
+     ],
+     "t_ms": 0,
+     "topClass": "command_speech"
+    },
+    {
+     "probs": [
+      0.2867347300052643,
+      0.27701911330223083,
+      0.04878370091319084,
+      0.38746246695518494
+     ],
+     "state": [
+      0.5637538433074951,
+      0.04878370091319084,
+      0.38746246695518494,
+      -6.641699314117432,
+      0.2112676054239273,
+      0.6526080965995789,
+      0.42657706141471863,
+      0.38746246695518494
+     ],
+     "t_ms": 40,
+     "topClass": "noise"
+    },
+    {
+     "probs": [
+      0.3549250066280365,
+      0.3405274450778961,
+      0.039215490221977234,
+      0.26533204317092896
+     ],
+     "state": [
+      0.6954524517059326,
+      0.039215490221977234,
+      0.26533204317092896,
+      -6.530096054077148,
+      0.33020344376564026,
+      0.690666139125824,
+      0.38928842544555664,
+      0.3549250066280365
+     ],
+     "t_ms": 80,
+     "topClass": "speech"
+    }
+   ],
+   "firstRowStateNonZero": 8,
+   "frames": 75,
+   "gateSweep": [
+    {
+     "gatingRate": 0.0,
+     "kept": 0,
+     "keptWords": [],
+     "minSpeech": 0.2,
+     "mode": "utterance",
+     "suppressed": 0
+    },
+    {
+     "gatingRate": 0.0,
+     "kept": 0,
+     "keptWords": [],
+     "minSpeech": 0.35,
+     "mode": "utterance",
+     "suppressed": 0
+    },
+    {
+     "gatingRate": 0.0,
+     "kept": 0,
+     "keptWords": [],
+     "minSpeech": 0.5,
+     "mode": "utterance",
+     "suppressed": 0
+    },
+    {
+     "gatingRate": 0.0,
+     "kept": 0,
+     "keptWords": [],
+     "minSpeech": 0.7,
+     "mode": "utterance",
+     "suppressed": 0
+    }
+   ],
+   "group": "clip",
+   "hitCoverage": 0.9733333333333334,
+   "maxHitsPerFrame": 1,
+   "meanClassProbs": {
+    "command_speech": 0.5826914683977763,
+    "music": 0.13399873342365026,
+    "noise": 0.1487733753149708,
+    "speech": 0.13453642413020134
+   },
+   "meanHitsPerFrame": 0.9733333333333334,
+   "meanSpeechMerged": 0.7172278912862142,
+   "name": "musan_noise",
+   "nonDegenerate": true,
+   "path": "runtime_store/models/audio_decomp/env_cpp_20261122/demo_musan_noise_3s.wav",
+   "productSeam": {
+    "error": "",
+    "frames": 75,
+    "gateMode": "utterance",
+    "gatingRate": 0.0,
+    "matchesDirectFrames": true,
+    "matchesDirectGate": true,
+    "matchesDirectRows": true,
+    "memeHits": 4,
+    "ok": true,
+    "rowDim": 4096,
+    "rows": 75,
+    "statsHasMeanSpeechMerged": true,
+    "topMeme": "meme_env_command_speech"
+   },
+   "rowDim": 4096,
+   "rowDimIs4096": true,
+   "rows": 75,
+   "topClassCounts": {
+    "command_speech": 69,
+    "music": 2,
+    "noise": 3,
+    "speech": 1
+   },
+   "unitSetHits": [
+    {
+     "conf": 0.6117100706871819,
+     "meme": "meme_env_command_speech",
+     "span": [
+      0,
+      75
+     ],
+     "weight": 0.44003537588261826
+    },
+    {
+     "conf": 0.40101781487464905,
+     "meme": "meme_env_music",
+     "span": [
+      54,
+      55
+     ],
+     "weight": 0.19639212118173663
+    },
+    {
+     "conf": 0.3697279691696167,
+     "meme": "meme_env_noise",
+     "span": [
+      1,
+      67
+     ],
+     "weight": 0.18975360430663935
+    },
+    {
+     "conf": 0.3549250066280365,
+     "meme": "meme_env_speech",
+     "span": [
+      2,
+      3
+     ],
+     "weight": 0.17381889862900576
+    }
+   ],
+   "unitSetTop": "meme_env_command_speech",
+   "wordGate": {
+    "gatingRate": 0.0,
+    "kept": [],
+    "keptText": "",
+    "mode": "utterance",
+    "suppressed": [],
+    "suppressedText": "",
+    "utteranceSpeechShare": 0.7172278912862142,
+    "wordsIn": 0,
+    "wordsKept": 0,
+    "wordsSuppressed": 0
+   },
+   "wordScores": []
+  },
+  {
+   "distinctMemePatterns": 4,
+   "distinctTopMemes": [
+    "meme_env_command_speech",
+    "meme_env_noise"
+   ],
+   "durationMs": 3000,
+   "expectedClass": "speech",
+   "expectedClassDominance": 0.0,
+   "firstFrames": [
+    {
+     "probs": [
+      0.11146856099367142,
+      0.8470957279205322,
+      0.020781803876161575,
+      0.020653920248150826
+     ],
+     "state": [
+      0.958564281463623,
+      0.020781803876161575,
+      0.020653920248150826,
+      -6.538763046264648,
+      0.31611892580986023,
+      1.2722978591918945,
+      0.6091514229774475,
+      0.8470957279205322
+     ],
+     "t_ms": 0,
+     "topClass": "command_speech"
+    },
+    {
+     "probs": [
+      0.09945950657129288,
+      0.7071746587753296,
+      0.05837450176477432,
+      0.13499131798744202
+     ],
+     "state": [
+      0.8066341876983643,
+      0.05837450176477432,
+      0.13499131798744202,
+      -7.229429721832275,
+      0.3333333432674408,
+      0.9991725087165833,
+      0.6463487148284912,
+      0.7071746587753296
+     ],
+     "t_ms": 40,
+     "topClass": "command_speech"
+    },
+    {
+     "probs": [
+      0.1273946464061737,
+      0.6306345462799072,
+      0.07097212970256805,
+      0.1709987074136734
+     ],
+     "state": [
+      0.7580292224884033,
+      0.07097212970256805,
+      0.1709987074136734,
+      -7.150705337524414,
+      0.1330203413963318,
+      0.6958025693893433,
+      0.5798072814941406,
+      0.6306345462799072
+     ],
+     "t_ms": 80,
+     "topClass": "command_speech"
+    }
+   ],
+   "firstRowStateNonZero": 8,
+   "frames": 75,
+   "gateSweep": [
+    {
+     "gatingRate": 0.0,
+     "kept": 4,
+     "keptWords": [
+      "TURN",
+      "ON",
+      "THE",
+      "LIGHTS"
+     ],
+     "minSpeech": 0.2,
+     "mode": "spans",
+     "suppressed": 0
+    },
+    {
+     "gatingRate": 0.0,
+     "kept": 4,
+     "keptWords": [
+      "TURN",
+      "ON",
+      "THE",
+      "LIGHTS"
+     ],
+     "minSpeech": 0.35,
+     "mode": "spans",
+     "suppressed": 0
+    },
+    {
+     "gatingRate": 0.0,
+     "kept": 4,
+     "keptWords": [
+      "TURN",
+      "ON",
+      "THE",
+      "LIGHTS"
+     ],
+     "minSpeech": 0.5,
+     "mode": "spans",
+     "suppressed": 0
+    },
+    {
+     "gatingRate": 0.5,
+     "kept": 2,
+     "keptWords": [
+      "ON",
+      "LIGHTS"
+     ],
+     "minSpeech": 0.7,
+     "mode": "spans",
+     "suppressed": 2
+    }
+   ],
+   "group": "clip",
+   "hitCoverage": 1.0,
+   "maxHitsPerFrame": 2,
+   "meanClassProbs": {
+    "command_speech": 0.6483748014767965,
+    "music": 0.10890989759316047,
+    "noise": 0.13242557557920615,
+    "speech": 0.11028972359995047
+   },
+   "meanHitsPerFrame": 1.0266666666666666,
+   "meanSpeechMerged": 0.7586645285288492,
+   "name": "fsc_speech_plus_noise10dB",
+   "nonDegenerate": true,
+   "path": "runtime_store/models/audio_decomp/env_cpp_20261122/demo_fsc_speech_plus_noise10dB.wav",
+   "productSeam": {
+    "error": "",
+    "frames": 75,
+    "gateMode": "spans",
+    "gatingRate": 0.0,
+    "matchesDirectFrames": true,
+    "matchesDirectGate": true,
+    "matchesDirectRows": true,
+    "memeHits": 3,
+    "ok": true,
+    "rowDim": 4096,
+    "rows": 75,
+    "statsHasMeanSpeechMerged": true,
+    "topMeme": "meme_env_command_speech"
+   },
+   "rowDim": 4096,
+   "rowDimIs4096": true,
+   "rows": 75,
+   "topClassCounts": {
+    "command_speech": 74,
+    "music": 0,
+    "noise": 1,
+    "speech": 0
+   },
+   "unitSetHits": [
+    {
+     "conf": 0.6527574320097227,
+     "meme": "meme_env_command_speech",
+     "span": [
+      0,
+      75
+     ],
+     "weight": 0.5386820102746461
+    },
+    {
+     "conf": 0.38506880402565,
+     "meme": "meme_env_noise",
+     "span": [
+      17,
+      19
+     ],
+     "weight": 0.24511083202500306
+    },
+    {
+     "conf": 0.3528324067592621,
+     "meme": "meme_env_music",
+     "span": [
+      19,
+      20
+     ],
+     "weight": 0.21620715770035076
+    }
+   ],
+   "unitSetTop": "meme_env_command_speech",
+   "wordGate": {
+    "gatingRate": 0.0,
+    "kept": [
+     "TURN",
+     "ON",
+     "THE",
+     "LIGHTS"
+    ],
+    "keptText": "TURN ON THE LIGHTS",
+    "mode": "spans",
+    "suppressed": [],
+    "suppressedText": "",
+    "utteranceSpeechShare": 0.7586645285288492,
+    "wordsIn": 4,
+    "wordsKept": 4,
+    "wordsSuppressed": 0
+   },
+   "wordScores": [
+    {
+     "end_ms": 920,
+     "score": 0.6336220502853394,
+     "start_ms": 680,
+     "word": "TURN"
+    },
+    {
+     "end_ms": 1080,
+     "score": 0.7767708003520966,
+     "start_ms": 1000,
+     "word": "ON"
+    },
+    {
+     "end_ms": 1200,
+     "score": 0.560531735420227,
+     "start_ms": 1140,
+     "word": "THE"
+    },
+    {
+     "end_ms": 1620,
+     "score": 0.779863264825609,
+     "start_ms": 1280,
+     "word": "LIGHTS"
+    }
+   ]
+  }
+ ],
+ "evalManifest": "runtime_store/models/audio_decomp/env_cpp_20261122/eval_manifest.json",
+ "extractorContract": {
+  "extractHitCount": 2,
+  "extractHits": [
+   {
+    "conf": 0.5770783923663102,
+    "extractor": "env-audio/1",
+    "meme": "meme_env_command_speech",
+    "modality": "audio",
+    "span": [
+     0,
+     78
+    ],
+    "w": 0.6244607297289404
+   },
+   {
+    "conf": 0.41921255737543106,
+    "extractor": "env-audio/1",
+    "meme": "meme_env_noise",
+    "modality": "audio",
+    "span": [
+     7,
+     51
+    ],
+    "w": 0.37553927027105966
+   }
+  ],
+  "foundViaRegistry": true,
+  "partitionOfUnity": 1.0,
+  "pouWithinOne": true,
+  "registered": true,
+  "registeredId": "env-audio/1",
+  "registryIds": [
+   "env-audio/1"
+  ]
+ },
+ "extractorId": "env-audio/1",
+ "fusedTuple": {
+  "distinctMemesAcrossClips": 4,
+  "distinctTopGreaterThanOne": true,
+  "distinctTopMemesAcrossClips": 4,
+  "frames": 303,
+  "hitsGreaterThanOne": true,
+  "meanHitsPerFrame": 1.0495049504950495,
+  "nonDegenerate": true
+ },
+ "gating": {
+  "acceptance": {
+   "all": false,
+   "ciLowGtZero": false,
+   "musicSuppressedGe75": true,
+   "trueKeptGe75": false
+  },
+  "bestByBalancedAccuracy": {
+   "balancedAccuracy": 0.5,
+   "meets75_75": false,
+   "minSpeech": 0.05,
+   "musicKeptRate": 0.0,
+   "musicSuppressedRate": 1.0,
+   "trueKeptRate": 0.0
+  },
+  "bestFeasible": null,
+  "ci95High": 0.0,
+  "ci95Low": 0.0,
+  "ciMethod": "normal approximation, Welch SE, z=1.959963984540054",
+  "difference": 0.0,
+  "maxAbsWordScoreDiffVsReference": 0.0,
+  "musicMax": 0.0,
+  "musicMean": 0.0,
+  "musicMin": 0.0,
+  "musicVariance": 0.0,
+  "musicWords": 0,
+  "pOneSided": 0.5,
+  "referenceDiff": 0.0,
+  "referenceMusicMean": 0.0,
+  "referenceTrueMean": 0.0,
+  "referenceWordsCompared": 0,
+  "sweep": [
+   {
+    "balancedAccuracy": 0.5,
+    "meets75_75": false,
+    "minSpeech": 0.05,
+    "musicKeptRate": 0.0,
+    "musicSuppressedRate": 1.0,
+    "trueKeptRate": 0.0
+   },
+   {
+    "balancedAccuracy": 0.5,
+    "meets75_75": false,
+    "minSpeech": 0.1,
+    "musicKeptRate": 0.0,
+    "musicSuppressedRate": 1.0,
+    "trueKeptRate": 0.0
+   },
+   {
+    "balancedAccuracy": 0.5,
+    "meets75_75": false,
+    "minSpeech": 0.15000000000000002,
+    "musicKeptRate": 0.0,
+    "musicSuppressedRate": 1.0,
+    "trueKeptRate": 0.0
+   },
+   {
+    "balancedAccuracy": 0.5,
+    "meets75_75": false,
+    "minSpeech": 0.2,
+    "musicKeptRate": 0.0,
+    "musicSuppressedRate": 1.0,
+    "trueKeptRate": 0.0
+   },
+   {
+    "balancedAccuracy": 0.5,
+    "meets75_75": false,
+    "minSpeech": 0.25,
+    "musicKeptRate": 0.0,
+    "musicSuppressedRate": 1.0,
+    "trueKeptRate": 0.0
+   },
+   {
+    "balancedAccuracy": 0.5,
+    "meets75_75": false,
+    "minSpeech": 0.30000000000000004,
+    "musicKeptRate": 0.0,
+    "musicSuppressedRate": 1.0,
+    "trueKeptRate": 0.0
+   },
+   {
+    "balancedAccuracy": 0.5,
+    "meets75_75": false,
+    "minSpeech": 0.35000000000000003,
+    "musicKeptRate": 0.0,
+    "musicSuppressedRate": 1.0,
+    "trueKeptRate": 0.0
+   },
+   {
+    "balancedAccuracy": 0.5,
+    "meets75_75": false,
+    "minSpeech": 0.4,
+    "musicKeptRate": 0.0,
+    "musicSuppressedRate": 1.0,
+    "trueKeptRate": 0.0
+   },
+   {
+    "balancedAccuracy": 0.5,
+    "meets75_75": false,
+    "minSpeech": 0.45,
+    "musicKeptRate": 0.0,
+    "musicSuppressedRate": 1.0,
+    "trueKeptRate": 0.0
+   },
+   {
+    "balancedAccuracy": 0.5,
+    "meets75_75": false,
+    "minSpeech": 0.5,
+    "musicKeptRate": 0.0,
+    "musicSuppressedRate": 1.0,
+    "trueKeptRate": 0.0
+   },
+   {
+    "balancedAccuracy": 0.5,
+    "meets75_75": false,
+    "minSpeech": 0.55,
+    "musicKeptRate": 0.0,
+    "musicSuppressedRate": 1.0,
+    "trueKeptRate": 0.0
+   },
+   {
+    "balancedAccuracy": 0.5,
+    "meets75_75": false,
+    "minSpeech": 0.6000000000000001,
+    "musicKeptRate": 0.0,
+    "musicSuppressedRate": 1.0,
+    "trueKeptRate": 0.0
+   },
+   {
+    "balancedAccuracy": 0.5,
+    "meets75_75": false,
+    "minSpeech": 0.65,
+    "musicKeptRate": 0.0,
+    "musicSuppressedRate": 1.0,
+    "trueKeptRate": 0.0
+   },
+   {
+    "balancedAccuracy": 0.5,
+    "meets75_75": false,
+    "minSpeech": 0.7000000000000001,
+    "musicKeptRate": 0.0,
+    "musicSuppressedRate": 1.0,
+    "trueKeptRate": 0.0
+   },
+   {
+    "balancedAccuracy": 0.5,
+    "meets75_75": false,
+    "minSpeech": 0.75,
+    "musicKeptRate": 0.0,
+    "musicSuppressedRate": 1.0,
+    "trueKeptRate": 0.0
+   },
+   {
+    "balancedAccuracy": 0.5,
+    "meets75_75": false,
+    "minSpeech": 0.8,
+    "musicKeptRate": 0.0,
+    "musicSuppressedRate": 1.0,
+    "trueKeptRate": 0.0
+   },
+   {
+    "balancedAccuracy": 0.5,
+    "meets75_75": false,
+    "minSpeech": 0.8500000000000001,
+    "musicKeptRate": 0.0,
+    "musicSuppressedRate": 1.0,
+    "trueKeptRate": 0.0
+   },
+   {
+    "balancedAccuracy": 0.5,
+    "meets75_75": false,
+    "minSpeech": 0.9,
+    "musicKeptRate": 0.0,
+    "musicSuppressedRate": 1.0,
+    "trueKeptRate": 0.0
+   },
+   {
+    "balancedAccuracy": 0.5,
+    "meets75_75": false,
+    "minSpeech": 0.9500000000000001,
+    "musicKeptRate": 0.0,
+    "musicSuppressedRate": 1.0,
+    "trueKeptRate": 0.0
+   }
+  ],
+  "trueMax": 0.0,
+  "trueMean": 0.0,
+  "trueMin": 0.0,
+  "trueVariance": 0.0,
+  "trueWords": 0,
+  "welchSE": 0.0,
+  "zScore": 0.0
+ },
+ "heldoutSets": {
+  "musan": {
+   "absoluteDeltaVsReference": 0.1878796440175166,
+   "argmaxAgreement": 0.26416160474643313,
+   "chance": 0.25,
+   "classes": [
+    "speech",
+    "command_speech",
+    "music",
+    "noise"
+   ],
+   "confusionTruePred": [
+    [
+     1127,
+     1196,
+     204,
+     153
+    ],
+    [
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     86,
+     811,
+     1140,
+     563
+    ],
+    [
+     11,
+     576,
+     386,
+     826
+    ]
+   ],
+   "correct": 3093,
+   "files": 180,
+   "filesFailed": 0,
+   "frameAccuracy": 0.43692611950840515,
+   "frames": 7079,
+   "maxAbsProbDiffVsReference": 0.9980413469893392,
+   "merged3ConfusionTruePred": [
+    [
+     2323,
+     204,
+     153
+    ],
+    [
+     897,
+     1140,
+     563
+    ],
+    [
+     587,
+     386,
+     826
+    ]
+   ],
+   "merged3DeltaVsProto3Class": 0.018929227291990425,
+   "merged3FrameAccuracy": 0.6058765362339313,
+   "merged3Proto3ClassAccuracy": 0.6248057635259218,
+   "perClassRecall": {
+    "command_speech": 0.0,
+    "music": 0.43846153846153846,
+    "noise": 0.4591439688715953,
+    "speech": 0.4205223880597015
+   },
+   "referenceFrameAccuracy": 0.6248057635259218,
+   "referencePredFrames": 7079,
+   "reproducesTo1e3": false
+  }
+ },
+ "modality": "audio",
+ "model": "runtime_store/models/audio_decomp/env_cmd4_20261122/env_decomposer.v2.json",
+ "modelInfo": {
+  "classCount": 4,
+  "classes": [
+   "speech",
+   "command_speech",
+   "music",
+   "noise"
+  ],
+  "featureDim": 36,
+  "format": "phoenix.audio_env_model.v1",
+  "hopMs": 40,
+  "memePrefix": "meme_env_",
+  "memeThreshold": 0.35,
+  "nFft": 640,
+  "referenceFrameAccuracy": 0.43692611950840515,
+  "referenceHeldoutFrames": 7079,
+  "sampleRate": 16000,
+  "sourceNpz": "runtime_store/models/audio_decomp/env_cmd4_20261122/env_decomposer.v2.npz",
+  "speechGateIndex": 1,
+  "stateDim": 8,
+  "weightSha256": "de82ff5a72fa58b8bdd0da9a74479bd02ed0b5c31081345a3a37ec9cae273e07"
+ },
+ "probe": "tools/audio_env_decomp_probe.cpp",
+ "verdict": {
+  "accepted": false,
+  "gateKeepsTrueWords": false,
+  "gateSuppressesMusicWords": true,
+  "gatingSeparable": false,
+  "gatingTestable": false,
+  "parityAllSets": false
+ },
+ "wordGate": {
+  "gatingRate": 0.3333333333333333,
+  "wordsIn": 12,
+  "wordsKept": 8,
+  "wordsSuppressed": 4
+ }
+}

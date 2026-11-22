@@ -1,0 +1,1003 @@
+[ok]   fsc_cmd_00: attached
+[ok]   fsc_cmd_00: rows attached
+[ok]   fsc_cmd_00: row width 4096
+[ok]   fsc_cmd_00: envStats metadata
+[ok]   fsc_cmd_00: envFrameCount metadata
+[ok]   fsc_cmd_00: envRowDim=4096
+[ok]   fsc_cmd_00: rowsAttached=true
+[ok]   fsc_cmd_00: meme hits present
+[ok]   fsc_cmd_00: meme set partition of unity
+[ok]   fsc_cmd_00: gate mode metadata
+[ok]   fsc_cmd_00: per-word gate used
+       gate 2/3 rate=0.333333 transcript='THAT'S TOO'
+[ok]   fsc_cmd_00: existing matrix rows win (not clobbered)
+[ok]   fsc_cmd_00: rowsAttached=false when rows existed
+[ok]   fsc_cmd_00: existing meme set fused (union grew)
+[ok]   fsc_cmd_00: fused set keeps the other extractor's hit
+[ok]   fsc_cmd_00: flag off -> not attached
+[ok]   fsc_cmd_00: flag off -> no rows
+[ok]   fsc_cmd_00: flag off -> no meme set
+[ok]   fsc_cmd_00: flag off -> no metadata keys
+[ok]   fsc_cmd_00: garbage payload does not attach
+[ok]   fsc_cmd_00: garbage payload leaves rows empty
+[ok]   fsc_cmd_00: garbage payload records envDecompError
+[ok]   fsc_cmd_01: attached
+[ok]   fsc_cmd_01: rows attached
+[ok]   fsc_cmd_01: row width 4096
+[ok]   fsc_cmd_01: envStats metadata
+[ok]   fsc_cmd_01: envFrameCount metadata
+[ok]   fsc_cmd_01: envRowDim=4096
+[ok]   fsc_cmd_01: rowsAttached=true
+[ok]   fsc_cmd_01: meme hits present
+[ok]   fsc_cmd_01: meme set partition of unity
+[ok]   fsc_cmd_01: gate mode metadata
+[ok]   fsc_cmd_01: per-word gate used
+       gate 3/3 rate=0.000000 transcript='INCREASED THE HEATING'
+[ok]   fsc_cmd_01: existing matrix rows win (not clobbered)
+[ok]   fsc_cmd_01: rowsAttached=false when rows existed
+[ok]   fsc_cmd_01: existing meme set fused (union grew)
+[ok]   fsc_cmd_01: fused set keeps the other extractor's hit
+[ok]   fsc_cmd_01: flag off -> not attached
+[ok]   fsc_cmd_01: flag off -> no rows
+[ok]   fsc_cmd_01: flag off -> no meme set
+[ok]   fsc_cmd_01: flag off -> no metadata keys
+[ok]   fsc_cmd_01: garbage payload does not attach
+[ok]   fsc_cmd_01: garbage payload leaves rows empty
+[ok]   fsc_cmd_01: garbage payload records envDecompError
+[ok]   fsc_cmd_02: attached
+[ok]   fsc_cmd_02: rows attached
+[ok]   fsc_cmd_02: row width 4096
+[ok]   fsc_cmd_02: envStats metadata
+[ok]   fsc_cmd_02: envFrameCount metadata
+[ok]   fsc_cmd_02: envRowDim=4096
+[ok]   fsc_cmd_02: rowsAttached=true
+[ok]   fsc_cmd_02: meme hits present
+[ok]   fsc_cmd_02: meme set partition of unity
+[ok]   fsc_cmd_02: gate mode metadata
+[ok]   fsc_cmd_02: per-word gate used
+       gate 7/7 rate=0.000000 transcript='SWITCH OFF THE LIGHTS IN THE KITCHEN'
+[ok]   fsc_cmd_02: existing matrix rows win (not clobbered)
+[ok]   fsc_cmd_02: rowsAttached=false when rows existed
+[ok]   fsc_cmd_02: existing meme set fused (union grew)
+[ok]   fsc_cmd_02: fused set keeps the other extractor's hit
+[ok]   fsc_cmd_02: flag off -> not attached
+[ok]   fsc_cmd_02: flag off -> no rows
+[ok]   fsc_cmd_02: flag off -> no meme set
+[ok]   fsc_cmd_02: flag off -> no metadata keys
+[ok]   fsc_cmd_02: garbage payload does not attach
+[ok]   fsc_cmd_02: garbage payload leaves rows empty
+[ok]   fsc_cmd_02: garbage payload records envDecompError
+[ok]   fsc_cmd_03: attached
+[ok]   fsc_cmd_03: rows attached
+[ok]   fsc_cmd_03: row width 4096
+[ok]   fsc_cmd_03: envStats metadata
+[ok]   fsc_cmd_03: envFrameCount metadata
+[ok]   fsc_cmd_03: envRowDim=4096
+[ok]   fsc_cmd_03: rowsAttached=true
+[ok]   fsc_cmd_03: meme hits present
+[ok]   fsc_cmd_03: meme set partition of unity
+[ok]   fsc_cmd_03: gate mode metadata
+[ok]   fsc_cmd_03: per-word gate used
+       gate 4/4 rate=0.000000 transcript='PUT ON THE MUSIC'
+[ok]   fsc_cmd_03: existing matrix rows win (not clobbered)
+[ok]   fsc_cmd_03: rowsAttached=false when rows existed
+[ok]   fsc_cmd_03: existing meme set fused (union grew)
+[ok]   fsc_cmd_03: fused set keeps the other extractor's hit
+[ok]   fsc_cmd_03: flag off -> not attached
+[ok]   fsc_cmd_03: flag off -> no rows
+[ok]   fsc_cmd_03: flag off -> no meme set
+[ok]   fsc_cmd_03: flag off -> no metadata keys
+[ok]   fsc_cmd_03: garbage payload does not attach
+[ok]   fsc_cmd_03: garbage payload leaves rows empty
+[ok]   fsc_cmd_03: garbage payload records envDecompError
+[ok]   fsc_cmd_04: attached
+[ok]   fsc_cmd_04: rows attached
+[ok]   fsc_cmd_04: row width 4096
+[ok]   fsc_cmd_04: envStats metadata
+[ok]   fsc_cmd_04: envFrameCount metadata
+[ok]   fsc_cmd_04: envRowDim=4096
+[ok]   fsc_cmd_04: rowsAttached=true
+[ok]   fsc_cmd_04: meme hits present
+[ok]   fsc_cmd_04: meme set partition of unity
+[ok]   fsc_cmd_04: gate mode metadata
+[ok]   fsc_cmd_04: per-word gate used
+       gate 3/3 rate=0.000000 transcript='BATHRUM LIGHTS ON'
+[ok]   fsc_cmd_04: existing matrix rows win (not clobbered)
+[ok]   fsc_cmd_04: rowsAttached=false when rows existed
+[ok]   fsc_cmd_04: existing meme set fused (union grew)
+[ok]   fsc_cmd_04: fused set keeps the other extractor's hit
+[ok]   fsc_cmd_04: flag off -> not attached
+[ok]   fsc_cmd_04: flag off -> no rows
+[ok]   fsc_cmd_04: flag off -> no meme set
+[ok]   fsc_cmd_04: flag off -> no metadata keys
+[ok]   fsc_cmd_04: garbage payload does not attach
+[ok]   fsc_cmd_04: garbage payload leaves rows empty
+[ok]   fsc_cmd_04: garbage payload records envDecompError
+[ok]   fsc_cmd_05: attached
+[ok]   fsc_cmd_05: rows attached
+[ok]   fsc_cmd_05: row width 4096
+[ok]   fsc_cmd_05: envStats metadata
+[ok]   fsc_cmd_05: envFrameCount metadata
+[ok]   fsc_cmd_05: envRowDim=4096
+[ok]   fsc_cmd_05: rowsAttached=true
+[ok]   fsc_cmd_05: meme hits present
+[ok]   fsc_cmd_05: meme set partition of unity
+[ok]   fsc_cmd_05: gate mode metadata
+[ok]   fsc_cmd_05: per-word gate used
+       gate 4/4 rate=0.000000 transcript='TURN THE LIGHTS OFF'
+[ok]   fsc_cmd_05: existing matrix rows win (not clobbered)
+[ok]   fsc_cmd_05: rowsAttached=false when rows existed
+[ok]   fsc_cmd_05: existing meme set fused (union grew)
+[ok]   fsc_cmd_05: fused set keeps the other extractor's hit
+[ok]   fsc_cmd_05: flag off -> not attached
+[ok]   fsc_cmd_05: flag off -> no rows
+[ok]   fsc_cmd_05: flag off -> no meme set
+[ok]   fsc_cmd_05: flag off -> no metadata keys
+[ok]   fsc_cmd_05: garbage payload does not attach
+[ok]   fsc_cmd_05: garbage payload leaves rows empty
+[ok]   fsc_cmd_05: garbage payload records envDecompError
+[ok]   fsc_cmd_06: attached
+[ok]   fsc_cmd_06: rows attached
+[ok]   fsc_cmd_06: row width 4096
+[ok]   fsc_cmd_06: envStats metadata
+[ok]   fsc_cmd_06: envFrameCount metadata
+[ok]   fsc_cmd_06: envRowDim=4096
+[ok]   fsc_cmd_06: rowsAttached=true
+[ok]   fsc_cmd_06: meme hits present
+[ok]   fsc_cmd_06: meme set partition of unity
+[ok]   fsc_cmd_06: gate mode metadata
+[ok]   fsc_cmd_06: per-word gate used
+       gate 4/4 rate=0.000000 transcript='TURNED ON THE HEAT'
+[ok]   fsc_cmd_06: existing matrix rows win (not clobbered)
+[ok]   fsc_cmd_06: rowsAttached=false when rows existed
+[ok]   fsc_cmd_06: existing meme set fused (union grew)
+[ok]   fsc_cmd_06: fused set keeps the other extractor's hit
+[ok]   fsc_cmd_06: flag off -> not attached
+[ok]   fsc_cmd_06: flag off -> no rows
+[ok]   fsc_cmd_06: flag off -> no meme set
+[ok]   fsc_cmd_06: flag off -> no metadata keys
+[ok]   fsc_cmd_06: garbage payload does not attach
+[ok]   fsc_cmd_06: garbage payload leaves rows empty
+[ok]   fsc_cmd_06: garbage payload records envDecompError
+[ok]   fsc_cmd_07: attached
+[ok]   fsc_cmd_07: rows attached
+[ok]   fsc_cmd_07: row width 4096
+[ok]   fsc_cmd_07: envStats metadata
+[ok]   fsc_cmd_07: envFrameCount metadata
+[ok]   fsc_cmd_07: envRowDim=4096
+[ok]   fsc_cmd_07: rowsAttached=true
+[ok]   fsc_cmd_07: meme hits present
+[ok]   fsc_cmd_07: meme set partition of unity
+[ok]   fsc_cmd_07: gate mode metadata
+[ok]   fsc_cmd_07: per-word gate used
+       gate 7/7 rate=0.000000 transcript='TURN THE TEMPERATURE UP IN THE WASHROOM'
+[ok]   fsc_cmd_07: existing matrix rows win (not clobbered)
+[ok]   fsc_cmd_07: rowsAttached=false when rows existed
+[ok]   fsc_cmd_07: existing meme set fused (union grew)
+[ok]   fsc_cmd_07: fused set keeps the other extractor's hit
+[ok]   fsc_cmd_07: flag off -> not attached
+[ok]   fsc_cmd_07: flag off -> no rows
+[ok]   fsc_cmd_07: flag off -> no meme set
+[ok]   fsc_cmd_07: flag off -> no metadata keys
+[ok]   fsc_cmd_07: garbage payload does not attach
+[ok]   fsc_cmd_07: garbage payload leaves rows empty
+[ok]   fsc_cmd_07: garbage payload records envDecompError
+[ok]   fsc_cmd_08: attached
+[ok]   fsc_cmd_08: rows attached
+[ok]   fsc_cmd_08: row width 4096
+[ok]   fsc_cmd_08: envStats metadata
+[ok]   fsc_cmd_08: envFrameCount metadata
+[ok]   fsc_cmd_08: envRowDim=4096
+[ok]   fsc_cmd_08: rowsAttached=true
+[ok]   fsc_cmd_08: meme hits present
+[ok]   fsc_cmd_08: meme set partition of unity
+[ok]   fsc_cmd_08: gate mode metadata
+[ok]   fsc_cmd_08: per-word gate used
+       gate 6/6 rate=0.000000 transcript='COULD YOU DECREASE THE HEAT IN'
+[ok]   fsc_cmd_08: existing matrix rows win (not clobbered)
+[ok]   fsc_cmd_08: rowsAttached=false when rows existed
+[ok]   fsc_cmd_08: existing meme set fused (union grew)
+[ok]   fsc_cmd_08: fused set keeps the other extractor's hit
+[ok]   fsc_cmd_08: flag off -> not attached
+[ok]   fsc_cmd_08: flag off -> no rows
+[ok]   fsc_cmd_08: flag off -> no meme set
+[ok]   fsc_cmd_08: flag off -> no metadata keys
+[ok]   fsc_cmd_08: garbage payload does not attach
+[ok]   fsc_cmd_08: garbage payload leaves rows empty
+[ok]   fsc_cmd_08: garbage payload records envDecompError
+[ok]   fsc_cmd_09: attached
+[ok]   fsc_cmd_09: rows attached
+[ok]   fsc_cmd_09: row width 4096
+[ok]   fsc_cmd_09: envStats metadata
+[ok]   fsc_cmd_09: envFrameCount metadata
+[ok]   fsc_cmd_09: envRowDim=4096
+[ok]   fsc_cmd_09: rowsAttached=true
+[ok]   fsc_cmd_09: meme hits present
+[ok]   fsc_cmd_09: meme set partition of unity
+[ok]   fsc_cmd_09: gate mode metadata
+[ok]   fsc_cmd_09: per-word gate used
+       gate 3/4 rate=0.250000 transcript='TURN THE LIGHT'
+[ok]   fsc_cmd_09: existing matrix rows win (not clobbered)
+[ok]   fsc_cmd_09: rowsAttached=false when rows existed
+[ok]   fsc_cmd_09: existing meme set fused (union grew)
+[ok]   fsc_cmd_09: fused set keeps the other extractor's hit
+[ok]   fsc_cmd_09: flag off -> not attached
+[ok]   fsc_cmd_09: flag off -> no rows
+[ok]   fsc_cmd_09: flag off -> no meme set
+[ok]   fsc_cmd_09: flag off -> no metadata keys
+[ok]   fsc_cmd_09: garbage payload does not attach
+[ok]   fsc_cmd_09: garbage payload leaves rows empty
+[ok]   fsc_cmd_09: garbage payload records envDecompError
+[ok]   fsc_cmd_10: attached
+[ok]   fsc_cmd_10: rows attached
+[ok]   fsc_cmd_10: row width 4096
+[ok]   fsc_cmd_10: envStats metadata
+[ok]   fsc_cmd_10: envFrameCount metadata
+[ok]   fsc_cmd_10: envRowDim=4096
+[ok]   fsc_cmd_10: rowsAttached=true
+[ok]   fsc_cmd_10: meme hits present
+[ok]   fsc_cmd_10: meme set partition of unity
+[ok]   fsc_cmd_10: gate mode metadata
+[ok]   fsc_cmd_10: per-word gate used
+       gate 3/3 rate=0.000000 transcript='TURN VOLUME DOWN'
+[ok]   fsc_cmd_10: existing matrix rows win (not clobbered)
+[ok]   fsc_cmd_10: rowsAttached=false when rows existed
+[ok]   fsc_cmd_10: existing meme set fused (union grew)
+[ok]   fsc_cmd_10: fused set keeps the other extractor's hit
+[ok]   fsc_cmd_10: flag off -> not attached
+[ok]   fsc_cmd_10: flag off -> no rows
+[ok]   fsc_cmd_10: flag off -> no meme set
+[ok]   fsc_cmd_10: flag off -> no metadata keys
+[ok]   fsc_cmd_10: garbage payload does not attach
+[ok]   fsc_cmd_10: garbage payload leaves rows empty
+[ok]   fsc_cmd_10: garbage payload records envDecompError
+[ok]   fsc_cmd_11: attached
+[ok]   fsc_cmd_11: rows attached
+[ok]   fsc_cmd_11: row width 4096
+[ok]   fsc_cmd_11: envStats metadata
+[ok]   fsc_cmd_11: envFrameCount metadata
+[ok]   fsc_cmd_11: envRowDim=4096
+[ok]   fsc_cmd_11: rowsAttached=true
+[ok]   fsc_cmd_11: meme hits present
+[ok]   fsc_cmd_11: meme set partition of unity
+[ok]   fsc_cmd_11: gate mode metadata
+[ok]   fsc_cmd_11: per-word gate used
+       gate 4/7 rate=0.428571 transcript='ON IN THE BEDROOM'
+[ok]   fsc_cmd_11: existing matrix rows win (not clobbered)
+[ok]   fsc_cmd_11: rowsAttached=false when rows existed
+[ok]   fsc_cmd_11: existing meme set fused (union grew)
+[ok]   fsc_cmd_11: fused set keeps the other extractor's hit
+[ok]   fsc_cmd_11: flag off -> not attached
+[ok]   fsc_cmd_11: flag off -> no rows
+[ok]   fsc_cmd_11: flag off -> no meme set
+[ok]   fsc_cmd_11: flag off -> no metadata keys
+[ok]   fsc_cmd_11: garbage payload does not attach
+[ok]   fsc_cmd_11: garbage payload leaves rows empty
+[ok]   fsc_cmd_11: garbage payload records envDecompError
+[ok]   fsc_cmd_12: attached
+[ok]   fsc_cmd_12: rows attached
+[ok]   fsc_cmd_12: row width 4096
+[ok]   fsc_cmd_12: envStats metadata
+[ok]   fsc_cmd_12: envFrameCount metadata
+[ok]   fsc_cmd_12: envRowDim=4096
+[ok]   fsc_cmd_12: rowsAttached=true
+[ok]   fsc_cmd_12: meme hits present
+[ok]   fsc_cmd_12: meme set partition of unity
+[ok]   fsc_cmd_12: gate mode metadata
+[ok]   fsc_cmd_12: per-word gate used
+       gate 2/2 rate=0.000000 transcript='VOLUME LOWER'
+[ok]   fsc_cmd_12: existing matrix rows win (not clobbered)
+[ok]   fsc_cmd_12: rowsAttached=false when rows existed
+[ok]   fsc_cmd_12: existing meme set fused (union grew)
+[ok]   fsc_cmd_12: fused set keeps the other extractor's hit
+[ok]   fsc_cmd_12: flag off -> not attached
+[ok]   fsc_cmd_12: flag off -> no rows
+[ok]   fsc_cmd_12: flag off -> no meme set
+[ok]   fsc_cmd_12: flag off -> no metadata keys
+[ok]   fsc_cmd_12: garbage payload does not attach
+[ok]   fsc_cmd_12: garbage payload leaves rows empty
+[ok]   fsc_cmd_12: garbage payload records envDecompError
+[ok]   fsc_cmd_13: attached
+[ok]   fsc_cmd_13: rows attached
+[ok]   fsc_cmd_13: row width 4096
+[ok]   fsc_cmd_13: envStats metadata
+[ok]   fsc_cmd_13: envFrameCount metadata
+[ok]   fsc_cmd_13: envRowDim=4096
+[ok]   fsc_cmd_13: rowsAttached=true
+[ok]   fsc_cmd_13: meme hits present
+[ok]   fsc_cmd_13: meme set partition of unity
+[ok]   fsc_cmd_13: gate mode metadata
+[ok]   fsc_cmd_13: per-word gate used
+       gate 7/7 rate=0.000000 transcript='TURN DOWN THE HEAT IN THE WASHROOM'
+[ok]   fsc_cmd_13: existing matrix rows win (not clobbered)
+[ok]   fsc_cmd_13: rowsAttached=false when rows existed
+[ok]   fsc_cmd_13: existing meme set fused (union grew)
+[ok]   fsc_cmd_13: fused set keeps the other extractor's hit
+[ok]   fsc_cmd_13: flag off -> not attached
+[ok]   fsc_cmd_13: flag off -> no rows
+[ok]   fsc_cmd_13: flag off -> no meme set
+[ok]   fsc_cmd_13: flag off -> no metadata keys
+[ok]   fsc_cmd_13: garbage payload does not attach
+[ok]   fsc_cmd_13: garbage payload leaves rows empty
+[ok]   fsc_cmd_13: garbage payload records envDecompError
+[ok]   fsc_cmd_14: attached
+[ok]   fsc_cmd_14: rows attached
+[ok]   fsc_cmd_14: row width 4096
+[ok]   fsc_cmd_14: envStats metadata
+[ok]   fsc_cmd_14: envFrameCount metadata
+[ok]   fsc_cmd_14: envRowDim=4096
+[ok]   fsc_cmd_14: rowsAttached=true
+[ok]   fsc_cmd_14: meme hits present
+[ok]   fsc_cmd_14: meme set partition of unity
+[ok]   fsc_cmd_14: gate mode metadata
+[ok]   fsc_cmd_14: per-word gate used
+       gate 5/5 rate=0.000000 transcript='TURN THE BEDROOM LIGHTS OFF'
+[ok]   fsc_cmd_14: existing matrix rows win (not clobbered)
+[ok]   fsc_cmd_14: rowsAttached=false when rows existed
+[ok]   fsc_cmd_14: existing meme set fused (union grew)
+[ok]   fsc_cmd_14: fused set keeps the other extractor's hit
+[ok]   fsc_cmd_14: flag off -> not attached
+[ok]   fsc_cmd_14: flag off -> no rows
+[ok]   fsc_cmd_14: flag off -> no meme set
+[ok]   fsc_cmd_14: flag off -> no metadata keys
+[ok]   fsc_cmd_14: garbage payload does not attach
+[ok]   fsc_cmd_14: garbage payload leaves rows empty
+[ok]   fsc_cmd_14: garbage payload records envDecompError
+[ok]   fsc_cmd_15: attached
+[ok]   fsc_cmd_15: rows attached
+[ok]   fsc_cmd_15: row width 4096
+[ok]   fsc_cmd_15: envStats metadata
+[ok]   fsc_cmd_15: envFrameCount metadata
+[ok]   fsc_cmd_15: envRowDim=4096
+[ok]   fsc_cmd_15: rowsAttached=true
+[ok]   fsc_cmd_15: meme hits present
+[ok]   fsc_cmd_15: meme set partition of unity
+[ok]   fsc_cmd_15: gate mode metadata
+[ok]   fsc_cmd_15: per-word gate used
+       gate 4/5 rate=0.200000 transcript='SWITCH THE KITCHEN LIGHTS'
+[ok]   fsc_cmd_15: existing matrix rows win (not clobbered)
+[ok]   fsc_cmd_15: rowsAttached=false when rows existed
+[ok]   fsc_cmd_15: existing meme set fused (union grew)
+[ok]   fsc_cmd_15: fused set keeps the other extractor's hit
+[ok]   fsc_cmd_15: flag off -> not attached
+[ok]   fsc_cmd_15: flag off -> no rows
+[ok]   fsc_cmd_15: flag off -> no meme set
+[ok]   fsc_cmd_15: flag off -> no metadata keys
+[ok]   fsc_cmd_15: garbage payload does not attach
+[ok]   fsc_cmd_15: garbage payload leaves rows empty
+[ok]   fsc_cmd_15: garbage payload records envDecompError
+[ok]   fsc_cmd_16: attached
+[ok]   fsc_cmd_16: rows attached
+[ok]   fsc_cmd_16: row width 4096
+[ok]   fsc_cmd_16: envStats metadata
+[ok]   fsc_cmd_16: envFrameCount metadata
+[ok]   fsc_cmd_16: envRowDim=4096
+[ok]   fsc_cmd_16: rowsAttached=true
+[ok]   fsc_cmd_16: meme hits present
+[ok]   fsc_cmd_16: meme set partition of unity
+[ok]   fsc_cmd_16: gate mode metadata
+[ok]   fsc_cmd_16: per-word gate used
+       gate 0/3 rate=1.000000 transcript=''
+[ok]   fsc_cmd_16: existing matrix rows win (not clobbered)
+[ok]   fsc_cmd_16: rowsAttached=false when rows existed
+[ok]   fsc_cmd_16: existing meme set fused (union grew)
+[ok]   fsc_cmd_16: fused set keeps the other extractor's hit
+[ok]   fsc_cmd_16: flag off -> not attached
+[ok]   fsc_cmd_16: flag off -> no rows
+[ok]   fsc_cmd_16: flag off -> no meme set
+[ok]   fsc_cmd_16: flag off -> no metadata keys
+[ok]   fsc_cmd_16: garbage payload does not attach
+[ok]   fsc_cmd_16: garbage payload leaves rows empty
+[ok]   fsc_cmd_16: garbage payload records envDecompError
+[ok]   fsc_cmd_17: attached
+[ok]   fsc_cmd_17: rows attached
+[ok]   fsc_cmd_17: row width 4096
+[ok]   fsc_cmd_17: envStats metadata
+[ok]   fsc_cmd_17: envFrameCount metadata
+[ok]   fsc_cmd_17: envRowDim=4096
+[ok]   fsc_cmd_17: rowsAttached=true
+[ok]   fsc_cmd_17: meme hits present
+[ok]   fsc_cmd_17: meme set partition of unity
+[ok]   fsc_cmd_17: gate mode metadata
+[ok]   fsc_cmd_17: per-word gate used
+       gate 4/4 rate=0.000000 transcript='TURN THE HEAT DOWN'
+[ok]   fsc_cmd_17: existing matrix rows win (not clobbered)
+[ok]   fsc_cmd_17: rowsAttached=false when rows existed
+[ok]   fsc_cmd_17: existing meme set fused (union grew)
+[ok]   fsc_cmd_17: fused set keeps the other extractor's hit
+[ok]   fsc_cmd_17: flag off -> not attached
+[ok]   fsc_cmd_17: flag off -> no rows
+[ok]   fsc_cmd_17: flag off -> no meme set
+[ok]   fsc_cmd_17: flag off -> no metadata keys
+[ok]   fsc_cmd_17: garbage payload does not attach
+[ok]   fsc_cmd_17: garbage payload leaves rows empty
+[ok]   fsc_cmd_17: garbage payload records envDecompError
+[ok]   fsc_cmd_18: attached
+[ok]   fsc_cmd_18: rows attached
+[ok]   fsc_cmd_18: row width 4096
+[ok]   fsc_cmd_18: envStats metadata
+[ok]   fsc_cmd_18: envFrameCount metadata
+[ok]   fsc_cmd_18: envRowDim=4096
+[ok]   fsc_cmd_18: rowsAttached=true
+[ok]   fsc_cmd_18: meme hits present
+[ok]   fsc_cmd_18: meme set partition of unity
+[ok]   fsc_cmd_18: gate mode metadata
+[ok]   fsc_cmd_18: per-word gate used
+       gate 6/6 rate=0.000000 transcript='SET MY PHONES LANGUAGE TO ENGLISH'
+[ok]   fsc_cmd_18: existing matrix rows win (not clobbered)
+[ok]   fsc_cmd_18: rowsAttached=false when rows existed
+[ok]   fsc_cmd_18: existing meme set fused (union grew)
+[ok]   fsc_cmd_18: fused set keeps the other extractor's hit
+[ok]   fsc_cmd_18: flag off -> not attached
+[ok]   fsc_cmd_18: flag off -> no rows
+[ok]   fsc_cmd_18: flag off -> no meme set
+[ok]   fsc_cmd_18: flag off -> no metadata keys
+[ok]   fsc_cmd_18: garbage payload does not attach
+[ok]   fsc_cmd_18: garbage payload leaves rows empty
+[ok]   fsc_cmd_18: garbage payload records envDecompError
+[ok]   fsc_cmd_19: attached
+[ok]   fsc_cmd_19: rows attached
+[ok]   fsc_cmd_19: row width 4096
+[ok]   fsc_cmd_19: envStats metadata
+[ok]   fsc_cmd_19: envFrameCount metadata
+[ok]   fsc_cmd_19: envRowDim=4096
+[ok]   fsc_cmd_19: rowsAttached=true
+[ok]   fsc_cmd_19: meme hits present
+[ok]   fsc_cmd_19: meme set partition of unity
+[ok]   fsc_cmd_19: gate mode metadata
+[ok]   fsc_cmd_19: per-word gate used
+       gate 2/2 rate=0.000000 transcript='BRING SOLKS'
+[ok]   fsc_cmd_19: existing matrix rows win (not clobbered)
+[ok]   fsc_cmd_19: rowsAttached=false when rows existed
+[ok]   fsc_cmd_19: existing meme set fused (union grew)
+[ok]   fsc_cmd_19: fused set keeps the other extractor's hit
+[ok]   fsc_cmd_19: flag off -> not attached
+[ok]   fsc_cmd_19: flag off -> no rows
+[ok]   fsc_cmd_19: flag off -> no meme set
+[ok]   fsc_cmd_19: flag off -> no metadata keys
+[ok]   fsc_cmd_19: garbage payload does not attach
+[ok]   fsc_cmd_19: garbage payload leaves rows empty
+[ok]   fsc_cmd_19: garbage payload records envDecompError
+[ok]   musan_music_00: attached
+[ok]   musan_music_00: rows attached
+[ok]   musan_music_00: row width 4096
+[ok]   musan_music_00: envStats metadata
+[ok]   musan_music_00: envFrameCount metadata
+[ok]   musan_music_00: envRowDim=4096
+[ok]   musan_music_00: rowsAttached=true
+[ok]   musan_music_00: meme hits present
+[ok]   musan_music_00: meme set partition of unity
+[ok]   musan_music_00: gate mode metadata
+[ok]   musan_music_00: per-word gate used
+       gate 0/4 rate=1.000000 transcript=''
+[ok]   musan_music_00: existing matrix rows win (not clobbered)
+[ok]   musan_music_00: rowsAttached=false when rows existed
+[ok]   musan_music_00: existing meme set fused (union grew)
+[ok]   musan_music_00: fused set keeps the other extractor's hit
+[ok]   musan_music_00: flag off -> not attached
+[ok]   musan_music_00: flag off -> no rows
+[ok]   musan_music_00: flag off -> no meme set
+[ok]   musan_music_00: flag off -> no metadata keys
+[ok]   musan_music_00: garbage payload does not attach
+[ok]   musan_music_00: garbage payload leaves rows empty
+[ok]   musan_music_00: garbage payload records envDecompError
+[ok]   musan_music_01: attached
+[ok]   musan_music_01: rows attached
+[ok]   musan_music_01: row width 4096
+[ok]   musan_music_01: envStats metadata
+[ok]   musan_music_01: envFrameCount metadata
+[ok]   musan_music_01: envRowDim=4096
+[ok]   musan_music_01: rowsAttached=true
+[ok]   musan_music_01: meme hits present
+[ok]   musan_music_01: meme set partition of unity
+[ok]   musan_music_01: gate mode metadata
+[ok]   musan_music_01: per-word gate used
+       gate 2/2 rate=0.000000 transcript='I E'
+[ok]   musan_music_01: existing matrix rows win (not clobbered)
+[ok]   musan_music_01: rowsAttached=false when rows existed
+[ok]   musan_music_01: existing meme set fused (union grew)
+[ok]   musan_music_01: fused set keeps the other extractor's hit
+[ok]   musan_music_01: flag off -> not attached
+[ok]   musan_music_01: flag off -> no rows
+[ok]   musan_music_01: flag off -> no meme set
+[ok]   musan_music_01: flag off -> no metadata keys
+[ok]   musan_music_01: garbage payload does not attach
+[ok]   musan_music_01: garbage payload leaves rows empty
+[ok]   musan_music_01: garbage payload records envDecompError
+[ok]   musan_music_02: attached
+[ok]   musan_music_02: rows attached
+[ok]   musan_music_02: row width 4096
+[ok]   musan_music_02: envStats metadata
+[ok]   musan_music_02: envFrameCount metadata
+[ok]   musan_music_02: envRowDim=4096
+[ok]   musan_music_02: rowsAttached=true
+[ok]   musan_music_02: meme hits present
+[ok]   musan_music_02: meme set partition of unity
+[ok]   musan_music_02: gate mode metadata
+[ok]   musan_music_02: per-word gate used
+       gate 2/2 rate=0.000000 transcript='M MER'
+[ok]   musan_music_02: existing matrix rows win (not clobbered)
+[ok]   musan_music_02: rowsAttached=false when rows existed
+[ok]   musan_music_02: existing meme set fused (union grew)
+[ok]   musan_music_02: fused set keeps the other extractor's hit
+[ok]   musan_music_02: flag off -> not attached
+[ok]   musan_music_02: flag off -> no rows
+[ok]   musan_music_02: flag off -> no meme set
+[ok]   musan_music_02: flag off -> no metadata keys
+[ok]   musan_music_02: garbage payload does not attach
+[ok]   musan_music_02: garbage payload leaves rows empty
+[ok]   musan_music_02: garbage payload records envDecompError
+[ok]   musan_music_03: attached
+[ok]   musan_music_03: rows attached
+[ok]   musan_music_03: row width 4096
+[ok]   musan_music_03: envStats metadata
+[ok]   musan_music_03: envFrameCount metadata
+[ok]   musan_music_03: envRowDim=4096
+[ok]   musan_music_03: rowsAttached=true
+[ok]   musan_music_03: meme hits present
+[ok]   musan_music_03: meme set partition of unity
+[ok]   musan_music_03: gate mode metadata
+[ok]   musan_music_03: per-word gate used
+       gate 0/2 rate=1.000000 transcript=''
+[ok]   musan_music_03: existing matrix rows win (not clobbered)
+[ok]   musan_music_03: rowsAttached=false when rows existed
+[ok]   musan_music_03: existing meme set fused (union grew)
+[ok]   musan_music_03: fused set keeps the other extractor's hit
+[ok]   musan_music_03: flag off -> not attached
+[ok]   musan_music_03: flag off -> no rows
+[ok]   musan_music_03: flag off -> no meme set
+[ok]   musan_music_03: flag off -> no metadata keys
+[ok]   musan_music_03: garbage payload does not attach
+[ok]   musan_music_03: garbage payload leaves rows empty
+[ok]   musan_music_03: garbage payload records envDecompError
+[ok]   musan_music_04: attached
+[ok]   musan_music_04: rows attached
+[ok]   musan_music_04: row width 4096
+[ok]   musan_music_04: envStats metadata
+[ok]   musan_music_04: envFrameCount metadata
+[ok]   musan_music_04: envRowDim=4096
+[ok]   musan_music_04: rowsAttached=true
+[ok]   musan_music_04: meme hits present
+[ok]   musan_music_04: meme set partition of unity
+[ok]   musan_music_04: gate mode metadata
+[ok]   musan_music_04: per-word gate used
+       gate 1/1 rate=0.000000 transcript='OON'
+[ok]   musan_music_04: existing matrix rows win (not clobbered)
+[ok]   musan_music_04: rowsAttached=false when rows existed
+[ok]   musan_music_04: existing meme set fused (union grew)
+[ok]   musan_music_04: fused set keeps the other extractor's hit
+[ok]   musan_music_04: flag off -> not attached
+[ok]   musan_music_04: flag off -> no rows
+[ok]   musan_music_04: flag off -> no meme set
+[ok]   musan_music_04: flag off -> no metadata keys
+[ok]   musan_music_04: garbage payload does not attach
+[ok]   musan_music_04: garbage payload leaves rows empty
+[ok]   musan_music_04: garbage payload records envDecompError
+[ok]   musan_music_05: attached
+[ok]   musan_music_05: rows attached
+[ok]   musan_music_05: row width 4096
+[ok]   musan_music_05: envStats metadata
+[ok]   musan_music_05: envFrameCount metadata
+[ok]   musan_music_05: envRowDim=4096
+[ok]   musan_music_05: rowsAttached=true
+[ok]   musan_music_05: meme hits present
+[ok]   musan_music_05: meme set partition of unity
+[ok]   musan_music_05: gate mode metadata
+[ok]   musan_music_05: per-word gate used
+       gate 0/2 rate=1.000000 transcript=''
+[ok]   musan_music_05: existing matrix rows win (not clobbered)
+[ok]   musan_music_05: rowsAttached=false when rows existed
+[ok]   musan_music_05: existing meme set fused (union grew)
+[ok]   musan_music_05: fused set keeps the other extractor's hit
+[ok]   musan_music_05: flag off -> not attached
+[ok]   musan_music_05: flag off -> no rows
+[ok]   musan_music_05: flag off -> no meme set
+[ok]   musan_music_05: flag off -> no metadata keys
+[ok]   musan_music_05: garbage payload does not attach
+[ok]   musan_music_05: garbage payload leaves rows empty
+[ok]   musan_music_05: garbage payload records envDecompError
+[ok]   musan_music_06: attached
+[ok]   musan_music_06: rows attached
+[ok]   musan_music_06: row width 4096
+[ok]   musan_music_06: envStats metadata
+[ok]   musan_music_06: envFrameCount metadata
+[ok]   musan_music_06: envRowDim=4096
+[ok]   musan_music_06: rowsAttached=true
+[ok]   musan_music_06: meme hits present
+[ok]   musan_music_06: meme set partition of unity
+[ok]   musan_music_06: gate mode metadata
+[ok]   musan_music_06: per-word gate used
+       gate 0/1 rate=1.000000 transcript=''
+[ok]   musan_music_06: existing matrix rows win (not clobbered)
+[ok]   musan_music_06: rowsAttached=false when rows existed
+[ok]   musan_music_06: existing meme set fused (union grew)
+[ok]   musan_music_06: fused set keeps the other extractor's hit
+[ok]   musan_music_06: flag off -> not attached
+[ok]   musan_music_06: flag off -> no rows
+[ok]   musan_music_06: flag off -> no meme set
+[ok]   musan_music_06: flag off -> no metadata keys
+[ok]   musan_music_06: garbage payload does not attach
+[ok]   musan_music_06: garbage payload leaves rows empty
+[ok]   musan_music_06: garbage payload records envDecompError
+[ok]   musan_music_07: attached
+[ok]   musan_music_07: rows attached
+[ok]   musan_music_07: row width 4096
+[ok]   musan_music_07: envStats metadata
+[ok]   musan_music_07: envFrameCount metadata
+[ok]   musan_music_07: envRowDim=4096
+[ok]   musan_music_07: rowsAttached=true
+[ok]   musan_music_07: meme hits present
+[ok]   musan_music_07: meme set partition of unity
+[ok]   musan_music_07: gate mode metadata
+       gate mode=utterance rate=0.000000
+[ok]   musan_music_07: existing matrix rows win (not clobbered)
+[ok]   musan_music_07: rowsAttached=false when rows existed
+[ok]   musan_music_07: existing meme set fused (union grew)
+[ok]   musan_music_07: fused set keeps the other extractor's hit
+[ok]   musan_music_07: flag off -> not attached
+[ok]   musan_music_07: flag off -> no rows
+[ok]   musan_music_07: flag off -> no meme set
+[ok]   musan_music_07: flag off -> no metadata keys
+[ok]   musan_music_07: garbage payload does not attach
+[ok]   musan_music_07: garbage payload leaves rows empty
+[ok]   musan_music_07: garbage payload records envDecompError
+[ok]   musan_music_08: attached
+[ok]   musan_music_08: rows attached
+[ok]   musan_music_08: row width 4096
+[ok]   musan_music_08: envStats metadata
+[ok]   musan_music_08: envFrameCount metadata
+[ok]   musan_music_08: envRowDim=4096
+[ok]   musan_music_08: rowsAttached=true
+[ok]   musan_music_08: meme hits present
+[ok]   musan_music_08: meme set partition of unity
+[ok]   musan_music_08: gate mode metadata
+       gate mode=utterance rate=0.000000
+[ok]   musan_music_08: existing matrix rows win (not clobbered)
+[ok]   musan_music_08: rowsAttached=false when rows existed
+[ok]   musan_music_08: existing meme set fused (union grew)
+[ok]   musan_music_08: fused set keeps the other extractor's hit
+[ok]   musan_music_08: flag off -> not attached
+[ok]   musan_music_08: flag off -> no rows
+[ok]   musan_music_08: flag off -> no meme set
+[ok]   musan_music_08: flag off -> no metadata keys
+[ok]   musan_music_08: garbage payload does not attach
+[ok]   musan_music_08: garbage payload leaves rows empty
+[ok]   musan_music_08: garbage payload records envDecompError
+[ok]   musan_music_09: attached
+[ok]   musan_music_09: rows attached
+[ok]   musan_music_09: row width 4096
+[ok]   musan_music_09: envStats metadata
+[ok]   musan_music_09: envFrameCount metadata
+[ok]   musan_music_09: envRowDim=4096
+[ok]   musan_music_09: rowsAttached=true
+[ok]   musan_music_09: meme hits present
+[ok]   musan_music_09: meme set partition of unity
+[ok]   musan_music_09: gate mode metadata
+[ok]   musan_music_09: per-word gate used
+       gate 0/2 rate=1.000000 transcript=''
+[ok]   musan_music_09: existing matrix rows win (not clobbered)
+[ok]   musan_music_09: rowsAttached=false when rows existed
+[ok]   musan_music_09: existing meme set fused (union grew)
+[ok]   musan_music_09: fused set keeps the other extractor's hit
+[ok]   musan_music_09: flag off -> not attached
+[ok]   musan_music_09: flag off -> no rows
+[ok]   musan_music_09: flag off -> no meme set
+[ok]   musan_music_09: flag off -> no metadata keys
+[ok]   musan_music_09: garbage payload does not attach
+[ok]   musan_music_09: garbage payload leaves rows empty
+[ok]   musan_music_09: garbage payload records envDecompError
+[ok]   musan_music_10: attached
+[ok]   musan_music_10: rows attached
+[ok]   musan_music_10: row width 4096
+[ok]   musan_music_10: envStats metadata
+[ok]   musan_music_10: envFrameCount metadata
+[ok]   musan_music_10: envRowDim=4096
+[ok]   musan_music_10: rowsAttached=true
+[ok]   musan_music_10: meme hits present
+[ok]   musan_music_10: meme set partition of unity
+[ok]   musan_music_10: gate mode metadata
+[ok]   musan_music_10: per-word gate used
+       gate 1/5 rate=0.800000 transcript='I'
+[ok]   musan_music_10: existing matrix rows win (not clobbered)
+[ok]   musan_music_10: rowsAttached=false when rows existed
+[ok]   musan_music_10: existing meme set fused (union grew)
+[ok]   musan_music_10: fused set keeps the other extractor's hit
+[ok]   musan_music_10: flag off -> not attached
+[ok]   musan_music_10: flag off -> no rows
+[ok]   musan_music_10: flag off -> no meme set
+[ok]   musan_music_10: flag off -> no metadata keys
+[ok]   musan_music_10: garbage payload does not attach
+[ok]   musan_music_10: garbage payload leaves rows empty
+[ok]   musan_music_10: garbage payload records envDecompError
+[ok]   musan_music_11: attached
+[ok]   musan_music_11: rows attached
+[ok]   musan_music_11: row width 4096
+[ok]   musan_music_11: envStats metadata
+[ok]   musan_music_11: envFrameCount metadata
+[ok]   musan_music_11: envRowDim=4096
+[ok]   musan_music_11: rowsAttached=true
+[ok]   musan_music_11: meme hits present
+[ok]   musan_music_11: meme set partition of unity
+[ok]   musan_music_11: gate mode metadata
+[ok]   musan_music_11: per-word gate used
+       gate 1/2 rate=0.500000 transcript='EEEEEEEN'
+[ok]   musan_music_11: existing matrix rows win (not clobbered)
+[ok]   musan_music_11: rowsAttached=false when rows existed
+[ok]   musan_music_11: existing meme set fused (union grew)
+[ok]   musan_music_11: fused set keeps the other extractor's hit
+[ok]   musan_music_11: flag off -> not attached
+[ok]   musan_music_11: flag off -> no rows
+[ok]   musan_music_11: flag off -> no meme set
+[ok]   musan_music_11: flag off -> no metadata keys
+[ok]   musan_music_11: garbage payload does not attach
+[ok]   musan_music_11: garbage payload leaves rows empty
+[ok]   musan_music_11: garbage payload records envDecompError
+[ok]   musan_music_12: attached
+[ok]   musan_music_12: rows attached
+[ok]   musan_music_12: row width 4096
+[ok]   musan_music_12: envStats metadata
+[ok]   musan_music_12: envFrameCount metadata
+[ok]   musan_music_12: envRowDim=4096
+[ok]   musan_music_12: rowsAttached=true
+[ok]   musan_music_12: meme hits present
+[ok]   musan_music_12: meme set partition of unity
+[ok]   musan_music_12: gate mode metadata
+[ok]   musan_music_12: per-word gate used
+       gate 0/3 rate=1.000000 transcript=''
+[ok]   musan_music_12: existing matrix rows win (not clobbered)
+[ok]   musan_music_12: rowsAttached=false when rows existed
+[ok]   musan_music_12: existing meme set fused (union grew)
+[ok]   musan_music_12: fused set keeps the other extractor's hit
+[ok]   musan_music_12: flag off -> not attached
+[ok]   musan_music_12: flag off -> no rows
+[ok]   musan_music_12: flag off -> no meme set
+[ok]   musan_music_12: flag off -> no metadata keys
+[ok]   musan_music_12: garbage payload does not attach
+[ok]   musan_music_12: garbage payload leaves rows empty
+[ok]   musan_music_12: garbage payload records envDecompError
+[ok]   musan_music_13: attached
+[ok]   musan_music_13: rows attached
+[ok]   musan_music_13: row width 4096
+[ok]   musan_music_13: envStats metadata
+[ok]   musan_music_13: envFrameCount metadata
+[ok]   musan_music_13: envRowDim=4096
+[ok]   musan_music_13: rowsAttached=true
+[ok]   musan_music_13: meme hits present
+[ok]   musan_music_13: meme set partition of unity
+[ok]   musan_music_13: gate mode metadata
+[ok]   musan_music_13: per-word gate used
+       gate 0/3 rate=1.000000 transcript=''
+[ok]   musan_music_13: existing matrix rows win (not clobbered)
+[ok]   musan_music_13: rowsAttached=false when rows existed
+[ok]   musan_music_13: existing meme set fused (union grew)
+[ok]   musan_music_13: fused set keeps the other extractor's hit
+[ok]   musan_music_13: flag off -> not attached
+[ok]   musan_music_13: flag off -> no rows
+[ok]   musan_music_13: flag off -> no meme set
+[ok]   musan_music_13: flag off -> no metadata keys
+[ok]   musan_music_13: garbage payload does not attach
+[ok]   musan_music_13: garbage payload leaves rows empty
+[ok]   musan_music_13: garbage payload records envDecompError
+[ok]   musan_music_14: attached
+[ok]   musan_music_14: rows attached
+[ok]   musan_music_14: row width 4096
+[ok]   musan_music_14: envStats metadata
+[ok]   musan_music_14: envFrameCount metadata
+[ok]   musan_music_14: envRowDim=4096
+[ok]   musan_music_14: rowsAttached=true
+[ok]   musan_music_14: meme hits present
+[ok]   musan_music_14: meme set partition of unity
+[ok]   musan_music_14: gate mode metadata
+       gate mode=utterance rate=0.000000
+[ok]   musan_music_14: existing matrix rows win (not clobbered)
+[ok]   musan_music_14: rowsAttached=false when rows existed
+[ok]   musan_music_14: existing meme set fused (union grew)
+[ok]   musan_music_14: fused set keeps the other extractor's hit
+[ok]   musan_music_14: flag off -> not attached
+[ok]   musan_music_14: flag off -> no rows
+[ok]   musan_music_14: flag off -> no meme set
+[ok]   musan_music_14: flag off -> no metadata keys
+[ok]   musan_music_14: garbage payload does not attach
+[ok]   musan_music_14: garbage payload leaves rows empty
+[ok]   musan_music_14: garbage payload records envDecompError
+[ok]   musan_music_15: attached
+[ok]   musan_music_15: rows attached
+[ok]   musan_music_15: row width 4096
+[ok]   musan_music_15: envStats metadata
+[ok]   musan_music_15: envFrameCount metadata
+[ok]   musan_music_15: envRowDim=4096
+[ok]   musan_music_15: rowsAttached=true
+[ok]   musan_music_15: meme hits present
+[ok]   musan_music_15: meme set partition of unity
+[ok]   musan_music_15: gate mode metadata
+       gate mode=utterance rate=0.000000
+[ok]   musan_music_15: existing matrix rows win (not clobbered)
+[ok]   musan_music_15: rowsAttached=false when rows existed
+[ok]   musan_music_15: existing meme set fused (union grew)
+[ok]   musan_music_15: fused set keeps the other extractor's hit
+[ok]   musan_music_15: flag off -> not attached
+[ok]   musan_music_15: flag off -> no rows
+[ok]   musan_music_15: flag off -> no meme set
+[ok]   musan_music_15: flag off -> no metadata keys
+[ok]   musan_music_15: garbage payload does not attach
+[ok]   musan_music_15: garbage payload leaves rows empty
+[ok]   musan_music_15: garbage payload records envDecompError
+[ok]   musan_noise_00: attached
+[ok]   musan_noise_00: rows attached
+[ok]   musan_noise_00: row width 4096
+[ok]   musan_noise_00: envStats metadata
+[ok]   musan_noise_00: envFrameCount metadata
+[ok]   musan_noise_00: envRowDim=4096
+[ok]   musan_noise_00: rowsAttached=true
+[ok]   musan_noise_00: meme hits present
+[ok]   musan_noise_00: meme set partition of unity
+[ok]   musan_noise_00: gate mode metadata
+       gate mode=utterance rate=0.000000
+[ok]   musan_noise_00: existing matrix rows win (not clobbered)
+[ok]   musan_noise_00: rowsAttached=false when rows existed
+[ok]   musan_noise_00: existing meme set fused (union grew)
+[ok]   musan_noise_00: fused set keeps the other extractor's hit
+[ok]   musan_noise_00: flag off -> not attached
+[ok]   musan_noise_00: flag off -> no rows
+[ok]   musan_noise_00: flag off -> no meme set
+[ok]   musan_noise_00: flag off -> no metadata keys
+[ok]   musan_noise_00: garbage payload does not attach
+[ok]   musan_noise_00: garbage payload leaves rows empty
+[ok]   musan_noise_00: garbage payload records envDecompError
+[ok]   musan_noise_01: attached
+[ok]   musan_noise_01: rows attached
+[ok]   musan_noise_01: row width 4096
+[ok]   musan_noise_01: envStats metadata
+[ok]   musan_noise_01: envFrameCount metadata
+[ok]   musan_noise_01: envRowDim=4096
+[ok]   musan_noise_01: rowsAttached=true
+[ok]   musan_noise_01: meme hits present
+[ok]   musan_noise_01: meme set partition of unity
+[ok]   musan_noise_01: gate mode metadata
+       gate mode=utterance rate=0.000000
+[ok]   musan_noise_01: existing matrix rows win (not clobbered)
+[ok]   musan_noise_01: rowsAttached=false when rows existed
+[ok]   musan_noise_01: existing meme set fused (union grew)
+[ok]   musan_noise_01: fused set keeps the other extractor's hit
+[ok]   musan_noise_01: flag off -> not attached
+[ok]   musan_noise_01: flag off -> no rows
+[ok]   musan_noise_01: flag off -> no meme set
+[ok]   musan_noise_01: flag off -> no metadata keys
+[ok]   musan_noise_01: garbage payload does not attach
+[ok]   musan_noise_01: garbage payload leaves rows empty
+[ok]   musan_noise_01: garbage payload records envDecompError
+[ok]   musan_noise_02: attached
+[ok]   musan_noise_02: rows attached
+[ok]   musan_noise_02: row width 4096
+[ok]   musan_noise_02: envStats metadata
+[ok]   musan_noise_02: envFrameCount metadata
+[ok]   musan_noise_02: envRowDim=4096
+[ok]   musan_noise_02: rowsAttached=true
+[ok]   musan_noise_02: meme hits present
+[ok]   musan_noise_02: meme set partition of unity
+[ok]   musan_noise_02: gate mode metadata
+       gate mode=utterance rate=0.000000
+[ok]   musan_noise_02: existing matrix rows win (not clobbered)
+[ok]   musan_noise_02: rowsAttached=false when rows existed
+[ok]   musan_noise_02: existing meme set fused (union grew)
+[ok]   musan_noise_02: fused set keeps the other extractor's hit
+[ok]   musan_noise_02: flag off -> not attached
+[ok]   musan_noise_02: flag off -> no rows
+[ok]   musan_noise_02: flag off -> no meme set
+[ok]   musan_noise_02: flag off -> no metadata keys
+[ok]   musan_noise_02: garbage payload does not attach
+[ok]   musan_noise_02: garbage payload leaves rows empty
+[ok]   musan_noise_02: garbage payload records envDecompError
+[ok]   musan_noise_03: attached
+[ok]   musan_noise_03: rows attached
+[ok]   musan_noise_03: row width 4096
+[ok]   musan_noise_03: envStats metadata
+[ok]   musan_noise_03: envFrameCount metadata
+[ok]   musan_noise_03: envRowDim=4096
+[ok]   musan_noise_03: rowsAttached=true
+[ok]   musan_noise_03: meme hits present
+[ok]   musan_noise_03: meme set partition of unity
+[ok]   musan_noise_03: gate mode metadata
+       gate mode=utterance rate=0.000000
+[ok]   musan_noise_03: existing matrix rows win (not clobbered)
+[ok]   musan_noise_03: rowsAttached=false when rows existed
+[ok]   musan_noise_03: existing meme set fused (union grew)
+[ok]   musan_noise_03: fused set keeps the other extractor's hit
+[ok]   musan_noise_03: flag off -> not attached
+[ok]   musan_noise_03: flag off -> no rows
+[ok]   musan_noise_03: flag off -> no meme set
+[ok]   musan_noise_03: flag off -> no metadata keys
+[ok]   musan_noise_03: garbage payload does not attach
+[ok]   musan_noise_03: garbage payload leaves rows empty
+[ok]   musan_noise_03: garbage payload records envDecompError
+[ok]   musan_noise_04: attached
+[ok]   musan_noise_04: rows attached
+[ok]   musan_noise_04: row width 4096
+[ok]   musan_noise_04: envStats metadata
+[ok]   musan_noise_04: envFrameCount metadata
+[ok]   musan_noise_04: envRowDim=4096
+[ok]   musan_noise_04: rowsAttached=true
+[ok]   musan_noise_04: meme hits present
+[ok]   musan_noise_04: meme set partition of unity
+[ok]   musan_noise_04: gate mode metadata
+[ok]   musan_noise_04: per-word gate used
+       gate 0/3 rate=1.000000 transcript=''
+[ok]   musan_noise_04: existing matrix rows win (not clobbered)
+[ok]   musan_noise_04: rowsAttached=false when rows existed
+[ok]   musan_noise_04: existing meme set fused (union grew)
+[ok]   musan_noise_04: fused set keeps the other extractor's hit
+[ok]   musan_noise_04: flag off -> not attached
+[ok]   musan_noise_04: flag off -> no rows
+[ok]   musan_noise_04: flag off -> no meme set
+[ok]   musan_noise_04: flag off -> no metadata keys
+[ok]   musan_noise_04: garbage payload does not attach
+[ok]   musan_noise_04: garbage payload leaves rows empty
+[ok]   musan_noise_04: garbage payload records envDecompError
+[ok]   musan_noise_05: attached
+[ok]   musan_noise_05: rows attached
+[ok]   musan_noise_05: row width 4096
+[ok]   musan_noise_05: envStats metadata
+[ok]   musan_noise_05: envFrameCount metadata
+[ok]   musan_noise_05: envRowDim=4096
+[ok]   musan_noise_05: rowsAttached=true
+[ok]   musan_noise_05: meme hits present
+[ok]   musan_noise_05: meme set partition of unity
+[ok]   musan_noise_05: gate mode metadata
+[ok]   musan_noise_05: per-word gate used
+       gate 0/2 rate=1.000000 transcript=''
+[ok]   musan_noise_05: existing matrix rows win (not clobbered)
+[ok]   musan_noise_05: rowsAttached=false when rows existed
+[ok]   musan_noise_05: existing meme set fused (union grew)
+[ok]   musan_noise_05: fused set keeps the other extractor's hit
+[ok]   musan_noise_05: flag off -> not attached
+[ok]   musan_noise_05: flag off -> no rows
+[ok]   musan_noise_05: flag off -> no meme set
+[ok]   musan_noise_05: flag off -> no metadata keys
+[ok]   musan_noise_05: garbage payload does not attach
+[ok]   musan_noise_05: garbage payload leaves rows empty
+[ok]   musan_noise_05: garbage payload records envDecompError
+[ok]   musan_noise_06: attached
+[ok]   musan_noise_06: rows attached
+[ok]   musan_noise_06: row width 4096
+[ok]   musan_noise_06: envStats metadata
+[ok]   musan_noise_06: envFrameCount metadata
+[ok]   musan_noise_06: envRowDim=4096
+[ok]   musan_noise_06: rowsAttached=true
+[ok]   musan_noise_06: meme hits present
+[ok]   musan_noise_06: meme set partition of unity
+[ok]   musan_noise_06: gate mode metadata
+       gate mode=utterance rate=0.000000
+[ok]   musan_noise_06: existing matrix rows win (not clobbered)
+[ok]   musan_noise_06: rowsAttached=false when rows existed
+[ok]   musan_noise_06: existing meme set fused (union grew)
+[ok]   musan_noise_06: fused set keeps the other extractor's hit
+[ok]   musan_noise_06: flag off -> not attached
+[ok]   musan_noise_06: flag off -> no rows
+[ok]   musan_noise_06: flag off -> no meme set
+[ok]   musan_noise_06: flag off -> no metadata keys
+[ok]   musan_noise_06: garbage payload does not attach
+[ok]   musan_noise_06: garbage payload leaves rows empty
+[ok]   musan_noise_06: garbage payload records envDecompError
+[ok]   musan_noise_07: attached
+[ok]   musan_noise_07: rows attached
+[ok]   musan_noise_07: row width 4096
+[ok]   musan_noise_07: envStats metadata
+[ok]   musan_noise_07: envFrameCount metadata
+[ok]   musan_noise_07: envRowDim=4096
+[ok]   musan_noise_07: rowsAttached=true
+[ok]   musan_noise_07: meme hits present
+[ok]   musan_noise_07: meme set partition of unity
+[ok]   musan_noise_07: gate mode metadata
+       gate mode=utterance rate=0.000000
+[ok]   musan_noise_07: existing matrix rows win (not clobbered)
+[ok]   musan_noise_07: rowsAttached=false when rows existed
+[ok]   musan_noise_07: existing meme set fused (union grew)
+[ok]   musan_noise_07: fused set keeps the other extractor's hit
+[ok]   musan_noise_07: flag off -> not attached
+[ok]   musan_noise_07: flag off -> no rows
+[ok]   musan_noise_07: flag off -> no meme set
+[ok]   musan_noise_07: flag off -> no metadata keys
+[ok]   musan_noise_07: garbage payload does not attach
+[ok]   musan_noise_07: garbage payload leaves rows empty
+[ok]   musan_noise_07: garbage payload records envDecompError
+[harness] ALL CHECKS PASSED

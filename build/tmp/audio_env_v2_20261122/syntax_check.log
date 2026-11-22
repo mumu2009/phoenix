@@ -1,0 +1,34 @@
+[check] speak_io.cpp (defect 1 producer, HAVE_VOSK off path) 
+In file included from speak_io.cpp:3:
+speak_io.hpp:9:10: fatal error: json/json.h: No such file or directory
+    9 | #include <json/json.h>
+      |          ^~~~~~~~~~~~~
+compilation terminated.
+    EXIT=1 
+[check] audio_env_decomposer.cpp (N-class load + gate parser) 
+In file included from io_decomp_config.hpp:41,
+                 from audio_env_decomposer.hpp:49,
+                 from audio_env_decomposer.cpp:20:
+phoenix_config.hpp:9:10: fatal error: nlohmann/json.hpp: No such file or directory
+    9 | #include <nlohmann/json.hpp>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+    EXIT=1 
+[check] external_mixed_modal_io.cpp (env wiring call site) 
+In file included from external_mixed_modal_io.hpp:6,
+                 from external_mixed_modal_io.cpp:3:
+semantic_unit.hpp:5:10: fatal error: nlohmann/json.hpp: No such file or directory
+    5 | #include <nlohmann/json.hpp>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+    EXIT=1 
+[check] main.cpp (contains 116_section_tail.inc attachAudio seam) 
+In file included from external_mixed_modal_io.hpp:6,
+                 from ahead_module.hpp:6,
+                 from main.cpp:33:
+semantic_unit.hpp:5:10: fatal error: nlohmann/json.hpp: No such file or directory
+    5 | #include <nlohmann/json.hpp>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+    EXIT=1 
+done 

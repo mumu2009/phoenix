@@ -1,0 +1,92 @@
+[ok]   fsc_speech: attached
+[ok]   fsc_speech: rows attached
+[ok]   fsc_speech: row width 4096
+[ok]   fsc_speech: envStats metadata
+[ok]   fsc_speech: envFrameCount metadata
+[ok]   fsc_speech: envRowDim=4096
+[ok]   fsc_speech: rowsAttached=true
+[ok]   fsc_speech: meme hits present
+[ok]   fsc_speech: meme set partition of unity
+[ok]   fsc_speech: gate mode metadata
+[ok]   fsc_speech: per-word gate used
+       gate 0/4 rate=1.000000 transcript=''
+[ok]   fsc_speech: existing matrix rows win (not clobbered)
+[ok]   fsc_speech: rowsAttached=false when rows existed
+[ok]   fsc_speech: existing meme set fused (union grew)
+[ok]   fsc_speech: fused set keeps the other extractor's hit
+[ok]   fsc_speech: flag off -> not attached
+[ok]   fsc_speech: flag off -> no rows
+[ok]   fsc_speech: flag off -> no meme set
+[ok]   fsc_speech: flag off -> no metadata keys
+[ok]   fsc_speech: garbage payload does not attach
+[ok]   fsc_speech: garbage payload leaves rows empty
+[ok]   fsc_speech: garbage payload records envDecompError
+[ok]   musan_music: attached
+[ok]   musan_music: rows attached
+[ok]   musan_music: row width 4096
+[ok]   musan_music: envStats metadata
+[ok]   musan_music: envFrameCount metadata
+[ok]   musan_music: envRowDim=4096
+[ok]   musan_music: rowsAttached=true
+[ok]   musan_music: meme hits present
+[ok]   musan_music: meme set partition of unity
+[ok]   musan_music: gate mode metadata
+[ok]   musan_music: per-word gate used
+       gate 0/4 rate=1.000000 transcript=''
+[ok]   musan_music: existing matrix rows win (not clobbered)
+[ok]   musan_music: rowsAttached=false when rows existed
+[ok]   musan_music: existing meme set fused (union grew)
+[ok]   musan_music: fused set keeps the other extractor's hit
+[ok]   musan_music: flag off -> not attached
+[ok]   musan_music: flag off -> no rows
+[ok]   musan_music: flag off -> no meme set
+[ok]   musan_music: flag off -> no metadata keys
+[ok]   musan_music: garbage payload does not attach
+[ok]   musan_music: garbage payload leaves rows empty
+[ok]   musan_music: garbage payload records envDecompError
+[ok]   musan_noise: attached
+[ok]   musan_noise: rows attached
+[ok]   musan_noise: row width 4096
+[ok]   musan_noise: envStats metadata
+[ok]   musan_noise: envFrameCount metadata
+[ok]   musan_noise: envRowDim=4096
+[ok]   musan_noise: rowsAttached=true
+[ok]   musan_noise: meme hits present
+[ok]   musan_noise: meme set partition of unity
+[ok]   musan_noise: gate mode metadata
+       gate mode=utterance rate=0.000000
+[ok]   musan_noise: existing matrix rows win (not clobbered)
+[ok]   musan_noise: rowsAttached=false when rows existed
+[ok]   musan_noise: existing meme set fused (union grew)
+[ok]   musan_noise: fused set keeps the other extractor's hit
+[ok]   musan_noise: flag off -> not attached
+[ok]   musan_noise: flag off -> no rows
+[ok]   musan_noise: flag off -> no meme set
+[ok]   musan_noise: flag off -> no metadata keys
+[ok]   musan_noise: garbage payload does not attach
+[ok]   musan_noise: garbage payload leaves rows empty
+[ok]   musan_noise: garbage payload records envDecompError
+[ok]   fsc_speech_plus_noise10dB: attached
+[ok]   fsc_speech_plus_noise10dB: rows attached
+[ok]   fsc_speech_plus_noise10dB: row width 4096
+[ok]   fsc_speech_plus_noise10dB: envStats metadata
+[ok]   fsc_speech_plus_noise10dB: envFrameCount metadata
+[ok]   fsc_speech_plus_noise10dB: envRowDim=4096
+[ok]   fsc_speech_plus_noise10dB: rowsAttached=true
+[ok]   fsc_speech_plus_noise10dB: meme hits present
+[ok]   fsc_speech_plus_noise10dB: meme set partition of unity
+[ok]   fsc_speech_plus_noise10dB: gate mode metadata
+[ok]   fsc_speech_plus_noise10dB: per-word gate used
+       gate 0/4 rate=1.000000 transcript=''
+[ok]   fsc_speech_plus_noise10dB: existing matrix rows win (not clobbered)
+[ok]   fsc_speech_plus_noise10dB: rowsAttached=false when rows existed
+[ok]   fsc_speech_plus_noise10dB: existing meme set fused (union grew)
+[ok]   fsc_speech_plus_noise10dB: fused set keeps the other extractor's hit
+[ok]   fsc_speech_plus_noise10dB: flag off -> not attached
+[ok]   fsc_speech_plus_noise10dB: flag off -> no rows
+[ok]   fsc_speech_plus_noise10dB: flag off -> no meme set
+[ok]   fsc_speech_plus_noise10dB: flag off -> no metadata keys
+[ok]   fsc_speech_plus_noise10dB: garbage payload does not attach
+[ok]   fsc_speech_plus_noise10dB: garbage payload leaves rows empty
+[ok]   fsc_speech_plus_noise10dB: garbage payload records envDecompError
+[harness] ALL CHECKS PASSED

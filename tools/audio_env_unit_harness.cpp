@@ -102,7 +102,16 @@ int main(int argc, char **argv) {
     phoenix::multimodal::SemanticUnit unit;
     unit.modality = phoenix::multimodal::Modality::Audio;
     unit.metadata["transcript"] = "TURN ON THE LIGHTS";
-    const std::string asrWords = c.value("asrWords", json::array()).dump();
+    /* `asrWords` may be a bare array (v1 manifest) or a phoenix.asr.v1 object
+       (v2 manifest); only a payload that actually carries words can exercise
+       the PER-WORD gate, an empty word list honestly uses the utterance mode. */
+    const json asrWordsPayload = c.value("asrWords", json::object());
+    const std::string asrWords = asrWordsPayload.dump();
+    bool haveWords = asrWordsPayload.is_array() ? !asrWordsPayload.empty()
+                                                : false;
+    if (!haveWords && asrWordsPayload.is_object() &&
+        asrWordsPayload.contains("words") && asrWordsPayload["words"].is_array())
+      haveWords = !asrWordsPayload["words"].empty();
     const bool attached = applyAudioEnvToUnit(unit, bytes, "audio/wav", asrWords,
                                               &cfg, dec.get());
     check(attached, name + ": attached");
@@ -118,7 +127,7 @@ int main(int argc, char **argv) {
     check(unit.memeSet.partitionOfUnity() <= 1.0 + 1e-9,
           name + ": meme set partition of unity");
     check(unit.metadata.count("envWordGateMode") == 1, name + ": gate mode metadata");
-    if (!asrWords.empty() && asrWords != "[]") {
+    if (haveWords) {
       check(unit.metadata.count("envWordsIn") == 1, name + ": per-word gate used");
       std::cout << "       gate " << unit.metadata["envWordsKept"] << "/"
                 << unit.metadata["envWordsIn"] << " rate="

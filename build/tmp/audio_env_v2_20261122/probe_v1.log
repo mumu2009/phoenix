@@ -1,0 +1,36 @@
+[probe] model=runtime_store/models/audio_decomp/env_cpp_20261122/env_decomposer.v1.json
+[probe] format=phoenix.audio_env_model.v1 classes(3)=speech,music,noise, hopMs=40 threshold=0.35
+[probe] speechGateIndex=0 (state[0] = p(speech)+p(command_speech))
+[probe] held-out set 'musan': 180 files / 7079 frames  accuracy=0.62480576352592176 (reference 0.62480576352592176, delta 0)  argmaxAgreement=1  maxAbsProbDiff=0.00034081935882568359
+[probe]   recall: speech=0.6407 music=0.5881 noise=0.6543 
+[probe]   confusion true\pred = [[1717,417,546],[342,1529,729],[152,470,1177]]
+[probe] clip fsc_speech (clip): frames=78 rows=78 dim=4096 hitCov=1 meanSpeechMerged=0.26362353663604993 dominance(speech)=0.12820512820512819 gate@0.5=0/4
+[probe] clip musan_music (clip): frames=75 rows=75 dim=4096 hitCov=1 meanSpeechMerged=0.39334622383117673 dominance(music)=0.66666666666666663 gate@0.5=0/4
+[probe] clip musan_noise (clip): frames=75 rows=75 dim=4096 hitCov=0.98666666666666669 meanSpeechMerged=0.53887697299321491 dominance(noise)=0.26666666666666666 gate@0.5=0/0
+[probe] clip fsc_speech_plus_noise10dB (clip): frames=75 rows=75 dim=4096 hitCov=0.98666666666666669 meanSpeechMerged=0.4246249576906363 dominance(speech)=0.49333333333333335 gate@0.5=0/4
+[probe] GATING: true(n=0) mean=0  music(n=0) mean=0  diff=0  CI95=[0, 0]  refDiff=0  maxAbsWordScoreDiff=0
+[probe]   threshold  trueKept  musicSuppressed  balAcc
+[probe]      0.05       0.000        1.000     0.500
+[probe]      0.10       0.000        1.000     0.500
+[probe]      0.15       0.000        1.000     0.500
+[probe]      0.20       0.000        1.000     0.500
+[probe]      0.25       0.000        1.000     0.500
+[probe]      0.30       0.000        1.000     0.500
+[probe]      0.35       0.000        1.000     0.500
+[probe]      0.40       0.000        1.000     0.500
+[probe]      0.45       0.000        1.000     0.500
+[probe]      0.50       0.000        1.000     0.500
+[probe]      0.55       0.000        1.000     0.500
+[probe]      0.60       0.000        1.000     0.500
+[probe]      0.65       0.000        1.000     0.500
+[probe]      0.70       0.000        1.000     0.500
+[probe]      0.75       0.000        1.000     0.500
+[probe]      0.80       0.000        1.000     0.500
+[probe]      0.85       0.000        1.000     0.500
+[probe]      0.90       0.000        1.000     0.500
+[probe]      0.95       0.000        1.000     0.500
+[probe]   ACCEPTANCE: CI_low>0=false trueKept>=0.75=false musicSuppressed>=0.75=true (75/75 feasible=false)
+[probe] fused tuple: meanHits/frame=1.1848184818481848 distinctTopMemes=3 distinctMemes=3 nonDegenerate=true
+[probe] IExtractor: registered=true found=true extractHits=3 PoU=0.99999999999999989
+[probe] VERDICT: ACCEPTED (no word groups: gating not testable)
+[probe] wrote build\tmp\audio_env_v2_20261122\probe_v1_regression.json

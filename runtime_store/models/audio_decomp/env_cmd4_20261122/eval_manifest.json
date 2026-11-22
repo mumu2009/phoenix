@@ -1,0 +1,4351 @@
+{
+ "schema": "phoenix.audio_env_eval.v2",
+ "root": "E:\\079\\v6.0Alixander\\phoenix",
+ "model": "env_decomposer.v2.json",
+ "weights": "env_decomposer.v2.f32",
+ "classes": [
+  "speech",
+  "command_speech",
+  "music",
+  "noise"
+ ],
+ "hopMs": 40,
+ "maxFramesPerFile": 40,
+ "truncateSamples": 480000,
+ "sets": {
+  "musan": {
+   "heldout": [
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0009.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0198.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0039.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0785.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0040.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0052.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0062.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0114.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0034.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/fma/music-fma-0077.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/hd-classical/music-hd-0043.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0008.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0501.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0063.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0087.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0170.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0084.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0108.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0035.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0139.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0034.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0581.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/fma/music-fma-0051.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0160.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0056.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0208.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/hd-classical/music-hd-0037.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0099.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/sound-bible/noise-sound-bible-0008.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0065.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0096.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/sound-bible/noise-sound-bible-0034.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0311.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0566.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0059.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0179.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0078.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0075.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0170.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0187.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0137.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0223.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0079.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/fma-western-art/music-fma-wa-0090.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/fma/music-fma-0042.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/fma/music-fma-0012.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/sound-bible/noise-sound-bible-0080.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/hd-classical/music-hd-0028.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0000.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/fma/music-fma-0072.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0707.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0834.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/fma-western-art/music-fma-wa-0089.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0185.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0036.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0157.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0373.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0764.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0065.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/fma/music-fma-0032.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0000.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0066.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/sound-bible/noise-sound-bible-0046.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0076.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0164.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0397.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/fma/music-fma-0041.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0827.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0097.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0134.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0004.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/fma-western-art/music-fma-wa-0059.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0052.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/fma-western-art/music-fma-wa-0084.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/fma/music-fma-0104.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0031.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0001.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0545.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0080.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0191.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0162.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0091.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0151.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0085.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0214.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0629.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0783.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0812.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0120.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0041.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0148.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0094.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0071.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0639.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0126.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0222.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0182.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0486.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0009.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0244.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0542.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0048.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0589.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/fma/music-fma-0038.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/fma-western-art/music-fma-wa-0077.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0134.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/fma/music-fma-0119.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0158.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0055.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0124.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0790.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0169.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0167.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0205.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0388.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/sound-bible/noise-sound-bible-0048.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0098.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0159.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0320.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0028.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0402.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0793.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0302.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0108.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0150.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0210.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0081.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/fma/music-fma-0010.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/hd-classical/music-hd-0014.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0694.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0517.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0235.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0047.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0179.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0044.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0124.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0077.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0162.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0489.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0146.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0198.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0084.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0017.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0002.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0117.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/fma/music-fma-0022.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0082.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0123.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0006.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0166.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/sound-bible/noise-sound-bible-0038.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0074.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0097.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0137.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0105.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0614.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0762.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0601.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0072.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0045.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0205.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0020.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0060.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/hd-classical/music-hd-0002.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/hd-classical/music-hd-0070.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0220.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0116.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/fma/music-fma-0004.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/fma-western-art/music-fma-wa-0057.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/hd-classical/music-hd-0016.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0132.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0056.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0746.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/noise/free-sound/noise-free-sound-0017.wav",
+     "label": "noise"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0031.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0053.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/rfm/music-rfm-0113.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/music/jamendo/music-jamendo-0073.wav",
+     "label": "music"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/us-gov/speech-us-gov-0195.wav",
+     "label": "speech"
+    },
+    {
+     "path": "runtime_store/datasets/musan_extracted/musan/speech/librivox/speech-librivox-0142.wav",
+     "label": "speech"
+    }
+   ],
+   "referencePredFile": "musan_heldout_ref_pred.i8",
+   "referenceProbsFile": "musan_heldout_ref_probs.f32",
+   "referenceFrameAccuracy": 0.43692611950840515,
+   "referenceFrames": 7079,
+   "confusionTruePred": [
+    [
+     1127,
+     1196,
+     204,
+     153
+    ],
+    [
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     86,
+     811,
+     1140,
+     563
+    ],
+    [
+     11,
+     576,
+     386,
+     826
+    ]
+   ]
+  },
+  "fsc": {
+   "heldout": [
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/ppymZZDb2Bf4NQnE/a1bbfe50-44f1-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/c2484e80-44ec-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/16440d40-44ec-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/aokxBz9LxXHzZzay/80fba270-44cd-11e9-a8b6-e96f2628bf65.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/1be244a0-4529-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/7B4XmNppyrCK977p/03379fa0-45cd-11e9-9992-dfba019cb646.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/4BrX8aDqK2cLZRYl/83277a20-4530-11e9-b1e4-e5985dca719e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/4BrX8aDqK2cLZRYl/fb5f1f60-4531-11e9-b1e4-e5985dca719e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ejqNL4xbUKkYrV/d4cb9530-459b-11e9-bf4b-216bfa333ac2.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/60420aa0-4528-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/68653340-4525-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/ppymZZDb2Bf4NQnE/2e5d3be0-44f1-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/7dd35860-4525-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/906fa360-4526-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/4BrX8aDqK2cLZRYl/1e632980-4531-11e9-b1e4-e5985dca719e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/k5bqyxx2lzIbrlg9/60437c20-4526-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/ppymZZDb2Bf4NQnE/2b9927f0-44f3-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/72137dd0-4524-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/4BrX8aDqK2cLZRYl/5d2400c0-4533-11e9-b1e4-e5985dca719e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/k5bqyxx2lzIbrlg9/2e367500-4528-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ejqNL4xbUKkYrV/a558f5c0-45a2-11e9-bf4b-216bfa333ac2.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/k5bqyxx2lzIbrlg9/32c33e30-452a-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/aokxBz9LxXHzZzay/023eb800-44cd-11e9-a8b6-e96f2628bf65.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/NgQEvO2x7Vh3xy2xz/1fa55d50-45bc-11e9-8ec0-7bf21d1cfe30.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/58c15900-452a-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/a95bea00-44ea-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ejqNL4xbUKkYrV/fede9170-459a-11e9-bf4b-216bfa333ac2.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/7B4XmNppyrCK977p/ee78ada0-45c9-11e9-8ec0-7bf21d1cfe30.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/e06dd1e0-4529-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/NgQEvO2x7Vh3xy2xz/1ffd4480-45c0-11e9-8ec0-7bf21d1cfe30.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/568ba690-4525-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/7B4XmNppyrCK977p/27bc1d50-45ce-11e9-9992-dfba019cb646.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/7B4XmNppyrCK977p/2ad68410-45cb-11e9-9992-dfba019cb646.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/Q4vMvpXkXBsqryvZ/98580790-4510-11e9-9539-7f047cfe24d1.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/1f114800-452a-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/ae2ec5a0-4528-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/NgQEvO2x7Vh3xy2xz/e5010bd0-45bc-11e9-8ec0-7bf21d1cfe30.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/ppymZZDb2Bf4NQnE/026fe4e0-44f3-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/2b99b170-4525-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/7eda3850-44e9-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/ppymZZDb2Bf4NQnE/ebfb8fd0-44f1-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ejqNL4xbUKkYrV/0453b010-45a3-11e9-bf4b-216bfa333ac2.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/224c1130-44e9-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/aokxBz9LxXHzZzay/09ffbc10-44cd-11e9-a8b6-e96f2628bf65.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/c52b0370-44e9-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/k5bqyxx2lzIbrlg9/151823b0-4529-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/8c907690-44e8-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/80bbf960-4525-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ejqNL4xbUKkYrV/d38770e0-45a5-11e9-bf4b-216bfa333ac2.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/k5bqyxx2lzIbrlg9/3ffa9300-452a-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/c77afc00-44eb-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/k5bqyxx2lzIbrlg9/7cd78150-4527-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ejqNL4xbUKkYrV/fa189d90-459d-11e9-bf4b-216bfa333ac2.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/ce0cd970-44ec-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/b35a33e0-44ea-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/7B4XmNppyrCK977p/4cbcb790-45c9-11e9-8ec0-7bf21d1cfe30.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/4b333ad0-44ec-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/85e01600-4526-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/7B4XmNppyrCK977p/55686cf0-45cd-11e9-9992-dfba019cb646.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/NgQEvO2x7Vh3xy2xz/b3ea2480-45be-11e9-8ec0-7bf21d1cfe30.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/k5bqyxx2lzIbrlg9/a2b82910-4527-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/7b95c7a0-4529-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/k5bqyxx2lzIbrlg9/b6b07710-4527-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/NgQEvO2x7Vh3xy2xz/74276da0-45bc-11e9-8ec0-7bf21d1cfe30.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/Q4vMvpXkXBsqryvZ/e707c7a0-4514-11e9-9035-7943ec3b842a.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/20308260-4524-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/7B4XmNppyrCK977p/fa9baf70-45cd-11e9-9992-dfba019cb646.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/7B4XmNppyrCK977p/f644f4f0-45cc-11e9-9992-dfba019cb646.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/k5bqyxx2lzIbrlg9/aa54f8c0-4526-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/Q4vMvpXkXBsqryvZ/d4a0ab80-4515-11e9-9035-7943ec3b842a.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/ae7384e0-452a-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/1d5def80-4526-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/NgQEvO2x7Vh3xy2xz/372bfd00-45ce-11e9-9992-dfba019cb646.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/7B4XmNppyrCK977p/b8e96820-45cc-11e9-9992-dfba019cb646.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/k5bqyxx2lzIbrlg9/9c6b3c80-4529-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ejqNL4xbUKkYrV/72f24c00-459b-11e9-bf4b-216bfa333ac2.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/4BrX8aDqK2cLZRYl/2fab0f70-452f-11e9-b1e4-e5985dca719e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/7B4XmNppyrCK977p/1d6e53e0-45ce-11e9-9992-dfba019cb646.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/NgQEvO2x7Vh3xy2xz/949287f0-45bc-11e9-8ec0-7bf21d1cfe30.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/26c99650-4526-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/7B4XmNppyrCK977p/32a47910-45ce-11e9-9992-dfba019cb646.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ejqNL4xbUKkYrV/ebc46d70-45a5-11e9-bf4b-216bfa333ac2.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/d2361650-4524-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/NgQEvO2x7Vh3xy2xz/65f62340-45ce-11e9-9992-dfba019cb646.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/ppymZZDb2Bf4NQnE/a2a53060-44f2-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/ppymZZDb2Bf4NQnE/445d4b50-44f2-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/ppymZZDb2Bf4NQnE/f7557ca0-44f2-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/191e42a0-4529-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ejqNL4xbUKkYrV/2dacda90-4594-11e9-9600-8f19ade2128c.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ejqNL4xbUKkYrV/ffb4a1f0-45a1-11e9-bf4b-216bfa333ac2.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/Q4vMvpXkXBsqryvZ/72a27530-4515-11e9-9035-7943ec3b842a.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/k5bqyxx2lzIbrlg9/4819d920-4529-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/96969f20-4529-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ejqNL4xbUKkYrV/7c3c5580-45a5-11e9-bf4b-216bfa333ac2.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/7B4XmNppyrCK977p/5b1086a0-45ce-11e9-9992-dfba019cb646.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/fb756ab0-452a-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/1223b850-4528-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ejqNL4xbUKkYrV/eae099f0-45a1-11e9-bf4b-216bfa333ac2.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/fdc716f0-44ea-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/ppymZZDb2Bf4NQnE/ee24bbf0-44f2-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/NgQEvO2x7Vh3xy2xz/4e3326c0-45d0-11e9-9992-dfba019cb646.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/72fcce30-44e9-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/NgQEvO2x7Vh3xy2xz/50d594d0-45c1-11e9-8ec0-7bf21d1cfe30.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ejqNL4xbUKkYrV/7a225ab0-459b-11e9-bf4b-216bfa333ac2.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/dfd7c5b0-4524-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/9a87b6d0-4526-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/k5bqyxx2lzIbrlg9/14182ac0-4527-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/7B4XmNppyrCK977p/b6dc7690-45cb-11e9-9992-dfba019cb646.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ejqNL4xbUKkYrV/f0fcab20-45a2-11e9-bf4b-216bfa333ac2.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/ppymZZDb2Bf4NQnE/0041e150-44f3-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/4BrX8aDqK2cLZRYl/93120f70-452d-11e9-b1e4-e5985dca719e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/7B4XmNppyrCK977p/83badd10-45cb-11e9-9992-dfba019cb646.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/9c6c7500-4529-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/aokxBz9LxXHzZzay/62b58b00-44cd-11e9-a8b6-e96f2628bf65.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/NgQEvO2x7Vh3xy2xz/7e0ec130-45c9-11e9-8ec0-7bf21d1cfe30.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/Q4vMvpXkXBsqryvZ/c8414020-4515-11e9-9035-7943ec3b842a.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/k5bqyxx2lzIbrlg9/b1bab610-4529-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/k5bqyxx2lzIbrlg9/5aa86550-4526-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ejqNL4xbUKkYrV/fa568330-4598-11e9-bf4b-216bfa333ac2.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/6522c960-44ec-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ejqNL4xbUKkYrV/cc129100-45a5-11e9-bf4b-216bfa333ac2.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/82038bd0-44e9-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ejqNL4xbUKkYrV/049f7fc0-459b-11e9-bf4b-216bfa333ac2.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/7B4XmNppyrCK977p/173297a0-45cb-11e9-9992-dfba019cb646.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/0d8f7fa0-4527-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/ppymZZDb2Bf4NQnE/b44bf7d0-44f3-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/k5bqyxx2lzIbrlg9/a513cc50-4527-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/Q4vMvpXkXBsqryvZ/ba6e95b0-4515-11e9-9035-7943ec3b842a.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/2e62b3c0-44e9-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/4BrX8aDqK2cLZRYl/abb70350-4532-11e9-b1e4-e5985dca719e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/NgQEvO2x7Vh3xy2xz/86cb1860-45cd-11e9-9992-dfba019cb646.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/e31e8e10-44e9-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/abe55e90-44eb-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/k5bqyxx2lzIbrlg9/864ce4c0-452a-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/4BrX8aDqK2cLZRYl/0c382170-4531-11e9-b1e4-e5985dca719e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ejqNL4xbUKkYrV/d6b387b0-459e-11e9-bf4b-216bfa333ac2.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/NgQEvO2x7Vh3xy2xz/782a1f40-45be-11e9-8ec0-7bf21d1cfe30.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/k5bqyxx2lzIbrlg9/a5d2c4a0-4529-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/ppymZZDb2Bf4NQnE/f6fd5c70-44f0-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/b76abbd0-4526-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/ppymZZDb2Bf4NQnE/bab87a50-44f1-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/k5bqyxx2lzIbrlg9/64bb6fb0-4526-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/7B4XmNppyrCK977p/98818220-45cc-11e9-9992-dfba019cb646.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/ppymZZDb2Bf4NQnE/11bba550-44f4-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/7B4XmNppyrCK977p/482f0730-45cb-11e9-9992-dfba019cb646.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/3f67d210-44ec-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/8838a340-44ea-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/k5bqyxx2lzIbrlg9/990d0840-4527-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/8f9ca520-44e8-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/a0a34840-4526-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/2073e210-4526-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/4BrX8aDqK2cLZRYl/185e22c0-4530-11e9-b1e4-e5985dca719e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/4BrX8aDqK2cLZRYl/192981b0-4533-11e9-b1e4-e5985dca719e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/ppymZZDb2Bf4NQnE/9d279730-44f3-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/ppymZZDb2Bf4NQnE/0b4d8710-44f4-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ejqNL4xbUKkYrV/9aa39c70-4598-11e9-bf4b-216bfa333ac2.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/Q4vMvpXkXBsqryvZ/1d2c67f0-4515-11e9-9035-7943ec3b842a.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/54f16fd0-452b-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/7626e660-4528-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/4BrX8aDqK2cLZRYl/8b7c80d0-4530-11e9-b1e4-e5985dca719e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/663cb880-4526-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/763dfa00-44ea-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/NgQEvO2x7Vh3xy2xz/170f89d0-45cc-11e9-9992-dfba019cb646.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/ppymZZDb2Bf4NQnE/45622640-44f4-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/c03a85e0-4528-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/ppymZZDb2Bf4NQnE/ea25dae0-44f0-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ejqNL4xbUKkYrV/b0b2d0a0-45a5-11e9-bf4b-216bfa333ac2.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/4d604ad0-452a-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/cfb912f0-4525-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/845a8940-44eb-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/ppymZZDb2Bf4NQnE/cf3317b0-44f1-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/ab2cee90-44ec-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/k5bqyxx2lzIbrlg9/0d65fea0-4527-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/k5bqyxx2lzIbrlg9/1aaaf290-4528-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/ppymZZDb2Bf4NQnE/76663e50-44f1-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/ebe382b0-44eb-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ejqNL4xbUKkYrV/0b8c9200-459b-11e9-bf4b-216bfa333ac2.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/dcb242c0-4524-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/a0f6c8a0-44e8-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/Q4vMvpXkXBsqryvZ/160ecfd0-4515-11e9-9035-7943ec3b842a.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/k5bqyxx2lzIbrlg9/09c3dc30-4528-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/ppymZZDb2Bf4NQnE/4b881f50-44f1-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/f08cd490-44ed-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/7B4XmNppyrCK977p/043f7d40-45ce-11e9-9992-dfba019cb646.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/Q4vMvpXkXBsqryvZ/063870b0-4516-11e9-9035-7943ec3b842a.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/cc52adb0-44e9-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/4BrX8aDqK2cLZRYl/fd2073e0-4530-11e9-b1e4-e5985dca719e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/NgQEvO2x7Vh3xy2xz/6ab84790-45c0-11e9-8ec0-7bf21d1cfe30.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ejqNL4xbUKkYrV/86f0bf10-459c-11e9-bf4b-216bfa333ac2.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/ppymZZDb2Bf4NQnE/4354ca10-44f4-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/4BrX8aDqK2cLZRYl/6ec9e530-4531-11e9-b1e4-e5985dca719e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/10a08770-44eb-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/7B4XmNppyrCK977p/669318d0-45c9-11e9-8ec0-7bf21d1cfe30.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/aokxBz9LxXHzZzay/f5fe2270-44d0-11e9-a8b6-e96f2628bf65.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/ppymZZDb2Bf4NQnE/fd1ae9b0-44f0-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/92cb8170-44e9-11e9-a1ea-79ca03012c0e.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/7B4XmNppyrCK977p/2a313c00-45ce-11e9-9992-dfba019cb646.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ejqNL4xbUKkYrV/05407680-45a2-11e9-bf4b-216bfa333ac2.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/aef183f0-4529-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    },
+    {
+     "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/c46c1e70-4524-11e9-a843-8db76f4b5e29.wav",
+     "label": "command_speech"
+    }
+   ],
+   "referencePredFile": "fsc_heldout_ref_pred.i8",
+   "referenceProbsFile": "fsc_heldout_ref_probs.f32",
+   "referenceFrameAccuracy": 0.8241066935078007,
+   "referenceFrames": 7948,
+   "confusionTruePred": [
+    [
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     480,
+     6550,
+     317,
+     601
+    ],
+    [
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0
+    ]
+   ]
+  }
+ },
+ "clips": [
+  {
+   "name": "fsc_cmd_00",
+   "group": "true",
+   "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/ppymZZDb2Bf4NQnE/a1bbfe50-44f1-11e9-a1ea-79ca03012c0e.wav",
+   "label": "command_speech",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "THAT'S",
+      "start_ms": 480,
+      "end_ms": 680,
+      "conf": 0.9771652817726135
+     },
+     {
+      "text": "TOO",
+      "start_ms": 740,
+      "end_ms": 920,
+      "conf": 0.9944365123907725
+     },
+     {
+      "text": "QUIET",
+      "start_ms": 980,
+      "end_ms": 1420,
+      "conf": 0.9956126113732656
+     }
+    ],
+    "wordCount": 3,
+    "spansPresent": 3
+   }
+  },
+  {
+   "name": "fsc_cmd_01",
+   "group": "true",
+   "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/c2484e80-44ec-11e9-a1ea-79ca03012c0e.wav",
+   "label": "command_speech",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "INCREASED",
+      "start_ms": 340,
+      "end_ms": 820,
+      "conf": 0.9637654088437557
+     },
+     {
+      "text": "THE",
+      "start_ms": 860,
+      "end_ms": 940,
+      "conf": 0.9990073243776957
+     },
+     {
+      "text": "HEATING",
+      "start_ms": 980,
+      "end_ms": 1320,
+      "conf": 0.9985524813334147
+     }
+    ],
+    "wordCount": 3,
+    "spansPresent": 3
+   }
+  },
+  {
+   "name": "fsc_cmd_02",
+   "group": "true",
+   "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/oOK5kxoW7dskMbaK/16440d40-44ec-11e9-a1ea-79ca03012c0e.wav",
+   "label": "command_speech",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "SWITCH",
+      "start_ms": 540,
+      "end_ms": 820,
+      "conf": 0.958932363986969
+     },
+     {
+      "text": "OFF",
+      "start_ms": 880,
+      "end_ms": 1000,
+      "conf": 0.9998933225870132
+     },
+     {
+      "text": "THE",
+      "start_ms": 1060,
+      "end_ms": 1140,
+      "conf": 0.9467202425003052
+     },
+     {
+      "text": "LIGHTS",
+      "start_ms": 1200,
+      "end_ms": 1480,
+      "conf": 0.9983242021666633
+     },
+     {
+      "text": "IN",
+      "start_ms": 1620,
+      "end_ms": 1700,
+      "conf": 0.9812945127487183
+     },
+     {
+      "text": "THE",
+      "start_ms": 1740,
+      "end_ms": 1800,
+      "conf": 0.9998641212781271
+     },
+     {
+      "text": "KITCHEN",
+      "start_ms": 1860,
+      "end_ms": 2200,
+      "conf": 0.9972715931279319
+     }
+    ],
+    "wordCount": 7,
+    "spansPresent": 7
+   }
+  },
+  {
+   "name": "fsc_cmd_03",
+   "group": "true",
+   "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/aokxBz9LxXHzZzay/80fba270-44cd-11e9-a8b6-e96f2628bf65.wav",
+   "label": "command_speech",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "PUT",
+      "start_ms": 780,
+      "end_ms": 920,
+      "conf": 0.999485433101654
+     },
+     {
+      "text": "ON",
+      "start_ms": 1000,
+      "end_ms": 1080,
+      "conf": 0.9991824229558309
+     },
+     {
+      "text": "THE",
+      "start_ms": 1140,
+      "end_ms": 1220,
+      "conf": 0.9701876938343048
+     },
+     {
+      "text": "MUSIC",
+      "start_ms": 1260,
+      "end_ms": 1680,
+      "conf": 0.9754971526563168
+     }
+    ],
+    "wordCount": 4,
+    "spansPresent": 4
+   }
+  },
+  {
+   "name": "fsc_cmd_04",
+   "group": "true",
+   "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/1be244a0-4529-11e9-a843-8db76f4b5e29.wav",
+   "label": "command_speech",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "BATHRUM",
+      "start_ms": 460,
+      "end_ms": 820,
+      "conf": 0.9096780642867088
+     },
+     {
+      "text": "LIGHTS",
+      "start_ms": 860,
+      "end_ms": 1080,
+      "conf": 0.9242005480660332
+     },
+     {
+      "text": "ON",
+      "start_ms": 1340,
+      "end_ms": 1420,
+      "conf": 0.9989230632781982
+     }
+    ],
+    "wordCount": 3,
+    "spansPresent": 3
+   }
+  },
+  {
+   "name": "fsc_cmd_05",
+   "group": "true",
+   "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/7B4XmNppyrCK977p/03379fa0-45cd-11e9-9992-dfba019cb646.wav",
+   "label": "command_speech",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "TURN",
+      "start_ms": 680,
+      "end_ms": 860,
+      "conf": 0.9944729975291661
+     },
+     {
+      "text": "THE",
+      "start_ms": 920,
+      "end_ms": 980,
+      "conf": 0.9961140751838684
+     },
+     {
+      "text": "LIGHTS",
+      "start_ms": 1020,
+      "end_ms": 1260,
+      "conf": 0.9916102290153503
+     },
+     {
+      "text": "OFF",
+      "start_ms": 1480,
+      "end_ms": 1580,
+      "conf": 0.9948001901308695
+     }
+    ],
+    "wordCount": 4,
+    "spansPresent": 4
+   }
+  },
+  {
+   "name": "fsc_cmd_06",
+   "group": "true",
+   "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/4BrX8aDqK2cLZRYl/83277a20-4530-11e9-b1e4-e5985dca719e.wav",
+   "label": "command_speech",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "TURNED",
+      "start_ms": 560,
+      "end_ms": 780,
+      "conf": 0.948010765016079
+     },
+     {
+      "text": "ON",
+      "start_ms": 840,
+      "end_ms": 920,
+      "conf": 0.9936914145946503
+     },
+     {
+      "text": "THE",
+      "start_ms": 960,
+      "end_ms": 1040,
+      "conf": 0.9953663349151611
+     },
+     {
+      "text": "HEAT",
+      "start_ms": 1080,
+      "end_ms": 1300,
+      "conf": 0.8840077860014779
+     }
+    ],
+    "wordCount": 4,
+    "spansPresent": 4
+   }
+  },
+  {
+   "name": "fsc_cmd_07",
+   "group": "true",
+   "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/4BrX8aDqK2cLZRYl/fb5f1f60-4531-11e9-b1e4-e5985dca719e.wav",
+   "label": "command_speech",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "TURN",
+      "start_ms": 540,
+      "end_ms": 720,
+      "conf": 0.9992896815141042
+     },
+     {
+      "text": "THE",
+      "start_ms": 760,
+      "end_ms": 840,
+      "conf": 0.9991522232691447
+     },
+     {
+      "text": "TEMPERATURE",
+      "start_ms": 880,
+      "end_ms": 1300,
+      "conf": 0.974067822098732
+     },
+     {
+      "text": "UP",
+      "start_ms": 1380,
+      "end_ms": 1440,
+      "conf": 0.999849796295166
+     },
+     {
+      "text": "IN",
+      "start_ms": 1500,
+      "end_ms": 1560,
+      "conf": 0.9403868317604065
+     },
+     {
+      "text": "THE",
+      "start_ms": 1600,
+      "end_ms": 1660,
+      "conf": 0.9936546484629313
+     },
+     {
+      "text": "WASHROOM",
+      "start_ms": 1720,
+      "end_ms": 2120,
+      "conf": 0.9746874332427978
+     }
+    ],
+    "wordCount": 7,
+    "spansPresent": 7
+   }
+  },
+  {
+   "name": "fsc_cmd_08",
+   "group": "true",
+   "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ejqNL4xbUKkYrV/d4cb9530-459b-11e9-bf4b-216bfa333ac2.wav",
+   "label": "command_speech",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "COULD",
+      "start_ms": 600,
+      "end_ms": 760,
+      "conf": 0.9661609828472137
+     },
+     {
+      "text": "YOU",
+      "start_ms": 800,
+      "end_ms": 900,
+      "conf": 0.9978187878926595
+     },
+     {
+      "text": "DECREASE",
+      "start_ms": 960,
+      "end_ms": 1360,
+      "conf": 0.9932563652594885
+     },
+     {
+      "text": "THE",
+      "start_ms": 1420,
+      "end_ms": 1520,
+      "conf": 0.967364490032196
+     },
+     {
+      "text": "HEAT",
+      "start_ms": 1560,
+      "end_ms": 1760,
+      "conf": 0.9937405486901602
+     },
+     {
+      "text": "IN",
+      "start_ms": 1820,
+      "end_ms": 1900,
+      "conf": 0.9143189787864685
+     }
+    ],
+    "wordCount": 6,
+    "spansPresent": 6
+   }
+  },
+  {
+   "name": "fsc_cmd_09",
+   "group": "true",
+   "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/60420aa0-4528-11e9-a843-8db76f4b5e29.wav",
+   "label": "command_speech",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "TURN",
+      "start_ms": 580,
+      "end_ms": 760,
+      "conf": 0.99479022196361
+     },
+     {
+      "text": "THE",
+      "start_ms": 820,
+      "end_ms": 880,
+      "conf": 0.9970788955688477
+     },
+     {
+      "text": "LIGHT",
+      "start_ms": 920,
+      "end_ms": 1160,
+      "conf": 0.9040299190415276
+     },
+     {
+      "text": "OFF",
+      "start_ms": 1400,
+      "end_ms": 1520,
+      "conf": 0.999885693192482
+     }
+    ],
+    "wordCount": 4,
+    "spansPresent": 4
+   }
+  },
+  {
+   "name": "fsc_cmd_10",
+   "group": "true",
+   "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/68653340-4525-11e9-a843-8db76f4b5e29.wav",
+   "label": "command_speech",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "TURN",
+      "start_ms": 520,
+      "end_ms": 760,
+      "conf": 0.9824448972940445
+     },
+     {
+      "text": "VOLUME",
+      "start_ms": 820,
+      "end_ms": 1140,
+      "conf": 0.993153894941012
+     },
+     {
+      "text": "DOWN",
+      "start_ms": 1200,
+      "end_ms": 1480,
+      "conf": 0.9957832314751365
+     }
+    ],
+    "wordCount": 3,
+    "spansPresent": 3
+   }
+  },
+  {
+   "name": "fsc_cmd_11",
+   "group": "true",
+   "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/ppymZZDb2Bf4NQnE/2e5d3be0-44f1-11e9-a1ea-79ca03012c0e.wav",
+   "label": "command_speech",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "SWITCH",
+      "start_ms": 560,
+      "end_ms": 780,
+      "conf": 0.9696979059113396
+     },
+     {
+      "text": "ON",
+      "start_ms": 840,
+      "end_ms": 920,
+      "conf": 0.9951313138008118
+     },
+     {
+      "text": "THE",
+      "start_ms": 960,
+      "end_ms": 1040,
+      "conf": 0.9816516190767288
+     },
+     {
+      "text": "LIGHTS",
+      "start_ms": 1080,
+      "end_ms": 1320,
+      "conf": 0.8842094673050774
+     },
+     {
+      "text": "IN",
+      "start_ms": 1380,
+      "end_ms": 1440,
+      "conf": 0.9944137334823608
+     },
+     {
+      "text": "THE",
+      "start_ms": 1480,
+      "end_ms": 1560,
+      "conf": 0.9984109997749329
+     },
+     {
+      "text": "BEDROOM",
+      "start_ms": 1600,
+      "end_ms": 2080,
+      "conf": 0.9629892005639917
+     }
+    ],
+    "wordCount": 7,
+    "spansPresent": 7
+   }
+  },
+  {
+   "name": "fsc_cmd_12",
+   "group": "true",
+   "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/7dd35860-4525-11e9-a843-8db76f4b5e29.wav",
+   "label": "command_speech",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "VOLUME",
+      "start_ms": 580,
+      "end_ms": 960,
+      "conf": 0.968541395664215
+     },
+     {
+      "text": "LOWER",
+      "start_ms": 1020,
+      "end_ms": 1340,
+      "conf": 0.9692463187070993
+     }
+    ],
+    "wordCount": 2,
+    "spansPresent": 2
+   }
+  },
+  {
+   "name": "fsc_cmd_13",
+   "group": "true",
+   "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/906fa360-4526-11e9-a843-8db76f4b5e29.wav",
+   "label": "command_speech",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "TURN",
+      "start_ms": 880,
+      "end_ms": 1120,
+      "conf": 0.943035728401608
+     },
+     {
+      "text": "DOWN",
+      "start_ms": 1160,
+      "end_ms": 1340,
+      "conf": 0.9708178738753
+     },
+     {
+      "text": "THE",
+      "start_ms": 1400,
+      "end_ms": 1480,
+      "conf": 0.9997647007306417
+     },
+     {
+      "text": "HEAT",
+      "start_ms": 1520,
+      "end_ms": 1780,
+      "conf": 0.9070544176631503
+     },
+     {
+      "text": "IN",
+      "start_ms": 1920,
+      "end_ms": 2000,
+      "conf": 0.9126022458076477
+     },
+     {
+      "text": "THE",
+      "start_ms": 2040,
+      "end_ms": 2100,
+      "conf": 0.9996108412742615
+     },
+     {
+      "text": "WASHROOM",
+      "start_ms": 2140,
+      "end_ms": 2640,
+      "conf": 0.9755932124037492
+     }
+    ],
+    "wordCount": 7,
+    "spansPresent": 7
+   }
+  },
+  {
+   "name": "fsc_cmd_14",
+   "group": "true",
+   "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/4BrX8aDqK2cLZRYl/1e632980-4531-11e9-b1e4-e5985dca719e.wav",
+   "label": "command_speech",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "TURN",
+      "start_ms": 520,
+      "end_ms": 680,
+      "conf": 0.9035136818885803
+     },
+     {
+      "text": "THE",
+      "start_ms": 720,
+      "end_ms": 800,
+      "conf": 0.9762444198131561
+     },
+     {
+      "text": "BEDROOM",
+      "start_ms": 840,
+      "end_ms": 1120,
+      "conf": 0.9721997737884521
+     },
+     {
+      "text": "LIGHTS",
+      "start_ms": 1160,
+      "end_ms": 1420,
+      "conf": 0.977968281507492
+     },
+     {
+      "text": "OFF",
+      "start_ms": 1580,
+      "end_ms": 1700,
+      "conf": 0.9838850498199463
+     }
+    ],
+    "wordCount": 5,
+    "spansPresent": 5
+   }
+  },
+  {
+   "name": "fsc_cmd_15",
+   "group": "true",
+   "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/k5bqyxx2lzIbrlg9/60437c20-4526-11e9-a843-8db76f4b5e29.wav",
+   "label": "command_speech",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "SWITCH",
+      "start_ms": 180,
+      "end_ms": 440,
+      "conf": 0.9384909073511759
+     },
+     {
+      "text": "ON",
+      "start_ms": 500,
+      "end_ms": 560,
+      "conf": 0.9883987605571747
+     },
+     {
+      "text": "THE",
+      "start_ms": 600,
+      "end_ms": 660,
+      "conf": 0.9983871976534525
+     },
+     {
+      "text": "KITCHEN",
+      "start_ms": 720,
+      "end_ms": 980,
+      "conf": 0.9797116915384928
+     },
+     {
+      "text": "LIGHTS",
+      "start_ms": 1020,
+      "end_ms": 1240,
+      "conf": 0.9649606794118881
+     }
+    ],
+    "wordCount": 5,
+    "spansPresent": 5
+   }
+  },
+  {
+   "name": "fsc_cmd_16",
+   "group": "true",
+   "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/ppymZZDb2Bf4NQnE/2b9927f0-44f3-11e9-a1ea-79ca03012c0e.wav",
+   "label": "command_speech",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "SWITCH",
+      "start_ms": 520,
+      "end_ms": 860,
+      "conf": 0.9435315407239474
+     },
+     {
+      "text": "THE",
+      "start_ms": 940,
+      "end_ms": 1000,
+      "conf": 0.9607897202173868
+     },
+     {
+      "text": "LANGUAGE",
+      "start_ms": 1080,
+      "end_ms": 1560,
+      "conf": 0.9783287979662418
+     }
+    ],
+    "wordCount": 3,
+    "spansPresent": 3
+   }
+  },
+  {
+   "name": "fsc_cmd_17",
+   "group": "true",
+   "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/V4ZbwLm9G5irobWn/72137dd0-4524-11e9-a843-8db76f4b5e29.wav",
+   "label": "command_speech",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "TURN",
+      "start_ms": 620,
+      "end_ms": 920,
+      "conf": 0.9723407463593916
+     },
+     {
+      "text": "THE",
+      "start_ms": 980,
+      "end_ms": 1040,
+      "conf": 0.999734083811442
+     },
+     {
+      "text": "HEAT",
+      "start_ms": 1100,
+      "end_ms": 1320,
+      "conf": 0.9984695017337799
+     },
+     {
+      "text": "DOWN",
+      "start_ms": 1460,
+      "end_ms": 1720,
+      "conf": 0.975900102745403
+     }
+    ],
+    "wordCount": 4,
+    "spansPresent": 4
+   }
+  },
+  {
+   "name": "fsc_cmd_18",
+   "group": "true",
+   "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/4BrX8aDqK2cLZRYl/5d2400c0-4533-11e9-b1e4-e5985dca719e.wav",
+   "label": "command_speech",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "SET",
+      "start_ms": 660,
+      "end_ms": 840,
+      "conf": 0.9774943093458811
+     },
+     {
+      "text": "MY",
+      "start_ms": 880,
+      "end_ms": 980,
+      "conf": 0.9990401466687521
+     },
+     {
+      "text": "PHONES",
+      "start_ms": 1020,
+      "end_ms": 1280,
+      "conf": 0.9399183392524719
+     },
+     {
+      "text": "LANGUAGE",
+      "start_ms": 1340,
+      "end_ms": 1700,
+      "conf": 0.9980436613162359
+     },
+     {
+      "text": "TO",
+      "start_ms": 1760,
+      "end_ms": 1840,
+      "conf": 0.9882144729296366
+     },
+     {
+      "text": "ENGLISH",
+      "start_ms": 1980,
+      "end_ms": 2300,
+      "conf": 0.9481263061364492
+     }
+    ],
+    "wordCount": 6,
+    "spansPresent": 6
+   }
+  },
+  {
+   "name": "fsc_cmd_19",
+   "group": "true",
+   "path": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/wavs/speakers/k5bqyxx2lzIbrlg9/2e367500-4528-11e9-a843-8db76f4b5e29.wav",
+   "label": "command_speech",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "BRING",
+      "start_ms": 380,
+      "end_ms": 680,
+      "conf": 0.9602557718753815
+     },
+     {
+      "text": "SOLKS",
+      "start_ms": 760,
+      "end_ms": 1080,
+      "conf": 0.9372666661555951
+     }
+    ],
+    "wordCount": 2,
+    "spansPresent": 2
+   }
+  },
+  {
+   "name": "musan_music_00",
+   "group": "music",
+   "path": "runtime_store/models/audio_decomp/env_cmd4_20261122/gate_clips/music_00.wav",
+   "label": "music",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "O",
+      "start_ms": 440,
+      "end_ms": 580,
+      "conf": 0.8632097244262695
+     },
+     {
+      "text": "LALY",
+      "start_ms": 640,
+      "end_ms": 1100,
+      "conf": 0.8970194333478024
+     },
+     {
+      "text": "E",
+      "start_ms": 1340,
+      "end_ms": 1400,
+      "conf": 0.6576180309057236
+     },
+     {
+      "text": "OLALY",
+      "start_ms": 1740,
+      "end_ms": 2380,
+      "conf": 0.8300696699707596
+     }
+    ],
+    "wordCount": 4,
+    "spansPresent": 4
+   }
+  },
+  {
+   "name": "musan_music_01",
+   "group": "music",
+   "path": "runtime_store/models/audio_decomp/env_cmd4_20261122/gate_clips/music_01.wav",
+   "label": "music",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "I",
+      "start_ms": 940,
+      "end_ms": 1080,
+      "conf": 0.8195911844571432
+     },
+     {
+      "text": "E",
+      "start_ms": 2560,
+      "end_ms": 2980,
+      "conf": 0.827566745877266
+     }
+    ],
+    "wordCount": 2,
+    "spansPresent": 2
+   }
+  },
+  {
+   "name": "musan_music_02",
+   "group": "music",
+   "path": "runtime_store/models/audio_decomp/env_cmd4_20261122/gate_clips/music_02.wav",
+   "label": "music",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "M",
+      "start_ms": 1480,
+      "end_ms": 2020,
+      "conf": 0.8718005946049323
+     },
+     {
+      "text": "MER",
+      "start_ms": 2560,
+      "end_ms": 2980,
+      "conf": 0.901775696211391
+     }
+    ],
+    "wordCount": 2,
+    "spansPresent": 2
+   }
+  },
+  {
+   "name": "musan_music_03",
+   "group": "music",
+   "path": "runtime_store/models/audio_decomp/env_cmd4_20261122/gate_clips/music_03.wav",
+   "label": "music",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "O",
+      "start_ms": 340,
+      "end_ms": 460,
+      "conf": 0.7904779791831971
+     },
+     {
+      "text": "ELLO",
+      "start_ms": 1820,
+      "end_ms": 2980,
+      "conf": 0.8556118379939687
+     }
+    ],
+    "wordCount": 2,
+    "spansPresent": 2
+   }
+  },
+  {
+   "name": "musan_music_04",
+   "group": "music",
+   "path": "runtime_store/models/audio_decomp/env_cmd4_20261122/gate_clips/music_04.wav",
+   "label": "music",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "OON",
+      "start_ms": 1900,
+      "end_ms": 2240,
+      "conf": 0.7313386159283775
+     }
+    ],
+    "wordCount": 1,
+    "spansPresent": 1
+   }
+  },
+  {
+   "name": "musan_music_05",
+   "group": "music",
+   "path": "runtime_store/models/audio_decomp/env_cmd4_20261122/gate_clips/music_05.wav",
+   "label": "music",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "HA",
+      "start_ms": 540,
+      "end_ms": 1100,
+      "conf": 0.8552530533992327
+     },
+     {
+      "text": "CA",
+      "start_ms": 1760,
+      "end_ms": 2280,
+      "conf": 0.8247441910207272
+     }
+    ],
+    "wordCount": 2,
+    "spansPresent": 2
+   }
+  },
+  {
+   "name": "musan_music_06",
+   "group": "music",
+   "path": "runtime_store/models/audio_decomp/env_cmd4_20261122/gate_clips/music_06.wav",
+   "label": "music",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "NITAA",
+      "start_ms": 1320,
+      "end_ms": 2140,
+      "conf": 0.8620207462873724
+     }
+    ],
+    "wordCount": 1,
+    "spansPresent": 1
+   }
+  },
+  {
+   "name": "musan_music_07",
+   "group": "music",
+   "path": "runtime_store/models/audio_decomp/env_cmd4_20261122/gate_clips/music_07.wav",
+   "label": "music",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [],
+    "wordCount": 0,
+    "spansPresent": 0
+   }
+  },
+  {
+   "name": "musan_music_08",
+   "group": "music",
+   "path": "runtime_store/models/audio_decomp/env_cmd4_20261122/gate_clips/music_08.wav",
+   "label": "music",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [],
+    "wordCount": 0,
+    "spansPresent": 0
+   }
+  },
+  {
+   "name": "musan_music_09",
+   "group": "music",
+   "path": "runtime_store/models/audio_decomp/env_cmd4_20261122/gate_clips/music_09.wav",
+   "label": "music",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "NO",
+      "start_ms": 540,
+      "end_ms": 920,
+      "conf": 0.90543872293304
+     },
+     {
+      "text": "O",
+      "start_ms": 1500,
+      "end_ms": 2860,
+      "conf": 0.8305208585155543
+     }
+    ],
+    "wordCount": 2,
+    "spansPresent": 2
+   }
+  },
+  {
+   "name": "musan_music_10",
+   "group": "music",
+   "path": "runtime_store/models/audio_decomp/env_cmd4_20261122/gate_clips/music_10.wav",
+   "label": "music",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "ENOW",
+      "start_ms": 1180,
+      "end_ms": 1680,
+      "conf": 0.7717341525214059
+     },
+     {
+      "text": "E",
+      "start_ms": 1780,
+      "end_ms": 1920,
+      "conf": 0.751670370499293
+     },
+     {
+      "text": "A",
+      "start_ms": 2040,
+      "end_ms": 2180,
+      "conf": 0.8018675396839777
+     },
+     {
+      "text": "EE",
+      "start_ms": 2320,
+      "end_ms": 2800,
+      "conf": 0.7614040510220961
+     },
+     {
+      "text": "I",
+      "start_ms": 2920,
+      "end_ms": 2980,
+      "conf": 0.5902907624840736
+     }
+    ],
+    "wordCount": 5,
+    "spansPresent": 5
+   }
+  },
+  {
+   "name": "musan_music_11",
+   "group": "music",
+   "path": "runtime_store/models/audio_decomp/env_cmd4_20261122/gate_clips/music_11.wav",
+   "label": "music",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "O",
+      "start_ms": 500,
+      "end_ms": 620,
+      "conf": 0.7761684119701385
+     },
+     {
+      "text": "EEEEEEEN",
+      "start_ms": 820,
+      "end_ms": 2620,
+      "conf": 0.7996015214776419
+     }
+    ],
+    "wordCount": 2,
+    "spansPresent": 2
+   }
+  },
+  {
+   "name": "musan_music_12",
+   "group": "music",
+   "path": "runtime_store/models/audio_decomp/env_cmd4_20261122/gate_clips/music_12.wav",
+   "label": "music",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "AO",
+      "start_ms": 420,
+      "end_ms": 2220,
+      "conf": 0.87501529536464
+     },
+     {
+      "text": "OF",
+      "start_ms": 2320,
+      "end_ms": 2500,
+      "conf": 0.6947365142405033
+     },
+     {
+      "text": "DAY",
+      "start_ms": 2540,
+      "end_ms": 2740,
+      "conf": 0.8207788637706211
+     }
+    ],
+    "wordCount": 3,
+    "spansPresent": 3
+   }
+  },
+  {
+   "name": "musan_music_13",
+   "group": "music",
+   "path": "runtime_store/models/audio_decomp/env_cmd4_20261122/gate_clips/music_13.wav",
+   "label": "music",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "A",
+      "start_ms": 1160,
+      "end_ms": 1380,
+      "conf": 0.8327265858650208
+     },
+     {
+      "text": "AGAN",
+      "start_ms": 1700,
+      "end_ms": 2300,
+      "conf": 0.870478671330672
+     },
+     {
+      "text": "A",
+      "start_ms": 2580,
+      "end_ms": 2700,
+      "conf": 0.6610753953456878
+     }
+    ],
+    "wordCount": 3,
+    "spansPresent": 3
+   }
+  },
+  {
+   "name": "musan_music_14",
+   "group": "music",
+   "path": "runtime_store/models/audio_decomp/env_cmd4_20261122/gate_clips/music_14.wav",
+   "label": "music",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [],
+    "wordCount": 0,
+    "spansPresent": 0
+   }
+  },
+  {
+   "name": "musan_music_15",
+   "group": "music",
+   "path": "runtime_store/models/audio_decomp/env_cmd4_20261122/gate_clips/music_15.wav",
+   "label": "music",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [],
+    "wordCount": 0,
+    "spansPresent": 0
+   }
+  },
+  {
+   "name": "musan_noise_00",
+   "group": "noise",
+   "path": "runtime_store/models/audio_decomp/env_cmd4_20261122/gate_clips/noise_00.wav",
+   "label": "noise",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [],
+    "wordCount": 0,
+    "spansPresent": 0
+   }
+  },
+  {
+   "name": "musan_noise_01",
+   "group": "noise",
+   "path": "runtime_store/models/audio_decomp/env_cmd4_20261122/gate_clips/noise_01.wav",
+   "label": "noise",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [],
+    "wordCount": 0,
+    "spansPresent": 0
+   }
+  },
+  {
+   "name": "musan_noise_02",
+   "group": "noise",
+   "path": "runtime_store/models/audio_decomp/env_cmd4_20261122/gate_clips/noise_02.wav",
+   "label": "noise",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [],
+    "wordCount": 0,
+    "spansPresent": 0
+   }
+  },
+  {
+   "name": "musan_noise_03",
+   "group": "noise",
+   "path": "runtime_store/models/audio_decomp/env_cmd4_20261122/gate_clips/noise_03.wav",
+   "label": "noise",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [],
+    "wordCount": 0,
+    "spansPresent": 0
+   }
+  },
+  {
+   "name": "musan_noise_04",
+   "group": "noise",
+   "path": "runtime_store/models/audio_decomp/env_cmd4_20261122/gate_clips/noise_04.wav",
+   "label": "noise",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "HR",
+      "start_ms": 200,
+      "end_ms": 460,
+      "conf": 0.8283636244860563
+     },
+     {
+      "text": "IR",
+      "start_ms": 680,
+      "end_ms": 840,
+      "conf": 0.8316298673550288
+     },
+     {
+      "text": "HRH",
+      "start_ms": 940,
+      "end_ms": 2980,
+      "conf": 0.9339683853616618
+     }
+    ],
+    "wordCount": 3,
+    "spansPresent": 3
+   }
+  },
+  {
+   "name": "musan_noise_05",
+   "group": "noise",
+   "path": "runtime_store/models/audio_decomp/env_cmd4_20261122/gate_clips/noise_05.wav",
+   "label": "noise",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [
+     {
+      "text": "ON",
+      "start_ms": 1860,
+      "end_ms": 2020,
+      "conf": 0.6773252040147781
+     },
+     {
+      "text": "O",
+      "start_ms": 2600,
+      "end_ms": 2780,
+      "conf": 0.8033186122775078
+     }
+    ],
+    "wordCount": 2,
+    "spansPresent": 2
+   }
+  },
+  {
+   "name": "musan_noise_06",
+   "group": "noise",
+   "path": "runtime_store/models/audio_decomp/env_cmd4_20261122/gate_clips/noise_06.wav",
+   "label": "noise",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [],
+    "wordCount": 0,
+    "spansPresent": 0
+   }
+  },
+  {
+   "name": "musan_noise_07",
+   "group": "noise",
+   "path": "runtime_store/models/audio_decomp/env_cmd4_20261122/gate_clips/noise_07.wav",
+   "label": "noise",
+   "ref": "",
+   "asrWords": {
+    "schema": "phoenix.asr.v1",
+    "model": "facebook/wav2vec2-base-960h",
+    "role": "external black box",
+    "native_frame_ms": 20.0,
+    "timestamp_method": "CTC token spans (argmax runs) on 20 ms frames; words split on '|'",
+    "spanUnits": "ms",
+    "words": [],
+    "wordCount": 0,
+    "spansPresent": 0
+   }
+  }
+ ],
+ "referenceWordScores": [
+  {
+   "clip": "fsc_cmd_00",
+   "group": "true",
+   "word": "THAT'S",
+   "start_ms": 480,
+   "end_ms": 680,
+   "score": 0.7073627710342407
+  },
+  {
+   "clip": "fsc_cmd_00",
+   "group": "true",
+   "word": "TOO",
+   "start_ms": 740,
+   "end_ms": 920,
+   "score": 0.6117901802062988
+  },
+  {
+   "clip": "fsc_cmd_00",
+   "group": "true",
+   "word": "QUIET",
+   "start_ms": 980,
+   "end_ms": 1420,
+   "score": 0.4123203456401825
+  },
+  {
+   "clip": "fsc_cmd_01",
+   "group": "true",
+   "word": "INCREASED",
+   "start_ms": 340,
+   "end_ms": 820,
+   "score": 0.8007185459136963
+  },
+  {
+   "clip": "fsc_cmd_01",
+   "group": "true",
+   "word": "THE",
+   "start_ms": 860,
+   "end_ms": 940,
+   "score": 0.7845421433448792
+  },
+  {
+   "clip": "fsc_cmd_01",
+   "group": "true",
+   "word": "HEATING",
+   "start_ms": 980,
+   "end_ms": 1320,
+   "score": 0.8220111727714539
+  },
+  {
+   "clip": "fsc_cmd_02",
+   "group": "true",
+   "word": "SWITCH",
+   "start_ms": 540,
+   "end_ms": 820,
+   "score": 0.6850942373275757
+  },
+  {
+   "clip": "fsc_cmd_02",
+   "group": "true",
+   "word": "OFF",
+   "start_ms": 880,
+   "end_ms": 1000,
+   "score": 0.6931926608085632
+  },
+  {
+   "clip": "fsc_cmd_02",
+   "group": "true",
+   "word": "THE",
+   "start_ms": 1060,
+   "end_ms": 1140,
+   "score": 0.5350304841995239
+  },
+  {
+   "clip": "fsc_cmd_02",
+   "group": "true",
+   "word": "LIGHTS",
+   "start_ms": 1200,
+   "end_ms": 1480,
+   "score": 0.7045416235923767
+  },
+  {
+   "clip": "fsc_cmd_02",
+   "group": "true",
+   "word": "IN",
+   "start_ms": 1620,
+   "end_ms": 1700,
+   "score": 0.6662032008171082
+  },
+  {
+   "clip": "fsc_cmd_02",
+   "group": "true",
+   "word": "THE",
+   "start_ms": 1740,
+   "end_ms": 1800,
+   "score": 0.6868512630462646
+  },
+  {
+   "clip": "fsc_cmd_02",
+   "group": "true",
+   "word": "KITCHEN",
+   "start_ms": 1860,
+   "end_ms": 2200,
+   "score": 0.6984140276908875
+  },
+  {
+   "clip": "fsc_cmd_03",
+   "group": "true",
+   "word": "PUT",
+   "start_ms": 780,
+   "end_ms": 920,
+   "score": 0.8757835626602173
+  },
+  {
+   "clip": "fsc_cmd_03",
+   "group": "true",
+   "word": "ON",
+   "start_ms": 1000,
+   "end_ms": 1080,
+   "score": 0.6657127737998962
+  },
+  {
+   "clip": "fsc_cmd_03",
+   "group": "true",
+   "word": "THE",
+   "start_ms": 1140,
+   "end_ms": 1220,
+   "score": 0.888941764831543
+  },
+  {
+   "clip": "fsc_cmd_03",
+   "group": "true",
+   "word": "MUSIC",
+   "start_ms": 1260,
+   "end_ms": 1680,
+   "score": 0.8947465419769287
+  },
+  {
+   "clip": "fsc_cmd_04",
+   "group": "true",
+   "word": "BATHRUM",
+   "start_ms": 460,
+   "end_ms": 820,
+   "score": 0.6947034001350403
+  },
+  {
+   "clip": "fsc_cmd_04",
+   "group": "true",
+   "word": "LIGHTS",
+   "start_ms": 860,
+   "end_ms": 1080,
+   "score": 0.7360014319419861
+  },
+  {
+   "clip": "fsc_cmd_04",
+   "group": "true",
+   "word": "ON",
+   "start_ms": 1340,
+   "end_ms": 1420,
+   "score": 0.6911959052085876
+  },
+  {
+   "clip": "fsc_cmd_05",
+   "group": "true",
+   "word": "TURN",
+   "start_ms": 680,
+   "end_ms": 860,
+   "score": 0.8914600610733032
+  },
+  {
+   "clip": "fsc_cmd_05",
+   "group": "true",
+   "word": "THE",
+   "start_ms": 920,
+   "end_ms": 980,
+   "score": 0.8624635338783264
+  },
+  {
+   "clip": "fsc_cmd_05",
+   "group": "true",
+   "word": "LIGHTS",
+   "start_ms": 1020,
+   "end_ms": 1260,
+   "score": 0.9605473875999451
+  },
+  {
+   "clip": "fsc_cmd_05",
+   "group": "true",
+   "word": "OFF",
+   "start_ms": 1480,
+   "end_ms": 1580,
+   "score": 0.6303384900093079
+  },
+  {
+   "clip": "fsc_cmd_06",
+   "group": "true",
+   "word": "TURNED",
+   "start_ms": 560,
+   "end_ms": 780,
+   "score": 0.5869169235229492
+  },
+  {
+   "clip": "fsc_cmd_06",
+   "group": "true",
+   "word": "ON",
+   "start_ms": 840,
+   "end_ms": 920,
+   "score": 0.7439588308334351
+  },
+  {
+   "clip": "fsc_cmd_06",
+   "group": "true",
+   "word": "THE",
+   "start_ms": 960,
+   "end_ms": 1040,
+   "score": 0.8261705040931702
+  },
+  {
+   "clip": "fsc_cmd_06",
+   "group": "true",
+   "word": "HEAT",
+   "start_ms": 1080,
+   "end_ms": 1300,
+   "score": 0.8316945433616638
+  },
+  {
+   "clip": "fsc_cmd_07",
+   "group": "true",
+   "word": "TURN",
+   "start_ms": 540,
+   "end_ms": 720,
+   "score": 0.5981420278549194
+  },
+  {
+   "clip": "fsc_cmd_07",
+   "group": "true",
+   "word": "THE",
+   "start_ms": 760,
+   "end_ms": 840,
+   "score": 0.6411025524139404
+  },
+  {
+   "clip": "fsc_cmd_07",
+   "group": "true",
+   "word": "TEMPERATURE",
+   "start_ms": 880,
+   "end_ms": 1300,
+   "score": 0.6946006417274475
+  },
+  {
+   "clip": "fsc_cmd_07",
+   "group": "true",
+   "word": "UP",
+   "start_ms": 1380,
+   "end_ms": 1440,
+   "score": 0.5989564061164856
+  },
+  {
+   "clip": "fsc_cmd_07",
+   "group": "true",
+   "word": "IN",
+   "start_ms": 1500,
+   "end_ms": 1560,
+   "score": 0.7254590392112732
+  },
+  {
+   "clip": "fsc_cmd_07",
+   "group": "true",
+   "word": "THE",
+   "start_ms": 1600,
+   "end_ms": 1660,
+   "score": 0.7579467296600342
+  },
+  {
+   "clip": "fsc_cmd_07",
+   "group": "true",
+   "word": "WASHROOM",
+   "start_ms": 1720,
+   "end_ms": 2120,
+   "score": 0.5313469767570496
+  },
+  {
+   "clip": "fsc_cmd_08",
+   "group": "true",
+   "word": "COULD",
+   "start_ms": 600,
+   "end_ms": 760,
+   "score": 0.7713030576705933
+  },
+  {
+   "clip": "fsc_cmd_08",
+   "group": "true",
+   "word": "YOU",
+   "start_ms": 800,
+   "end_ms": 900,
+   "score": 0.9005832672119141
+  },
+  {
+   "clip": "fsc_cmd_08",
+   "group": "true",
+   "word": "DECREASE",
+   "start_ms": 960,
+   "end_ms": 1360,
+   "score": 0.8478191494941711
+  },
+  {
+   "clip": "fsc_cmd_08",
+   "group": "true",
+   "word": "THE",
+   "start_ms": 1420,
+   "end_ms": 1520,
+   "score": 0.9082844257354736
+  },
+  {
+   "clip": "fsc_cmd_08",
+   "group": "true",
+   "word": "HEAT",
+   "start_ms": 1560,
+   "end_ms": 1760,
+   "score": 0.9125415682792664
+  },
+  {
+   "clip": "fsc_cmd_08",
+   "group": "true",
+   "word": "IN",
+   "start_ms": 1820,
+   "end_ms": 1900,
+   "score": 0.8164356350898743
+  },
+  {
+   "clip": "fsc_cmd_09",
+   "group": "true",
+   "word": "TURN",
+   "start_ms": 580,
+   "end_ms": 760,
+   "score": 0.7450950741767883
+  },
+  {
+   "clip": "fsc_cmd_09",
+   "group": "true",
+   "word": "THE",
+   "start_ms": 820,
+   "end_ms": 880,
+   "score": 0.5726218223571777
+  },
+  {
+   "clip": "fsc_cmd_09",
+   "group": "true",
+   "word": "LIGHT",
+   "start_ms": 920,
+   "end_ms": 1160,
+   "score": 0.6902969479560852
+  },
+  {
+   "clip": "fsc_cmd_09",
+   "group": "true",
+   "word": "OFF",
+   "start_ms": 1400,
+   "end_ms": 1520,
+   "score": 0.44227227568626404
+  },
+  {
+   "clip": "fsc_cmd_10",
+   "group": "true",
+   "word": "TURN",
+   "start_ms": 520,
+   "end_ms": 760,
+   "score": 0.8328585028648376
+  },
+  {
+   "clip": "fsc_cmd_10",
+   "group": "true",
+   "word": "VOLUME",
+   "start_ms": 820,
+   "end_ms": 1140,
+   "score": 0.8276078104972839
+  },
+  {
+   "clip": "fsc_cmd_10",
+   "group": "true",
+   "word": "DOWN",
+   "start_ms": 1200,
+   "end_ms": 1480,
+   "score": 0.6099963188171387
+  },
+  {
+   "clip": "fsc_cmd_11",
+   "group": "true",
+   "word": "SWITCH",
+   "start_ms": 560,
+   "end_ms": 780,
+   "score": 0.49438294768333435
+  },
+  {
+   "clip": "fsc_cmd_11",
+   "group": "true",
+   "word": "ON",
+   "start_ms": 840,
+   "end_ms": 920,
+   "score": 0.5040393471717834
+  },
+  {
+   "clip": "fsc_cmd_11",
+   "group": "true",
+   "word": "THE",
+   "start_ms": 960,
+   "end_ms": 1040,
+   "score": 0.40085679292678833
+  },
+  {
+   "clip": "fsc_cmd_11",
+   "group": "true",
+   "word": "LIGHTS",
+   "start_ms": 1080,
+   "end_ms": 1320,
+   "score": 0.38243451714515686
+  },
+  {
+   "clip": "fsc_cmd_11",
+   "group": "true",
+   "word": "IN",
+   "start_ms": 1380,
+   "end_ms": 1440,
+   "score": 0.5772995352745056
+  },
+  {
+   "clip": "fsc_cmd_11",
+   "group": "true",
+   "word": "THE",
+   "start_ms": 1480,
+   "end_ms": 1560,
+   "score": 0.6312371492385864
+  },
+  {
+   "clip": "fsc_cmd_11",
+   "group": "true",
+   "word": "BEDROOM",
+   "start_ms": 1600,
+   "end_ms": 2080,
+   "score": 0.5720125436782837
+  },
+  {
+   "clip": "fsc_cmd_12",
+   "group": "true",
+   "word": "VOLUME",
+   "start_ms": 580,
+   "end_ms": 960,
+   "score": 0.7401426434516907
+  },
+  {
+   "clip": "fsc_cmd_12",
+   "group": "true",
+   "word": "LOWER",
+   "start_ms": 1020,
+   "end_ms": 1340,
+   "score": 0.6146150827407837
+  },
+  {
+   "clip": "fsc_cmd_13",
+   "group": "true",
+   "word": "TURN",
+   "start_ms": 880,
+   "end_ms": 1120,
+   "score": 0.7359001636505127
+  },
+  {
+   "clip": "fsc_cmd_13",
+   "group": "true",
+   "word": "DOWN",
+   "start_ms": 1160,
+   "end_ms": 1340,
+   "score": 0.6389689445495605
+  },
+  {
+   "clip": "fsc_cmd_13",
+   "group": "true",
+   "word": "THE",
+   "start_ms": 1400,
+   "end_ms": 1480,
+   "score": 0.8636797070503235
+  },
+  {
+   "clip": "fsc_cmd_13",
+   "group": "true",
+   "word": "HEAT",
+   "start_ms": 1520,
+   "end_ms": 1780,
+   "score": 0.9595077633857727
+  },
+  {
+   "clip": "fsc_cmd_13",
+   "group": "true",
+   "word": "IN",
+   "start_ms": 1920,
+   "end_ms": 2000,
+   "score": 0.8709010481834412
+  },
+  {
+   "clip": "fsc_cmd_13",
+   "group": "true",
+   "word": "THE",
+   "start_ms": 2040,
+   "end_ms": 2100,
+   "score": 0.7369111180305481
+  },
+  {
+   "clip": "fsc_cmd_13",
+   "group": "true",
+   "word": "WASHROOM",
+   "start_ms": 2140,
+   "end_ms": 2640,
+   "score": 0.6166074275970459
+  },
+  {
+   "clip": "fsc_cmd_14",
+   "group": "true",
+   "word": "TURN",
+   "start_ms": 520,
+   "end_ms": 680,
+   "score": 0.5296103358268738
+  },
+  {
+   "clip": "fsc_cmd_14",
+   "group": "true",
+   "word": "THE",
+   "start_ms": 720,
+   "end_ms": 800,
+   "score": 0.6442103981971741
+  },
+  {
+   "clip": "fsc_cmd_14",
+   "group": "true",
+   "word": "BEDROOM",
+   "start_ms": 840,
+   "end_ms": 1120,
+   "score": 0.8440240621566772
+  },
+  {
+   "clip": "fsc_cmd_14",
+   "group": "true",
+   "word": "LIGHTS",
+   "start_ms": 1160,
+   "end_ms": 1420,
+   "score": 0.7144931554794312
+  },
+  {
+   "clip": "fsc_cmd_14",
+   "group": "true",
+   "word": "OFF",
+   "start_ms": 1580,
+   "end_ms": 1700,
+   "score": 0.5367075204849243
+  },
+  {
+   "clip": "fsc_cmd_15",
+   "group": "true",
+   "word": "SWITCH",
+   "start_ms": 180,
+   "end_ms": 440,
+   "score": 0.8315486311912537
+  },
+  {
+   "clip": "fsc_cmd_15",
+   "group": "true",
+   "word": "ON",
+   "start_ms": 500,
+   "end_ms": 560,
+   "score": 0.46469736099243164
+  },
+  {
+   "clip": "fsc_cmd_15",
+   "group": "true",
+   "word": "THE",
+   "start_ms": 600,
+   "end_ms": 660,
+   "score": 0.7185077667236328
+  },
+  {
+   "clip": "fsc_cmd_15",
+   "group": "true",
+   "word": "KITCHEN",
+   "start_ms": 720,
+   "end_ms": 980,
+   "score": 0.8998779654502869
+  },
+  {
+   "clip": "fsc_cmd_15",
+   "group": "true",
+   "word": "LIGHTS",
+   "start_ms": 1020,
+   "end_ms": 1240,
+   "score": 0.8231611251831055
+  },
+  {
+   "clip": "fsc_cmd_16",
+   "group": "true",
+   "word": "SWITCH",
+   "start_ms": 520,
+   "end_ms": 860,
+   "score": 0.45585897564888
+  },
+  {
+   "clip": "fsc_cmd_16",
+   "group": "true",
+   "word": "THE",
+   "start_ms": 940,
+   "end_ms": 1000,
+   "score": 0.39869093894958496
+  },
+  {
+   "clip": "fsc_cmd_16",
+   "group": "true",
+   "word": "LANGUAGE",
+   "start_ms": 1080,
+   "end_ms": 1560,
+   "score": 0.4753749370574951
+  },
+  {
+   "clip": "fsc_cmd_17",
+   "group": "true",
+   "word": "TURN",
+   "start_ms": 620,
+   "end_ms": 920,
+   "score": 0.7656271457672119
+  },
+  {
+   "clip": "fsc_cmd_17",
+   "group": "true",
+   "word": "THE",
+   "start_ms": 980,
+   "end_ms": 1040,
+   "score": 0.944068431854248
+  },
+  {
+   "clip": "fsc_cmd_17",
+   "group": "true",
+   "word": "HEAT",
+   "start_ms": 1100,
+   "end_ms": 1320,
+   "score": 0.902698814868927
+  },
+  {
+   "clip": "fsc_cmd_17",
+   "group": "true",
+   "word": "DOWN",
+   "start_ms": 1460,
+   "end_ms": 1720,
+   "score": 0.6332294344902039
+  },
+  {
+   "clip": "fsc_cmd_18",
+   "group": "true",
+   "word": "SET",
+   "start_ms": 660,
+   "end_ms": 840,
+   "score": 0.6590307354927063
+  },
+  {
+   "clip": "fsc_cmd_18",
+   "group": "true",
+   "word": "MY",
+   "start_ms": 880,
+   "end_ms": 980,
+   "score": 0.6987672448158264
+  },
+  {
+   "clip": "fsc_cmd_18",
+   "group": "true",
+   "word": "PHONES",
+   "start_ms": 1020,
+   "end_ms": 1280,
+   "score": 0.7150304913520813
+  },
+  {
+   "clip": "fsc_cmd_18",
+   "group": "true",
+   "word": "LANGUAGE",
+   "start_ms": 1340,
+   "end_ms": 1700,
+   "score": 0.7232142686843872
+  },
+  {
+   "clip": "fsc_cmd_18",
+   "group": "true",
+   "word": "TO",
+   "start_ms": 1760,
+   "end_ms": 1840,
+   "score": 0.6750847697257996
+  },
+  {
+   "clip": "fsc_cmd_18",
+   "group": "true",
+   "word": "ENGLISH",
+   "start_ms": 1980,
+   "end_ms": 2300,
+   "score": 0.7098525166511536
+  },
+  {
+   "clip": "fsc_cmd_19",
+   "group": "true",
+   "word": "BRING",
+   "start_ms": 380,
+   "end_ms": 680,
+   "score": 0.6083686947822571
+  },
+  {
+   "clip": "fsc_cmd_19",
+   "group": "true",
+   "word": "SOLKS",
+   "start_ms": 760,
+   "end_ms": 1080,
+   "score": 0.7999638319015503
+  },
+  {
+   "clip": "musan_music_00",
+   "group": "music",
+   "word": "O",
+   "start_ms": 440,
+   "end_ms": 580,
+   "score": 0.4127075672149658
+  },
+  {
+   "clip": "musan_music_00",
+   "group": "music",
+   "word": "LALY",
+   "start_ms": 640,
+   "end_ms": 1100,
+   "score": 0.45210182666778564
+  },
+  {
+   "clip": "musan_music_00",
+   "group": "music",
+   "word": "E",
+   "start_ms": 1340,
+   "end_ms": 1400,
+   "score": 0.44487351179122925
+  },
+  {
+   "clip": "musan_music_00",
+   "group": "music",
+   "word": "OLALY",
+   "start_ms": 1740,
+   "end_ms": 2380,
+   "score": 0.49040552973747253
+  },
+  {
+   "clip": "musan_music_01",
+   "group": "music",
+   "word": "I",
+   "start_ms": 940,
+   "end_ms": 1080,
+   "score": 0.6618551015853882
+  },
+  {
+   "clip": "musan_music_01",
+   "group": "music",
+   "word": "E",
+   "start_ms": 2560,
+   "end_ms": 2980,
+   "score": 0.7885589003562927
+  },
+  {
+   "clip": "musan_music_02",
+   "group": "music",
+   "word": "M",
+   "start_ms": 1480,
+   "end_ms": 2020,
+   "score": 0.7470480799674988
+  },
+  {
+   "clip": "musan_music_02",
+   "group": "music",
+   "word": "MER",
+   "start_ms": 2560,
+   "end_ms": 2980,
+   "score": 0.7205168604850769
+  },
+  {
+   "clip": "musan_music_03",
+   "group": "music",
+   "word": "O",
+   "start_ms": 340,
+   "end_ms": 460,
+   "score": 0.45830199122428894
+  },
+  {
+   "clip": "musan_music_03",
+   "group": "music",
+   "word": "ELLO",
+   "start_ms": 1820,
+   "end_ms": 2980,
+   "score": 0.26847559213638306
+  },
+  {
+   "clip": "musan_music_04",
+   "group": "music",
+   "word": "OON",
+   "start_ms": 1900,
+   "end_ms": 2240,
+   "score": 0.5635285973548889
+  },
+  {
+   "clip": "musan_music_05",
+   "group": "music",
+   "word": "HA",
+   "start_ms": 540,
+   "end_ms": 1100,
+   "score": 0.21127158403396606
+  },
+  {
+   "clip": "musan_music_05",
+   "group": "music",
+   "word": "CA",
+   "start_ms": 1760,
+   "end_ms": 2280,
+   "score": 0.3124019205570221
+  },
+  {
+   "clip": "musan_music_06",
+   "group": "music",
+   "word": "NITAA",
+   "start_ms": 1320,
+   "end_ms": 2140,
+   "score": 0.18726107478141785
+  },
+  {
+   "clip": "musan_music_09",
+   "group": "music",
+   "word": "NO",
+   "start_ms": 540,
+   "end_ms": 920,
+   "score": 0.28670114278793335
+  },
+  {
+   "clip": "musan_music_09",
+   "group": "music",
+   "word": "O",
+   "start_ms": 1500,
+   "end_ms": 2860,
+   "score": 0.3135797083377838
+  },
+  {
+   "clip": "musan_music_10",
+   "group": "music",
+   "word": "ENOW",
+   "start_ms": 1180,
+   "end_ms": 1680,
+   "score": 0.46593815088272095
+  },
+  {
+   "clip": "musan_music_10",
+   "group": "music",
+   "word": "E",
+   "start_ms": 1780,
+   "end_ms": 1920,
+   "score": 0.39519500732421875
+  },
+  {
+   "clip": "musan_music_10",
+   "group": "music",
+   "word": "A",
+   "start_ms": 2040,
+   "end_ms": 2180,
+   "score": 0.35755211114883423
+  },
+  {
+   "clip": "musan_music_10",
+   "group": "music",
+   "word": "EE",
+   "start_ms": 2320,
+   "end_ms": 2800,
+   "score": 0.4331938922405243
+  },
+  {
+   "clip": "musan_music_10",
+   "group": "music",
+   "word": "I",
+   "start_ms": 2920,
+   "end_ms": 2980,
+   "score": 0.5380789041519165
+  },
+  {
+   "clip": "musan_music_11",
+   "group": "music",
+   "word": "O",
+   "start_ms": 500,
+   "end_ms": 620,
+   "score": 0.49965226650238037
+  },
+  {
+   "clip": "musan_music_11",
+   "group": "music",
+   "word": "EEEEEEEN",
+   "start_ms": 820,
+   "end_ms": 2620,
+   "score": 0.5623674392700195
+  },
+  {
+   "clip": "musan_music_12",
+   "group": "music",
+   "word": "AO",
+   "start_ms": 420,
+   "end_ms": 2220,
+   "score": 0.19095487892627716
+  },
+  {
+   "clip": "musan_music_12",
+   "group": "music",
+   "word": "OF",
+   "start_ms": 2320,
+   "end_ms": 2500,
+   "score": 0.15632356703281403
+  },
+  {
+   "clip": "musan_music_12",
+   "group": "music",
+   "word": "DAY",
+   "start_ms": 2540,
+   "end_ms": 2740,
+   "score": 0.35298314690589905
+  },
+  {
+   "clip": "musan_music_13",
+   "group": "music",
+   "word": "A",
+   "start_ms": 1160,
+   "end_ms": 1380,
+   "score": 0.26440680027008057
+  },
+  {
+   "clip": "musan_music_13",
+   "group": "music",
+   "word": "AGAN",
+   "start_ms": 1700,
+   "end_ms": 2300,
+   "score": 0.24143990874290466
+  },
+  {
+   "clip": "musan_music_13",
+   "group": "music",
+   "word": "A",
+   "start_ms": 2580,
+   "end_ms": 2700,
+   "score": 0.23993194103240967
+  },
+  {
+   "clip": "musan_noise_04",
+   "group": "noise",
+   "word": "HR",
+   "start_ms": 200,
+   "end_ms": 460,
+   "score": 0.02059883251786232
+  },
+  {
+   "clip": "musan_noise_04",
+   "group": "noise",
+   "word": "IR",
+   "start_ms": 680,
+   "end_ms": 840,
+   "score": 0.032752931118011475
+  },
+  {
+   "clip": "musan_noise_04",
+   "group": "noise",
+   "word": "HRH",
+   "start_ms": 940,
+   "end_ms": 2980,
+   "score": 0.04307343438267708
+  },
+  {
+   "clip": "musan_noise_05",
+   "group": "noise",
+   "word": "ON",
+   "start_ms": 1860,
+   "end_ms": 2020,
+   "score": 0.026394814252853394
+  },
+  {
+   "clip": "musan_noise_05",
+   "group": "noise",
+   "word": "O",
+   "start_ms": 2600,
+   "end_ms": 2780,
+   "score": 0.03761257976293564
+  }
+ ],
+ "gatingReference": {
+  "trueWords": 89,
+  "musicWords": 29,
+  "trueMean": 0.7025300542290291,
+  "musicMean": 0.4144002414982894,
+  "difference": 0.28812981273073973,
+  "sentence": "mean p(command_speech)+p(speech) over the word span",
+  "ci95Low": 0.21837852531352855,
+  "ci95High": 0.35788110014795094,
+  "ciMethod": "normal approximation, Welch SE, z=1.959963984540054",
+  "welchSE": 0.035588045478080435,
+  "zScore": 8.096252796692813,
+  "pOneSided": 2.7755575615628914e-16,
+  "trueMin": 0.38243451714515686,
+  "trueMax": 0.9605473875999451,
+  "musicMin": 0.15632356703281403,
+  "musicMax": 0.7885589003562927,
+  "sweep": [
+   {
+    "minSpeech": 0.05,
+    "trueKeptRate": 1.0,
+    "musicKeptRate": 1.0,
+    "musicSuppressedRate": 0.0,
+    "balancedAccuracy": 0.5,
+    "meets70007500": false
+   },
+   {
+    "minSpeech": 0.1,
+    "trueKeptRate": 1.0,
+    "musicKeptRate": 1.0,
+    "musicSuppressedRate": 0.0,
+    "balancedAccuracy": 0.5,
+    "meets70007500": false
+   },
+   {
+    "minSpeech": 0.15,
+    "trueKeptRate": 1.0,
+    "musicKeptRate": 1.0,
+    "musicSuppressedRate": 0.0,
+    "balancedAccuracy": 0.5,
+    "meets70007500": false
+   },
+   {
+    "minSpeech": 0.2,
+    "trueKeptRate": 1.0,
+    "musicKeptRate": 0.896551724137931,
+    "musicSuppressedRate": 0.10344827586206895,
+    "balancedAccuracy": 0.5517241379310345,
+    "meets70007500": false
+   },
+   {
+    "minSpeech": 0.25,
+    "trueKeptRate": 1.0,
+    "musicKeptRate": 0.7931034482758621,
+    "musicSuppressedRate": 0.2068965517241379,
+    "balancedAccuracy": 0.603448275862069,
+    "meets70007500": false
+   },
+   {
+    "minSpeech": 0.3,
+    "trueKeptRate": 1.0,
+    "musicKeptRate": 0.6896551724137931,
+    "musicSuppressedRate": 0.31034482758620685,
+    "balancedAccuracy": 0.6551724137931034,
+    "meets70007500": false
+   },
+   {
+    "minSpeech": 0.35,
+    "trueKeptRate": 1.0,
+    "musicKeptRate": 0.6206896551724138,
+    "musicSuppressedRate": 0.3793103448275862,
+    "balancedAccuracy": 0.6896551724137931,
+    "meets70007500": false
+   },
+   {
+    "minSpeech": 0.4,
+    "trueKeptRate": 0.9775280898876404,
+    "musicKeptRate": 0.5172413793103449,
+    "musicSuppressedRate": 0.48275862068965514,
+    "balancedAccuracy": 0.7301433552886478,
+    "meets70007500": false
+   },
+   {
+    "minSpeech": 0.45,
+    "trueKeptRate": 0.9438202247191011,
+    "musicKeptRate": 0.41379310344827586,
+    "musicSuppressedRate": 0.5862068965517242,
+    "balancedAccuracy": 0.7650135606354127,
+    "meets70007500": false
+   },
+   {
+    "minSpeech": 0.5,
+    "trueKeptRate": 0.898876404494382,
+    "musicKeptRate": 0.2413793103448276,
+    "musicSuppressedRate": 0.7586206896551724,
+    "balancedAccuracy": 0.8287485470747772,
+    "meets70007500": true
+   },
+   {
+    "minSpeech": 0.55,
+    "trueKeptRate": 0.8426966292134831,
+    "musicKeptRate": 0.20689655172413793,
+    "musicSuppressedRate": 0.7931034482758621,
+    "balancedAccuracy": 0.8179000387446727,
+    "meets70007500": true
+   },
+   {
+    "minSpeech": 0.6,
+    "trueKeptRate": 0.7752808988764045,
+    "musicKeptRate": 0.13793103448275862,
+    "musicSuppressedRate": 0.8620689655172413,
+    "balancedAccuracy": 0.818674932196823,
+    "meets70007500": true
+   },
+   {
+    "minSpeech": 0.65,
+    "trueKeptRate": 0.651685393258427,
+    "musicKeptRate": 0.13793103448275862,
+    "musicSuppressedRate": 0.8620689655172413,
+    "balancedAccuracy": 0.7568771793878342,
+    "meets70007500": false
+   },
+   {
+    "minSpeech": 0.7,
+    "trueKeptRate": 0.5056179775280899,
+    "musicKeptRate": 0.10344827586206896,
+    "musicSuppressedRate": 0.896551724137931,
+    "balancedAccuracy": 0.7010848508330105,
+    "meets70007500": false
+   },
+   {
+    "minSpeech": 0.75,
+    "trueKeptRate": 0.34831460674157305,
+    "musicKeptRate": 0.034482758620689655,
+    "musicSuppressedRate": 0.9655172413793104,
+    "balancedAccuracy": 0.6569159240604417,
+    "meets70007500": false
+   },
+   {
+    "minSpeech": 0.8,
+    "trueKeptRate": 0.29213483146067415,
+    "musicKeptRate": 0.0,
+    "musicSuppressedRate": 1.0,
+    "balancedAccuracy": 0.6460674157303371,
+    "meets70007500": false
+   },
+   {
+    "minSpeech": 0.85,
+    "trueKeptRate": 0.16853932584269662,
+    "musicKeptRate": 0.0,
+    "musicSuppressedRate": 1.0,
+    "balancedAccuracy": 0.5842696629213483,
+    "meets70007500": false
+   },
+   {
+    "minSpeech": 0.9,
+    "trueKeptRate": 0.07865168539325842,
+    "musicKeptRate": 0.0,
+    "musicSuppressedRate": 1.0,
+    "balancedAccuracy": 0.5393258426966292,
+    "meets70007500": false
+   },
+   {
+    "minSpeech": 0.95,
+    "trueKeptRate": 0.02247191011235955,
+    "musicKeptRate": 0.0,
+    "musicSuppressedRate": 1.0,
+    "balancedAccuracy": 0.5112359550561798,
+    "meets70007500": false
+   }
+  ],
+  "bestByBalancedAccuracy": {
+   "minSpeech": 0.5,
+   "trueKeptRate": 0.898876404494382,
+   "musicKeptRate": 0.2413793103448276,
+   "musicSuppressedRate": 0.7586206896551724,
+   "balancedAccuracy": 0.8287485470747772,
+   "meets70007500": true
+  },
+  "bestFeasible": {
+   "minSpeech": 0.5,
+   "trueKeptRate": 0.898876404494382,
+   "musicKeptRate": 0.2413793103448276,
+   "musicSuppressedRate": 0.7586206896551724,
+   "balancedAccuracy": 0.8287485470747772,
+   "meets70007500": true
+  },
+  "acceptance": {
+   "ciLowGtZero": true,
+   "keepTrueGe75": true,
+   "suppressMusicGe75": true
+  },
+  "noiseWords": 5
+ }
+}

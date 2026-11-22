@@ -1,0 +1,11 @@
+=== v2 syntax check 2 (eigen+jwt added) ===
+--- speak_io.cpp
+    EXIT=0
+--- main.cpp
+In file included from main_hub_parts/000_section_before_config.inc:5,
+                 from main.cpp:49:
+E:\079\v6.0Alixander\phoenix\build\conan_home\p\jwt-cc62de6eb33ddf\p\include/jwt-cpp/jwt.h:8:10: fatal error: picojson.h: No such file or directory
+    8 | #include "picojson.h"
+      |          ^~~~~~~~~~~~
+compilation terminated.
+    EXIT=1

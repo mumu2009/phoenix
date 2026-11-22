@@ -1,0 +1,375 @@
+{
+  "format": "phoenix.audio_env_model.v1",
+  "contractVersion": "phoenix.audio_env_model.v1/v2-command4",
+  "decomposer": "environment_sound",
+  "extractorId": "env-audio/1",
+  "classes": [
+    "speech",
+    "command_speech",
+    "music",
+    "noise"
+  ],
+  "memePrefix": "meme_env_",
+  "memeThreshold": 0.35,
+  "hopMs": 40,
+  "sampleRate": 16000,
+  "nFft": 640,
+  "featureDim": 36,
+  "stateDim": 8,
+  "stateFields": [
+    "p_speech",
+    "p_music",
+    "p_noise",
+    "log_rms",
+    "zcr",
+    "centroid_norm",
+    "spectral_flatness",
+    "max_prob"
+  ],
+  "stateFieldsNote": "p_speech = p(speech)+p(command_speech) (merged speech-ness; the word gate thresholds this channel); p_music/p_noise are the named classes' posteriors",
+  "classifier": "multinomial logistic regression (sklearn, lbfgs), softmax",
+  "weightLayout": "mean[36] | scale[36] | coef[4][36] row-major | intercept[4]",
+  "weightFile": "env_decomposer.v2.f32",
+  "weightFloats": 220,
+  "weightBytes": 880,
+  "weightSha256": "de82ff5a72fa58b8bdd0da9a74479bd02ed0b5c31081345a3a37ec9cae273e07",
+  "sourceNpz": "runtime_store/models/audio_decomp/env_cmd4_20261122/env_decomposer.v2.npz",
+  "sourceNpzSha256": "1d0e4155fac2d05c6125af84bd6b5c949b57a54f9dfdc66453cd92d169412afe",
+  "training": {
+    "tool": "tools/audio_env_decomp_train_v2.py",
+    "classes": [
+      "speech",
+      "command_speech",
+      "music",
+      "noise"
+    ],
+    "data": {
+      "musan": {
+        "root": "runtime_store/datasets/musan_extracted/musan",
+        "classes": [
+          "speech",
+          "music",
+          "noise"
+        ],
+        "split": "file-disjoint, seed/procedure of tools/audio_decomp_prototype.py",
+        "trainFiles": 720,
+        "heldoutFiles": 180,
+        "maxFilesPerClass": 300,
+        "maxFramesPerFile": 40
+      },
+      "commandSpeech": {
+        "root": "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset",
+        "split": "official train -> training, official test (unseen speakers) -> held-out",
+        "trainFiles": 600,
+        "heldoutFiles": 200,
+        "maxFramesPerFile": 40
+      }
+    },
+    "trainFrames": 52077,
+    "classFrames": {
+      "speech": 9320,
+      "command_speech": 23663,
+      "music": 9400,
+      "noise": 9694
+    },
+    "classWeight": "none",
+    "hyper": {
+      "C": 1.0,
+      "max_iter": 2000,
+      "tol": 0.0001,
+      "lbfgs": true
+    },
+    "frontEnd": "UNCHANGED: 640-pt Hann frame, 40 ms hop, 32 log-mels (60..7800 Hz) + log-RMS/ZCR/centroid/4000/flatness = 36 features, StandardScaler"
+  },
+  "referenceEval": {
+    "heldoutFiles": 180,
+    "heldoutFrames": 7079,
+    "frameAccuracy": 0.43692611950840515,
+    "chance": 0.25,
+    "confusionTruePred": [
+      [
+        1127,
+        1196,
+        204,
+        153
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        86,
+        811,
+        1140,
+        563
+      ],
+      [
+        11,
+        576,
+        386,
+        826
+      ]
+    ],
+    "perClassRecall": {
+      "speech": 0.4205223880597015,
+      "command_speech": null,
+      "music": 0.43846153846153846,
+      "noise": 0.4591439688715953
+    },
+    "merged3": {
+      "note": "speech+command_speech folded into 'speech'; comparable with the 3-class prototype accuracy 0.6248057635259218",
+      "classes": [
+        "speech",
+        "music",
+        "noise"
+      ],
+      "frameAccuracy": 0.6058765362339313,
+      "confusionTruePred": [
+        [
+          2323,
+          204,
+          153
+        ],
+        [
+          897,
+          1140,
+          563
+        ],
+        [
+          587,
+          386,
+          826
+        ]
+      ]
+    },
+    "commandSpeechHeldout": {
+      "files": 200,
+      "frames": 7948,
+      "frameAccuracy": 0.8241066935078007,
+      "confusionTruePred": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          480,
+          6550,
+          317,
+          601
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "recall": 0.8241066935078007
+    }
+  },
+  "gating": {
+    "trueWords": 89,
+    "musicWords": 29,
+    "trueMean": 0.7025300542290291,
+    "musicMean": 0.4144002414982894,
+    "difference": 0.28812981273073973,
+    "sentence": "mean p(command_speech)+p(speech) over the word span",
+    "ci95Low": 0.21837852531352855,
+    "ci95High": 0.35788110014795094,
+    "ciMethod": "normal approximation, Welch SE, z=1.959963984540054",
+    "welchSE": 0.035588045478080435,
+    "zScore": 8.096252796692813,
+    "pOneSided": 2.7755575615628914e-16,
+    "trueMin": 0.38243451714515686,
+    "trueMax": 0.9605473875999451,
+    "musicMin": 0.15632356703281403,
+    "musicMax": 0.7885589003562927,
+    "sweep": [
+      {
+        "minSpeech": 0.05,
+        "trueKeptRate": 1.0,
+        "musicKeptRate": 1.0,
+        "musicSuppressedRate": 0.0,
+        "balancedAccuracy": 0.5,
+        "meets70007500": false
+      },
+      {
+        "minSpeech": 0.1,
+        "trueKeptRate": 1.0,
+        "musicKeptRate": 1.0,
+        "musicSuppressedRate": 0.0,
+        "balancedAccuracy": 0.5,
+        "meets70007500": false
+      },
+      {
+        "minSpeech": 0.15,
+        "trueKeptRate": 1.0,
+        "musicKeptRate": 1.0,
+        "musicSuppressedRate": 0.0,
+        "balancedAccuracy": 0.5,
+        "meets70007500": false
+      },
+      {
+        "minSpeech": 0.2,
+        "trueKeptRate": 1.0,
+        "musicKeptRate": 0.896551724137931,
+        "musicSuppressedRate": 0.10344827586206895,
+        "balancedAccuracy": 0.5517241379310345,
+        "meets70007500": false
+      },
+      {
+        "minSpeech": 0.25,
+        "trueKeptRate": 1.0,
+        "musicKeptRate": 0.7931034482758621,
+        "musicSuppressedRate": 0.2068965517241379,
+        "balancedAccuracy": 0.603448275862069,
+        "meets70007500": false
+      },
+      {
+        "minSpeech": 0.3,
+        "trueKeptRate": 1.0,
+        "musicKeptRate": 0.6896551724137931,
+        "musicSuppressedRate": 0.31034482758620685,
+        "balancedAccuracy": 0.6551724137931034,
+        "meets70007500": false
+      },
+      {
+        "minSpeech": 0.35,
+        "trueKeptRate": 1.0,
+        "musicKeptRate": 0.6206896551724138,
+        "musicSuppressedRate": 0.3793103448275862,
+        "balancedAccuracy": 0.6896551724137931,
+        "meets70007500": false
+      },
+      {
+        "minSpeech": 0.4,
+        "trueKeptRate": 0.9775280898876404,
+        "musicKeptRate": 0.5172413793103449,
+        "musicSuppressedRate": 0.48275862068965514,
+        "balancedAccuracy": 0.7301433552886478,
+        "meets70007500": false
+      },
+      {
+        "minSpeech": 0.45,
+        "trueKeptRate": 0.9438202247191011,
+        "musicKeptRate": 0.41379310344827586,
+        "musicSuppressedRate": 0.5862068965517242,
+        "balancedAccuracy": 0.7650135606354127,
+        "meets70007500": false
+      },
+      {
+        "minSpeech": 0.5,
+        "trueKeptRate": 0.898876404494382,
+        "musicKeptRate": 0.2413793103448276,
+        "musicSuppressedRate": 0.7586206896551724,
+        "balancedAccuracy": 0.8287485470747772,
+        "meets70007500": true
+      },
+      {
+        "minSpeech": 0.55,
+        "trueKeptRate": 0.8426966292134831,
+        "musicKeptRate": 0.20689655172413793,
+        "musicSuppressedRate": 0.7931034482758621,
+        "balancedAccuracy": 0.8179000387446727,
+        "meets70007500": true
+      },
+      {
+        "minSpeech": 0.6,
+        "trueKeptRate": 0.7752808988764045,
+        "musicKeptRate": 0.13793103448275862,
+        "musicSuppressedRate": 0.8620689655172413,
+        "balancedAccuracy": 0.818674932196823,
+        "meets70007500": true
+      },
+      {
+        "minSpeech": 0.65,
+        "trueKeptRate": 0.651685393258427,
+        "musicKeptRate": 0.13793103448275862,
+        "musicSuppressedRate": 0.8620689655172413,
+        "balancedAccuracy": 0.7568771793878342,
+        "meets70007500": false
+      },
+      {
+        "minSpeech": 0.7,
+        "trueKeptRate": 0.5056179775280899,
+        "musicKeptRate": 0.10344827586206896,
+        "musicSuppressedRate": 0.896551724137931,
+        "balancedAccuracy": 0.7010848508330105,
+        "meets70007500": false
+      },
+      {
+        "minSpeech": 0.75,
+        "trueKeptRate": 0.34831460674157305,
+        "musicKeptRate": 0.034482758620689655,
+        "musicSuppressedRate": 0.9655172413793104,
+        "balancedAccuracy": 0.6569159240604417,
+        "meets70007500": false
+      },
+      {
+        "minSpeech": 0.8,
+        "trueKeptRate": 0.29213483146067415,
+        "musicKeptRate": 0.0,
+        "musicSuppressedRate": 1.0,
+        "balancedAccuracy": 0.6460674157303371,
+        "meets70007500": false
+      },
+      {
+        "minSpeech": 0.85,
+        "trueKeptRate": 0.16853932584269662,
+        "musicKeptRate": 0.0,
+        "musicSuppressedRate": 1.0,
+        "balancedAccuracy": 0.5842696629213483,
+        "meets70007500": false
+      },
+      {
+        "minSpeech": 0.9,
+        "trueKeptRate": 0.07865168539325842,
+        "musicKeptRate": 0.0,
+        "musicSuppressedRate": 1.0,
+        "balancedAccuracy": 0.5393258426966292,
+        "meets70007500": false
+      },
+      {
+        "minSpeech": 0.95,
+        "trueKeptRate": 0.02247191011235955,
+        "musicKeptRate": 0.0,
+        "musicSuppressedRate": 1.0,
+        "balancedAccuracy": 0.5112359550561798,
+        "meets70007500": false
+      }
+    ],
+    "bestByBalancedAccuracy": {
+      "minSpeech": 0.5,
+      "trueKeptRate": 0.898876404494382,
+      "musicKeptRate": 0.2413793103448276,
+      "musicSuppressedRate": 0.7586206896551724,
+      "balancedAccuracy": 0.8287485470747772,
+      "meets70007500": true
+    },
+    "bestFeasible": {
+      "minSpeech": 0.5,
+      "trueKeptRate": 0.898876404494382,
+      "musicKeptRate": 0.2413793103448276,
+      "musicSuppressedRate": 0.7586206896551724,
+      "balancedAccuracy": 0.8287485470747772,
+      "meets70007500": true
+    },
+    "acceptance": {
+      "ciLowGtZero": true,
+      "keepTrueGe75": true,
+      "suppressMusicGe75": true
+    },
+    "noiseWords": 5
+  },
+  "notes": "New 4-class model; the prototype env_decomposer.v1 (3 classes) is untouched. Front-end and framing are byte-identical to the prototype so the existing C++ port stays valid."
+}

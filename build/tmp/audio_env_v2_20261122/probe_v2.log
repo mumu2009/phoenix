@@ -1,0 +1,79 @@
+[probe] model=runtime_store/models/audio_decomp/env_cmd4_20261122/env_decomposer.v2.json
+[probe] format=phoenix.audio_env_model.v1 classes(4)=speech,command_speech,music,noise, hopMs=40 threshold=0.35
+[probe] speechGateIndex=1 (state[0] = p(speech)+p(command_speech))
+[probe] held-out set 'fsc': 200 files / 7948 frames  accuracy=0.82410669350780075 (reference 0.82410669350780075, delta 0)  argmaxAgreement=1  maxAbsProbDiff=1.1742115020751953e-05
+[probe]   recall: speech=0.0000 command_speech=0.8241 music=0.0000 noise=0.0000 
+[probe]   confusion true\pred = [[0,0,0,0],[480,6550,317,601],[0,0,0,0],[0,0,0,0]]
+[probe] held-out set 'musan': 180 files / 7079 frames  accuracy=0.43692611950840515 (reference 0.43692611950840515, delta 0)  argmaxAgreement=1  maxAbsProbDiff=0.00027298927307128906
+[probe]   recall: speech=0.4205 command_speech=0.0000 music=0.4385 noise=0.4591 
+[probe]   confusion true\pred = [[1127,1196,204,153],[0,0,0,0],[86,811,1140,563],[11,576,386,826]]
+[probe] clip fsc_cmd_00 (true): frames=58 rows=58 dim=4096 hitCov=1 meanSpeechMerged=0.59018821359194562 dominance(command_speech)=0.74137931034482762 gate@0.5=2/3
+[probe] clip fsc_cmd_01 (true): frames=55 rows=55 dim=4096 hitCov=1 meanSpeechMerged=0.78519396402619102 dominance(command_speech)=0.92727272727272725 gate@0.5=3/3
+[probe] clip fsc_cmd_02 (true): frames=76 rows=76 dim=4096 hitCov=1 meanSpeechMerged=0.73710305518225616 dominance(command_speech)=0.90789473684210531 gate@0.5=7/7
+[probe] clip fsc_cmd_03 (true): frames=60 rows=60 dim=4096 hitCov=1 meanSpeechMerged=0.81321566700935366 dominance(command_speech)=0.91666666666666663 gate@0.5=4/4
+[probe] clip fsc_cmd_04 (true): frames=59 rows=59 dim=4096 hitCov=0.98305084745762716 meanSpeechMerged=0.67542449953192374 dominance(command_speech)=0.88135593220338981 gate@0.5=3/3
+[probe] clip fsc_cmd_05 (true): frames=57 rows=57 dim=4096 hitCov=1 meanSpeechMerged=0.86595106281732259 dominance(command_speech)=0.80701754385964908 gate@0.5=4/4
+[probe] clip fsc_cmd_06 (true): frames=53 rows=53 dim=4096 hitCov=1 meanSpeechMerged=0.74356878787841441 dominance(command_speech)=0.92452830188679247 gate@0.5=4/4
+[probe] clip fsc_cmd_07 (true): frames=68 rows=68 dim=4096 hitCov=0.98529411764705888 meanSpeechMerged=0.69217360611347589 dominance(command_speech)=0.92647058823529416 gate@0.5=7/7
+[probe] clip fsc_cmd_08 (true): frames=57 rows=57 dim=4096 hitCov=0.98245614035087714 meanSpeechMerged=0.82039041947900204 dominance(command_speech)=0.80701754385964908 gate@0.5=6/6
+[probe] clip fsc_cmd_09 (true): frames=64 rows=64 dim=4096 hitCov=0.9375 meanSpeechMerged=0.60218907170929015 dominance(command_speech)=0.71875 gate@0.5=3/4
+[probe] clip fsc_cmd_10 (true): frames=68 rows=68 dim=4096 hitCov=0.94117647058823528 meanSpeechMerged=0.66884048765196524 dominance(command_speech)=0.8529411764705882 gate@0.5=3/3
+[probe] clip fsc_cmd_11 (true): frames=67 rows=67 dim=4096 hitCov=0.9850746268656716 meanSpeechMerged=0.58376005125134733 dominance(command_speech)=0.68656716417910446 gate@0.5=4/7
+[probe] clip fsc_cmd_12 (true): frames=64 rows=64 dim=4096 hitCov=0.953125 meanSpeechMerged=0.66093918262049556 dominance(command_speech)=0.890625 gate@0.5=2/2
+[probe] clip fsc_cmd_13 (true): frames=91 rows=91 dim=4096 hitCov=0.98901098901098905 meanSpeechMerged=0.71136225481609727 dominance(command_speech)=0.90109890109890112 gate@0.5=7/7
+[probe] clip fsc_cmd_14 (true): frames=64 rows=64 dim=4096 hitCov=1 meanSpeechMerged=0.66969606839120388 dominance(command_speech)=0.90625 gate@0.5=5/5
+[probe] clip fsc_cmd_15 (true): frames=38 rows=38 dim=4096 hitCov=1 meanSpeechMerged=0.84010271884893117 dominance(command_speech)=0.97368421052631582 gate@0.5=4/5
+[probe] clip fsc_cmd_16 (true): frames=58 rows=58 dim=4096 hitCov=0.96551724137931039 meanSpeechMerged=0.52804375850948793 dominance(command_speech)=0.60344827586206895 gate@0.5=0/3
+[probe] clip fsc_cmd_17 (true): frames=72 rows=72 dim=4096 hitCov=0.95833333333333337 meanSpeechMerged=0.67536243713564348 dominance(command_speech)=0.84722222222222221 gate@0.5=4/4
+[probe] clip fsc_cmd_18 (true): frames=87 rows=87 dim=4096 hitCov=1 meanSpeechMerged=0.73599130548964975 dominance(command_speech)=0.94252873563218387 gate@0.5=6/6
+[probe] clip fsc_cmd_19 (true): frames=36 rows=36 dim=4096 hitCov=1 meanSpeechMerged=0.83455758624606657 dominance(command_speech)=0.91666666666666663 gate@0.5=2/2
+[probe] clip musan_music_00 (music): frames=75 rows=75 dim=4096 hitCov=0.94666666666666666 meanSpeechMerged=0.58303477565447492 dominance(music)=0.49333333333333335 gate@0.5=0/4
+[probe] clip musan_music_01 (music): frames=75 rows=75 dim=4096 hitCov=0.95999999999999996 meanSpeechMerged=0.79388708511988326 dominance(music)=0.013333333333333334 gate@0.5=2/2
+[probe] clip musan_music_02 (music): frames=75 rows=75 dim=4096 hitCov=0.95999999999999996 meanSpeechMerged=0.68218964656194048 dominance(music)=0.21333333333333335 gate@0.5=2/2
+[probe] clip musan_music_03 (music): frames=75 rows=75 dim=4096 hitCov=0.83999999999999997 meanSpeechMerged=0.30394987424214681 dominance(music)=0.82666666666666666 gate@0.5=0/2
+[probe] clip musan_music_04 (music): frames=75 rows=75 dim=4096 hitCov=1 meanSpeechMerged=0.83394799749056503 dominance(music)=0 gate@0.5=1/1
+[probe] clip musan_music_05 (music): frames=75 rows=75 dim=4096 hitCov=0.93333333333333335 meanSpeechMerged=0.47831596364577611 dominance(music)=0.59999999999999998 gate@0.5=0/2
+[probe] clip musan_music_06 (music): frames=75 rows=75 dim=4096 hitCov=0.95999999999999996 meanSpeechMerged=0.27714775254329044 dominance(music)=0.42666666666666669 gate@0.5=0/1
+[probe] clip musan_music_07 (music): frames=75 rows=75 dim=4096 hitCov=0.94666666666666666 meanSpeechMerged=0.776205933491389 dominance(music)=0.026666666666666668 gate@0.5=0/0
+[probe] clip musan_music_08 (music): frames=75 rows=75 dim=4096 hitCov=1 meanSpeechMerged=0.69203809380531311 dominance(music)=0.30666666666666664 gate@0.5=0/0
+[probe] clip musan_music_09 (music): frames=75 rows=75 dim=4096 hitCov=0.85333333333333339 meanSpeechMerged=0.33256681044896441 dominance(music)=0.66666666666666663 gate@0.5=0/2
+[probe] clip musan_music_10 (music): frames=75 rows=75 dim=4096 hitCov=0.78666666666666663 meanSpeechMerged=0.58362544993559518 dominance(music)=0.30666666666666664 gate@0.5=1/5
+[probe] clip musan_music_11 (music): frames=75 rows=75 dim=4096 hitCov=0.94666666666666666 meanSpeechMerged=0.60339191516240442 dominance(music)=0.38666666666666666 gate@0.5=1/2
+[probe] clip musan_music_12 (music): frames=75 rows=75 dim=4096 hitCov=0.94666666666666666 meanSpeechMerged=0.24842545871933303 dominance(music)=0.89333333333333331 gate@0.5=0/3
+[probe] clip musan_music_13 (music): frames=75 rows=75 dim=4096 hitCov=0.95999999999999996 meanSpeechMerged=0.45500165174404777 dominance(music)=0.65333333333333332 gate@0.5=0/3
+[probe] clip musan_music_14 (music): frames=75 rows=75 dim=4096 hitCov=0.93333333333333335 meanSpeechMerged=0.87307493805885317 dominance(music)=0 gate@0.5=0/0
+[probe] clip musan_music_15 (music): frames=75 rows=75 dim=4096 hitCov=0.94666666666666666 meanSpeechMerged=0.74139198477069534 dominance(music)=0.053333333333333337 gate@0.5=0/0
+[probe] clip musan_noise_00 (noise): frames=75 rows=75 dim=4096 hitCov=0.97333333333333338 meanSpeechMerged=0.71722789128621423 dominance(noise)=0.040000000000000001 gate@0.5=0/0
+[probe] clip musan_noise_01 (noise): frames=75 rows=75 dim=4096 hitCov=0.70666666666666667 meanSpeechMerged=0.42353689869244893 dominance(noise)=0.066666666666666666 gate@0.5=0/0
+[probe] clip musan_noise_02 (noise): frames=75 rows=75 dim=4096 hitCov=0.71999999999999997 meanSpeechMerged=0.42584397733211515 dominance(noise)=0.68000000000000005 gate@0.5=0/0
+[probe] clip musan_noise_03 (noise): frames=75 rows=75 dim=4096 hitCov=1 meanSpeechMerged=0.65738292813301091 dominance(noise)=0 gate@0.5=0/0
+[probe] clip musan_noise_04 (noise): frames=74 rows=74 dim=4096 hitCov=1 meanSpeechMerged=0.039012581481271097 dominance(noise)=1 gate@0.5=0/3
+[probe] clip musan_noise_05 (noise): frames=75 rows=75 dim=4096 hitCov=1 meanSpeechMerged=0.042807522118091586 dominance(noise)=0.040000000000000001 gate@0.5=0/2
+[probe] clip musan_noise_06 (noise): frames=75 rows=75 dim=4096 hitCov=1 meanSpeechMerged=0.11673492870603998 dominance(noise)=0.8666666666666667 gate@0.5=0/0
+[probe] clip musan_noise_07 (noise): frames=75 rows=75 dim=4096 hitCov=1 meanSpeechMerged=0.57856310347716011 dominance(noise)=0.33333333333333331 gate@0.5=0/0
+[probe] GATING: true(n=89) mean=0.70253005585445383  music(n=29) mean=0.41440017090782044  diff=0.28812988494663339  CI95=[0.21837859532331644, 0.35788117456995033]  refDiff=0.28812981273073973  maxAbsWordScoreDiff=1.952052116394043e-06
+[probe]   threshold  trueKept  musicSuppressed  balAcc
+[probe]      0.05       1.000        0.000     0.500
+[probe]      0.10       1.000        0.000     0.500
+[probe]      0.15       1.000        0.000     0.500
+[probe]      0.20       1.000        0.103     0.552
+[probe]      0.25       1.000        0.207     0.603
+[probe]      0.30       1.000        0.310     0.655
+[probe]      0.35       1.000        0.379     0.690
+[probe]      0.40       0.978        0.483     0.730
+[probe]      0.45       0.944        0.586     0.765
+[probe]      0.50       0.899        0.759     0.829  <== 75/75
+[probe]      0.55       0.843        0.793     0.818  <== 75/75
+[probe]      0.60       0.775        0.862     0.819  <== 75/75
+[probe]      0.65       0.652        0.862     0.757
+[probe]      0.70       0.506        0.897     0.701
+[probe]      0.75       0.348        0.966     0.657
+[probe]      0.80       0.292        1.000     0.646
+[probe]      0.85       0.169        1.000     0.584
+[probe]      0.90       0.079        1.000     0.539
+[probe]      0.95       0.022        1.000     0.511
+[probe]   ACCEPTANCE: CI_low>0=true trueKept>=0.75=true musicSuppressed>=0.75=true (75/75 feasible=true)
+[probe] fused tuple: meanHits/frame=1.0901343821697804 distinctTopMemes=4 distinctMemes=4 nonDegenerate=true
+[probe] IExtractor: registered=true found=true extractHits=3 PoU=1
+[probe] VERDICT: ACCEPTED
+[probe] wrote build\tmp\audio_env_v2_20261122\probe_v2.json

@@ -1,0 +1,69 @@
+[asr-words-test] phoenix.asr.v1 span contract, defect 1
+[ok]   timed vosk result parses
+[ok]   timed: 4 words (got 4, want 4)
+[ok]   timed: 4 words with spans (got 4, want 4)
+[ok]   timed: text preserved
+[ok]   timed: TURN start 0.12s -> 120ms (got 120, want 120)
+[ok]   timed: TURN end 0.34s -> 340ms (got 340, want 340)
+[ok]   timed: LIGHTS start -> 640ms (got 640, want 640)
+[ok]   timed: LIGHTS end -> 960ms (got 960, want 960)
+[ok]   timed: conf carried through
+[ok]   v1: schema
+[ok]   v1: wordCount (got 4, want 4)
+[ok]   v1: spansPresent (got 4, want 4)
+[ok]   v1: spansCoverage 1.0
+[ok]   v1: spansFabricated=false
+[ok]   v1: words[0].text
+[ok]   v1: words[0].word alias
+[ok]   v1: words[0].start_ms (got 120, want 120)
+[ok]   v1: words[0].end_ms (got 340, want 340)
+[ok]   v1: words[0].startMs alias (ms) (got 120, want 120)
+[ok]   v1: words[0].endMs alias (ms) (got 340, want 340)
+[ok]   v1: words[0].timed
+[ok]   gate: v1 object parses without error
+[ok]   gate: 4 words after round-trip (got 4, want 4)
+[ok]   gate: spans identical after round-trip (no 1000x)
+[ok]   gate: word text preserved
+[ok]   gate: mode=spans (per-word timestamps usable)
+[ok]   gate: all 4 words kept on speech frames (got 4, want 4)
+[ok]   gate: music clip still uses spans mode
+[ok]   gate: 0 words kept on non-speech frames (got 0, want 0)
+       batch: 79 words, 79 timed by the engine, 79 spans survive to the gate (coverage 1)
+[ok]   batch: span coverage >= 95% when words carry timing
+[ok]   untimed: parses
+[ok]   untimed: 2 words (got 2, want 2)
+[ok]   untimed: 0 spans (got 0, want 0)
+[ok]   untimed: spansPresent=0 (got 0, want 0)
+[ok]   untimed: coverage 0
+[ok]   untimed: NO start key emitted (nothing fabricated)
+[ok]   untimed: NO end key emitted
+[ok]   untimed: timed=false
+[ok]   untimed: gate parser still sees 2 words (got 2, want 2)
+[ok]   untimed: gate sees no usable span
+[ok]   untimed: gate degrades to utterance mode (documented fallback)
+[ok]   untimed: utterance-level keeps the words on a speech clip (got 2, want 2)
+[ok]   malformed: 0 words (got 0, want 0)
+[ok]   malformed: 0 spans (got 0, want 0)
+[ok]   malformed: reported as unusable (ok=false)
+[ok]   empty: 0 words (got 0, want 0)
+[ok]   empty: 0 spans (got 0, want 0)
+[ok]   empty: valid empty payload
+[ok]   partial: 0 words (got 0, want 0)
+[ok]   partial: 0 spans (got 0, want 0)
+[ok]   partial: valid empty payload
+[ok]   vosk-off: schema still versioned
+[ok]   vosk-off: ok=false
+[ok]   vosk-off: available=false
+[ok]   vosk-off: reason recorded
+[ok]   vosk-off: 0 words (got 0, want 0)
+[ok]   vosk-off: 0 spans (got 0, want 0)
+[ok]   vosk-off: coverage 0
+[ok]   vosk-off: no transcript invented
+[ok]   vosk-off: spansFabricated=false
+[ok]   vosk-off: gate sees zero words (cannot gate anything)
+[ok]   alias: parses
+[ok]   alias: 1 word (got 1, want 1)
+[ok]   alias: startMs is MILLISECONDS (not rescaled) (got 340, want 340)
+[ok]   alias: endMs is MILLISECONDS (not rescaled) (got 560, want 560)
+[ok]   vosk: bare start is seconds (0.12 -> 120ms) (got 120, want 120)
+[asr-words-test] ALL CHECKS PASSED
