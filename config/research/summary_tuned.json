@@ -2,14 +2,17 @@
   "_meta": {
     "name": "summary_tuned",
     "schema": "phoenix_research_profile_overlay_v1",
-    "created": "2026-11-22T11:45:00+08:00",
+    "created": "2026-11-22T11:55:24+08:00",
     "round": "v10.1 summary_model autotune",
+    "revision": "r2 (2026-11-22): verified against config/phoenix.json; the three summary defects are fixed in code (doc/v10.1/summary_defects_fix.md)",
     "evidence": "doc/v10.1/summary_config_autotune.md",
+    "fix_ref": "doc/v10.1/summary_defects_fix.md",
     "eval_set_sha256": "304e382ee3151bbe779812f63b3eb133e2e1af0cc2189a4028851eca9b8a8636",
     "sweep_results": "build/tmp/summarytune/sweep_results.json",
-    "activation": "research.profile=summary_tuned or AI_RESEARCH_PROFILE=summary_tuned (deep-merged over config/phoenix.json by loadSharedRuntimeConfig)",
+    "activation": "research.profile=summary_tuned or AI_RESEARCH_PROFILE=summary_tuned (deep-merged over config/phoenix.json by loadSharedRuntimeConfig; verify with GET /auth/config, which reports preferLocalToken=true under this overlay vs false in the base config)",
     "note": "research overlay only; config/phoenix.json was NOT edited and production was not restarted",
-    "prerequisites": "auth.preferLocalToken stays at the safe fallback true until auth.jwtSecret is set to a strong non-empty secret; then switch to false (stateless JWT). auth.jwtSecret is currently empty, which would make JWT tokens forgeable with an empty/default key."
+    "deployment_note": "Production config/phoenix.json still points tinyllama.baseUrl at http://127.0.0.1:8086, which was NOT listening on 2026-11-22 (live LLM ports were 8082=Llama-3.1-8B, 8093=Qwen2.5-Coder-1.5B, 8100=Granite-3.1-1B). After the code fix that now surfaces as a loud transport error + keyword-cloud fallback; point tinyllama.baseUrl at a live llama-server (e.g. :8100) to get model-generated summaries in production. This overlay deliberately does not change the endpoint.",
+    "prerequisites": "auth.preferLocalToken stays at the safe fallback true until auth.jwtSecret is set to a strong non-empty secret; then switch to false (stateless JWT). auth.jwtSecret is currently empty, which would make JWT tokens forgeable with an empty/default key; the frontend now prints a startup [auth] WARNING when the secret is empty/default."
   },
   "summary_model": {
     "enabled": true,

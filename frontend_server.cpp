@@ -4068,6 +4068,16 @@ namespace
             return ss.str();
         }
 
+        // Summary-backend status, surfaced through /context/hint.  A 404/timeout
+        // or any non-200 from the TinyLlama server must never be silent again.
+        std::string summaryBackendName() const
+        {
+            return summaryModel_.useTinyllama_ ? std::string("tinyllama:/v1/chat/completions")
+                                               : std::string("local-transformer:unsupported");
+        }
+        bool summaryReady() const { return summaryModel_.ready.load(); }
+        int summaryLastHttpStatus() const { return summaryModel_.lastHttpStatus_.load(); }
+
     private:
         static std::string truncateContextText(const std::string &value, size_t limit)
         {
@@ -4260,7 +4270,17 @@ namespace
             std::atomic<bool> failed{false};
             std::mutex mu;
             std::string checkpointPath;
-            int maxSummaryTokens{32};
+            // Defect 3 (v10.1): params.maxTokens is the SINGLE generation-budget
+            // knob.  The old `maxSummaryTokens` shadowed it (both resolved to 32
+            // only by accident); it is gone.  params.maxTokens is what is passed
+            // to generate() and to the chat-completions payload.
+            // Defect 1 (v10.1): last HTTP status of the /v1/chat/completions call,
+            // exposed through /context/hint so a broken upstream can never hide.
+            // 0 = no call yet, >0 = HTTP status, -1 transport error, -2 timeout.
+            std::atomic<int> lastHttpStatus_{0};
+            std::atomic<bool> localUnsupportedLogged_{false};
+            std::string tinyllamaModel_{"tinyllama"};
+            int tinyllamaSummaryTimeoutMs_{60000};
 
             // v7.0: use TinyLlama as the summary sentence generator instead of
             // training a local transformer from WikiText.  Local training is
@@ -4284,12 +4304,11 @@ namespace
                 params.maxLen =
                     phoenix::cfgOr<int>("summary_model.maxLen", 2048);
                 params.maxTokens =
-                    phoenix::cfgOr<int>("summary_model.maxTokens", 1024);
+                    std::max(8, resolveConfig<int>("summary_model.maxTokens", 32, "FRONTEND_SUMMARY_MAX_TOKENS"));
                 params.lr =
                     phoenix::cfgOr<float>("summary_model.lr", 0.001f);
                 params.tokenizerMode =
                     phoenix::cfgOr<std::string>("summary_model.tokenizerMode", std::string("bpe"));
-                maxSummaryTokens = std::max(8, resolveConfig<int>("summary_model.maxTokens", 32, "FRONTEND_SUMMARY_MAX_TOKENS"));
                 checkpointPath = resolveConfig<std::string>("summary_model.checkpointPath", std::string("runtime_store/summary_model.json"), "FRONTEND_SUMMARY_CHECKPOINT");
 
                 useTinyllama_ = resolveConfig<bool>("summary_model.useTinyllama", true, "FRONTEND_SUMMARY_USE_TINYLLAMA");
@@ -4297,6 +4316,21 @@ namespace
                 while (!tinyllamaBaseUrl_.empty() && tinyllamaBaseUrl_.back() == '/')
                     tinyllamaBaseUrl_.pop_back();
                 tinyllamaTimeoutMs_ = std::max(1000, resolveConfig<int>("tinyllama.timeoutMs", 5000, "AI_TINYLLAMA_TIMEOUT_MS"));
+                // A real chat completion takes tens of seconds on the shipped
+                // CPU llama-servers (measured 2.5 tok/s generation).  The old 5 s
+                // timeout silently guaranteed a keyword-cloud fallback.  Keep the
+                // configured value, but refuse a value that cannot finish one
+                // sentence and say so loudly instead of failing silently.
+                const int configuredSummaryTimeoutMs =
+                    resolveConfig<int>("tinyllama.summaryTimeoutMs", 60000, "AI_TINYLLAMA_SUMMARY_TIMEOUT_MS");
+                tinyllamaSummaryTimeoutMs_ = configuredSummaryTimeoutMs;
+                if (tinyllamaSummaryTimeoutMs_ < 15000)
+                {
+                    tinyllamaSummaryTimeoutMs_ = 60000;
+                    std::cerr << "[summary] tinyllama.summaryTimeoutMs="
+                              << configuredSummaryTimeoutMs
+                              << " ms is too short for a real completion; using 60000 ms" << std::endl;
+                }
             }
 
             bool tryLoadCheckpoint()
@@ -4306,29 +4340,29 @@ namespace
                     if (tinyllamaBaseUrl_.empty())
                     {
                         failed = true;
+                        std::cerr << "[summary] tinyllama.baseUrl is empty and summary_model.useTinyllama=true; "
+                                     "no summary backend is available (keyword cloud only)" << std::endl;
                         return false;
                     }
                     ready = true;
-                    std::cout << "[summary] using tinyllama backend at " << tinyllamaBaseUrl_ << std::endl;
+                    std::cout << "[summary] using tinyllama backend at " << tinyllamaBaseUrl_
+                              << " endpoint=/v1/chat/completions model=" << tinyllamaModel_
+                              << " maxTokens=" << params.maxTokens
+                              << " timeoutMs=" << tinyllamaSummaryTimeoutMs_ << std::endl;
                     return true;
                 }
-                try
-                {
-                    std::ifstream f(checkpointPath);
-                    if (!f.good()) return false;
-                    std::string s((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
-                    auto j = nlohmann::json::parse(s);
-                    std::lock_guard<std::mutex> lk(mu);
-                    if (!model) model = std::make_unique<transformer::TransformerModel>(params);
-                    std::string err;
-                    if (model->loadStateDict(j, err))
-                    {
-                        ready = true;
-                        std::cout << "[summary] loaded checkpoint from " << checkpointPath << std::endl;
-                        return true;
-                    }
-                }
-                catch (...) {}
+                // Defect 2 (v10.1): transformer::TransformerModel::generate() and
+                // trainOnSample() are an unsupported stub in this build.  They used
+                // to return fixed-seed random token ids ("tokNNN..."), i.e. they
+                // FABRICATED text.  Never load/train that path again: fail loudly
+                // and let buildTextHint keep the honest keyword cloud.
+                localUnsupportedLogged_ = true;
+                failed = true;
+                std::cerr << "[summary] summary_model.useTinyllama=false, but the in-tree "
+                             "transformer::TransformerModel has NO inference engine "
+                             "(generate/trainOnSample are unsupported). Local summaries are "
+                             "disabled; buildTextHint will use the keyword cloud instead of "
+                             "fabricated tokNNN text." << std::endl;
                 return false;
             }
 
@@ -4348,89 +4382,27 @@ namespace
                 catch (...) {}
             }
 
-            // 从 wikitext 文件预训练（自回归 LM），再用伪摘要样本微调 seq2seq 组句能力。
-            // v7.0: 默认走 tinyllama，本地训练只在 useTinyllama_=false 时生效。
+            // 本地 transformer 预训练入口。
+            // v10.1 (defect 2): the local backend is an unsupported stub.  The old
+            // loop read wikitext and called trainOnSample(), which is a no-op, so it
+            // burned startup time/memory to produce nothing.  Refuse loudly; the
+            // keyword-cloud fallback is the honest behaviour.
             void trainAsync(const fs::path &wikitextPath, const std::vector<std::string> &dialogueSamples,
                             int pretrainLines, int epochs)
             {
+                (void)wikitextPath;
+                (void)dialogueSamples;
+                (void)pretrainLines;
+                (void)epochs;
                 if (useTinyllama_) return;
-                if (ready || failed) return;
-                std::cout << "[summary] starting async pretraining from " << wikitextPath << std::endl;
-                {
-                    std::lock_guard<std::mutex> lk(mu);
-                    if (!model) model = std::make_unique<transformer::TransformerModel>(params);
-                }
-                // 预训练：从 wikitext 读取 pretrainLines 行，做 next-token prediction
-                try
-                {
-                    std::ifstream wf(wikitextPath);
-                    if (!wf.good())
-                    {
-                        std::cerr << "[summary] wikitext not found: " << wikitextPath << std::endl;
-                        failed = true;
-                        return;
-                    }
-                    std::vector<transformer::TrainSample> pretrain;
-                    pretrain.reserve(static_cast<size_t>(pretrainLines));
-                    std::string line;
-                    int lineCount = 0;
-                    while (std::getline(wf, line) && lineCount < pretrainLines)
-                    {
-                        line.erase(0, line.find_first_not_of(" \t\r\n"));
-                        if (line.size() < 20) continue;
-                        // 自回归：输入=前 N/2 字符，目标=后 N/2 字符
-                        size_t mid = line.size() / 2;
-                        transformer::TrainSample s;
-                        s.input = line.substr(0, mid);
-                        s.target = line.substr(mid);
-                        s.graph = "";
-                        pretrain.push_back(std::move(s));
-                        lineCount++;
-                        // 让 tokenizer 观察语料（BPE 训练）
-                        tokenizer.observe(line);
-                    }
-                    std::cout << "[summary] pretrain samples: " << pretrain.size() << std::endl;
-                    // 实际训练
-                    float lr = params.lr;
-                    for (int ep = 0; ep < epochs && !failed; ep++)
-                    {
-                        float totalLoss = 0.0f;
-                        size_t count = 0;
-                        for (auto &s : pretrain)
-                        {
-                            auto inputToks = tokenizer.encode(s.input, params.maxLen, true);
-                            auto targetToks = tokenizer.encode(s.target, params.maxLen, false);
-                            if (inputToks.empty() || targetToks.empty()) continue;
-                            std::lock_guard<std::mutex> lk(mu);
-                            totalLoss += model->trainOnSample(inputToks, {}, targetToks, lr);
-                            count++;
-                        }
-                        if (count > 0)
-                            std::cout << "[summary] pretrain epoch " << ep + 1 << "/" << epochs
-                                      << " loss=" << totalLoss / count << std::endl;
-                    }
-                    // 微调：用伪摘要样本（top-k 词 -> 对话首句）做 seq2seq 微调
-                    if (!dialogueSamples.empty())
-                    {
-                        std::cout << "[summary] fine-tuning on " << dialogueSamples.size() / 2 << " pseudo-summary pairs" << std::endl;
-                        for (size_t i = 0; i + 1 < dialogueSamples.size() && !failed; i += 2)
-                        {
-                            auto inputToks = tokenizer.encode(dialogueSamples[i], params.maxLen, true);
-                            auto targetToks = tokenizer.encode(dialogueSamples[i + 1], params.maxLen, false);
-                            if (inputToks.empty() || targetToks.empty()) continue;
-                            std::lock_guard<std::mutex> lk(mu);
-                            model->trainOnSample(inputToks, {}, targetToks, params.lr * 0.1f);
-                        }
-                    }
-                    ready = true;
-                    saveCheckpoint();
-                    std::cout << "[summary] model ready" << std::endl;
-                }
-                catch (const std::exception &ex)
-                {
-                    std::cerr << "[summary] training failed: " << ex.what() << std::endl;
-                    failed = true;
-                }
+                if (!localUnsupportedLogged_.exchange(true))
+                    std::cerr << "[summary] refusing to run the local transformer training loop: "
+                                 "TransformerModel::trainOnSample is UNSUPPORTED (a no-op) in this "
+                                 "build, so training would only waste memory/time. Use "
+                                 "summary_model.useTinyllama=true (recommended) or wire a real engine."
+                              << std::endl;
+                failed = true;
+                ready = false;
             }
 
             // 将 top-k 关键词序列组成自然语言摘要句子。
@@ -4440,98 +4412,190 @@ namespace
                 if (!ready || failed || keywords.empty()) return "";
                 if (useTinyllama_)
                     return generateSummaryFromTinyllama(keywords);
-                try
-                {
-                    std::lock_guard<std::mutex> lk(mu);
-                    if (!model) return "";
-                    auto inputToks = tokenizer.encode(keywords, params.maxLen, true);
-                    if (inputToks.empty()) return "";
-                    auto outToks = model->generate(inputToks, {}, maxSummaryTokens, 0.0f, params.vocabSize);
-                    auto result = tokenizer.decode(outToks);
-                    // 截断到第一个句号（要求输出完整句子）
-                    size_t dotPos = result.find_first_of(".!?");
-                    if (dotPos != std::string::npos)
-                        result = result.substr(0, dotPos + 1);
-                    result.erase(0, result.find_first_not_of(" \t\r\n"));
-                    return result;
-                }
-                catch (...) { return ""; }
+                // Local backend: unsupported (defect 2).  Never fabricate text.
+                if (!localUnsupportedLogged_.exchange(true))
+                    std::cerr << "[summary] local transformer backend is UNSUPPORTED; "
+                                 "returning an empty summary so buildTextHint uses the "
+                                 "keyword cloud" << std::endl;
+                return "";
             }
 
-            // 调用 TinyLlama 为关键词生成一句自然语言摘要。
+            // 调用 TinyLlama（llama-server）为关键词生成一句自然语言摘要。
+            // Defect 1 (v10.1): the old code POSTed to /api/chat (an Ollama route
+            // llama-server does not implement -> 404) and parsed Ollama's
+            // {"message":{"content":...}}.  llama-server's OpenAI-compatible route
+            // is /v1/chat/completions and the reply lives in
+            // choices[0].message.content.  Non-2xx responses are logged with their
+            // status (and exposed via lastHttpStatus_) instead of silently falling
+            // back to the keyword cloud.
             std::string generateSummaryFromTinyllama(const std::string &keywords)
             {
                 if (tinyllamaBaseUrl_.empty())
+                {
+                    std::cerr << "[summary] tinyllama.baseUrl is empty; cannot summarize" << std::endl;
                     return "";
+                }
+                const std::string path = "/v1/chat/completions";
+                const std::string url = tinyllamaBaseUrl_ + path;
                 try
                 {
                     auto client = drogon::HttpClient::newHttpClient(tinyllamaBaseUrl_);
                     if (!client)
+                    {
+                        std::cerr << "[summary] cannot create HTTP client for " << tinyllamaBaseUrl_ << std::endl;
+                        lastHttpStatus_ = -1;
                         return "";
+                    }
 
                     nlohmann::json payload = {
-                        {"model", "tinyllama"},
+                        {"model", tinyllamaModel_},
                         {"stream", false},
                         {"messages",
-                         nlohmann::json::array({{{"role", "user"},
-                                                 {"content",
-                                                  std::string("请用一句话总结以下关键词：\n") + keywords}}})},
-                        {"options",
-                         nlohmann::json{{"num_predict", maxSummaryTokens},
-                                        {"temperature", 0.3}}}};
+                         nlohmann::json::array(
+                             {{{"role", "system"},
+                               {"content", "You are a helpful assistant."}},
+                              {{"role", "user"},
+                               {"content", std::string("These are key terms from a conversation: ") + keywords +
+                                               "\nDescribe in one complete sentence what the conversation was about."}}})},
+                        {"max_tokens", params.maxTokens},
+                        {"temperature", 0.7}};
 
                     auto req = drogon::HttpRequest::newHttpRequest();
                     req->setMethod(drogon::Post);
-                    req->setPath("/api/chat");
+                    req->setPath(path);
                     req->setContentTypeCode(drogon::ContentType::CT_APPLICATION_JSON);
                     req->setBody(payload.dump());
 
-                    auto promise = std::make_shared<std::promise<std::string>>();
+                    // The callback reports (http_status, reply) so a non-2xx can be
+                    // surfaced on /context/hint instead of vanishing into a fallback.
+                    // 200 = ok, -1 = transport, -2 = timeout (set by the waiter),
+                    // -3 = empty content, -4 = bad JSON.
+                    auto promise = std::make_shared<std::promise<std::pair<int, std::string>>>();
                     auto fut = promise->get_future();
-                    client->sendRequest(req, [client, promise](drogon::ReqResult result, const drogon::HttpResponsePtr &resp) {
-                        auto finish = [&](std::string value) {
+                    client->sendRequest(req, [client, promise, url](drogon::ReqResult result, const drogon::HttpResponsePtr &resp) {
+                        auto finish = [&](int status, std::string value) {
                             try {
-                                promise->set_value(std::move(value));
+                                promise->set_value({status, std::move(value)});
                             } catch (const std::future_error &) {
                             }
                         };
                         if (result != drogon::ReqResult::Ok || !resp)
                         {
-                            finish("");
+                            std::cerr << "[summary] tinyllama request failed (no response): "
+                                      << url << " result=" << static_cast<int>(result) << std::endl;
+                            finish(-1, "");
                             return;
                         }
+                        const int status = static_cast<int>(resp->statusCode());
                         auto body = resp->getBody();
                         std::string bodyStr(body.data(), body.data() + body.length());
+                        if (status < 200 || status >= 300)
+                        {
+                            std::string head = bodyStr.substr(0, std::min<size_t>(bodyStr.size(), 300));
+                            std::cerr << "[summary] tinyllama HTTP " << status << " from " << url
+                                      << " body=" << head << std::endl;
+                            finish(status, "");
+                            return;
+                        }
                         try
                         {
                             auto j = nlohmann::json::parse(bodyStr);
-                            if (j.contains("message") && j["message"].is_object() &&
-                                j["message"].contains("content") && j["message"]["content"].is_string())
+                            std::string reply;
+                            // OpenAI-compatible response (llama-server).
+                            if (j.contains("choices") && j["choices"].is_array() && !j["choices"].empty())
                             {
-                                std::string reply = j["message"]["content"].get<std::string>();
-                                size_t dotPos = reply.find_first_of(".!?。！？");
-                                if (dotPos != std::string::npos)
-                                    reply = reply.substr(0, dotPos + 1);
+                                const auto &c0 = j["choices"][0];
+                                if (c0.is_object())
+                                {
+                                    if (c0.contains("message") && c0["message"].is_object() &&
+                                        c0["message"].contains("content") && c0["message"]["content"].is_string())
+                                        reply = c0["message"]["content"].get<std::string>();
+                                    else if (c0.contains("text") && c0["text"].is_string())
+                                        reply = c0["text"].get<std::string>();
+                                }
+                            }
+                            // Tolerate a bare llama.cpp shape as a last resort.
+                            if (reply.empty() && j.contains("content") && j["content"].is_string())
+                                reply = j["content"].get<std::string>();
+                            if (reply.empty())
+                            {
+                                std::string head = bodyStr.substr(0, std::min<size_t>(bodyStr.size(), 300));
+                                std::cerr << "[summary] tinyllama HTTP " << status
+                                          << " but no message content in reply; body=" << head << std::endl;
+                                finish(-3, "");
+                                return;
+                            }
+                            // Normalise the model's sentence before truncating:
+                            // trim, drop list markers ("1.", "2)", "- ") and reject
+                            // unusable fragments ("1.", "OK.") so we never inject
+                            // junk into contextHint or claim a summary was made.
+                            reply.erase(0, reply.find_first_not_of(" \t\r\n\"'"));
+                            for (int guard = 0; guard < 3; ++guard)
+                            {
+                                size_t digits = 0;
+                                while (digits < reply.size() &&
+                                       std::isdigit(static_cast<unsigned char>(reply[digits])))
+                                    digits++;
+                                if (digits > 0 && digits < reply.size() &&
+                                    (reply[digits] == '.' || reply[digits] == ')'))
+                                    reply.erase(0, digits + 1);
+                                else if (!reply.empty() && (reply[0] == '-' || reply[0] == '*'))
+                                    reply.erase(0, 1);
+                                else
+                                    break;
                                 reply.erase(0, reply.find_first_not_of(" \t\r\n"));
-                                finish(std::move(reply));
                             }
-                            else
+                            size_t dotPos = reply.find_first_of(".!?。！？");
+                            if (dotPos != std::string::npos)
+                                reply = reply.substr(0, dotPos + 1);
+                            reply.erase(0, reply.find_first_not_of(" \t\r\n"));
+                            while (!reply.empty() && std::isspace(static_cast<unsigned char>(reply.back())))
+                                reply.pop_back();
+                            int letterCount = 0;
+                            for (char ch : reply)
+                                if (std::isalpha(static_cast<unsigned char>(ch)))
+                                    letterCount++;
+                            if (reply.size() < 12 || letterCount < 8)
                             {
-                                finish("");
+                                std::string head = bodyStr.substr(0, std::min<size_t>(bodyStr.size(), 200));
+                                std::cerr << "[summary] tinyllama reply rejected as unusable (status="
+                                          << status << "); raw body=" << head << std::endl;
+                                finish(-3, "");
+                                return;
                             }
+                            finish(status, std::move(reply));
                         }
                         catch (const std::exception &)
                         {
-                            finish("");
+                            std::string head = bodyStr.substr(0, std::min<size_t>(bodyStr.size(), 300));
+                            std::cerr << "[summary] tinyllama HTTP " << status
+                                      << " reply is not valid JSON; body=" << head << std::endl;
+                            finish(-4, "");
                         }
                     });
 
-                    if (fut.wait_for(std::chrono::milliseconds(tinyllamaTimeoutMs_)) == std::future_status::ready)
-                        return fut.get();
+                    if (fut.wait_for(std::chrono::milliseconds(tinyllamaSummaryTimeoutMs_)) == std::future_status::ready)
+                    {
+                        auto statusAndReply = fut.get();
+                        lastHttpStatus_ = statusAndReply.first;
+                        if (statusAndReply.first != 200 || statusAndReply.second.empty())
+                        {
+                            std::cerr << "[summary] no summary generated (status="
+                                      << statusAndReply.first << ", url=" << url
+                                      << "); buildTextHint will fall back to the keyword cloud"
+                                      << std::endl;
+                            return "";
+                        }
+                        return statusAndReply.second;
+                    }
+                    lastHttpStatus_ = -2;
+                    std::cerr << "[summary] tinyllama timeout after " << tinyllamaSummaryTimeoutMs_
+                              << " ms waiting for " << url << std::endl;
                     return "";
                 }
                 catch (const std::exception &ex)
                 {
+                    lastHttpStatus_ = -1;
                     std::cerr << "[summary] tinyllama call failed: " << ex.what() << std::endl;
                     return "";
                 }
@@ -4785,6 +4849,19 @@ void setupFrontendServer()
     const bool preferLocalAuthToken = resolveConfig<bool>("auth.preferLocalToken", defaultPreferLocalAuthToken, "AUTH_PREFER_LOCAL_TOKEN");
     const bool enableEmailVerifyFlow = requireEmailVerify && (smtpEnabled || devReturnToken);
     const std::string jwtSecretRuntime = resolveConfig<std::string>("auth.jwtSecret", jwtSecret, "JWT_SECRET");
+    // v10.1: a startup warning when the JWT signing key is empty/default.  With
+    // such a key every stateless JWT is forgeable, so auth.preferLocalToken must
+    // stay true (memory-only local tokens) until a strong secret exists.
+    if (jwtSecretRuntime.empty() || jwtSecretRuntime == jwtSecret)
+    {
+        std::cerr << "[auth] WARNING: auth.jwtSecret is "
+                  << (jwtSecretRuntime.empty() ? "empty" : "the built-in default")
+                  << " -> stateless JWT tokens are FORGEABLE with this key. "
+                  << "preferLocalToken=" << (preferLocalAuthToken ? "true (memory-only local tokens, safe)"
+                                                                  : "false (STATELESS JWT, UNSAFE until a strong secret is set)")
+                  << ". Set auth.jwtSecret (env JWT_SECRET) to a strong non-empty value."
+                  << std::endl;
+    }
     const fs::path outboxDir = fs::path(resolveConfig<std::string>("auth.outboxDir", std::string("./auth/outbox"), "AUTH_OUTBOX_DIR"));
     const std::string smtpHost = resolveConfig<std::string>("smtp.host", std::string(""), "SMTP_HOST");
     const std::string smtpPort = resolveConfig<std::string>("smtp.port", std::string("465"), "SMTP_PORT");
@@ -6660,6 +6737,13 @@ void setupFrontendServer()
             out["mode"] = mode;
             out["weight"] = 0.9;
             out["sessionId"] = sessionId;
+            // Summary backend provenance: "tinyllama:/v1/chat/completions" or
+            // "local-transformer:unsupported", plus the last HTTP status of the
+            // summary call (0 = no call yet, >0 = HTTP, -1 transport, -2 timeout,
+            // -3 empty content, -4 bad JSON).
+            out["summaryBackend"] = contextService.summaryBackendName();
+            out["summaryReady"] = contextService.summaryReady();
+            out["summaryLastHttpStatus"] = contextService.summaryLastHttpStatus();
             resp->setStatusCode(drogon::k200OK);
             resp->setContentTypeString("application/json");
             resp->setBody(out.toStyledString());

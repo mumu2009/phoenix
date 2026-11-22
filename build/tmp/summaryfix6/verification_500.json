@@ -1,0 +1,22 @@
+{
+  "scenario": "summary_upstream_http_500",
+  "port": 5133,
+  "mock_port": 8187,
+  "summary_line": "  [Long-term memory summary|rnn]: [rnn] fur bodyguard chad odin stephanie bonnie kat sister brother using named alone reading draven thank glanced cu gray worry pale robert salandra chair protect lived brown stared nikolai glasses higher bird daughter bed perform kim coordinates living jack thin wearing beside end melissa daniels black instead hunting dwarf happy raised",
+  "summary_backend": "tinyllama:/v1/chat/completions",
+  "summary_last_http_status": 500,
+  "summary_ready": true,
+  "summary_log": [
+    "[summary] using tinyllama backend at http://127.0.0.1:8187 endpoint=/v1/chat/completions model=tinyllama maxTokens=32 timeoutMs=60000",
+    "[summary] tinyllama.summaryTimeoutMs=5000 ms is too short for a real completion; using 60000 ms",
+    "[auth] WARNING: auth.jwtSecret is empty -> stateless JWT tokens are FORGEABLE with this key. preferLocalToken=false (STATELESS JWT, UNSAFE until a strong secret is set). Set auth.jwtSecret (env JWT_SECRET) to a strong non-empty value.",
+    "[summary] tinyllama HTTP 500 from http://127.0.0.1:8187/v1/chat/completions body={\"error\": {\"code\": 500, \"message\": \"mock upstream down\"}}",
+    "[summary] no summary generated (status=500, url=http://127.0.0.1:8187/v1/chat/completions); buildTextHint will fall back to the keyword cloud",
+    "[summary] tinyllama HTTP 500 from http://127.0.0.1:8187/v1/chat/completions body={\"error\": {\"code\": 500, \"message\": \"mock upstream down\"}}",
+    "[summary] no summary generated (status=500, url=http://127.0.0.1:8187/v1/chat/completions); buildTextHint will fall back to the keyword cloud"
+  ],
+  "mock_requests": [
+    "mock500 \"POST /v1/chat/completions HTTP/1.1\" 500 -",
+    "mock500 \"POST /v1/chat/completions HTTP/1.1\" 500 -"
+  ]
+}

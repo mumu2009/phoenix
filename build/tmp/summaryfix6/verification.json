@@ -1,0 +1,290 @@
+{
+  "probe": "summary_defect_fix_isolated_verification",
+  "generated_at": "2026-11-22T12:08:17.8920697+08:00",
+  "binaries": {
+    "before": {
+      "path": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\visioncfg6\\phoenix_visioncfg6.exe",
+      "sha256": "151B01F9A91480DBFB74699A9C439AC5FAC51F93B366CEFE23B9CD1B2492F17C",
+      "bytes": 47977869
+    },
+    "after": {
+      "path": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\summaryfix6\\phoenix_summaryfix6.exe",
+      "sha256": "FDE72CA592EFA4AAB96ABC3F38764F42E3693C994659755D2D8C920D6DEBE939",
+      "bytes": 47992387
+    }
+  },
+  "production_untouched": {
+    "gateway_5096": true,
+    "frontend_5081": true,
+    "llama_8082": true,
+    "llama_8093": true,
+    "llama_8100": true
+  },
+  "before": {
+    "tag": "before",
+    "exe": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\summaryfix6\\iso\\phoenix_before.exe",
+    "exe_sha256": "151B01F9A91480DBFB74699A9C439AC5FAC51F93B366CEFE23B9CD1B2492F17C",
+    "iso_root": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\summaryfix6\\iso",
+    "port": 5131,
+    "research_profile": "",
+    "pid": 44156,
+    "started": true,
+    "auth_config": {
+      "allowBootstrap": true,
+      "allowRegister": true,
+      "devReturnToken": false,
+      "localTokenFallback": true,
+      "ok": true,
+      "preferLocalToken": false,
+      "requireEmailVerify": false
+    },
+    "cases": [
+      {
+        "case_id": "state:tr-18029-56",
+        "probe_ms": 77.46,
+        "summary_line": "[Long-term memory summary|rnn]: [rnn] bodyguard chad fur kat draven stephanie protect sister bonnie odin robert alone named reading salandra using perform kim cu lived chair brother thank nikolai smile daniels pale higher bed far stared bird tl worry job melissa glanced gray wrap instead story eight daughter dwarf raven hours brown end happy wolf",
+        "looks_like_keyword_cloud": true,
+        "has_toknnn": false,
+        "summary_backend": "",
+        "summary_ready": false,
+        "summary_last_http_status": 0,
+        "hint_chars": 984
+      },
+      {
+        "case_id": "state:tr-18029-57",
+        "probe_ms": 11.02,
+        "summary_line": "[Long-term memory summary|rnn]: [rnn] bodyguard fur chad odin stephanie bonnie kat gray protect reading perform lived draven sister named salandra thank robert alone pale brown kim daniels brother hours higher cu complete stared using melissa nikolai wrap living bird chair dwarf worry daughter smile eight ago bed glanced far story epochs white black glasses",
+        "looks_like_keyword_cloud": true,
+        "has_toknnn": false,
+        "summary_backend": "",
+        "summary_ready": false,
+        "summary_last_http_status": 0,
+        "hint_chars": 995
+      }
+    ],
+    "summary_log": [
+      "[summary] using tinyllama backend at http://127.0.0.1:8186"
+    ],
+    "log_path": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\summaryfix6\\frontend_before.stdout.log",
+    "err_path": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\summaryfix6\\frontend_before.stderr.log"
+  },
+  "after": {
+    "tag": "after",
+    "exe": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\summaryfix6\\iso\\phoenix_after.exe",
+    "exe_sha256": "FDE72CA592EFA4AAB96ABC3F38764F42E3693C994659755D2D8C920D6DEBE939",
+    "iso_root": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\summaryfix6\\iso",
+    "port": 5131,
+    "research_profile": "",
+    "pid": 40880,
+    "started": true,
+    "auth_config": {
+      "allowBootstrap": true,
+      "allowRegister": true,
+      "devReturnToken": false,
+      "localTokenFallback": true,
+      "ok": true,
+      "preferLocalToken": false,
+      "requireEmailVerify": false
+    },
+    "cases": [
+      {
+        "case_id": "state:tr-18029-56",
+        "probe_ms": 3364.66,
+        "summary_line": "[Long-term memory summary|rnn]: [rnn] The conversation centered around a family with a bodyguard, a young girl named Kat, and a brother named Bonnie.",
+        "looks_like_keyword_cloud": false,
+        "has_toknnn": false,
+        "summary_backend": "tinyllama:/v1/chat/completions",
+        "summary_ready": true,
+        "summary_last_http_status": 200,
+        "hint_chars": 785
+      },
+      {
+        "case_id": "state:tr-18029-57",
+        "probe_ms": 3261.6,
+        "summary_line": "[Long-term memory summary|rnn]: [rnn] The participants discussed various topics including their personal lives, their respective occupations, and their hobbies.",
+        "looks_like_keyword_cloud": false,
+        "has_toknnn": false,
+        "summary_backend": "tinyllama:/v1/chat/completions",
+        "summary_ready": true,
+        "summary_last_http_status": 200,
+        "hint_chars": 796
+      }
+    ],
+    "summary_log": [
+      "[summary] using tinyllama backend at http://127.0.0.1:8186 endpoint=/v1/chat/completions model=tinyllama maxTokens=32 timeoutMs=60000",
+      "[summary] tinyllama.summaryTimeoutMs=5000 ms is too short for a real completion; using 60000 ms",
+      "[auth] WARNING: auth.jwtSecret is empty -> stateless JWT tokens are FORGEABLE with this key. preferLocalToken=false (STATELESS JWT, UNSAFE until a strong secret is set). Set auth.jwtSecret (env JWT_SECRET) to a strong non-empty value."
+    ],
+    "log_path": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\summaryfix6\\frontend_after.stdout.log",
+    "err_path": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\summaryfix6\\frontend_after.stderr.log"
+  },
+  "after_overlay": {
+    "tag": "overlay",
+    "exe": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\summaryfix6\\iso\\phoenix_overlay.exe",
+    "exe_sha256": "FDE72CA592EFA4AAB96ABC3F38764F42E3693C994659755D2D8C920D6DEBE939",
+    "iso_root": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\summaryfix6\\iso",
+    "port": 5131,
+    "research_profile": "summary_tuned",
+    "pid": 20268,
+    "started": true,
+    "auth_config": {
+      "allowBootstrap": true,
+      "allowRegister": true,
+      "devReturnToken": false,
+      "localTokenFallback": true,
+      "ok": true,
+      "preferLocalToken": true,
+      "requireEmailVerify": false
+    },
+    "cases": [
+      {
+        "case_id": "state:tr-18029-56",
+        "probe_ms": 3392.96,
+        "summary_line": "[Long-term memory summary|rnn]: [rnn] The conversation was about the importance of protecting one's loved ones, specifically a sister named Odin and her husband Robbert.",
+        "looks_like_keyword_cloud": false,
+        "has_toknnn": false,
+        "summary_backend": "tinyllama:/v1/chat/completions",
+        "summary_ready": true,
+        "summary_last_http_status": 200,
+        "hint_chars": 805
+      },
+      {
+        "case_id": "state:tr-18029-57",
+        "probe_ms": 3496.5,
+        "summary_line": "[Long-term memory summary|rnn]: [rnn] The conversation centered around the importance of being a protective friend, with the focus on the importance of living a balanced life with your loved ones.",
+        "looks_like_keyword_cloud": false,
+        "has_toknnn": false,
+        "summary_backend": "tinyllama:/v1/chat/completions",
+        "summary_ready": true,
+        "summary_last_http_status": 200,
+        "hint_chars": 832
+      }
+    ],
+    "summary_log": [
+      "[summary] using tinyllama backend at http://127.0.0.1:8186 endpoint=/v1/chat/completions model=tinyllama maxTokens=32 timeoutMs=60000",
+      "[summary] tinyllama.summaryTimeoutMs=5000 ms is too short for a real completion; using 60000 ms",
+      "[auth] WARNING: auth.jwtSecret is empty -> stateless JWT tokens are FORGEABLE with this key. preferLocalToken=true (memory-only local tokens, safe). Set auth.jwtSecret (env JWT_SECRET) to a strong non-empty value."
+    ],
+    "log_path": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\summaryfix6\\frontend_overlay.stdout.log",
+    "err_path": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\summaryfix6\\frontend_overlay.stderr.log"
+  },
+  "after_local": {
+    "tag": "local",
+    "exe": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\summaryfix6\\iso_local\\phoenix_local.exe",
+    "exe_sha256": "FDE72CA592EFA4AAB96ABC3F38764F42E3693C994659755D2D8C920D6DEBE939",
+    "iso_root": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\summaryfix6\\iso_local",
+    "port": 5132,
+    "research_profile": "",
+    "pid": 57144,
+    "started": true,
+    "auth_config": {
+      "allowBootstrap": true,
+      "allowRegister": true,
+      "devReturnToken": false,
+      "localTokenFallback": true,
+      "ok": true,
+      "preferLocalToken": false,
+      "requireEmailVerify": false
+    },
+    "cases": [
+      {
+        "case_id": "state:tr-18029-56",
+        "probe_ms": 85.78,
+        "summary_line": "[Long-term memory summary|rnn]: [rnn] bodyguard chad fur kat draven stephanie protect sister bonnie odin robert alone named reading salandra using perform kim cu lived chair brother thank nikolai smile daniels pale higher bed far stared bird tl worry job melissa glanced gray wrap instead story eight daughter dwarf raven hours brown end happy wolf",
+        "looks_like_keyword_cloud": true,
+        "has_toknnn": false,
+        "summary_backend": "local-transformer:unsupported",
+        "summary_ready": false,
+        "summary_last_http_status": 0,
+        "hint_chars": 984
+      },
+      {
+        "case_id": "state:tr-18029-57",
+        "probe_ms": 56.67,
+        "summary_line": "[Long-term memory summary|rnn]: [rnn] bodyguard fur chad odin stephanie bonnie kat gray protect reading perform lived draven sister named salandra thank robert alone pale brown kim daniels brother hours higher cu complete stared using melissa nikolai wrap living bird chair dwarf worry daughter smile eight ago bed glanced far story epochs white black glasses",
+        "looks_like_keyword_cloud": true,
+        "has_toknnn": false,
+        "summary_backend": "local-transformer:unsupported",
+        "summary_ready": false,
+        "summary_last_http_status": 0,
+        "hint_chars": 995
+      }
+    ],
+    "summary_log": [
+      "[summary] tinyllama.summaryTimeoutMs=5000 ms is too short for a real completion; using 60000 ms",
+      "[summary] summary_model.useTinyllama=false, but the in-tree transformer::TransformerModel has NO inference engine (generate/trainOnSample are unsupported). Local summaries are disabled; buildTextHint will use the keyword cloud instead of fabricated tokNNN text.",
+      "[auth] WARNING: auth.jwtSecret is empty -> stateless JWT tokens are FORGEABLE with this key. preferLocalToken=false (STATELESS JWT, UNSAFE until a strong secret is set). Set auth.jwtSecret (env JWT_SECRET) to a strong non-empty value."
+    ],
+    "log_path": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\summaryfix6\\frontend_local.stdout.log",
+    "err_path": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\summaryfix6\\frontend_local.stderr.log"
+  },
+  "direct_route_proof": {
+    "api_chat": {
+      "status": 404,
+      "body_head": "{\"error\":{\"code\":404,\"message\":\"File Not Found\",\"type\":\"not_found_error\"}}"
+    },
+    "v1_chat_completions": {
+      "status": 200,
+      "body_head": "{\"choices\":[{\"finish_reason\":\"length\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"\\n: The alpha, beta, gamma, and delta subgroups of the FBI's Uniform Crime Reporting (UCR) Program are used\"}}],\"created\":1795320638,\"model\":\"tinyllama\",\"system_fingerprint\":\"b4753-733dd8df\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":32,\"prompt_tokens\":24,\"total_tokens\":56},\"id\":\"chatcmpl-TXoRjOe1"
+    }
+  },
+  "llama_server_requests": {
+    "log": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\summarytune\\tinysrv.err.log",
+    "api_chat_404": 10,
+    "v1_chat_completions_200": 33,
+    "tail": [
+      "srv  log_server_r: request: POST /v1/chat/completions 127.0.0.1 200",
+      "srv  params_from_: Chat format: Content-only",
+      "slot launch_slot_: id  0 | task 746 | processing task",
+      "slot update_slots: id  0 | task 746 | new prompt, n_ctx_slot = 2048, n_keep = 0, n_prompt_tokens = 116",
+      "slot update_slots: id  0 | task 746 | kv cache rm [27, end)",
+      "slot update_slots: id  0 | task 746 | prompt processing progress, n_past = 116, n_tokens = 89, progress = 0.767241",
+      "slot update_slots: id  0 | task 746 | prompt done, n_past = 116, n_tokens = 89",
+      "slot      release: id  0 | task 746 | stop processing: n_past = 147, truncated = 0",
+      "slot print_timing: id  0 | task 746 | ",
+      "prompt eval time =    1643.31 ms /    89 tokens (   18.46 ms per token,    54.16 tokens per second)",
+      "       eval time =    1559.10 ms /    32 tokens (   48.72 ms per token,    20.52 tokens per second)",
+      "      total time =    3202.41 ms /   121 tokens",
+      "srv  update_slots: all slots are idle",
+      "srv  log_server_r: request: POST /v1/chat/completions 127.0.0.1 200",
+      "srv  log_server_r: request: POST /api/chat 127.0.0.1 404",
+      "srv  params_from_: Chat format: Content-only",
+      "slot launch_slot_: id  0 | task 779 | processing task",
+      "slot update_slots: id  0 | task 779 | new prompt, n_ctx_slot = 2048, n_keep = 0, n_prompt_tokens = 24",
+      "slot update_slots: id  0 | task 779 | kv cache rm [3, end)",
+      "slot update_slots: id  0 | task 779 | prompt processing progress, n_past = 24, n_tokens = 21, progress = 0.875000",
+      "slot update_slots: id  0 | task 779 | prompt done, n_past = 24, n_tokens = 21",
+      "slot      release: id  0 | task 779 | stop processing: n_past = 55, truncated = 0",
+      "slot print_timing: id  0 | task 779 | ",
+      "prompt eval time =     532.18 ms /    21 tokens (   25.34 ms per token,    39.46 tokens per second)",
+      "       eval time =    1602.73 ms /    32 tokens (   50.09 ms per token,    19.97 tokens per second)",
+      "",
+      " ",
+      "  ",
+      " ",
+      " ",
+      " total",
+      " time",
+      " =    2134",
+      ".9",
+      "1 ",
+      "ms",
+      " /    53 to",
+      "kens",
+      "srv",
+      "  up",
+      "da",
+      "te_slots: all ",
+      "slots a",
+      "re",
+      " i",
+      "dle",
+      "srv  log_server_r: request: POST",
+      " /v",
+      "1/ch",
+      "at/co",
+      "mpletions 127.0.0.",
+      "1 200"
+    ]
+  }
+}

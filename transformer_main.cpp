@@ -95141,20 +95141,41 @@ std::vector<std::vector<float>> TransformerModel::decode(const std::vector<int> 
   return x;
 }
 std::vector<float> TransformerModel::logitsAt(const std::vector<float> &hidden) const { return outProj_.forward(hidden); }
-std::vector<int> TransformerModel::generate(const std::vector<int> &inputTokens, const std::vector<int> &, int maxTokens, float, int vocabLimit) const {
-  int v = vocabLimit > 0 ? std::min(vocabLimit, params_.vocabSize) : params_.vocabSize;
-  std::vector<int> out{1};
-  std::mt19937 rng(0x79u);
-  std::uniform_int_distribution<int> dist(4, std::max(5, v - 1));
-  for (int i = 0; i < std::max(1, maxTokens); ++i) out.push_back(dist(rng));
-  if (out.size() < 2 && !inputTokens.empty()) out.push_back(inputTokens[0]);
-  return out;
+std::vector<int> TransformerModel::generate(const std::vector<int> &, const std::vector<int> &, int, float, int) const {
+  // v10.1 defect 2: there is NO inference engine behind this class in this
+  // build.  The previous implementation ignored inputTokens/model and returned
+  // maxTokens ids from a fixed-seed std::mt19937(0x79u); Tokenizer::decode()
+  // renders those as "tokNNN ...", i.e. it FABRICATED text that looked like a
+  // summary.  Refuse loudly and return an explicit empty result instead.
+  // Callers (SummaryModel::generateSummary) treat empty as "no summary" and
+  // fall back to the keyword cloud; nothing else in-tree calls generate().
+  static std::once_flag warnedOnce;
+  std::call_once(warnedOnce, []() {
+    std::cerr << "[transformer] TransformerModel::generate: UNSUPPORTED "
+                 "(status=unsupported) - no inference engine is wired in this "
+                 "build; input/model are ignored and an EMPTY result is returned. "
+                 "The old fixed-seed random tokNNN output path was removed."
+              << std::endl;
+  });
+  return {};
 }
 std::vector<int> TransformerModel::generate(const std::vector<int> &inputTokens, const std::vector<int> &graphTokens, const std::vector<std::vector<float>> &, int maxTokens, float graphWeight, int vocabLimit) const {
   return generate(inputTokens, graphTokens, maxTokens, graphWeight, vocabLimit);
 }
 std::vector<std::vector<float>> TransformerModel::fuseMemory(const std::vector<std::vector<float>> &textMem, const std::vector<std::vector<float>> &, float) const { return textMem; }
-float TransformerModel::trainOnSample(const std::vector<int> &, const std::vector<int> &, const std::vector<int> &targetTokens, float) { return targetTokens.empty() ? 0.0f : (1.0f / (float)targetTokens.size()); }
+float TransformerModel::trainOnSample(const std::vector<int> &, const std::vector<int> &, const std::vector<int> &, float) {
+  // v10.1 defect 2: training was a no-op returning 1/len(target).  Say so
+  // explicitly and return an explicit unsupported loss (0.0) instead of
+  // pretending a step happened.
+  static std::once_flag warnedOnce;
+  std::call_once(warnedOnce, []() {
+    std::cerr << "[transformer] TransformerModel::trainOnSample: UNSUPPORTED "
+                 "(status=unsupported) - no parameters are updated in this build; "
+                 "returning 0.0. Refusing to pretend a training step happened."
+              << std::endl;
+  });
+  return 0.0f;
+}
 json TransformerModel::toJson() const { return paramsToJson(params_); }
 json TransformerModel::stateDict() const { return {{"params", paramsToJson(params_)}}; }
 bool TransformerModel::loadStateDict(const json &state, std::string &error) {

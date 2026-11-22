@@ -11,6 +11,13 @@ stores/config copies and ports **5123**, **5124**, **8186**.
 Round date: 2026-11-22 (+08:00). Input: `doc/v10.1/vision_variant_config_fix.md`
 §4 (the values that change once the frontend child loads the shared config).
 
+> **Follow-up (2026-11-22):** the three code defects documented in §5.3 / §5.4 /
+> §8.6 are now fixed and verified in an isolated sidecar (endpoint
+> `/v1/chat/completions`, honest unsupported local transformer, unified
+> `params.maxTokens`). See `doc/v10.1/summary_defects_fix.md`. The sweep values
+> below remain the research recommendation; production was not edited or
+> restarted in either round.
+
 ## 0. Answer in one table
 
 The nine `summary_model` knobs are **inert in the production summary path** and
@@ -330,7 +337,10 @@ by the local-mode run), `sidecar_sumval_iso.stdout.log` (local-mode training log
    meaningful for them.
 5. `chat.upstreamTimeoutMs` evidence comes from dated production llama-server
    logs (2026-10-03 / 2026-10-21), not a fresh load test against the live server.
-6. No source fix was made in this round. The three code defects surfaced here
-   (stub `TransformerModel::generate/trainOnSample`; `/api/chat` vs
-   `/v1/chat/completions`; dead `params.maxTokens`) are documented above and in
-   §5.3/§5.4 but intentionally left to the main thread.
+6. No source fix was made in this round; the three defects surfaced here were
+   fixed in the follow-up round (`doc/v10.1/summary_defects_fix.md`): the
+   `/api/chat` call site now targets `/v1/chat/completions` with OpenAI payload/
+   response parsing and loud status logging, `TransformerModel::generate/
+   trainOnSample` now fail loud with an explicit empty/zero result instead of
+   fabricating `tokNNN` text, and `params.maxTokens` is now the single
+   generation-budget knob (`maxSummaryTokens` removed).
