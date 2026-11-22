@@ -16,6 +16,11 @@ public:
   void attachEmotionSystem(
       std::shared_ptr<phoenix::emotion::EmotionSystem> emo) {
     emotionSystem_ = std::move(emo);
+    /* v10.1 PAD: the gateway chat ("ahead") branch must write into the SAME
+       EmotionSystem/history store as mission/corpus, not its own default
+       cwd DB -- otherwise chat affect is split across two trajectory files. */
+    if (aheadModule_ && emotionSystem_)
+      aheadModule_->attachEmotionSystem(emotionSystem_);
   }
 
   // v7.4 world model / tinyllama integration
@@ -2185,8 +2190,10 @@ public:
                         : recallDraft;
                 nlohmann::json esOpts = nlohmann::json::object();
                 nlohmann::json esTensor = nlohmann::json::object();
-                if (!pinOnly && (!stillDrafting || peerEvolveGoal) &&
-                    !emoSrc.empty()) {
+                const bool emotionActive =
+                    !pinOnly && (!stillDrafting || peerEvolveGoal) &&
+                    !emoSrc.empty();
+                if (emotionActive) {
                   if (config_.httpLog)
                     std::cout << "[mission-deliberate] stage=emotion"
                               << std::endl;
@@ -2198,31 +2205,61 @@ public:
                         {"source", tag + ":draft"}});
                   } catch (...) {
                   }
-                  if (emotionSystem_) {
-                    try {
-                      phoenix::emotion::EmotionSampleMeta emeta;
-                      emeta.source = "mission";
-                      emeta.missionId = msnId;
-                      emeta.pressure = cognitionManager_.missionPressureFor(msnId);
-                      const auto st = emotionSystem_->processMessage(
-                          tag, emoSrc,
-                          static_cast<int64_t>(currentFile.size()), nullptr, emeta);
-                      esOpts = st.current.inferenceOptions(
-                          static_cast<float>(opts.value("temperature", 0.35)),
-                          static_cast<float>(opts.value("top_p", 0.9)));
-                      esTensor = st.current.toJson();
-                      const auto toks =
-                          phoenix::mission::splitEmotionVocabTokens(emoSrc);
-                      emotionSystem_->observeVocab(
-                          tag, toks,
-                          static_cast<int>(currentFile.size()));
-                      const auto bias = emotionSystem_->getVocabLogitBias(
-                          tag, toks,
-                          static_cast<int>(currentFile.size()));
-                      if (bias.is_object() && !bias.empty())
-                        opts["logit_bias"] = bias;
-                    } catch (...) {
-                    }
+                }
+                const float missionPressure =
+                    cognitionManager_.missionPressureFor(msnId);
+                /* The heartbeat's iterate() injects the time-increasing
+                   mission pain, but loopRun skips iterate() while a draft is
+                   short (<1200 chars).  The deliberator must still see this
+                   tick's urgency, or PAD would be novelty-only.  Same
+                   (type, source) as iterate(), so add() refreshes instead of
+                   stacking. */
+                if (emotionActive && missionPressure > 0.0f) {
+                  try {
+                    cognitionManager_.ingestSensation(nlohmann::json{
+                        {"type", "pain"},
+                        {"intensity", missionPressure},
+                        {"valence", -1.0},
+                        {"source", tag + ":pressure"}});
+                  } catch (...) {
+                  }
+                }
+                /* v10.1 PAD wiring: the instinct/appraisal tensor is the
+                   stimulus.  It MUST be evaluated after this tick's sensation
+                   injection but BEFORE processMessage, otherwise the history
+                   rows are temporally real but affect-flat (the pre-v10.1
+                   word layer is gone, so a null stimulus is neutral). */
+                const auto emo = cognitionManager_.evaluateInstinctsFor(tag);
+                const auto &emoRes =
+                    emo.value("result", nlohmann::json::object());
+                const phoenix::emotion::EmotionTensor stimulus =
+                    phoenix::emotion::EmotionTensor::fromJson(
+                        emoRes.value("emotionTensor", nlohmann::json::object()));
+                if (emotionActive && emotionSystem_) {
+                  try {
+                    phoenix::emotion::EmotionSampleMeta emeta;
+                    emeta.source = "mission";
+                    emeta.missionId = msnId;
+                    emeta.pressure = missionPressure;
+                    const auto st = emotionSystem_->processMessage(
+                        tag, emoSrc,
+                        static_cast<int64_t>(currentFile.size()), &stimulus,
+                        emeta);
+                    esOpts = st.current.inferenceOptions(
+                        static_cast<float>(opts.value("temperature", 0.35)),
+                        static_cast<float>(opts.value("top_p", 0.9)));
+                    esTensor = st.current.toJson();
+                    const auto toks =
+                        phoenix::mission::splitEmotionVocabTokens(emoSrc);
+                    emotionSystem_->observeVocab(
+                        tag, toks,
+                        static_cast<int>(currentFile.size()));
+                    const auto bias = emotionSystem_->getVocabLogitBias(
+                        tag, toks,
+                        static_cast<int>(currentFile.size()));
+                    if (bias.is_object() && !bias.empty())
+                      opts["logit_bias"] = bias;
+                  } catch (...) {
                   }
                   try {
                     ingestWorldEvidence(tag, emoSrc, packed.pinnedSummary,
@@ -2230,11 +2267,7 @@ public:
                   } catch (...) {
                   }
                 }
-                const auto emo = cognitionManager_.evaluateInstinctsFor(tag);
-                const auto &emoRes =
-                    emo.value("result", nlohmann::json::object());
-                const float pressure =
-                    cognitionManager_.missionPressureFor(msnId);
+                const float pressure = missionPressure;
                 phoenix::mission::applyEmotionSampling(
                     opts, emoRes.value("inferenceOptions", nlohmann::json::object()),
                     emoRes.value("emotionTensor", nlohmann::json::object()),
@@ -4930,6 +4963,27 @@ private:
     std::vector<nlohmann::json> mixedModalOutputs;
     nlohmann::json worldEvidence;
   };
+
+  /* v10.1 PAD: chat's pre-inference emotion branch (the "ahead" module) runs
+     BEFORE runCognitionAutonomy()'s observe()/iterate() pair, so it cannot
+     read pack.emotionTensor.  Evaluate the SAME context-scoped instinct
+     appraisal here and hand the tensor down as processMessage(stimulus).
+     The evaluate uses the sensations accumulated by the previous turns
+     (chat:<session> scope); observe()/iterate() then update them for this
+     turn.  Returns nullopt only when the manager is unavailable. */
+  std::optional<phoenix::emotion::EmotionTensor>
+  chatInstinctStimulus(const nlohmann::json &body) {
+    try {
+      const auto scope = phoenix::memory::memoryScopeForChatRoute(body);
+      const auto ev = cognitionManager_.evaluateInstinctsFor(scope.key());
+      if (!ev.value("ok", false)) return std::nullopt;
+      return phoenix::emotion::EmotionTensor::fromJson(
+          ev.value("result", nlohmann::json::object())
+              .value("emotionTensor", nlohmann::json::object()));
+    } catch (...) {
+      return std::nullopt;
+    }
+  }
 
   CognitionPack runCognitionAutonomy(const nlohmann::json &body,
                                      const std::string &userText,

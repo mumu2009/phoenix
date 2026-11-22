@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include "phoenix_config.hpp"
+
 #include <cstdint>
 #include <memory>
 #include <nlohmann/json.hpp>
@@ -233,6 +235,33 @@ struct ImageEncoderChoice {
 ImageEncoderChoice createImageEncoderWithFallback(
     const std::string &requestedVariant, int targetDim = 0,
     const std::string &backend = "auto");
+
+/**
+ * @brief Operator-configured image encoder variant / backend.
+ *
+ * This is the ONE resolution path for the image->concept encoder and it is
+ * shared by both consumers:
+ *   * the gateway concept bridge (`external_mixed_modal_io.cpp::videoEncoder`),
+ *   * the frontend child that serves `/vision/analyze` (+ `/camera/analyze`).
+ *
+ * Order (resolveConfig): env var > config/phoenix.json > shipped default.
+ * The shipped default stays "video-encoder" so a plain restart never changes
+ * production behaviour.  Keeping the getters here (instead of one copy per
+ * consumer) is deliberate: the frontend used to hard-code the legacy registry
+ * default "ijepa_vith14_1k" at its createVideoModel() call site, which is how
+ * the child drifted away from the shared config and returned empty embeddings.
+ */
+inline std::string configuredImageEncoderVariant() {
+  return phoenix::resolveConfig<std::string>("jepa.image.variant",
+                                             std::string("video-encoder"),
+                                             "JEPA_IMAGE_VARIANT");
+}
+
+inline std::string configuredImageEncoderBackend() {
+  return phoenix::resolveConfig<std::string>("jepa.image.backend",
+                                             std::string("auto"),
+                                             "JEPA_IMAGE_BACKEND");
+}
 
 /**
  * @brief Find an official variant config by id.

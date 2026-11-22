@@ -2483,7 +2483,13 @@ private:
                 pkt.modality = phoenix::io::MixedModalModality::Text;
                 pkt.payload.assign(userText.begin(), userText.end());
                 pkt.source = "gateway-chat";
-                auto ahead = aheadModule_->processBatch({pkt}, sessionId);
+                /* v10.1 PAD: thread the same context-scoped instinct
+                   appraisal that runCognitionAutonomy() would compute later
+                   into the ahead branch's processMessage(stimulus). */
+                auto aheadStimulus = chatInstinctStimulus(body);
+                auto ahead = aheadModule_->processBatch(
+                    {pkt}, sessionId,
+                    aheadStimulus ? &*aheadStimulus : nullptr);
                 if (ahead.memoryReady) {
                   ahead.memoryForBackend.content =
                       phoenix::memory::retainOwnChatIncrements(
@@ -3364,7 +3370,13 @@ private:
                 pkt.modality = phoenix::io::MixedModalModality::Text;
                 pkt.payload.assign(text.begin(), text.end());
                 pkt.source = "gateway-chat";
-                auto ahead = aheadModule_->processBatch({pkt}, sessionId);
+                /* v10.1 PAD: thread the same context-scoped instinct
+                   appraisal that runCognitionAutonomy() would compute later
+                   into the ahead branch's processMessage(stimulus). */
+                auto aheadStimulus = chatInstinctStimulus(body);
+                auto ahead = aheadModule_->processBatch(
+                    {pkt}, sessionId,
+                    aheadStimulus ? &*aheadStimulus : nullptr);
                 if (ahead.memoryReady) {
                   ahead.memoryForBackend.content =
                       phoenix::memory::retainOwnChatIncrements(
@@ -5483,6 +5495,21 @@ private:
               pkt.payload = std::move(bytes);
               pkt.mimeType = mime;
               pkt.metadata["sampleRate"] = payload.value("sampleRate", 16000);
+              /* v10.1 defect-1: carry the ASR word spans with the audio so the
+                 env decomposer can gate PER WORD instead of falling back to the
+                 utterance-level test.  `asrWords` is a phoenix.asr.v1 object or
+                 JSON string (as produced by SpeakIO::analyzePcm result["asr"] /
+                 result["asrWords"]); nothing is synthesised when it is absent. */
+              if (payload.contains("asrWords")) {
+                const auto &asrWords = payload["asrWords"];
+                pkt.metadata["asrWords"] =
+                    asrWords.is_string() ? asrWords.get<std::string>()
+                                         : asrWords.dump();
+              }
+              if (payload.contains("transcript") &&
+                  payload["transcript"].is_string())
+                pkt.metadata["transcript"] =
+                    payload["transcript"].get<std::string>();
               const auto unit =
                   phoenix::io::MixedModalConceptBridge::encode(pkt, 64, "");
               std::string note;
@@ -8270,61 +8297,110 @@ inline int GatewayServer::seedGnnGraphFromRobotsCorpus(int maxDocs,
   const std::string stampPath = phoenix::resolveConfig<std::string>(
       "mission.corpusPretrainStamp",
       std::string("./runtime_store/corpus_pretrain_stamp.json"));
-  auto stampOk = [&](const std::string &fileTag) {
+
+  /* The stamp is the dedupe ledger:
+       file / fingerprint  -> which corpus file + content revision the cursor
+                              belongs to (a change triggers a re-scan)
+       cursor              -> next collect() offset in that file
+       eof                 -> this file was consumed to its end
+       unit_keys[]         -> content keys already persisted (bounded FIFO;
+                              survives a cursor reset so a re-scan cannot
+                              duplicate history rows)
+       ingested_total      -> cumulative unique units (legacy "ingested") */
+  nlohmann::json stamp = nlohmann::json::object();
+  try {
+    std::ifstream in(stampPath);
+    if (in)
+      in >> stamp;
+  } catch (...) {
+    stamp = nlohmann::json::object();
+  }
+  if (!stamp.is_object())
+    stamp = nlohmann::json::object();
+
+  auto writeStamp = [&]() {
     try {
-      std::ifstream in(stampPath);
-      if (!in)
-        return false;
-      nlohmann::json j;
-      in >> j;
-      if (!j.is_object())
-        return false;
-      const int got = j.value("ingested", 0);
-      const std::string gotFile = j.value("file", std::string());
-      return got >= maxDocs &&
-             (fileTag.empty() || gotFile == fileTag ||
-              gotFile.rfind("wikitext", 0) == 0);
+      std::filesystem::create_directories(
+          std::filesystem::path(stampPath).parent_path());
+      std::ofstream out(stampPath);
+      out << stamp.dump(2);
     } catch (...) {
-      return false;
     }
   };
-  if (stampOk(std::string())) {
-    static std::atomic<bool> logged{false};
-    if (!logged.exchange(true))
-      std::cout << "[corpus-pretrain] skip: stamp already has >= " << maxDocs
-                << " units (" << stampPath << ")" << std::endl;
-    return 0;
+
+  /* Fast path: the corpus already has this many unique units recorded AND the
+     recorded file revision is unchanged.  The fingerprint check is essential:
+     without it a corpus already at >= maxDocs would ignore units appended
+     later (the exact "no data loss for new units" requirement). */
+  const int priorTotal =
+      stamp.value("ingested_total", stamp.value("ingested", 0));
+  if (priorTotal >= maxDocs && stamp.value("eof", true)) {
+    bool corpusUnchanged = false;
+    const std::string stampFileFast = stamp.value("file", std::string());
+    const std::string stampFpFast = stamp.value("fingerprint", std::string());
+    if (!stampFileFast.empty() && !stampFpFast.empty()) {
+      try {
+        phoenix::corpus::CorpusFileStamp fs;
+        fs.name = stampFileFast;
+        std::error_code ec;
+        fs.size = fs::file_size(st->config().robotsDir / stampFileFast, ec);
+        if (!ec) {
+          const auto mt =
+              fs::last_write_time(st->config().robotsDir / stampFileFast, ec);
+          if (!ec) {
+            fs.mtimeMs =
+                std::chrono::duration_cast<std::chrono::milliseconds>(
+                    mt.time_since_epoch())
+                    .count();
+            corpusUnchanged =
+                phoenix::corpus::corpusFingerprint({fs}) == stampFpFast;
+          }
+        }
+      } catch (...) {
+      }
+    }
+    if (corpusUnchanged) {
+      static std::atomic<bool> loggedDone{false};
+      if (!loggedDone.exchange(true))
+        std::cout << "[corpus-pretrain] skip: stamp already has >= " << maxDocs
+                  << " unique units (" << stampPath << ")" << std::endl;
+      return 0;
+    }
   }
 
+  /* The old code tried wikitext-103-all / wikitext-101-all / wikitext-103-rdk
+     and then any robots/*.txt.  Keep that priority order, but pick the file
+     up front so the cursor is unambiguous. */
+  const std::vector<std::string> robotsFiles = st->listRobotsFiles();
+  const std::vector<std::string> kPriority = {
+      "wikitext-103-all.txt", "wikitext-101-all.txt", "wikitext-103-rdk.txt"};
+  const fs::path robotsDir = st->config().robotsDir;
+  auto fileUsable = [&](const std::string &name) {
+    if (name.empty())
+      return false;
+    if (std::find(robotsFiles.begin(), robotsFiles.end(), name) ==
+        robotsFiles.end())
+      return false;
+    std::error_code ec;
+    const auto sz = fs::file_size(robotsDir / name, ec);
+    return !ec && sz > 0;
+  };
   std::string srcFile;
-  auto docs = st->collectRobotsDocuments(nlohmann::json{
-      {"limit", maxDocs},
-      {"shuffle", false},
-      {"files", nlohmann::json::array({"wikitext-103-all.txt"})}});
-  if (!docs.empty())
-    srcFile = "wikitext-103-all.txt";
-  if (docs.empty()) {
-    docs = st->collectRobotsDocuments(nlohmann::json{
-        {"limit", maxDocs},
-        {"shuffle", false},
-        {"files", nlohmann::json::array({"wikitext-101-all.txt"})}});
-    if (!docs.empty())
-      srcFile = "wikitext-101-all.txt";
+  for (const auto &name : kPriority) {
+    if (fileUsable(name)) {
+      srcFile = name;
+      break;
+    }
   }
-  if (docs.empty()) {
-    docs = st->collectRobotsDocuments(nlohmann::json{
-        {"limit", maxDocs},
-        {"shuffle", false},
-        {"files", nlohmann::json::array({"wikitext-103-rdk.txt"})}});
-    if (!docs.empty())
-      srcFile = "wikitext-103-rdk.txt";
+  if (srcFile.empty()) {
+    for (const auto &name : robotsFiles) {
+      if (fileUsable(name)) {
+        srcFile = name;
+        break;
+      }
+    }
   }
-  if (docs.empty()) {
-    docs = st->collectRobotsDocuments(
-        nlohmann::json{{"limit", maxDocs}, {"shuffle", false}});
-    srcFile = docs.empty() ? std::string() : docs.front().file;
-  }
-  if (docs.empty()) {
+  if (srcFile.empty()) {
     std::cout << "[corpus-pretrain] skip: no robots/wikitext units "
               << "(looked for wikitext-103-all.txt / wikitext-101-all.txt / "
                  "robots/*.txt) source="
@@ -8332,14 +8408,96 @@ inline int GatewayServer::seedGnnGraphFromRobotsCorpus(int maxDocs,
     return 0;
   }
 
+  phoenix::corpus::CorpusFileStamp fstamp;
+  fstamp.name = srcFile;
+  try {
+    std::error_code ec;
+    fstamp.size = fs::file_size(robotsDir / srcFile, ec);
+    if (ec)
+      fstamp.size = 0;
+    const auto mt = fs::last_write_time(robotsDir / srcFile, ec);
+    if (!ec) {
+      fstamp.mtimeMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+                           mt.time_since_epoch())
+                           .count();
+    }
+  } catch (...) {
+  }
+  const std::string fingerprint =
+      phoenix::corpus::corpusFingerprint({fstamp});
+  const std::string stampFp = stamp.value("fingerprint", std::string());
+  const std::string stampFile = stamp.value("file", std::string());
+  const bool hasUnitKeys = stamp.contains("unit_keys");
+  int cursor = stamp.value("cursor", 0);
+  bool corpusEof = stamp.value("eof", false);
+  if (!stampFp.empty() && (stampFp != fingerprint || stampFile != srcFile)) {
+    /* Corpus content changed: re-scan from the top; unit_keys still filters
+       everything already persisted. */
+    cursor = 0;
+    corpusEof = false;
+  } else if (stampFp.empty() && !hasUnitKeys) {
+    /* Migration from the pre-dedupe stamp: it recorded how many units had
+       been walked but not where.  Start after that prefix. */
+    cursor = std::max(0, stamp.value("ingested", 0));
+    corpusEof = false;
+  }
+  if (corpusEof) {
+    static std::atomic<bool> loggedEof{false};
+    if (!loggedEof.exchange(true))
+      std::cout << "[corpus-pretrain] skip: corpus already fully ingested ("
+                << "file=" << srcFile
+                << " units_unique=" << stamp.value("ingested_total", 0)
+                << " dup_skipped=" << stamp.value("units_dup_total", 0)
+                << ")" << std::endl;
+    return 0;
+  }
+
+  auto docs = st->collectRobotsDocuments(nlohmann::json{
+      {"limit", maxDocs},
+      {"offset", cursor},
+      {"shuffle", false},
+      {"files", nlohmann::json::array({srcFile})}});
+  if (docs.empty()) {
+    stamp["file"] = srcFile;
+    stamp["fingerprint"] = fingerprint;
+    stamp["cursor"] = 0;
+    stamp["eof"] = true;
+    stamp["ingested"] = stamp.value("ingested_total", 0);
+    stamp["ingested_last"] = 0;
+    writeStamp();
+    static std::atomic<bool> loggedNoNew{false};
+    if (!loggedNoNew.exchange(true))
+      std::cout << "[corpus-pretrain] skip: no new units at cursor=" << cursor
+                << " file=" << srcFile
+                << " units_unique=" << stamp.value("ingested_total", 0)
+                << " source=" << src << std::endl;
+    return 0;
+  }
+
+  std::vector<std::string> pageKeys;
+  pageKeys.reserve(docs.size());
+  for (const auto &d : docs)
+    pageKeys.push_back(phoenix::corpus::unitKey(d.file, d.text));
+  const auto plan =
+      phoenix::corpus::planCorpusPage(stamp, pageKeys, cursor, maxDocs);
+
   const int nodeN = static_cast<int>(st->graph().nodeCount());
   int ingested = 0;
   int memN = 0;
   int emoN = 0;
+  int inPageDup = 0;
   const std::string ccmPath = phoenix::instance::ccmStorePath();
-  for (auto &d : docs) {
+  std::unordered_set<std::string> pageSeen;
+  for (size_t pageIdx : plan.ingest) {
+    auto &d = docs[pageIdx];
     if (d.text.empty())
       continue;
+    /* Two units with the same content in one page: the pre-loop stamp cannot
+       know about the first one yet, so filter here as well. */
+    if (!pageSeen.insert(pageKeys[pageIdx]).second) {
+      ++inPageDup;
+      continue;
+    }
     st->ingestDocument(
         nlohmann::json{{"text", d.text}, {"source", src + ":" + srcFile}});
     if (memN < 48) {
@@ -8354,40 +8512,59 @@ inline int GatewayServer::seedGnnGraphFromRobotsCorpus(int maxDocs,
       }
       ++memN;
     }
-    if (emotionSystem_ && emoN < 64) {
+    if (emotionSystem_) {
       try {
-        emotionSystem_->processMessage(
-            "corpus:" + srcFile, d.text, emoN, nullptr,
-            phoenix::emotion::EmotionSampleMeta{"corpus"});
+        /* v10.1 PAD: the corpus channel also feeds the instinct appraisal as
+           the stimulus.  The novelty signal is ingested BEFORE evaluation so
+           the tensor reflects this unit's pre-processing, not the previous
+           tick's.  One history row per genuinely new unit. */
         cognitionManager_.ingestSensation(nlohmann::json{
             {"type", "novelty"},
             {"intensity", 0.35},
             {"valence", 0.0},
             {"source", "corpus:" + srcFile},
             {"contextTag", "corpus"}});
+        const auto emoEval = cognitionManager_.evaluateInstinctsFor("corpus");
+        const phoenix::emotion::EmotionTensor corpusStimulus =
+            phoenix::emotion::EmotionTensor::fromJson(
+                emoEval.value("result", nlohmann::json::object())
+                    .value("emotionTensor", nlohmann::json::object()));
+        emotionSystem_->processMessage(
+            "corpus:" + srcFile, d.text, emoN, &corpusStimulus,
+            phoenix::emotion::EmotionSampleMeta{"corpus"});
       } catch (...) {
       }
       ++emoN;
     }
-    if (++ingested >= maxDocs)
-      break;
+    phoenix::corpus::stampRememberUnitKey(stamp, pageKeys[pageIdx]);
+    ++ingested;
   }
-  try {
-    std::filesystem::create_directories(
-        std::filesystem::path(stampPath).parent_path());
-    std::ofstream out(stampPath);
-    out << nlohmann::json{{"file", srcFile},
-                          {"ingested", ingested},
-                          {"nodesWas", nodeN},
-                          {"memory", memN},
-                          {"emotion", emoN},
-                          {"source", src}}
-               .dump(2);
-  } catch (...) {
-  }
-  std::cout << "[corpus-pretrain] file=" << srcFile << " units=" << ingested
-            << " nodes_was=" << nodeN << " memory=" << memN
-            << " emotion=" << emoN << " source=" << src << std::endl;
+
+  const int dupSkipped = static_cast<int>(plan.duplicates) + inPageDup;
+  const int newTotal =
+      stamp.value("ingested_total", stamp.value("ingested", 0)) + ingested;
+  stamp["file"] = srcFile;
+  stamp["fingerprint"] = fingerprint;
+  stamp["ingested_total"] = newTotal;
+  stamp["ingested"] = newTotal; /* legacy readers */
+  stamp["ingested_last"] = ingested;
+  stamp["units_dup_total"] =
+      stamp.value("units_dup_total", 0) + dupSkipped;
+  stamp["cursor"] = plan.endOfCorpus ? 0 : plan.nextCursor;
+  stamp["eof"] = plan.endOfCorpus;
+  stamp["nodesWas"] = nodeN;
+  stamp["memory"] = memN;
+  stamp["emotion"] = emoN;
+  stamp["source"] = src;
+  writeStamp();
+  std::cout << "[corpus-pretrain] file=" << srcFile
+            << " page=" << docs.size() << " units_new=" << ingested
+            << " units_dup=" << dupSkipped
+            << " cursor=" << (plan.endOfCorpus ? 0 : plan.nextCursor)
+            << " eof=" << (plan.endOfCorpus ? 1 : 0)
+            << " units_unique=" << newTotal << " nodes_was=" << nodeN
+            << " memory=" << memN << " emotion=" << emoN
+            << " source=" << src << std::endl;
   return ingested;
 }
 
@@ -9171,6 +9348,13 @@ int main(int argc, char **argv) {
     if (frontendOnlyRequested) {
       writeServiceRolePid("frontend");
       try {
+        /* The frontend child must run on the SAME authoritative config as the
+           gateway.  This used to be missing: the child returned here before
+           loadConfig() ever ran, leaving PhoenixConfig empty and every
+           frontend resolveConfig() on its in-code fallback (live symptom:
+           /vision/analyze model="ijepa_vith14_1k" embeddingDim=0 while
+           jepa.image.variant="video-encoder" in config/phoenix.json). */
+        loadSharedRuntimeConfig();
         setupFrontendServer();
         drogon::app().run();
         return 0;

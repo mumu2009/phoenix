@@ -6,8 +6,9 @@
    prototype tools/audio_decomp_prototype.py (held-out MUSAN frame accuracy
    0.6248 vs 0.333 chance).
 
-   Why C++ and not the Python bridge: the classifier is 3x36 multinomial
-   logistic regression on 36 hand-computed frame features (32 log-mels +
+   Why C++ and not the Python bridge: the classifier is Cx36 multinomial
+   logistic regression (C = 3 for the prototype, C = 4 for the command model)
+   on 36 hand-computed frame features (32 log-mels +
    log-RMS/ZCR/centroid/flatness), i.e. ~1 kB of weights.  Porting it costs one
    small TU and makes the per-40 ms rows available synchronously on the same
    audio unit (the io.matrix python path is asynchronous and needs a later
@@ -54,7 +55,12 @@ namespace decomp {
 namespace audioenv {
 
 inline constexpr std::size_t kEnvStateDim = 8;   /* state.dim from the contract */
-inline constexpr std::size_t kClassCount = 3;    /* speech / music / noise */
+/* A model may carry up to kMaxClasses classes.  The shipped v1 model has 3
+   (speech/music/noise); the v2 model has 4 (speech, command_speech, music,
+   noise) - the 4th class is what makes short-command word gating separable
+   (doc/v10.1/audio_env_decomposer_4class.md).  The FRONT-END IS UNCHANGED:
+   kFeatureDim / kNfft / kHopMs / kMelBins below are shared by every model. */
+inline constexpr std::size_t kMaxClasses = 4;
 inline constexpr std::size_t kFeatureDim = 36;   /* 32 log-mels + 4 stats */
 inline constexpr int kSampleRate = 16000;
 inline constexpr int kNfft = 640;                /* exactly 40 ms at 16 kHz */
@@ -68,7 +74,7 @@ extern const char *const kMemePrefix;    /* "meme_env_" */
 /* One meme claim from one frame. */
 struct EnvHit {
   std::string memeId;      /* meme_env_<class> (contract id) */
-  std::string className;   /* speech|music|noise */
+  std::string className;   /* speech|command_speech|music|noise */
   double weight{0.0};      /* partition-of-unity mass within this extractor */
   double confidence{0.0};  /* calibrated posterior for the class */
 };
@@ -78,7 +84,9 @@ struct EnvFrame {
   std::uint64_t frameIndex{0};
   std::int64_t timeMs{0};
   std::array<float, kEnvStateDim> state{};  /* p_*, log_rms, zcr, centroid, flatness, max_prob */
-  std::array<float, kClassCount> probs{};
+  /* Softmax posteriors for the model's classes, in model class order; slots at
+     or beyond the model's classCount() are 0 (never fabricated). */
+  std::array<float, kMaxClasses> probs{};
   std::vector<EnvHit> hits;
   int topClass{0};
   double maxProb{0.0};
@@ -124,12 +132,22 @@ class AudioEnvDecomposer : public phoenix::memetic::IExtractor {
   const ModelInfo &info() const { return info_; }
   bool ready() const { return ready_; }
   const std::string &error() const { return error_; }
+  /* Number of classes actually in the loaded model (3 or 4). */
+  std::size_t classCount() const { return classCount_; }
+  /* Index of a class by name, or -1. */
+  int classIndex(const std::string &name) const;
+  /* True when the model has this class. */
+  bool hasClass(const std::string &name) const { return classIndex(name) >= 0; }
+  /* Index of the class used as "speech-ness" for the gate: "command_speech"
+     when the model has it (the 4-class model), else "speech", else -1.
+     NOTE the gate thresholds state[0], which is p(speech)+p(command_speech). */
+  int speechGateIndex() const;
 
   /* 36 frame features exactly as tools/audio_decomp_prototype.py computes
      them (public for the parity test). frame640 = one raw 640-sample frame. */
   std::vector<float> frameFeatures(const float *frame640) const;
   /* Softmax of the multinomial logistic regression (scaled inputs). */
-  std::array<float, kClassCount> classProbs(const std::vector<float> &features) const;
+  std::array<float, kMaxClasses> classProbs(const std::vector<float> &features) const;
 
   /* Per-40 ms records.  `pcm` is 16 kHz mono in [-1, 1]. */
   std::vector<EnvFrame> analyzeSamples(const std::vector<float> &pcm) const;
@@ -158,7 +176,9 @@ class AudioEnvDecomposer : public phoenix::memetic::IExtractor {
   ModelInfo info_;
   bool ready_{false};
   std::string error_;
-  std::vector<float> mean_, scale_, coef_, intercept_; /* 36 / 36 / 3x36 / 3 */
+  std::size_t classCount_{0};
+  /* mean[36] / scale[36] / coef[classCount][36] / intercept[classCount] */
+  std::vector<float> mean_, scale_, coef_, intercept_;
 };
 
 /* Gate options.  minSpeech is the env p_speech threshold. */
@@ -188,16 +208,23 @@ GateResult gateWords(const std::vector<WordSpan> &words,
                      const GateOptions &options);
 
 /* Parse ASR words from JSON: phoenix.asr.v1 {"words":[{"text","start_ms",
-   "end_ms","conf"}]}, Vosk {"result":[{"word","start","end","conf"}]} (seconds),
-   or a bare array of either shape.  Empty vector + *error on failure. */
+   "end_ms","conf"}]} (as emitted by asr_words_spans.hpp), Vosk
+   {"result":[{"word","start","end","conf"}]} (those timings are seconds), or a
+   bare array of either shape.  The shorthand aliases `word`/`startMs`/`endMs`
+   are accepted; the unit is chosen by KEY NAME (`*_ms`/`*Ms` = ms, bare
+   `start`/`end` = s), never by the presence of a `word` key.  Empty vector +
+   *error on failure. */
 std::vector<WordSpan> parseAsrWordsJson(const std::string &json,
                                         std::string *error);
 
 /* Compact JSON: [{"text","start_ms","end_ms","conf"}]. */
 std::string wordsToJson(const std::vector<WordSpan> &words);
 
-/* Coverage/dominance stats for one clip, as JSON (no rounding). */
-std::string envStatsJson(const std::vector<EnvFrame> &frames, int hopMs);
+/* Coverage/dominance stats for one clip, as JSON (no rounding).  `classes` is
+   the model's class list, in model order (so a 3- or 4-class model reports its
+   own class names); `meanSpeechMerged` is mean(state[0]) = the gate signal. */
+std::string envStatsJson(const std::vector<EnvFrame> &frames, int hopMs,
+                         const std::vector<std::string> &classes);
 
 /* What one audio unit gets from the decomposer: the [F,rowDim] signal rows,
    the clip-level meme union, the stats JSON and the word-gate decision.

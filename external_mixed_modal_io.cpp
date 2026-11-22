@@ -902,18 +902,11 @@ std::vector<float> normalizeConcept(std::vector<float> value) {
    shipped default stays "video-encoder", so a plain restart never changes
    behaviour; the new "vision_resnet50_a1_in1k_adapter" is opt-in via env.
    createImageEncoderWithFallback() fails open to the shipped encoder and logs
-   every decision with [io-head]. */
-std::string configuredImageEncoderVariant() {
-    static const std::string variant = phoenix::resolveConfig<std::string>(
-        "jepa.image.variant", std::string("video-encoder"), "JEPA_IMAGE_VARIANT");
-    return variant;
-}
-
-std::string configuredImageEncoderBackend() {
-    static const std::string backend = phoenix::resolveConfig<std::string>(
-        "jepa.image.backend", std::string("auto"), "JEPA_IMAGE_BACKEND");
-    return backend;
-}
+   every decision with [io-head].
+   2026-11-22: the getters now live in video_model.hpp so the frontend
+   /vision/analyze model uses the SAME resolution code as this bridge (they
+   were duplicated here before, and the frontend's copy silently used a
+   different, legacy default). */
 
 /* Selected (possibly fallback) variant; imageVariantFromMetadata() reports the
    encoder that actually produced the concept, not the requested one. */
@@ -938,8 +931,9 @@ VideoModel &videoEncoder(size_t targetDim = 0) {
     auto it = cache.find(key);
     if (it != cache.end()) return *it->second;
     auto choice = phoenix::io::createImageEncoderWithFallback(
-        configuredImageEncoderVariant(), static_cast<int>(targetDim),
-        configuredImageEncoderBackend());
+        phoenix::io::configuredImageEncoderVariant(),
+        static_cast<int>(targetDim),
+        phoenix::io::configuredImageEncoderBackend());
     setSelectedImageEncoder(choice.variant);
     auto model = std::move(choice.model);
     if (!model) {  // defensive: even the shipped encoder failed to construct

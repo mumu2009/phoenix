@@ -32,7 +32,7 @@ nlohmann::json AheadConfig::toJson() const {
 AheadModule::AheadModule(const AheadConfig &cfg)
     : cfg_(cfg),
       memory_(std::make_unique<MemoryModule>()),
-      emotion_(std::make_unique<phoenix::emotion::EmotionSystem>(phoenix::emotion::EmotionSystem::Config{})),
+      emotion_(std::make_shared<phoenix::emotion::EmotionSystem>(phoenix::emotion::EmotionSystem::Config{})),
       emotionInfluence_(std::make_unique<phoenix::emotion_influence::EmotionInfluence>()) {}
 
 AheadModule::~AheadModule() = default;
@@ -55,7 +55,8 @@ AheadModule::encodePackets_(const std::vector<phoenix::io::MixedModalPacket> &pa
 
 phoenix::emotion::EmotionTensor
 AheadModule::observeEmotion_(const std::string &sessionId,
-                             const std::vector<phoenix::multimodal::SemanticUnit> &units) {
+                             const std::vector<phoenix::multimodal::SemanticUnit> &units,
+                             const phoenix::emotion::EmotionTensor *stimulus) {
     std::string text;
     for (const auto &u : units) {
         if (u.modality == phoenix::multimodal::Modality::Text) {
@@ -64,15 +65,23 @@ AheadModule::observeEmotion_(const std::string &sessionId,
     }
     if (!text.empty()) {
         text.pop_back();
-        return emotion_->processMessage(sessionId, text, 0).current;
+        /* v10.1 PAD: the caller's instinct/appraisal tensor is the affect
+           source.  A null stimulus remains neutral (no word layer). */
+        return emotion_->processMessage(sessionId, text, 0, stimulus).current;
     }
     phoenix::emotion::EmotionTensor e;
     return e;
 }
 
+void AheadModule::attachEmotionSystem(
+    std::shared_ptr<phoenix::emotion::EmotionSystem> emo) {
+    if (emo) emotion_ = std::move(emo);
+}
+
 AheadResult AheadModule::processBatch(
     const std::vector<phoenix::io::MixedModalPacket> &packets,
-    const std::string &sessionId) {
+    const std::string &sessionId,
+    const phoenix::emotion::EmotionTensor *stimulus) {
     AheadResult r;
 
     r.units = encodePackets_(packets);
@@ -92,7 +101,7 @@ AheadResult AheadModule::processBatch(
     }
 
     if (cfg_.emotionEnabled && emotion_ && emotionInfluence_) {
-        r.emotion = observeEmotion_(sessionId, r.units);
+        r.emotion = observeEmotion_(sessionId, r.units, stimulus);
         r.emotionInfluence = emotionInfluence_->compute(r.emotion, "", 0);
     }
 

@@ -4680,11 +4680,23 @@ void setupFrontendServer()
     if (!worldModelLegacyDir.empty())
         fs::create_directories(worldModelLegacyDir);
     static ContextService contextService(fs::path(robotsDir), useTorch);
-    static std::unique_ptr<phoenix::io::VideoModel> imageWorldModel =
-        phoenix::io::createVideoModel(
-            resolveConfig<std::string>("jepa.image.variant", std::string("ijepa_vith14_1k"), "JEPA_IMAGE_VARIANT"),
+    /* 2026-11-22 image-variant config fix: the frontend child used to call
+       createVideoModel() with its own hard-coded legacy default
+       ("ijepa_vith14_1k") and its own config read, so it ignored the shared
+       jepa.image.variant and returned model=ijepa_vith14_1k backend=fallback
+       embeddingDim=0.  Resolve the requested variant/backend through the SAME
+       shared helpers the gateway image bridge uses (video_model.hpp) and select
+       the model through the SAME fail-open path
+       (createImageEncoderWithFallback), so both processes pick one encoder.
+       The choice metadata (requested/selected/fellBack/reason) is reported by
+       /vision/analyze as "imageEncoder" for observability. */
+    static phoenix::io::ImageEncoderChoice imageEncoderChoice =
+        phoenix::io::createImageEncoderWithFallback(
+            phoenix::io::configuredImageEncoderVariant(),
             std::max(1, resolveConfig<int>("jepa.image.conceptDim", 128, "JEPA_IMAGE_CONCEPT_DIM")),
-            resolveConfig<std::string>("jepa.image.backend", std::string("auto"), "JEPA_IMAGE_BACKEND"));
+            phoenix::io::configuredImageEncoderBackend());
+    static std::unique_ptr<phoenix::io::VideoModel> imageWorldModel =
+        std::move(imageEncoderChoice.model);
     static SpeakIO speakIO;
     static V51RuntimeEngine v51Runtime;
     static std::shared_ptr<Database079> worldModelDb = [worldModelDbPath, worldModelLegacyDir, worldModelRedisUrl, worldModelRedisDb, worldModelRedisPrefix]()
@@ -7291,7 +7303,7 @@ drogon::app().registerHandler("/world/ingest", [&worldModel](const drogon::HttpR
         }
         cb(resp); }, {drogon::Post});
 
-    drogon::app().registerHandler("/vision/analyze", [&imageWorldModel, &worldModel](const drogon::HttpRequestPtr &req, std::function<void(const drogon::HttpResponsePtr &)> &&cb)
+    drogon::app().registerHandler("/vision/analyze", [&imageWorldModel, &imageEncoderChoice, &worldModel](const drogon::HttpRequestPtr &req, std::function<void(const drogon::HttpResponsePtr &)> &&cb)
                                   {
         auto resp = drogon::HttpResponse::newHttpResponse();
         try {
@@ -7394,6 +7406,13 @@ drogon::app().registerHandler("/world/ingest", [&worldModel](const drogon::HttpR
                output norm / fingerprint / cosine to the baseline concept). */
             result["imageHead"] = nlohmannToJsonCpp(
                 imageWorldModel->status().value("imageHead", nlohmann::json::object()));
+            /* 2026-11-22 image-variant config fix: report which encoder the
+               shared selector asked for and which one actually loaded, so a
+               config/env regression is visible in one request. */
+            result["imageEncoder"]["requested"] = imageEncoderChoice.requestedVariant;
+            result["imageEncoder"]["selected"] = imageEncoderChoice.variant;
+            result["imageEncoder"]["fellBack"] = imageEncoderChoice.fellBack;
+            result["imageEncoder"]["reason"] = imageEncoderChoice.reason;
             result["imageSize"]["w"] = img.cols;
             result["imageSize"]["h"] = img.rows;
             result["detections"] = Json::Value(Json::arrayValue);

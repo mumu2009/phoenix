@@ -43,6 +43,7 @@ using ioctl_arg_t = unsigned long;
 #include "scoped_trainable_memory.hpp"
 #include "mission_reply_parse.hpp"
 #include "mission_unit_workflow.hpp"
+#include "corpus_dedupe.hpp"
 
 #include "controller_layout.hpp"
 #include "main_hub_parts/000_section_before_config.inc"

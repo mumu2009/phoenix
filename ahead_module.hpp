@@ -90,11 +90,19 @@ public:
      * @brief Process a batch of incoming packets.
      * @param packets  Raw multimodal input packets.
      * @param sessionId  Session id for emotion / memory.
+     * @param stimulus  v10.1 PAD appraisal tensor from the caller's instinct
+     *                  layer (nullptr = neutral / no appraisal available).
      * @return AheadResult with all branches populated.
      */
     AheadResult processBatch(
         const std::vector<phoenix::io::MixedModalPacket> &packets,
-        const std::string &sessionId);
+        const std::string &sessionId,
+        const phoenix::emotion::EmotionTensor *stimulus = nullptr);
+
+    /** v10.1: share the gateway's EmotionSystem so chat/mission/corpus write
+        one trajectory store instead of one DB per module. */
+    void attachEmotionSystem(
+        std::shared_ptr<phoenix::emotion::EmotionSystem> emo);
 
     /**
      * @brief Post-process a generated sentence.
@@ -124,7 +132,7 @@ public:
 private:
     AheadConfig cfg_;
     std::unique_ptr<MemoryModule> memory_;
-    std::unique_ptr<phoenix::emotion::EmotionSystem> emotion_;
+    std::shared_ptr<phoenix::emotion::EmotionSystem> emotion_;
     std::unique_ptr<emotion_influence::EmotionInfluence> emotionInfluence_;
 
     std::vector<phoenix::multimodal::SemanticUnit> encodePackets_(
@@ -132,7 +140,8 @@ private:
 
     phoenix::emotion::EmotionTensor observeEmotion_(
         const std::string &sessionId,
-        const std::vector<phoenix::multimodal::SemanticUnit> &units);
+        const std::vector<phoenix::multimodal::SemanticUnit> &units,
+        const phoenix::emotion::EmotionTensor *stimulus);
 };
 
 } // namespace v7

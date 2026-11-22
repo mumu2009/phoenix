@@ -2,8 +2,20 @@
    Segment: section_before_SharedMemorySlice
    Original lines: 1061-1627 */
 
-static Config loadConfig(int argc, char **argv) {
-  const auto args = parseArgs(argc, argv);
+/* One config bootstrap for EVERY process role.
+ *
+ * The gateway always loaded config/phoenix.json, but the --frontend-only child
+ * returned from main() before loadConfig() ran, so phoenix::PhoenixConfig
+ * stayed empty in that process and every resolveConfig() in
+ * frontend_server.cpp silently used its in-code fallback (seen live:
+ * /vision/analyze returned model="ijepa_vith14_1k" backend="fallback"
+ * embeddingDim=0 while the shared config says jepa.image.variant="video-encoder").
+ *
+ * Keep the exact same load order the gateway always used: base file, then the
+ * optional research profile overlay, then the optional feature-tab overlay,
+ * then the auto-tuned overrides.  Both roles call this function, so there is
+ * only one place where startup parameters are resolved. */
+static void loadSharedRuntimeConfig() {
   const auto rootDir = getProjectRoot();
   // Load the single authoritative runtime parameter file.
   phoenix::PhoenixConfig::instance().load(rootDir / "config" / "phoenix.json");
@@ -42,9 +54,14 @@ static Config loadConfig(int argc, char **argv) {
     }
   }
 
-
   // Load the optional auto-tuned override file.
   phoenix::tuned::loadTunedConfig(rootDir / "config" / "phoenix_tuned.json");
+}
+
+static Config loadConfig(int argc, char **argv) {
+  const auto args = parseArgs(argc, argv);
+  const auto rootDir = getProjectRoot();
+  loadSharedRuntimeConfig();
   auto arg = [&](const std::string &k,
                  const std::string &def = "") -> std::string {
     auto it = args.find(k);

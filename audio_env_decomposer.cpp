@@ -195,8 +195,17 @@ std::shared_ptr<AudioEnvDecomposer> AudioEnvDecomposer::load(
         r.value("heldoutFrames", static_cast<std::size_t>(0));
   }
 
-  if (info.classes.size() != kClassCount)
-    return fail("model classes != 3 (got " + std::to_string(info.classes.size()) + ")");
+  if (info.classes.empty() || info.classes.size() > kMaxClasses)
+    return fail("model class count " + std::to_string(info.classes.size()) +
+                " outside [1, kMaxClasses=" + std::to_string(kMaxClasses) + "]");
+  /* The gate thresholds p_speech = sum of the "speech-ish" classes, so a model
+     must name at least one of speech/command_speech.  Without it the gate would
+     silently suppress every word; refuse to arm instead (fail-open). */
+  bool haveSpeechish = false;
+  for (const auto &c : info.classes)
+    if (c == "speech" || c == "command_speech") haveSpeechish = true;
+  if (!haveSpeechish)
+    return fail("model has no 'speech'/'command_speech' class (gate cannot work)");
   if (info.featureDim != kFeatureDim || info.stateDim != kEnvStateDim ||
       info.nFft != static_cast<int>(kNfft) ||
       info.sampleRate != kSampleRate)
@@ -219,12 +228,13 @@ std::shared_ptr<AudioEnvDecomposer> AudioEnvDecomposer::load(
   if (!readFileBinary(wpath, wraw))
     return fail("weight file unreadable: " + wpath);
 
-  const std::size_t expected = kFeatureDim * 2 + kClassCount * kFeatureDim +
-                               kClassCount; /* 183 floats */
+  const std::size_t nc = info.classes.size();
+  const std::size_t expected = kFeatureDim * 2 + nc * kFeatureDim + nc;
   if (wraw.size() != expected * sizeof(float))
     return fail("weight file size " + std::to_string(wraw.size()) +
                 " != " + std::to_string(expected * sizeof(float)) +
-                " (183 float32)");
+                " (mean[36]|scale[36]|coef[" + std::to_string(nc) +
+                "][36]|intercept[" + std::to_string(nc) + "])");
   std::vector<float> w(expected);
   std::memcpy(w.data(), wraw.data(), wraw.size());
 
@@ -233,20 +243,32 @@ std::shared_ptr<AudioEnvDecomposer> AudioEnvDecomposer::load(
                       w.begin() + static_cast<std::ptrdiff_t>(2 * kFeatureDim));
   self->coef_.assign(w.begin() + static_cast<std::ptrdiff_t>(2 * kFeatureDim),
                      w.begin() + static_cast<std::ptrdiff_t>(2 * kFeatureDim +
-                                                             kClassCount * kFeatureDim));
+                                                             nc * kFeatureDim));
   self->intercept_.assign(
-      w.begin() + static_cast<std::ptrdiff_t>(2 * kFeatureDim +
-                                              kClassCount * kFeatureDim),
+      w.begin() + static_cast<std::ptrdiff_t>(2 * kFeatureDim + nc * kFeatureDim),
       w.end());
   for (std::size_t i = 0; i < kFeatureDim; ++i) {
     if (!(self->scale_[i] > 0.0f) || !std::isfinite(self->scale_[i]))
       return fail("model scaler scale[" + std::to_string(i) + "] invalid");
   }
   self->info_ = info;
+  self->classCount_ = nc;
   self->ready_ = true;
   self->error_.clear();
   if (error) error->clear();
   return self;
+}
+
+int AudioEnvDecomposer::classIndex(const std::string &name) const {
+  for (std::size_t i = 0; i < info_.classes.size(); ++i)
+    if (info_.classes[i] == name) return static_cast<int>(i);
+  return -1;
+}
+
+int AudioEnvDecomposer::speechGateIndex() const {
+  const int cmd = classIndex("command_speech");
+  if (cmd >= 0) return cmd;
+  return classIndex("speech");
 }
 
 /* ------------------------------------------------------------------------- */
@@ -313,13 +335,13 @@ std::vector<float> AudioEnvDecomposer::frameFeatures(const float *frame640) cons
   return f;
 }
 
-std::array<float, kClassCount> AudioEnvDecomposer::classProbs(
+std::array<float, kMaxClasses> AudioEnvDecomposer::classProbs(
     const std::vector<float> &features) const {
-  std::array<float, kClassCount> out{};
-  if (features.size() != kFeatureDim) return out;
-  std::array<double, kClassCount> logits{};
+  std::array<float, kMaxClasses> out{};
+  if (features.size() != kFeatureDim || classCount_ == 0) return out;
+  std::array<double, kMaxClasses> logits{};
   double maxLogit = -std::numeric_limits<double>::infinity();
-  for (std::size_t c = 0; c < kClassCount; ++c) {
+  for (std::size_t c = 0; c < classCount_; ++c) {
     double acc = static_cast<double>(intercept_[c]);
     const float *w = &coef_[c * kFeatureDim];
     for (std::size_t j = 0; j < kFeatureDim; ++j) {
@@ -332,13 +354,13 @@ std::array<float, kClassCount> AudioEnvDecomposer::classProbs(
     maxLogit = std::max(maxLogit, acc);
   }
   double denom = 0.0;
-  std::array<double, kClassCount> e{};
-  for (std::size_t c = 0; c < kClassCount; ++c) {
+  std::array<double, kMaxClasses> e{};
+  for (std::size_t c = 0; c < classCount_; ++c) {
     e[c] = std::exp(logits[c] - maxLogit);
     denom += e[c];
   }
   if (!(denom > 0.0) || !std::isfinite(denom)) return out;
-  for (std::size_t c = 0; c < kClassCount; ++c)
+  for (std::size_t c = 0; c < classCount_; ++c)
     out[c] = static_cast<float>(e[c] / denom);
   return out;
 }
@@ -364,24 +386,35 @@ std::vector<EnvFrame> AudioEnvDecomposer::analyzeSamples(
                 buf.begin());
     }
     const std::vector<float> f = frameFeatures(buf.data());
-    const std::array<float, kClassCount> p = classProbs(f);
+    const std::array<float, kMaxClasses> p = classProbs(f);
 
+    /* state[0] = p_speech = p(speech) + p(command_speech): the merged
+       speech-ness the word gate thresholds (identical to p_speech for the
+       3-class model).  state[1]/[2] are the named music/noise posteriors. */
+    float pSpeech = 0.0f, pMusic = 0.0f, pNoise = 0.0f, pMax = 0.0f;
+    for (std::size_t c = 0; c < classCount_; ++c) {
+      const float pc = p[c];
+      pMax = std::max(pMax, pc);
+      const std::string &name = info_.classes[c];
+      if (name == "speech" || name == "command_speech") pSpeech += pc;
+      else if (name == "music") pMusic = pc;
+      else if (name == "noise") pNoise = pc;
+    }
     EnvFrame fr;
     fr.frameIndex = i;
     fr.timeMs = static_cast<std::int64_t>(i) * static_cast<std::int64_t>(kHopMs);
-    fr.state = {p[0], p[1], p[2], f[32], f[33], f[34], f[35],
-                std::max(p[0], std::max(p[1], p[2]))};
+    fr.state = {pSpeech, pMusic, pNoise, f[32], f[33], f[34], f[35], pMax};
     fr.probs = p;
-    fr.maxProb = fr.state[7];
+    fr.maxProb = pMax;
     fr.topClass = 0;
-    for (std::size_t c = 1; c < kClassCount; ++c)
+    for (std::size_t c = 1; c < classCount_; ++c)
       if (p[c] > p[static_cast<std::size_t>(fr.topClass)]) fr.topClass = static_cast<int>(c);
 
     /* hits above the contract threshold; weights renormalised to PoU */
     double sum = 0.0;
-    for (std::size_t c = 0; c < kClassCount; ++c)
+    for (std::size_t c = 0; c < classCount_; ++c)
       if (static_cast<double>(p[c]) >= info_.memeThreshold) sum += p[c];
-    for (std::size_t c = 0; c < kClassCount; ++c) {
+    for (std::size_t c = 0; c < classCount_; ++c) {
       const double pc = static_cast<double>(p[c]);
       if (pc < info_.memeThreshold) continue;
       EnvHit h;
@@ -453,7 +486,7 @@ phoenix::memetic::FrameMemeSet AudioEnvDecomposer::unitSet(
     std::size_t last{0};
     bool seen{false};
   };
-  std::array<Agg, kClassCount> aggs{};
+  std::array<Agg, kMaxClasses> aggs{};
   for (const auto &f : frames) {
     for (const auto &h : f.hits) {
       std::size_t c = 0;
@@ -464,7 +497,7 @@ phoenix::memetic::FrameMemeSet AudioEnvDecomposer::unitSet(
           found = true;
           break;
         }
-      if (!found || c >= kClassCount) continue;
+      if (!found || c >= classCount_) continue;
       auto &a = aggs[c];
       if (!a.seen) {
         a.first = static_cast<std::size_t>(f.frameIndex);
@@ -483,11 +516,11 @@ phoenix::memetic::FrameMemeSet AudioEnvDecomposer::unitSet(
     set.timeMs = frames.front().timeMs;
   }
   double total = 0.0;
-  for (std::size_t c = 0; c < kClassCount; ++c) {
+  for (std::size_t c = 0; c < classCount_; ++c) {
     if (!aggs[c].seen || aggs[c].maxWeight <= 0.0) continue;
     total += aggs[c].maxWeight;
   }
-  for (std::size_t c = 0; c < kClassCount; ++c) {
+  for (std::size_t c = 0; c < classCount_; ++c) {
     if (!aggs[c].seen || aggs[c].maxWeight <= 0.0) continue;
     phoenix::memetic::MemeHit hit;
     hit.memeId = info_.memePrefix +
@@ -539,7 +572,7 @@ GateResult gateWords(const std::vector<WordSpan> &words,
     return r;
   }
   double speechSum = 0.0;
-  for (const auto &f : frames) speechSum += static_cast<double>(f.probs[0]);
+  for (const auto &f : frames) speechSum += static_cast<double>(f.state[0]);
   r.utteranceSpeechShare = speechSum / static_cast<double>(frames.size());
 
   const std::int64_t durationMs =
@@ -581,12 +614,12 @@ GateResult gateWords(const std::vector<WordSpan> &words,
     double sum = 0.0;
     std::size_t cnt = 0;
     for (std::size_t i = i0; i < i1 && i < frames.size(); ++i) {
-      sum += static_cast<double>(frames[i].probs[0]);
+      sum += static_cast<double>(frames[i].state[0]);
       ++cnt;
     }
     const double meanSpeech =
         cnt ? sum / static_cast<double>(cnt)
-            : static_cast<double>(frames[std::min(i0, frames.size() - 1)].probs[0]);
+            : static_cast<double>(frames[std::min(i0, frames.size() - 1)].state[0]);
     if (meanSpeech >= options.minSpeech) {
       r.kept.push_back(w);
     } else {
@@ -627,18 +660,35 @@ std::vector<WordSpan> parseAsrWordsJson(const std::string &json,
     WordSpan s;
     if (w.contains("text")) s.text = w["text"].get<std::string>();
     else if (w.contains("word")) s.text = w["word"].get<std::string>();
-    const bool vosk = w.contains("word");
+    /* The UNIT is decided by the key name, never by the presence of a `word`
+       key: `start_ms`/`startMs` are milliseconds (phoenix.asr.v1, emitted by
+       asr_words_spans.hpp), bare `start`/`end` are Vosk's native seconds.
+       (Previously "has a word key => seconds" applied a 1000x scale to a v1
+       object that also carried the shorthand `word` alias.) */
     double start = 0.0, end = 0.0;
-    if (w.contains("start_ms")) start = w["start_ms"].get<double>();
-    else if (w.contains("start")) start = w["start"].get<double>();
-    if (w.contains("end_ms")) end = w["end_ms"].get<double>();
-    else if (w.contains("end")) end = w["end"].get<double>();
-    if (vosk) { /* Vosk timestamps are seconds */
-      start *= 1000.0;
-      end *= 1000.0;
+    bool startPresent = false, endPresent = false;
+    if (w.contains("start_ms")) {
+      start = w["start_ms"].get<double>();
+      startPresent = true;
+    } else if (w.contains("startMs")) {
+      start = w["startMs"].get<double>();
+      startPresent = true;
+    } else if (w.contains("start")) {
+      start = w["start"].get<double>() * 1000.0; /* Vosk timestamps are seconds */
+      startPresent = true;
     }
-    s.startMs = static_cast<std::int64_t>(std::llround(start));
-    s.endMs = static_cast<std::int64_t>(std::llround(end));
+    if (w.contains("end_ms")) {
+      end = w["end_ms"].get<double>();
+      endPresent = true;
+    } else if (w.contains("endMs")) {
+      end = w["endMs"].get<double>();
+      endPresent = true;
+    } else if (w.contains("end")) {
+      end = w["end"].get<double>() * 1000.0;
+      endPresent = true;
+    }
+    s.startMs = startPresent ? static_cast<std::int64_t>(std::llround(start)) : 0;
+    s.endMs = endPresent ? static_cast<std::int64_t>(std::llround(end)) : 0;
     s.confidence = w.value("conf", 1.0);
     s.text = trimAscii(s.text);
     if (!s.text.empty()) out.push_back(std::move(s));
@@ -657,21 +707,26 @@ std::string wordsToJson(const std::vector<WordSpan> &words) {
   return arr.dump();
 }
 
-std::string envStatsJson(const std::vector<EnvFrame> &frames, int hopMs) {
+std::string envStatsJson(const std::vector<EnvFrame> &frames, int hopMs,
+                         const std::vector<std::string> &classes) {
   nlohmann::json j = nlohmann::json::object();
   const std::size_t n = frames.size();
+  const std::size_t nc = std::min(classes.size(), kMaxClasses);
   std::size_t covered = 0, totalHits = 0, maxHits = 0;
-  std::array<double, kClassCount> probSum{{0.0, 0.0, 0.0}};
+  std::vector<double> probSum(nc, 0.0);
   std::vector<std::string> patternKeys;
-  std::size_t dominant = 0;
-  std::array<std::size_t, kClassCount> classCount{{0, 0, 0}};
+  std::size_t dominant = 0, commandDominant = 0;
+  std::vector<std::size_t> classCount(nc, 0);
+  double speechMergedSum = 0.0;
   for (const auto &f : frames) {
     if (!f.hits.empty()) ++covered;
     totalHits += f.hits.size();
     maxHits = std::max(maxHits, f.hits.size());
-    for (std::size_t c = 0; c < kClassCount; ++c)
+    speechMergedSum += static_cast<double>(f.state[0]);
+    for (std::size_t c = 0; c < nc; ++c)
       probSum[c] += static_cast<double>(f.probs[c]);
-    classCount[static_cast<std::size_t>(f.topClass)] += 1;
+    if (f.topClass >= 0 && static_cast<std::size_t>(f.topClass) < nc)
+      classCount[static_cast<std::size_t>(f.topClass)] += 1;
     std::string key;
     for (const auto &h : f.hits) {
       if (!key.empty()) key.push_back('|');
@@ -690,6 +745,10 @@ std::string envStatsJson(const std::vector<EnvFrame> &frames, int hopMs) {
         f.hits.front().memeId ==
             std::string(kMemePrefix) + std::string("speech"))
       ++dominant;
+    if (!f.hits.empty() &&
+        f.hits.front().memeId ==
+            std::string(kMemePrefix) + std::string("command_speech"))
+      ++commandDominant;
   }
   j["frames"] = n;
   j["hopMs"] = hopMs;
@@ -702,12 +761,16 @@ std::string envStatsJson(const std::vector<EnvFrame> &frames, int hopMs) {
   j["nonDegenerate"] = (n > 0 && !patternKeys.empty() && patternKeys.size() > 1);
   j["speechFrameDominance"] =
       n ? static_cast<double>(dominant) / static_cast<double>(n) : 0.0;
+  j["commandFrameDominance"] =
+      n ? static_cast<double>(commandDominant) / static_cast<double>(n) : 0.0;
+  /* state[0] = p(speech)+p(command_speech): the word-gate signal */
+  j["meanSpeechMerged"] =
+      n ? speechMergedSum / static_cast<double>(n) : 0.0;
   nlohmann::json counts = nlohmann::json::object();
   nlohmann::json shares = nlohmann::json::object();
-  static const char *names[3] = {"speech", "music", "noise"};
-  for (std::size_t c = 0; c < kClassCount; ++c) {
-    counts[names[c]] = classCount[c];
-    shares[names[c]] = n ? probSum[c] / static_cast<double>(n) : 0.0;
+  for (std::size_t c = 0; c < nc; ++c) {
+    counts[classes[c]] = classCount[c];
+    shares[classes[c]] = n ? probSum[c] / static_cast<double>(n) : 0.0;
   }
   j["topClassCounts"] = counts;
   j["meanClassProbs"] = shares;
@@ -827,7 +890,7 @@ AudioEnvUnitResult decomposeAudioUnit(const std::vector<std::uint8_t> &payload,
   r.frames = frames.size();
   r.rowDim = r.rows.empty() ? 0 : r.rows.front().size();
   r.memeSet = dec->unitSet(frames);
-  r.statsJson = envStatsJson(frames, config.hopMs);
+  r.statsJson = envStatsJson(frames, config.hopMs, dec->info().classes);
   if (!asrWordsJson.empty())
     r.words = parseAsrWordsJson(asrWordsJson, &r.wordParseError);
   GateOptions gate;
