@@ -1,0 +1,43 @@
+{
+  "_comment": "A1 isolated delivery arm (arch_backlog A1/A4/A6 + doc/v10.1/unit_rows_signal_tracing.md). Only the media-row arm (4096-d matrix rows) is armed: send128 stays false (the 128->4096 projector CV only matches the global-mean baseline). rowNormTarget=0.55 scales soft positions to llama token-embedding norm; K=8 = 1 gist + 7 detail; dedup at cos>0.99; delivery gate fails loudly for this run only. Never a production default. Run with build/tmp/a1_iso_run.ps1 on :5101 against the patched units server, production :5096/:8082 untouched.",
+  "main": {
+    "inference": {
+      "llamaUseSplitBackend": false,
+      "splitWhenUnits": true,
+      "slotCtxTokens": 2048,
+      "unitPipeline": true,
+      "packPrompt": true
+    }
+  },
+  "mission": {
+    "temperature": 0.0,
+    "plainTextOnly": true,
+    "ctxSize": 512,
+    "deliberateMaxTokens": 96,
+    "outlineEnabled": false,
+    "includeGnnSummary": false,
+    "maxReplicas": 0
+  },
+  "io": {
+    "matrix": {
+      "enabled": true,
+      "softPositions": 8,
+      "poolMode": "gist",
+      "rowNormTarget": 0.55,
+      "dedupCos": 0.99,
+      "unitPosition": "instruction_head",
+      "requireDelivery": true
+    },
+    "decomp": {
+      "enabled": true,
+      "softPositions": 16,
+      "send128": false,
+      "unitQueryDim": 128
+    },
+    "memeProducer": {
+      "enabled": true,
+      "tickLog": true
+    }
+  }
+}
+

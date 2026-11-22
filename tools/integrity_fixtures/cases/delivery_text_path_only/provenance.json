@@ -1,0 +1,27 @@
+{
+  "schema": "phoenix.provenance/1",
+  "recorded_by": "tools/integrity_fixtures/materialize.py",
+  "binary": {
+    "path": "runtime_store/memetic_eval/20261121T1840_clean/ON-r1/cwd/phoenix_ab.exe",
+    "sha256": "5acd7964af3c1c68205694c07e3afdf321cb3a4ccac4f0097054b31eab07dbff",
+    "bytes": 47597845
+  },
+  "patch": {
+    "path": null,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "note": "base build; no patch"
+  },
+  "config": {
+    "descriptor": "AI_IO_DECOMP_ENABLED=1 | AI_IO_MEME_PRODUCER_ENABLED=1 | AI_IO_MEME_PRODUCER_DEBUG=1 (arm_verify.env_proof)",
+    "sha256": "fbe4b6053b931e36a8f6db81514b8d9a2b55930b7b76b16ddb59416f4097d114"
+  },
+  "item_set": {
+    "path": "tools/integrity_fixtures/cases/delivery_text_path_only/item_set_manifest.json",
+    "sha256": "9d650da129f05f08c980a0f445b51d249e5e41c868d9a319da70531436405b06"
+  },
+  "sources": [],
+  "process_image": {
+    "path": "runtime_store/memetic_eval/20261121T1840_clean/ON-r1/cwd/phoenix_ab.exe",
+    "sha256": "5acd7964af3c1c68205694c07e3afdf321cb3a4ccac4f0097054b31eab07dbff"
+  }
+}

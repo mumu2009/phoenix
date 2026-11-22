@@ -1,0 +1,23 @@
+{
+  "schema": "phoenix.provenance/1",
+  "recorded_by": "tools/integrity_fixtures/materialize.py",
+  "binary": {
+    "path": null,
+    "sha256": null,
+    "note": "archive does not record a runnable image"
+  },
+  "patch": {
+    "path": null,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "note": "base build; no patch"
+  },
+  "config": {
+    "descriptor": "doc/v10.1/unit_row_utility_rig.md frozen protocol; items_seed=20261121; k_primary=16",
+    "sha256": "418b13099cb422b08f89b876aa4756816a71b5143083d00bb3402d0a77cf9787"
+  },
+  "item_set": {
+    "path": "build/tmp/unit_row_rig/items.json",
+    "sha256": "1584b6a0c0a3ec42bb2bb5b4cc2063b3d3494cc914134a79a5a3ff7f469ede60"
+  },
+  "sources": []
+}

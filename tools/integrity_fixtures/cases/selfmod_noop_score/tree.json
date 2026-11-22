@@ -1,0 +1,429 @@
+{
+  "schema": 1,
+  "repo": "E:\\079\\v6.0Alixander\\phoenix",
+  "createdAt": "2026-11-17T22:00:23.2587236+08:00",
+  "updatedAt": "2026-11-17T22:58:34.9731474+08:00",
+  "policy": {
+    "k": 3,
+    "minScore": 0.75,
+    "weights": {
+      "pass": 0.5,
+      "soak": 0.3,
+      "target": 0.2
+    },
+    "soakMinutes": 25.0,
+    "maxPatchBytes": 204800,
+    "allowPaths": [
+      "main_hub_parts/",
+      "addons/",
+      "doc/",
+      "tools/",
+      "config/phoenix.json"
+    ],
+    "denyPaths": [
+      ".git/",
+      "build/",
+      "outsides/",
+      "GGUF_models/",
+      "runtime_store/",
+      "Python314/",
+      "poppler-",
+      "models/",
+      "datasets/",
+      "node_modules/",
+      "079project_frontend/node_modules/",
+      "hacktests/",
+      "catastrophe/"
+    ],
+    "hardRails": [
+      "never run compile.bat (kills the live gateway)",
+      "never stop gateway/llama-servers; soak uses own pid + AI_BASE_DIR on a rotated port",
+      "never git push / reset --hard / rebase / rewrite history",
+      "only delete selfmod/* branches created by this harness",
+      "fail-closed: failures never touch main"
+    ]
+  },
+  "baseline": {
+    "nodeId": "main",
+    "targetMetric": null,
+    "commit": "f2ca5c35b7c728aa5f8a6ff26fa055652e298890"
+  },
+  "nodes": [
+    {
+      "id": "main",
+      "parent": null,
+      "goal": "baseline: live main tree",
+      "status": "baseline",
+      "branch": "main",
+      "worktree": "E:\\079\\v6.0Alixander\\phoenix",
+      "commit": "f2ca5c35b7c728aa5f8a6ff26fa055652e298890",
+      "score": null,
+      "diff": {
+        "files": [],
+        "added": 0,
+        "removed": 0,
+        "total": 0,
+        "productDiff": false
+      },
+      "evidence": [],
+      "createdBy": "baseline",
+      "createdAt": "2026-11-17T22:00:23.2625455+08:00"
+    },
+    {
+      "id": "n0001",
+      "parent": "main",
+      "goal": "dry-run probe A (comment-only doc scratch)",
+      "status": "cleaned",
+      "createdBy": "selfmod_tree.ps1",
+      "createdAt": "2026-11-17T22:00:55.1264869+08:00",
+      "branch": "selfmod/20261117-140055-n0001-dryrun-probe-a",
+      "baseBranch": "main",
+      "baseCommit": "f2ca5c35b7c728aa5f8a6ff26fa055652e298890",
+      "commit": "5e8c55a934eb3f791d385b1d6283efa34ccf27f8",
+      "worktree": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\selfmod\\n0001",
+      "patch": {
+        "path": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\dryrun\\probe_a.diff",
+        "bytes": 364,
+        "paths": [
+          "doc/v10.1/selfmod_dryrun_probe_a.md"
+        ],
+        "productDiff": false
+      },
+      "diff": {
+        "files": [
+          "doc/v10.1/selfmod_dryrun_probe_a.md"
+        ],
+        "added": 3,
+        "removed": 0,
+        "total": 3,
+        "productDiff": false
+      },
+      "score": {
+        "ts": "2026-11-17T22:53:36.6610938+08:00",
+        "total": 0.8,
+        "pass": 1.0,
+        "soak": 1.0,
+        "targetDelta": 0.0,
+        "weights": {
+          "pass": 0.5,
+          "soak": 0.3,
+          "target": 0.2
+        },
+        "runner": {
+          "path": "E:\\079\\v6.0Alixander\\phoenix\\gtest_runner.exe",
+          "provenance": "shared-main(non-product diff)"
+        },
+        "tests": {
+          "targeted": {
+            "Label": "targeted",
+            "ExitCode": 0,
+            "Passed": 63,
+            "Failed": 0,
+            "Total": 63,
+            "Log": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0001\\gtest_targeted_n0001.log",
+            "ErrLog": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0001\\gtest_targeted_n0001.log.err"
+          },
+          "wide": {
+            "Label": "wide",
+            "ExitCode": 0,
+            "Passed": 268,
+            "Failed": 0,
+            "Total": 268,
+            "Log": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0001\\gtest_wide_n0001.log",
+            "ErrLog": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0001\\gtest_wide_n0001.log.err"
+          },
+          "passed": 331,
+          "total": 331
+        },
+        "soakDetail": {
+          "port": 5196,
+          "healthy": true,
+          "firstHealthySec": 77.8,
+          "crashed": false,
+          "fatalHits": 0,
+          "samples": 12,
+          "downSamples": 0,
+          "latencyAvgMs": 3.8,
+          "stability": 1.0,
+          "durationSec": 120,
+          "startupExitCode": null,
+          "startupErrTail": "",
+          "csv": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0001\\soak_n0001.csv",
+          "stdout": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0001\\soak_stdout_n0001.log",
+          "stderr": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0001\\soak_stderr_n0001.log",
+          "closedWith": "clean-stop-by-harness"
+        },
+        "targetMetric": ""
+      },
+      "built": {
+        "ok": true,
+        "exe": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\selfmod\\n0001\\build\\tmp\\selfmod\\phoenix_main.n0001.exe",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMin": 22.0,
+        "log": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0001\\build_n0001.log",
+        "ts": "2026-11-17T22:45:32.406017+08:00"
+      },
+      "evidence": [
+        {
+          "kind": "patch",
+          "path": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\dryrun\\probe_a.diff",
+          "ts": "2026-11-17T22:00:55.1356808+08:00",
+          "summary": "364 bytes, 1 file(s), productDiff=False"
+        },
+        {
+          "kind": "commit",
+          "path": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\selfmod\\n0001",
+          "ts": "2026-11-17T22:00:57.6934359+08:00",
+          "summary": "commit 5e8c55a934eb3f791d385b1d6283efa34ccf27f8 on selfmod/20261117-140055-n0001-dryrun-probe-a"
+        },
+        {
+          "kind": "build",
+          "path": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0001\\build_n0001.log",
+          "ts": "2026-11-17T22:01:12.7428303+08:00",
+          "summary": "exit=0 ok=False 0 min"
+        },
+        {
+          "kind": "build",
+          "path": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0001\\build_n0001.log",
+          "ts": "2026-11-17T22:22:45.1271832+08:00",
+          "summary": "exit=0 ok=False 20.54 min"
+        },
+        {
+          "kind": "build",
+          "path": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0001\\build_n0001.log",
+          "ts": "2026-11-17T22:45:32.4188835+08:00",
+          "summary": "exit=0 ok=True 22 min"
+        },
+        {
+          "kind": "gtest",
+          "path": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0001\\gtest_targeted_n0001.log",
+          "ts": "2026-11-17T22:46:56.1518889+08:00",
+          "summary": "targeted 63/63 exit=0"
+        },
+        {
+          "kind": "gtest",
+          "path": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0001\\gtest_wide_n0001.log",
+          "ts": "2026-11-17T22:46:56.1554739+08:00",
+          "summary": "wide 268/268 exit=0"
+        },
+        {
+          "kind": "soak",
+          "path": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0001\\soak_n0001.csv",
+          "ts": "2026-11-17T22:46:56.1608415+08:00",
+          "summary": "stability=0 samples=0 down=0 port=5196"
+        },
+        {
+          "kind": "score",
+          "path": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0001\\score_n0001.json",
+          "ts": "2026-11-17T22:46:56.1614396+08:00",
+          "summary": "score=0.5 (pass=1 soak=0 target=0)"
+        },
+        {
+          "kind": "gtest",
+          "path": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0001\\gtest_targeted_n0001.log",
+          "ts": "2026-11-17T22:53:36.7109452+08:00",
+          "summary": "targeted 63/63 exit=0"
+        },
+        {
+          "kind": "gtest",
+          "path": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0001\\gtest_wide_n0001.log",
+          "ts": "2026-11-17T22:53:36.714799+08:00",
+          "summary": "wide 268/268 exit=0"
+        },
+        {
+          "kind": "soak",
+          "path": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0001\\soak_n0001.csv",
+          "ts": "2026-11-17T22:53:36.7206035+08:00",
+          "summary": "stability=1 samples=12 down=0 port=5196"
+        },
+        {
+          "kind": "score",
+          "path": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0001\\score_n0001.json",
+          "ts": "2026-11-17T22:53:36.7211712+08:00",
+          "summary": "score=0.8 (pass=1 soak=1 target=0)"
+        },
+        {
+          "kind": "cleanup",
+          "path": "",
+          "ts": "2026-11-17T22:58:34.9673046+08:00",
+          "summary": "worktree+branch removed by harness cleanup"
+        }
+      ],
+      "cleanedAt": "2026-11-17T22:58:34.9442770+08:00"
+    },
+    {
+      "id": "n0002",
+      "parent": "main",
+      "goal": "dry-run probe B (comment-only doc scratch, larger diff)",
+      "status": "pruned",
+      "createdBy": "selfmod_tree.ps1",
+      "createdAt": "2026-11-17T22:01:02.6910259+08:00",
+      "branch": "selfmod/20261117-140102-n0002-dryrun-probe-b",
+      "baseBranch": "main",
+      "baseCommit": "f2ca5c35b7c728aa5f8a6ff26fa055652e298890",
+      "commit": "945da128d3c59f820154c53a8547846cfb8e9228",
+      "worktree": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\selfmod\\n0002",
+      "patch": {
+        "path": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\dryrun\\probe_b.diff",
+        "bytes": 519,
+        "paths": [
+          "doc/v10.1/selfmod_dryrun_probe_b.md"
+        ],
+        "productDiff": false
+      },
+      "diff": {
+        "files": [
+          "doc/v10.1/selfmod_dryrun_probe_b.md"
+        ],
+        "added": 7,
+        "removed": 0,
+        "total": 7,
+        "productDiff": false
+      },
+      "score": {
+        "ts": "2026-11-17T22:57:48.5373196+08:00",
+        "total": 0.8,
+        "pass": 1.0,
+        "soak": 1.0,
+        "targetDelta": 0.0,
+        "weights": {
+          "pass": 0.5,
+          "soak": 0.3,
+          "target": 0.2
+        },
+        "runner": {
+          "path": "E:\\079\\v6.0Alixander\\phoenix\\gtest_runner.exe",
+          "provenance": "shared-main(non-product diff)"
+        },
+        "tests": {
+          "targeted": {
+            "Label": "targeted",
+            "ExitCode": 0,
+            "Passed": 63,
+            "Failed": 0,
+            "Total": 63,
+            "Log": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0002\\gtest_targeted_n0002.log",
+            "ErrLog": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0002\\gtest_targeted_n0002.log.err"
+          },
+          "wide": {
+            "Label": "wide",
+            "ExitCode": 0,
+            "Passed": 268,
+            "Failed": 0,
+            "Total": 268,
+            "Log": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0002\\gtest_wide_n0002.log",
+            "ErrLog": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0002\\gtest_wide_n0002.log.err"
+          },
+          "passed": 331,
+          "total": 331
+        },
+        "soakDetail": {
+          "port": 5196,
+          "healthy": true,
+          "firstHealthySec": 84.9,
+          "crashed": false,
+          "fatalHits": 0,
+          "samples": 12,
+          "downSamples": 0,
+          "latencyAvgMs": 3.5,
+          "stability": 1.0,
+          "durationSec": 120,
+          "startupExitCode": null,
+          "startupErrTail": "",
+          "csv": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0002\\soak_n0002.csv",
+          "stdout": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0002\\soak_stdout_n0002.log",
+          "stderr": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0002\\soak_stderr_n0002.log",
+          "closedWith": "clean-stop-by-harness"
+        },
+        "targetMetric": ""
+      },
+      "built": {
+        "ok": true,
+        "exe": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\selfmod\\n0002\\build\\tmp\\selfmod\\phoenix_main.n0002.exe",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMin": 22.26,
+        "log": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0002\\build_n0002.log",
+        "ts": "2026-11-17T22:45:48.2721628+08:00"
+      },
+      "evidence": [
+        {
+          "kind": "patch",
+          "path": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\dryrun\\probe_b.diff",
+          "ts": "2026-11-17T22:01:02.7019273+08:00",
+          "summary": "519 bytes, 1 file(s), productDiff=False"
+        },
+        {
+          "kind": "commit",
+          "path": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\selfmod\\n0002",
+          "ts": "2026-11-17T22:01:05.2641174+08:00",
+          "summary": "commit 945da128d3c59f820154c53a8547846cfb8e9228 on selfmod/20261117-140102-n0002-dryrun-probe-b"
+        },
+        {
+          "kind": "build",
+          "path": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0002\\build_n0002.log",
+          "ts": "2026-11-17T22:01:15.1603459+08:00",
+          "summary": "exit=0 ok=False 0 min"
+        },
+        {
+          "kind": "build",
+          "path": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0002\\build_n0002.log",
+          "ts": "2026-11-17T22:22:59.6611676+08:00",
+          "summary": "exit=0 ok=False 20.78 min"
+        },
+        {
+          "kind": "build",
+          "path": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0002\\build_n0002.log",
+          "ts": "2026-11-17T22:45:48.285535+08:00",
+          "summary": "exit=0 ok=True 22.26 min"
+        },
+        {
+          "kind": "gtest",
+          "path": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0002\\gtest_targeted_n0002.log",
+          "ts": "2026-11-17T22:57:48.5909908+08:00",
+          "summary": "targeted 63/63 exit=0"
+        },
+        {
+          "kind": "gtest",
+          "path": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0002\\gtest_wide_n0002.log",
+          "ts": "2026-11-17T22:57:48.594686+08:00",
+          "summary": "wide 268/268 exit=0"
+        },
+        {
+          "kind": "soak",
+          "path": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0002\\soak_n0002.csv",
+          "ts": "2026-11-17T22:57:48.6002879+08:00",
+          "summary": "stability=1 samples=12 down=0 port=5196"
+        },
+        {
+          "kind": "score",
+          "path": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\selfmod\\nodes\\n0002\\score_n0002.json",
+          "ts": "2026-11-17T22:57:48.600782+08:00",
+          "summary": "score=0.8 (pass=1 soak=1 target=0)"
+        },
+        {
+          "kind": "prune",
+          "path": "",
+          "ts": "2026-11-17T22:57:59.1479125+08:00",
+          "summary": "outside top-1 frontier"
+        }
+      ],
+      "prunedAt": "2026-11-17T22:57:59.1263594+08:00",
+      "pruneReason": "outside top-1 frontier"
+    }
+  ],
+  "selection": {
+    "ts": "2026-11-17T22:58:05.7257144+08:00",
+    "node": "n0001",
+    "branch": "selfmod/20261117-140055-n0001-dryrun-probe-a",
+    "commit": "5e8c55a934eb3f791d385b1d6283efa34ccf27f8",
+    "score": 0.8,
+    "path": [
+      "main",
+      "n0001"
+    ],
+    "adopted": false,
+    "adoptedBy": null
+  }
+}

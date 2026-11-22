@@ -1,0 +1,23 @@
+{
+  "schema": "phoenix.provenance/1",
+  "recorded_by": "tools/integrity_fixtures/materialize.py",
+  "binary": {
+    "path": null,
+    "sha256": null,
+    "note": "archive does not record a runnable image"
+  },
+  "patch": {
+    "path": null,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "note": "base build; no patch"
+  },
+  "config": {
+    "descriptor": "ffmpeg extraction: legacy path omitted -vsync 0; corrected path adds it",
+    "sha256": "f3dba016eddb866a924bfd06fc269930d2b04e79defe8ae97ab0e7c6a692f46d"
+  },
+  "item_set": {
+    "path": "tools/integrity_fixtures/cases/representation_duplicate_frames/item_set_manifest.json",
+    "sha256": "239118d18f9fe8b9f68e862610d8ade546ce4858c7a3333299000a3fe3dcb6d9"
+  },
+  "sources": []
+}

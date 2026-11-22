@@ -1,0 +1,13 @@
+{
+  "target": "phoenix_main",
+  "mode": "build",
+  "exit": 0,
+  "out_exe": "phoenix_main.next.exe",
+  "out_size": 47708807,
+  "out_sha256": "6087ff2fd8182230d973c551b9e3c7c33edc863ce7017b751bbf144fbd53a6e3",
+  "sources": 181,
+  "objects": 181,
+  "link_inputs": 181,
+  "generated_at": "2026-11-21T22:46:34+08:00",
+  "claim": "SUCCESS"
+}

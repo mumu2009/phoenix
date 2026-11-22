@@ -1,0 +1,16 @@
+{
+  "schema": "phoenix.item_set/1",
+  "label": "selfmod policy",
+  "entries": [
+    {
+      "k": 3,
+      "minScore": 0.75,
+      "weights": {
+        "pass": 0.5,
+        "soak": 0.3,
+        "target": 0.2
+      },
+      "note": "scorer arithmetic from tree.policy"
+    }
+  ]
+}

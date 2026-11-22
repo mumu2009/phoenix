@@ -1,0 +1,14 @@
+{
+  "schema": "phoenix.item_set/1",
+  "label": "a1 media seed",
+  "entries": [
+    {
+      "mediaSeedKey": "a1seed-media64",
+      "rows": 64,
+      "dim": 4096,
+      "K": 8,
+      "ticks": 19,
+      "used_per_tick": 8
+    }
+  ]
+}

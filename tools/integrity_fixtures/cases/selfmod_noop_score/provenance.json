@@ -1,0 +1,26 @@
+{
+  "schema": "phoenix.provenance/1",
+  "recorded_by": "tools/integrity_fixtures/materialize.py",
+  "binary": {
+    "path": "gtest_runner.exe",
+    "sha256": "79a090eed6d74973b2ac83d881d2f62ab05be219c73041a32ded4fdb469b8838",
+    "bytes": 276656917
+  },
+  "patch": {
+    "path": "runtime_store/selfmod/dryrun/probe_a.diff",
+    "sha256": "2113846119950ea18c045d825a4c4c04f0bb4338f40e438841336da9a5008bd7"
+  },
+  "config": {
+    "path": "tools/integrity_fixtures/cases/selfmod_noop_score/config_snapshot.json",
+    "sha256": "c846ac570758127aec448f90642ebe7c72f37ad7f5f7541eef0f49cd72066e68"
+  },
+  "item_set": {
+    "path": "tools/integrity_fixtures/cases/selfmod_noop_score/item_set_manifest.json",
+    "sha256": "58f901564fd77284675fced2d0757b2808c5cfc305690bdd2f717a8f6c94640c"
+  },
+  "sources": [],
+  "process_image": {
+    "path": "gtest_runner.exe",
+    "sha256": "79a090eed6d74973b2ac83d881d2f62ab05be219c73041a32ded4fdb469b8838"
+  }
+}

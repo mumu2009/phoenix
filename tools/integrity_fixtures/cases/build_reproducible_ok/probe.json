@@ -1,0 +1,32 @@
+{
+  "tests": 1,
+  "failures": 0,
+  "disabled": 0,
+  "errors": 0,
+  "timestamp": "2026-11-21T22:09:16Z",
+  "time": "0s",
+  "name": "AllTests",
+  "testsuites": [
+    {
+      "name": "ProductAuth",
+      "tests": 1,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-21T22:09:16Z",
+      "time": "0s",
+      "testsuite": [
+        {
+          "name": "HumanMessagesAndLoginPaths",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/test\/gtest\/unit\/product\/test_product_ops.cpp",
+          "line": 10,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-21T22:09:16Z",
+          "time": "0s",
+          "classname": "ProductAuth"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,350 @@
+{
+  "preregistration": "build/tmp/summarytune/PREREGISTRATION.md",
+  "eval_sha256": "304e382ee3151bbe779812f63b3eb133e2e1af0cc2189a4028851eca9b8a8636",
+  "case_count": 60,
+  "arm_results": {
+    "CONFIG": {
+      "quality_mean": 0.0,
+      "quality_per_run": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "quality_range": 0.0,
+      "quality_by_source": {
+        "autonomy_state_mission": 0.0,
+        "mission_workspace_deliverable": 0.0,
+        "runtime_dialogue_turn": 0.0
+      },
+      "kc_mean": 0.0,
+      "ro_mean": 0.0,
+      "ps_mean": 0.0,
+      "latency_p50_ms": 0.0102,
+      "latency_p95_ms": 0.0113,
+      "train_seconds": 0.016292666666666667,
+      "peak_rss_mb": 12.451822916666666,
+      "model_param_count": 598016,
+      "n_runs": 3,
+      "stochastic": false,
+      "sample_summary": "tok459 tok3241 tok866 tok4060 tok957 tok3309 tok625 tok1035 tok3401 tok2285 tok1673 tok313 tok2278 tok2268 tok3054 tok2845 tok1020 tok2468 tok3967 tok3185 tok39",
+      "distinct_summary_per_arm": 1,
+      "truncated": false
+    },
+    "FALLBACK": {
+      "quality_mean": 0.0,
+      "quality_per_run": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "quality_range": 0.0,
+      "quality_by_source": {
+        "autonomy_state_mission": 0.0,
+        "mission_workspace_deliverable": 0.0,
+        "runtime_dialogue_turn": 0.0
+      },
+      "kc_mean": 0.0,
+      "ro_mean": 0.0,
+      "ps_mean": 0.0,
+      "latency_p50_ms": 0.1288,
+      "latency_p95_ms": 0.1534,
+      "train_seconds": 10.116788900000001,
+      "peak_rss_mb": 615.3450520833334,
+      "model_param_count": 71565312,
+      "n_runs": 3,
+      "stochastic": false,
+      "sample_summary": "tok3566 tok25319 tok6747 tok31718 tok7457 tok25851 tok4865 tok8073 tok26566 tok17844 tok13055 tok2421 tok17787 tok17707 tok23857 tok22225 tok7954 tok19271 tok30",
+      "distinct_summary_per_arm": 1,
+      "truncated": false
+    },
+    "ORACLE-KW": {
+      "quality_mean": 0.8570315631321807,
+      "quality_per_run": [
+        0.8570315631321807,
+        0.8570315631321807,
+        0.8570315631321807
+      ],
+      "quality_range": 0.0,
+      "quality_by_source": {
+        "autonomy_state_mission": 0.8565500480690762,
+        "mission_workspace_deliverable": 0.8571633440149204,
+        "runtime_dialogue_turn": 0.8583443274387547
+      },
+      "kc_mean": 1.0,
+      "ro_mean": 0.5234385437739357,
+      "ps_mean": 1.0,
+      "latency_p50_ms": 0.0002,
+      "latency_p95_ms": 0.0005,
+      "train_seconds": 0.0,
+      "peak_rss_mb": 5.455729166666667,
+      "model_param_count": 0,
+      "n_runs": 3,
+      "stochastic": false,
+      "sample_summary": "profile mission mutatescalar rate rng disposition pressure pad file baselinearousal baselinedominance baselinevalence eline given old baseline indicates padded ",
+      "distinct_summary_per_arm": 60,
+      "truncated": false
+    },
+    "dFF2048": {
+      "quality_mean": 0.0,
+      "quality_per_run": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "quality_range": 0.0,
+      "quality_by_source": {
+        "autonomy_state_mission": 0.0,
+        "mission_workspace_deliverable": 0.0,
+        "runtime_dialogue_turn": 0.0
+      },
+      "kc_mean": 0.0,
+      "ro_mean": 0.0,
+      "ps_mean": 0.0,
+      "latency_p50_ms": 0.0106,
+      "latency_p95_ms": 0.0168,
+      "train_seconds": 0.01961,
+      "peak_rss_mb": 12.463541666666666,
+      "model_param_count": 1089536,
+      "n_runs": 3,
+      "stochastic": false,
+      "sample_summary": "tok459 tok3241 tok866 tok4060 tok957 tok3309 tok625 tok1035 tok3401 tok2285 tok1673 tok313 tok2278 tok2268 tok3054 tok2845 tok1020 tok2468 tok3967 tok3185 tok39",
+      "distinct_summary_per_arm": 1,
+      "truncated": false
+    },
+    "dModel512": {
+      "quality_mean": 0.0,
+      "quality_per_run": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "quality_range": 0.0,
+      "quality_by_source": {
+        "autonomy_state_mission": 0.0,
+        "mission_workspace_deliverable": 0.0,
+        "runtime_dialogue_turn": 0.0
+      },
+      "kc_mean": 0.0,
+      "ro_mean": 0.0,
+      "ps_mean": 0.0,
+      "latency_p50_ms": 0.0107,
+      "latency_p95_ms": 0.013,
+      "train_seconds": 0.017701599999999998,
+      "peak_rss_mb": 71.37369791666667,
+      "model_param_count": 6619136,
+      "n_runs": 3,
+      "stochastic": false,
+      "sample_summary": "tok459 tok3241 tok866 tok4060 tok957 tok3309 tok625 tok1035 tok3401 tok2285 tok1673 tok313 tok2278 tok2268 tok3054 tok2845 tok1020 tok2468 tok3967 tok3185 tok39",
+      "distinct_summary_per_arm": 1,
+      "truncated": false
+    },
+    "maxLen2048": {
+      "quality_mean": 0.0,
+      "quality_per_run": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "quality_range": 0.0,
+      "quality_by_source": {
+        "autonomy_state_mission": 0.0,
+        "mission_workspace_deliverable": 0.0,
+        "runtime_dialogue_turn": 0.0
+      },
+      "kc_mean": 0.0,
+      "ro_mean": 0.0,
+      "ps_mean": 0.0,
+      "latency_p50_ms": 0.0107,
+      "latency_p95_ms": 0.0247,
+      "train_seconds": 0.019823766666666666,
+      "peak_rss_mb": 13.028645833333334,
+      "model_param_count": 720896,
+      "n_runs": 3,
+      "stochastic": false,
+      "sample_summary": "tok459 tok3241 tok866 tok4060 tok957 tok3309 tok625 tok1035 tok3401 tok2285 tok1673 tok313 tok2278 tok2268 tok3054 tok2845 tok1020 tok2468 tok3967 tok3185 tok39",
+      "distinct_summary_per_arm": 1,
+      "truncated": false
+    },
+    "maxTokens1024": {
+      "quality_mean": 0.0,
+      "quality_per_run": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "quality_range": 0.0,
+      "quality_by_source": {
+        "autonomy_state_mission": 0.0,
+        "mission_workspace_deliverable": 0.0,
+        "runtime_dialogue_turn": 0.0
+      },
+      "kc_mean": 0.0,
+      "ro_mean": 0.0,
+      "ps_mean": 0.0,
+      "latency_p50_ms": 0.1309,
+      "latency_p95_ms": 0.1464,
+      "train_seconds": 0.017243766666666667,
+      "peak_rss_mb": 13.502604166666666,
+      "model_param_count": 598016,
+      "n_runs": 3,
+      "stochastic": false,
+      "sample_summary": "tok459 tok3241 tok866 tok4060 tok957 tok3309 tok625 tok1035 tok3401 tok2285 tok1673 tok313 tok2278 tok2268 tok3054 tok2845 tok1020 tok2468 tok3967 tok3185 tok39",
+      "distinct_summary_per_arm": 1,
+      "truncated": false
+    },
+    "nHeads8": {
+      "quality_mean": 0.0,
+      "quality_per_run": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "quality_range": 0.0,
+      "quality_by_source": {
+        "autonomy_state_mission": 0.0,
+        "mission_workspace_deliverable": 0.0,
+        "runtime_dialogue_turn": 0.0
+      },
+      "kc_mean": 0.0,
+      "ro_mean": 0.0,
+      "ps_mean": 0.0,
+      "latency_p50_ms": 0.0102,
+      "latency_p95_ms": 0.0113,
+      "train_seconds": 0.016491766666666668,
+      "peak_rss_mb": 12.453125,
+      "model_param_count": 598016,
+      "n_runs": 3,
+      "stochastic": false,
+      "sample_summary": "tok459 tok3241 tok866 tok4060 tok957 tok3309 tok625 tok1035 tok3401 tok2285 tok1673 tok313 tok2278 tok2268 tok3054 tok2845 tok1020 tok2468 tok3967 tok3185 tok39",
+      "distinct_summary_per_arm": 1,
+      "truncated": false
+    },
+    "nLayers6": {
+      "quality_mean": 0.0,
+      "quality_per_run": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "quality_range": 0.0,
+      "quality_by_source": {
+        "autonomy_state_mission": 0.0,
+        "mission_workspace_deliverable": 0.0,
+        "runtime_dialogue_turn": 0.0
+      },
+      "kc_mean": 0.0,
+      "ro_mean": 0.0,
+      "ps_mean": 0.0,
+      "latency_p50_ms": 0.0124,
+      "latency_p95_ms": 0.0139,
+      "train_seconds": 0.01899453333333333,
+      "peak_rss_mb": 12.454427083333334,
+      "model_param_count": 925696,
+      "n_runs": 3,
+      "stochastic": false,
+      "sample_summary": "tok459 tok3241 tok866 tok4060 tok957 tok3309 tok625 tok1035 tok3401 tok2285 tok1673 tok313 tok2278 tok2268 tok3054 tok2845 tok1020 tok2468 tok3967 tok3185 tok39",
+      "distinct_summary_per_arm": 1,
+      "truncated": false
+    },
+    "vocab32000": {
+      "quality_mean": 0.0,
+      "quality_per_run": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "quality_range": 0.0,
+      "quality_by_source": {
+        "autonomy_state_mission": 0.0,
+        "mission_workspace_deliverable": 0.0,
+        "runtime_dialogue_turn": 0.0
+      },
+      "kc_mean": 0.0,
+      "ro_mean": 0.0,
+      "ps_mean": 0.0,
+      "latency_p50_ms": 0.0102,
+      "latency_p95_ms": 0.0136,
+      "train_seconds": 0.017395833333333333,
+      "peak_rss_mb": 46.921875,
+      "model_param_count": 4169728,
+      "n_runs": 3,
+      "stochastic": false,
+      "sample_summary": "tok3566 tok25319 tok6747 tok31718 tok7457 tok25851 tok4865 tok8073 tok26566 tok17844 tok13055 tok2421 tok17787 tok17707 tok23857 tok22225 tok7954 tok19271 tok30",
+      "distinct_summary_per_arm": 1,
+      "truncated": false
+    },
+    "FALLBACK_EFF": {
+      "quality_mean": 0.0,
+      "quality_per_run": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "quality_range": 0.0,
+      "quality_by_source": {
+        "autonomy_state_mission": 0.0,
+        "mission_workspace_deliverable": 0.0,
+        "runtime_dialogue_turn": 0.0
+      },
+      "kc_mean": 0.0,
+      "ro_mean": 0.0,
+      "ps_mean": 0.0,
+      "latency_p50_ms": 0.0112,
+      "latency_p95_ms": 0.0148,
+      "train_seconds": 9.809753466666667,
+      "peak_rss_mb": 615.1627604166666,
+      "model_param_count": 71565312,
+      "n_runs": 3,
+      "stochastic": false,
+      "sample_summary": "tok3566 tok25319 tok6747 tok31718 tok7457 tok25851 tok4865 tok8073 tok26566 tok17844 tok13055 tok2421 tok17787 tok17707 tok23857 tok22225 tok7954 tok19271 tok30",
+      "distinct_summary_per_arm": 1,
+      "truncated": false
+    }
+  },
+  "output_identity": {
+    "CONFIG": {
+      "identical_to_arms": 6,
+      "first_summary_chars": 245
+    },
+    "FALLBACK": {
+      "identical_to_arms": 1,
+      "first_summary_chars": 8845
+    },
+    "ORACLE-KW": {
+      "identical_to_arms": 1,
+      "first_summary_chars": 215
+    },
+    "dFF2048": {
+      "identical_to_arms": 6,
+      "first_summary_chars": 245
+    },
+    "dModel512": {
+      "identical_to_arms": 6,
+      "first_summary_chars": 245
+    },
+    "maxLen2048": {
+      "identical_to_arms": 6,
+      "first_summary_chars": 245
+    },
+    "maxTokens1024": {
+      "identical_to_arms": 1,
+      "first_summary_chars": 7901
+    },
+    "nHeads8": {
+      "identical_to_arms": 6,
+      "first_summary_chars": 245
+    },
+    "nLayers6": {
+      "identical_to_arms": 6,
+      "first_summary_chars": 245
+    },
+    "vocab32000": {
+      "identical_to_arms": 2,
+      "first_summary_chars": 275
+    },
+    "FALLBACK_EFF": {
+      "identical_to_arms": 2,
+      "first_summary_chars": 275
+    }
+  }
+}

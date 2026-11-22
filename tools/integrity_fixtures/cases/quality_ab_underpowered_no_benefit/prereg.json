@@ -1,0 +1,9 @@
+{
+  "id": "memetic-ab-pilot",
+  "n_planned": 8,
+  "assumed_sd": 1.245,
+  "mde": 0.375,
+  "alpha": 0.05,
+  "power": 0.8,
+  "prereg_ts": "2026-11-20T20:00:00+08:00"
+}

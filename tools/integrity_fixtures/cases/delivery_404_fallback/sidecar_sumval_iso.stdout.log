@@ -1,0 +1,25 @@
+AI Controller starting...
+[summary] starting async pretraining from "./robots\\..\\robots\\wikitext-103-all.txt"
+[io-head] image encoder variant=video-encoder conceptDim=128 targetDim=128 backend=local-onnx
+[summary] pretrain samples: 1000
+[frontend_server] Listening on http://127.0.0.1:5123
+[frontend_server] webRoot: ./079project_frontend/build
+[summary] pretrain epoch 1/1 loss=0.185421
+[summary] saved checkpoint to runtime_store/summary_model.json
+[summary] model ready
+[prepareChatContext] Final: anyTurn=0, episodicHint.empty=1, willReturn=false
+[prepareChatContext] Returning empty string
+[prepareChatContext] Final: anyTurn=1, episodicHint.empty=1, willReturn=true
+[prepareChatContext] Returning context with length=919
+[prepareChatContext] Final: anyTurn=0, episodicHint.empty=1, willReturn=false
+[prepareChatContext] Returning empty string
+[prepareChatContext] Final: anyTurn=1, episodicHint.empty=1, willReturn=true
+[prepareChatContext] Returning context with length=919
+[prepareChatContext] Final: anyTurn=0, episodicHint.empty=1, willReturn=false
+[prepareChatContext] Returning empty string
+[prepareChatContext] Final: anyTurn=1, episodicHint.empty=1, willReturn=true
+[prepareChatContext] Returning context with length=919
+[prepareChatContext] Final: anyTurn=0, episodicHint.empty=1, willReturn=false
+[prepareChatContext] Returning empty string
+[prepareChatContext] Final: anyTurn=1, episodicHint.empty=1, willReturn=true
+[prepareChatContext] Returning context with length=919

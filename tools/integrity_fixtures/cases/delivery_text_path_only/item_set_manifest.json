@@ -1,0 +1,46 @@
+{
+  "schema": "phoenix.item_set/1",
+  "label": "ON-r1 meme_sets (8 missions)",
+  "entries": [
+    {
+      "path": "runtime_store/memetic_eval/20261121T1840_clean/ON-r1/meme_sets/mab-00.jsonl",
+      "sha256": "303b96f96410f54a54e332475c9e18fbc52d519b6d9679a13e5196d7fd64ace4",
+      "bytes": 12994
+    },
+    {
+      "path": "runtime_store/memetic_eval/20261121T1840_clean/ON-r1/meme_sets/mab-01.jsonl",
+      "sha256": "a91663e2268c35b7406b62a1741c3b5096f99d8d42344b9e9a1c6145c17110e9",
+      "bytes": 9423
+    },
+    {
+      "path": "runtime_store/memetic_eval/20261121T1840_clean/ON-r1/meme_sets/mab-02.jsonl",
+      "sha256": "c7210041c0d8087f529ef7fa45c7a5c678123df7bf5eff7d5b9226d0a6577726",
+      "bytes": 9414
+    },
+    {
+      "path": "runtime_store/memetic_eval/20261121T1840_clean/ON-r1/meme_sets/mab-03.jsonl",
+      "sha256": "d769983768bc99396a151a66a0fc91889fba55fd5c9ecc13ab8269b163fc08e4",
+      "bytes": 28137
+    },
+    {
+      "path": "runtime_store/memetic_eval/20261121T1840_clean/ON-r1/meme_sets/mab-04.jsonl",
+      "sha256": "00e47ca62987fc9a25bf43b805c23eb2cc669ec00d3d41ab7aab9d1a7566b1d8",
+      "bytes": 48566
+    },
+    {
+      "path": "runtime_store/memetic_eval/20261121T1840_clean/ON-r1/meme_sets/mab-05.jsonl",
+      "sha256": "fc86b1cd03bddda5254c6e33cbf5fd3b94758fedce88ad853b2845ed0f42c048",
+      "bytes": 28836
+    },
+    {
+      "path": "runtime_store/memetic_eval/20261121T1840_clean/ON-r1/meme_sets/mab-06.jsonl",
+      "sha256": "c0358d65f79a7a61c621b08bf920be967a417f792405ab4e9eecaccd81d197e0",
+      "bytes": 58015
+    },
+    {
+      "path": "runtime_store/memetic_eval/20261121T1840_clean/ON-r1/meme_sets/mab-07.jsonl",
+      "sha256": "bb68cb508cdb2f3f692057157b1456f67285da775e44a4b6f2798e8c6b01e83d",
+      "bytes": 12966
+    }
+  ]
+}

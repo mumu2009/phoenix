@@ -1,0 +1,14 @@
+{
+  "experiment": "representation_variant_C",
+  "n": 120,
+  "delta_pct": 21.4,
+  "ci95_pct": [
+    18.0,
+    27.4
+  ],
+  "gate_pct": 20.0,
+  "decision": "KEEP",
+  "decision_rule": "accept if relative dominance decrease >= 20% (point estimate)",
+  "run_ts": "2026-11-21T22:29:40+08:00",
+  "source": "doc/v10.1/representation_variants_results.md:97-105"
+}

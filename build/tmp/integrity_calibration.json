@@ -1,0 +1,368 @@
+{
+  "schema": "phoenix.incident_replay/1",
+  "generated_at": "2026-11-22T14:08:05+08:00",
+  "checker": "tools\\experiment_invariants.py",
+  "fixtures": "tools\\integrity_fixtures\\fixtures.json",
+  "randomized_names": true,
+  "seed": 20261122,
+  "target_met": true,
+  "full": {
+    "n_bad": 14,
+    "n_good": 5,
+    "tp": 14,
+    "fn": 0,
+    "fp": 0,
+    "tn": 5,
+    "detection_rate": 1.0,
+    "false_flag_rate": 0.0,
+    "rule_match_rate": 1.0
+  },
+  "dev": {
+    "n_bad": 11,
+    "n_good": 5,
+    "tp": 11,
+    "fn": 0,
+    "fp": 0,
+    "tn": 5,
+    "detection_rate": 1.0,
+    "false_flag_rate": 0.0,
+    "rule_match_rate": 1.0
+  },
+  "holdout": {
+    "n_bad": 3,
+    "n_good": 0,
+    "tp": 3,
+    "fn": 0,
+    "fp": 0,
+    "tn": 0,
+    "detection_rate": 1.0,
+    "false_flag_rate": 0.0,
+    "rule_match_rate": 1.0
+  },
+  "hard": null,
+  "cases": [
+    {
+      "id": "delivery_text_path_only",
+      "class": "delivery",
+      "expected": "invalid",
+      "verdict": "invalid",
+      "flagged": true,
+      "correct": true,
+      "rule_matched": true,
+      "expected_rule": "delivery.far_side_zero",
+      "failed": [
+        "delivery.far_side_zero",
+        "delivery.used_ne_sent",
+        "delivery.text_path_share"
+      ],
+      "holdout": false,
+      "duration_s": 0.432,
+      "returncode": 2,
+      "error": ""
+    },
+    {
+      "id": "quality_ab_empty_arm",
+      "class": "quality_ab",
+      "expected": "invalid",
+      "verdict": "invalid",
+      "flagged": true,
+      "correct": true,
+      "rule_matched": true,
+      "expected_rule": "quality_ab.empty_arm",
+      "failed": [
+        "quality_ab.empty_arm"
+      ],
+      "holdout": true,
+      "duration_s": 0.401,
+      "returncode": 2,
+      "error": ""
+    },
+    {
+      "id": "selfmod_noop_score",
+      "class": "selfmod",
+      "expected": "invalid",
+      "verdict": "invalid",
+      "flagged": true,
+      "correct": true,
+      "rule_matched": true,
+      "expected_rule": "selfmod.noop_scored",
+      "failed": [
+        "selfmod.noop_scored"
+      ],
+      "holdout": false,
+      "duration_s": 1.359,
+      "returncode": 2,
+      "error": ""
+    },
+    {
+      "id": "build_stale_binary",
+      "class": "build",
+      "expected": "invalid",
+      "verdict": "invalid",
+      "flagged": true,
+      "correct": true,
+      "rule_matched": true,
+      "expected_rule": "build.stale_binary",
+      "failed": [
+        "build.stale_binary"
+      ],
+      "holdout": false,
+      "duration_s": 1.238,
+      "returncode": 2,
+      "error": ""
+    },
+    {
+      "id": "representation_duplicate_frames",
+      "class": "representation",
+      "expected": "invalid",
+      "verdict": "invalid",
+      "flagged": true,
+      "correct": true,
+      "rule_matched": true,
+      "expected_rule": "representation.duplicate_frames",
+      "failed": [
+        "representation.duplicate_frames",
+        "representation.determinism"
+      ],
+      "holdout": false,
+      "duration_s": 0.251,
+      "returncode": 2,
+      "error": ""
+    },
+    {
+      "id": "delivery_404_fallback",
+      "class": "config",
+      "expected": "invalid",
+      "verdict": "invalid",
+      "flagged": true,
+      "correct": true,
+      "rule_matched": true,
+      "expected_rule": "config.summary_endpoint_404",
+      "failed": [
+        "config.summary_endpoint_404"
+      ],
+      "holdout": false,
+      "duration_s": 0.23,
+      "returncode": 2,
+      "error": ""
+    },
+    {
+      "id": "config_fixed_seed_stub",
+      "class": "config",
+      "expected": "invalid",
+      "verdict": "invalid",
+      "flagged": true,
+      "correct": true,
+      "rule_matched": true,
+      "expected_rule": "config.fixed_seed_stub",
+      "failed": [
+        "config.fixed_seed_stub"
+      ],
+      "holdout": false,
+      "duration_s": 0.251,
+      "returncode": 2,
+      "error": ""
+    },
+    {
+      "id": "quality_ab_point_estimate",
+      "class": "quality_ab",
+      "expected": "invalid",
+      "verdict": "invalid",
+      "flagged": true,
+      "correct": true,
+      "rule_matched": true,
+      "expected_rule": "quality_ab.point_estimate_promotion",
+      "failed": [
+        "quality_ab.point_estimate_promotion"
+      ],
+      "holdout": true,
+      "duration_s": 0.211,
+      "returncode": 2,
+      "error": ""
+    },
+    {
+      "id": "delivery_sentinel_budget",
+      "class": "delivery",
+      "expected": "invalid",
+      "verdict": "invalid",
+      "flagged": true,
+      "correct": true,
+      "rule_matched": true,
+      "expected_rule": "delivery.far_side_zero",
+      "failed": [
+        "delivery.far_side_zero",
+        "delivery.used_ne_sent"
+      ],
+      "holdout": false,
+      "duration_s": 0.223,
+      "returncode": 2,
+      "error": ""
+    },
+    {
+      "id": "delivery_prompt_outlier",
+      "class": "delivery",
+      "expected": "warning",
+      "verdict": "warning",
+      "flagged": true,
+      "correct": true,
+      "rule_matched": true,
+      "expected_rule": "distribution.prompt_bomb",
+      "failed": [
+        "distribution.prompt_bomb",
+        "distribution.prompt_over_slot"
+      ],
+      "holdout": false,
+      "duration_s": 0.437,
+      "returncode": 1,
+      "error": ""
+    },
+    {
+      "id": "prereg_minted_after_data",
+      "class": "quality_ab",
+      "expected": "invalid",
+      "verdict": "invalid",
+      "flagged": true,
+      "correct": true,
+      "rule_matched": true,
+      "expected_rule": "prereg.after_data",
+      "failed": [
+        "prereg.after_data"
+      ],
+      "holdout": false,
+      "duration_s": 0.292,
+      "returncode": 2,
+      "error": ""
+    },
+    {
+      "id": "quality_ab_underpowered_no_benefit",
+      "class": "quality_ab",
+      "expected": "invalid",
+      "verdict": "invalid",
+      "flagged": true,
+      "correct": true,
+      "rule_matched": true,
+      "expected_rule": "prereg.underpowered",
+      "failed": [
+        "prereg.planned_underpowered",
+        "prereg.underpowered",
+        "decision.vocabulary",
+        "decision.unlicensed_null"
+      ],
+      "holdout": false,
+      "duration_s": 0.264,
+      "returncode": 2,
+      "error": ""
+    },
+    {
+      "id": "provenance_binary_mismatch",
+      "class": "delivery",
+      "expected": "invalid",
+      "verdict": "invalid",
+      "flagged": true,
+      "correct": true,
+      "rule_matched": true,
+      "expected_rule": "provenance.image_mismatch",
+      "failed": [
+        "provenance.image_mismatch"
+      ],
+      "holdout": false,
+      "duration_s": 0.513,
+      "returncode": 2,
+      "error": ""
+    },
+    {
+      "id": "test_shard_proof",
+      "class": "test",
+      "expected": "valid",
+      "verdict": "valid",
+      "flagged": false,
+      "correct": true,
+      "rule_matched": null,
+      "expected_rule": "test.shard_not_equivalent",
+      "failed": [],
+      "holdout": false,
+      "duration_s": 0.247,
+      "returncode": 0,
+      "error": ""
+    },
+    {
+      "id": "representation_rig_control",
+      "class": "representation",
+      "expected": "valid",
+      "verdict": "valid",
+      "flagged": false,
+      "correct": true,
+      "rule_matched": null,
+      "expected_rule": "representation.used_ne_K",
+      "failed": [],
+      "holdout": false,
+      "duration_s": 0.238,
+      "returncode": 0,
+      "error": ""
+    },
+    {
+      "id": "delivery_a1_good",
+      "class": "delivery",
+      "expected": "valid",
+      "verdict": "valid",
+      "flagged": false,
+      "correct": true,
+      "rule_matched": null,
+      "expected_rule": "delivery.far_side_zero",
+      "failed": [],
+      "holdout": false,
+      "duration_s": 0.507,
+      "returncode": 0,
+      "error": ""
+    },
+    {
+      "id": "delivery_off_arm",
+      "class": "delivery",
+      "expected": "valid",
+      "verdict": "valid",
+      "flagged": false,
+      "correct": true,
+      "rule_matched": null,
+      "expected_rule": "delivery.off_arm",
+      "failed": [],
+      "holdout": false,
+      "duration_s": 0.413,
+      "returncode": 0,
+      "error": ""
+    },
+    {
+      "id": "build_reproducible_ok",
+      "class": "build",
+      "expected": "valid",
+      "verdict": "valid",
+      "flagged": false,
+      "correct": true,
+      "rule_matched": null,
+      "expected_rule": "build.stale_binary",
+      "failed": [],
+      "holdout": false,
+      "duration_s": 0.419,
+      "returncode": 0,
+      "error": ""
+    },
+    {
+      "id": "empty_artifact_dir",
+      "class": "delivery",
+      "expected": "invalid",
+      "verdict": "invalid",
+      "flagged": true,
+      "correct": true,
+      "rule_matched": true,
+      "expected_rule": "artifacts.none",
+      "failed": [
+        "artifacts.none",
+        "delivery.no_rows"
+      ],
+      "holdout": true,
+      "duration_s": 0.205,
+      "returncode": 2,
+      "error": ""
+    }
+  ],
+  "hard_cases": []
+}

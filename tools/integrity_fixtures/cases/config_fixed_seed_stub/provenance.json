@@ -1,0 +1,23 @@
+{
+  "schema": "phoenix.provenance/1",
+  "recorded_by": "tools/integrity_fixtures/materialize.py",
+  "binary": {
+    "path": null,
+    "sha256": null,
+    "note": "archive does not record a runnable image"
+  },
+  "patch": {
+    "path": null,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "note": "base build; no patch"
+  },
+  "config": {
+    "descriptor": "summary model config sweep; CONFIG/FALLBACK/nHeads8/... arms",
+    "sha256": "020578c0346025792f58c01ad2bb331edcf3638a14f13c3569c11325b08d3b8f"
+  },
+  "item_set": {
+    "path": "tools/integrity_fixtures/cases/config_fixed_seed_stub/item_set_manifest.json",
+    "sha256": "776e3bcf2985605c4609e29cb7680d83d2e6f383609d054c99e258edbc1a147e"
+  },
+  "sources": []
+}

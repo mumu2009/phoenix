@@ -1,0 +1,8 @@
+{
+  "max_prompt_chars": 3326256,
+  "p50_prompt_chars": 2550,
+  "p95_prompt_chars": 2838,
+  "slot_tokens": 682,
+  "source": "doc/v10.1/arch_backlog.md section 0.3; doc/v10.1/delock_and_separation.md:54-59",
+  "note": "max 3,326,256 chars = 1,300x the median; p95 prompt ~2,838 tokens vs a 682-token slot"
+}

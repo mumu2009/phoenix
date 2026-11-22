@@ -1,0 +1,73 @@
+[summon] moe name=granite_moe_e0 port=8100 k=1 pinnedExpert=0 env=LLAMA_FORCE_MOE_EXPERT=0 ggufPresent=0 autoStart=1 launch=0 pid=0 reason=gguf missing upsert={"ok":true,"started":false,"updated":true}
+[llama] text_path=completion prompt_chars=228 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=231 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=226 n_predict=256 timeout_ms=5400000
+[SQLiteEmotionStorage] Failed to create table: database is locked
+[SQLiteEmotionStorage] Failed to create table: database is locked
+[llama] text_path=completion prompt_chars=220 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=227 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=214 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=228 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=1382 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=225 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=1672 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=1505 n_predict=256[llama] text_path=completion prompt_chars= timeout_ms=5400000
+1518 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=1352 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=1605 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=2106 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=2547 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=2106 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=3086 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=2570 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=2106 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=2547 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=2570 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=2547 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=3086 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=3086 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=2714 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=1592 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=3382 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=1908 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=1555 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=4181 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=2749 n_predict=[llama] text_path=completion prompt_chars=3326256 timeout_ms=5400000
+ n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=2547 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=2588 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=3680 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=2547 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=4038 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=4899 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=2588 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=2547 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=4448 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=2547 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=4676 n_predict=[llama] text_path=completion prompt_chars=2563326 n_predict= timeout_ms=5400000
+256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=2547 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=5259 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=5303 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=2547 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=5899 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=5681 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=3856 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=2547 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=3326 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=6447 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=7337 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=2547 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=5713 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=2547 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=7657 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=3326 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=2547 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=8059 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=3326 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=2547 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=2588 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=8515 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=2588 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=2547 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=6694 n_predict=256 timeout_ms=5400000

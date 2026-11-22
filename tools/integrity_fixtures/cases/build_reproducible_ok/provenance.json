@@ -1,0 +1,37 @@
+{
+  "schema": "phoenix.provenance/1",
+  "recorded_by": "tools/integrity_fixtures/materialize.py",
+  "binary": {
+    "path": "phoenix_main.next.exe",
+    "sha256": "6087ff2fd8182230d973c551b9e3c7c33edc863ce7017b751bbf144fbd53a6e3",
+    "bytes": 47708807
+  },
+  "patch": {
+    "path": null,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "note": "base build; no patch"
+  },
+  "config": {
+    "path": "tools/integrity_fixtures/cases/build_reproducible_ok/config_snapshot.json",
+    "sha256": "c846ac570758127aec448f90642ebe7c72f37ad7f5f7541eef0f49cd72066e68"
+  },
+  "item_set": {
+    "path": "build/tmp/speedup/probe.json",
+    "sha256": "250a08e9aaf138129779f775f16d4ed143990fe92be49a69cdcd1f3da3c98d8d"
+  },
+  "sources": [
+    {
+      "path": "loggerCXX.cpp"
+    },
+    {
+      "path": "autonomy_stack.cpp"
+    },
+    {
+      "path": "mission_lifecycle.cpp"
+    }
+  ],
+  "process_image": {
+    "path": "phoenix_main.next.exe",
+    "sha256": "6087ff2fd8182230d973c551b9e3c7c33edc863ce7017b751bbf144fbd53a6e3"
+  }
+}

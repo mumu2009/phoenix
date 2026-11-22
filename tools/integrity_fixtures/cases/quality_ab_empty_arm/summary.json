@@ -1,0 +1,1169 @@
+{
+  "root": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\memetic_eval\\20261121T1228",
+  "coverage_evidence": {
+    "missions_with_producer": 3,
+    "producer_coverage": 0.375,
+    "producer_lines_total": 21,
+    "distinct_top_ids_global": 1,
+    "dominant_top_share": 1.0,
+    "distinct_hits_values": [
+      6
+    ],
+    "missions_with_rows": 1
+  },
+  "complete_arms": {
+    "OFF": true,
+    "ON": true
+  },
+  "verify": {
+    "OFF": {
+      "derived": true,
+      "banner_lines": 0,
+      "producer_lines": 0,
+      "rows_lines": 0,
+      "genome_lines": 153,
+      "decomp_lines_total": 0
+    },
+    "ON": {
+      "arm": "ON",
+      "rep": 2,
+      "valid": true,
+      "binary_sha256": "D6CA9051620CE59D328C61E0D283C5870901F3E6C7E4FEB4C02AE18684F4574E",
+      "env_proof": "AI_IO_DECOMP_ENABLED=1 | AI_IO_MEME_PRODUCER_ENABLED=1 | CONTROLLER_PORT=5101 | AI_BASE_DIR=runtime_store\\memetic_eval\\20261121T1228\\ON-r2\\state",
+      "healthy": true,
+      "assigned": 8,
+      "banner_lines": 2,
+      "producer_lines": 21,
+      "rows_lines": 21,
+      "genome_lines": 164,
+      "decomp_lines_total": 44,
+      "first_banner": "2026-11-21T12:43:43.1814155+08:00",
+      "first_producer": "2026-11-21T12:44:03.2475622+08:00",
+      "abort_reason": null,
+      "exit": "stopped-by-harness"
+    }
+  },
+  "supplementary_runs": {
+    "ON": [
+      {
+        "dir": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\memetic_eval\\20261121T1228\\ON-r1",
+        "verify": {
+          "derived": true,
+          "banner_lines": 2,
+          "producer_lines": 19,
+          "rows_lines": 19,
+          "genome_lines": 150,
+          "decomp_lines_total": 40
+        },
+        "producer_lines": 19
+      }
+    ]
+  },
+  "supplementary_paired": {
+    "ON-r1": {
+      "verify": {
+        "derived": true,
+        "banner_lines": 2,
+        "producer_lines": 19,
+        "rows_lines": 19,
+        "genome_lines": 150,
+        "decomp_lines_total": 40
+      },
+      "paired_vs_OFF": {
+        "ticks": {
+          "n": 8,
+          "mean_a": 18.75,
+          "mean_b": 18.375,
+          "mean_diff": 0.375,
+          "sd_diff": 1.188,
+          "ci95": [
+            -0.375,
+            1.125
+          ],
+          "sign_p": 1.0,
+          "pos": 3,
+          "neg": 2
+        },
+        "hits_mean": {
+          "n": 0,
+          "mean_diff": null,
+          "ci95": [
+            null,
+            null
+          ],
+          "sign_p": null
+        },
+        "rows_mean": {
+          "n": 0,
+          "mean_diff": null,
+          "ci95": [
+            null,
+            null
+          ],
+          "sign_p": null
+        },
+        "distinct_top": {
+          "n": 8,
+          "mean_a": 0.25,
+          "mean_b": 0,
+          "mean_diff": 0.25,
+          "sd_diff": 0.463,
+          "ci95": [
+            0,
+            0.625
+          ],
+          "sign_p": 0.5,
+          "pos": 2,
+          "neg": 0
+        },
+        "top1_jaccard": {
+          "n": 0,
+          "mean_diff": null,
+          "ci95": [
+            null,
+            null
+          ],
+          "sign_p": null
+        },
+        "chars": {
+          "n": 8,
+          "mean_a": 4424.125,
+          "mean_b": 5151.875,
+          "mean_diff": -727.75,
+          "sd_diff": 2274.98,
+          "ci95": [
+            -1907.625,
+            952.625
+          ],
+          "sign_p": 0.0703,
+          "pos": 1,
+          "neg": 7
+        },
+        "chars_per_tick": {
+          "n": 8,
+          "mean_a": 236.05,
+          "mean_b": 281.375,
+          "mean_diff": -45.325,
+          "sd_diff": 121.346,
+          "ci95": [
+            -110.988,
+            39.963
+          ],
+          "sign_p": 0.0703,
+          "pos": 1,
+          "neg": 7
+        },
+        "score": {
+          "n": 8,
+          "mean_a": 7.25,
+          "mean_b": 7.5,
+          "mean_diff": -0.25,
+          "sd_diff": 1.753,
+          "ci95": [
+            -1.375,
+            0.875
+          ],
+          "sign_p": 1.0,
+          "pos": 1,
+          "neg": 2
+        },
+        "paras": {
+          "n": 8,
+          "mean_a": 16.5,
+          "mean_b": 22.25,
+          "mean_diff": -5.75,
+          "sd_diff": 13.53,
+          "ci95": [
+            -13.375,
+            4.125
+          ],
+          "sign_p": 0.0703,
+          "pos": 1,
+          "neg": 7
+        },
+        "headings": {
+          "n": 8,
+          "mean_a": 2.375,
+          "mean_b": 1.125,
+          "mean_diff": 1.25,
+          "sd_diff": 6.944,
+          "ci95": [
+            -2,
+            6.25
+          ],
+          "sign_p": 0.625,
+          "pos": 1,
+          "neg": 3
+        },
+        "repetition": {
+          "n": 8,
+          "mean_a": 0.204,
+          "mean_b": 0.237,
+          "mean_diff": -0.033,
+          "sd_diff": 0.062,
+          "ci95": [
+            -0.071,
+            0.007
+          ],
+          "sign_p": 0.7266,
+          "pos": 3,
+          "neg": 5
+        },
+        "kw_coverage": {
+          "n": 8,
+          "mean_a": 0.726,
+          "mean_b": 0.711,
+          "mean_diff": 0.015,
+          "sd_diff": 0.135,
+          "ci95": [
+            -0.073,
+            0.096
+          ],
+          "sign_p": 1.0,
+          "pos": 2,
+          "neg": 1
+        },
+        "outline_items": {
+          "n": 8,
+          "mean_a": 12,
+          "mean_b": 12,
+          "mean_diff": 0,
+          "sd_diff": 0.0,
+          "ci95": [
+            0,
+            0
+          ],
+          "sign_p": 1.0,
+          "pos": 0,
+          "neg": 0
+        },
+        "outline_overlap": {
+          "n": 8,
+          "mean_a": 0.0,
+          "mean_b": 0.0,
+          "mean_diff": 0.0,
+          "sd_diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "sign_p": 1.0,
+          "pos": 0,
+          "neg": 0
+        }
+      }
+    }
+  },
+  "arms": {
+    "OFF": {
+      "dir": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\memetic_eval\\20261121T1228\\OFF-r1",
+      "producer_active": false,
+      "ticks": {
+        "mean": 18.375,
+        "sd": 1.302,
+        "n": 8
+      },
+      "hits_mean": {
+        "mean": null,
+        "sd": null,
+        "n": 0
+      },
+      "hits_p50": {
+        "mean": null,
+        "sd": null,
+        "n": 0
+      },
+      "rows_mean": {
+        "mean": null,
+        "sd": null,
+        "n": 0
+      },
+      "rows_gt0_rate": {
+        "mean": null,
+        "sd": null,
+        "n": 0
+      },
+      "distinct_top": {
+        "mean": 0,
+        "sd": 0.0,
+        "n": 8
+      },
+      "top1_jaccard": {
+        "mean": null,
+        "sd": null,
+        "n": 0
+      },
+      "resolvable_rate": {
+        "mean": null,
+        "sd": null,
+        "n": 0
+      },
+      "chars": {
+        "mean": 5151.875,
+        "sd": 1977.267,
+        "n": 8
+      },
+      "rubric": {
+        "mean": 7.5,
+        "sd": 1.069,
+        "n": 8
+      },
+      "paras": {
+        "mean": 22.25,
+        "sd": 14.19,
+        "n": 8
+      },
+      "headings": {
+        "mean": 1.125,
+        "sd": 1.642,
+        "n": 8
+      },
+      "repetition": {
+        "mean": 0.237,
+        "sd": 0.059,
+        "n": 8
+      },
+      "kw_coverage": {
+        "mean": 0.711,
+        "sd": 0.298,
+        "n": 8
+      },
+      "done_rate": 0.0,
+      "chars_per_tick": {
+        "mean": 281.375,
+        "sd": 111.822,
+        "n": 8
+      },
+      "outline_items": {
+        "mean": 12,
+        "sd": 0.0,
+        "n": 8
+      },
+      "outline_overlap": {
+        "mean": 0.0,
+        "sd": 0.0,
+        "n": 8
+      },
+      "workMs": {
+        "mean": 672723.75,
+        "sd": 52897.879,
+        "n": 8
+      }
+    },
+    "ON": {
+      "dir": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\memetic_eval\\20261121T1228\\ON-r2",
+      "producer_active": true,
+      "ticks": {
+        "mean": 20,
+        "sd": 1.069,
+        "n": 8
+      },
+      "hits_mean": {
+        "mean": 6,
+        "sd": 0.0,
+        "n": 3
+      },
+      "hits_p50": {
+        "mean": 6,
+        "sd": 0.0,
+        "n": 3
+      },
+      "rows_mean": {
+        "mean": 6,
+        "sd": 0.0,
+        "n": 1
+      },
+      "rows_gt0_rate": {
+        "mean": 1.0,
+        "sd": 0.0,
+        "n": 1
+      },
+      "distinct_top": {
+        "mean": 0.375,
+        "sd": 0.518,
+        "n": 8
+      },
+      "top1_jaccard": {
+        "mean": 1.0,
+        "sd": 0.0,
+        "n": 2
+      },
+      "resolvable_rate": {
+        "mean": 1.0,
+        "sd": 0.0,
+        "n": 3
+      },
+      "chars": {
+        "mean": 3314.375,
+        "sd": 1141.295,
+        "n": 8
+      },
+      "rubric": {
+        "mean": 6.75,
+        "sd": 0.707,
+        "n": 8
+      },
+      "paras": {
+        "mean": 13.5,
+        "sd": 8.124,
+        "n": 8
+      },
+      "headings": {
+        "mean": 0,
+        "sd": 0.0,
+        "n": 8
+      },
+      "repetition": {
+        "mean": 0.182,
+        "sd": 0.054,
+        "n": 8
+      },
+      "kw_coverage": {
+        "mean": 0.68,
+        "sd": 0.211,
+        "n": 8
+      },
+      "done_rate": 0.0,
+      "chars_per_tick": {
+        "mean": 166.4,
+        "sd": 59.326,
+        "n": 8
+      },
+      "outline_items": {
+        "mean": 12,
+        "sd": 0.0,
+        "n": 8
+      },
+      "outline_overlap": {
+        "mean": 0.0,
+        "sd": 0.0,
+        "n": 8
+      },
+      "workMs": {
+        "mean": 679503.625,
+        "sd": 38185.891,
+        "n": 8
+      }
+    }
+  },
+  "proxies": {
+    "OFF": {
+      "U1_top_persistence": null,
+      "U1_majority": null,
+      "U1_chance": null,
+      "U3_delta_accuracy": null,
+      "U2_nmi_cluster": null,
+      "U4": "unsupported"
+    },
+    "ON": {
+      "U1_top_persistence": 1.0,
+      "U1_majority": 1.0,
+      "U1_chance": 1.0,
+      "U3_delta_accuracy": null,
+      "U2_nmi_cluster": null,
+      "U4": "unsupported",
+      "U3_note": "proxy only: imbalance of row-count changes; not a trained classifier"
+    }
+  },
+  "paired_ON_vs_OFF": {
+    "ticks": {
+      "n": 8,
+      "mean_a": 20,
+      "mean_b": 18.375,
+      "mean_diff": 1.625,
+      "sd_diff": 1.685,
+      "ci95": [
+        0.625,
+        2.875
+      ],
+      "sign_p": 0.0703,
+      "pos": 7,
+      "neg": 1
+    },
+    "hits_mean": {
+      "n": 0,
+      "mean_diff": null,
+      "ci95": [
+        null,
+        null
+      ],
+      "sign_p": null
+    },
+    "rows_mean": {
+      "n": 0,
+      "mean_diff": null,
+      "ci95": [
+        null,
+        null
+      ],
+      "sign_p": null
+    },
+    "distinct_top": {
+      "n": 8,
+      "mean_a": 0.375,
+      "mean_b": 0,
+      "mean_diff": 0.375,
+      "sd_diff": 0.518,
+      "ci95": [
+        0,
+        0.75
+      ],
+      "sign_p": 0.25,
+      "pos": 3,
+      "neg": 0
+    },
+    "top1_jaccard": {
+      "n": 0,
+      "mean_diff": null,
+      "ci95": [
+        null,
+        null
+      ],
+      "sign_p": null
+    },
+    "chars": {
+      "n": 8,
+      "mean_a": 3314.375,
+      "mean_b": 5151.875,
+      "mean_diff": -1837.5,
+      "sd_diff": 2421.705,
+      "ci95": [
+        -3419.875,
+        -393.625
+      ],
+      "sign_p": 0.7266,
+      "pos": 3,
+      "neg": 5
+    },
+    "chars_per_tick": {
+      "n": 8,
+      "mean_a": 166.4,
+      "mean_b": 281.375,
+      "mean_diff": -114.975,
+      "sd_diff": 135.797,
+      "ci95": [
+        -204.037,
+        -37.587
+      ],
+      "sign_p": 0.0703,
+      "pos": 1,
+      "neg": 7
+    },
+    "score": {
+      "n": 8,
+      "mean_a": 6.75,
+      "mean_b": 7.5,
+      "mean_diff": -0.75,
+      "sd_diff": 1.165,
+      "ci95": [
+        -1.5,
+        0.0
+      ],
+      "sign_p": 0.375,
+      "pos": 1,
+      "neg": 4
+    },
+    "paras": {
+      "n": 8,
+      "mean_a": 13.5,
+      "mean_b": 22.25,
+      "mean_diff": -8.75,
+      "sd_diff": 10.727,
+      "ci95": [
+        -15.625,
+        -1.5
+      ],
+      "sign_p": 0.4531,
+      "pos": 2,
+      "neg": 5
+    },
+    "headings": {
+      "n": 8,
+      "mean_a": 0,
+      "mean_b": 1.125,
+      "mean_diff": -1.125,
+      "sd_diff": 1.642,
+      "ci95": [
+        -2.25,
+        -0.25
+      ],
+      "sign_p": 0.25,
+      "pos": 0,
+      "neg": 3
+    },
+    "repetition": {
+      "n": 8,
+      "mean_a": 0.182,
+      "mean_b": 0.237,
+      "mean_diff": -0.055,
+      "sd_diff": 0.081,
+      "ci95": [
+        -0.098,
+        0.005
+      ],
+      "sign_p": 0.0703,
+      "pos": 1,
+      "neg": 7
+    },
+    "kw_coverage": {
+      "n": 8,
+      "mean_a": 0.68,
+      "mean_b": 0.711,
+      "mean_diff": -0.031,
+      "sd_diff": 0.199,
+      "ci95": [
+        -0.156,
+        0.094
+      ],
+      "sign_p": 1.0,
+      "pos": 1,
+      "neg": 2
+    },
+    "outline_items": {
+      "n": 8,
+      "mean_a": 12,
+      "mean_b": 12,
+      "mean_diff": 0,
+      "sd_diff": 0.0,
+      "ci95": [
+        0,
+        0
+      ],
+      "sign_p": 1.0,
+      "pos": 0,
+      "neg": 0
+    },
+    "outline_overlap": {
+      "n": 8,
+      "mean_a": 0.0,
+      "mean_b": 0.0,
+      "mean_diff": 0.0,
+      "sd_diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "sign_p": 1.0,
+      "pos": 0,
+      "neg": 0
+    }
+  },
+  "goals": [
+    "Write a 1200-word structured guide to the nitrogen cycle, with sections and examples.",
+    "Explain how TCP congestion control works, with a short history and three concrete cases.",
+    "Write a 1200-word briefing on the history of the Byzantine theme system, with sources.",
+    "Describe the gut microbiome and dopamine synthesis in 1200 words, structured with headings.",
+    "Write a 1200-word tutorial on Kalman filters with derivation steps and a worked example.",
+    "Summarise the TLS 1.3 handshake (RFC 8446) in 1200 words with a step list.",
+    "Write a 1200-word review of the Dunning-Kruger replication record, with caveats.",
+    "Explain the invention of the printing press and its effects, 1200 words, with sections."
+  ],
+  "per_mission": {
+    "OFF": [
+      {
+        "mission": "mab-00",
+        "idx": 0,
+        "ticks": 20,
+        "producer_lines": 0,
+        "hits_mean": null,
+        "hits_p50": null,
+        "hits_max": null,
+        "rows_mean": null,
+        "rows_gt0_rate": null,
+        "distinct_top": 0,
+        "top1_jaccard": null,
+        "top_ids": [],
+        "hit_list": [],
+        "resolvable_rate": null,
+        "score": 7.0,
+        "chars": 4650,
+        "paras": 20,
+        "headings": 0,
+        "repetition": 0.306,
+        "kw_coverage": 0.4,
+        "done": false,
+        "chars_per_tick": 232.5,
+        "workMs": 698040,
+        "state": 1,
+        "outline_items": 12,
+        "outline_overlap": 0.0
+      },
+      {
+        "mission": "mab-01",
+        "idx": 1,
+        "ticks": 19,
+        "producer_lines": 0,
+        "hits_mean": null,
+        "hits_p50": null,
+        "hits_max": null,
+        "rows_mean": null,
+        "rows_gt0_rate": null,
+        "distinct_top": 0,
+        "top1_jaccard": null,
+        "top_ids": [],
+        "hit_list": [],
+        "resolvable_rate": null,
+        "score": 7.0,
+        "chars": 3687,
+        "paras": 11,
+        "headings": 0,
+        "repetition": 0.256,
+        "kw_coverage": 0.857,
+        "done": false,
+        "chars_per_tick": 194.1,
+        "workMs": 620117,
+        "state": 1,
+        "outline_items": 12,
+        "outline_overlap": 0.0
+      },
+      {
+        "mission": "mab-02",
+        "idx": 2,
+        "ticks": 16,
+        "producer_lines": 0,
+        "hits_mean": null,
+        "hits_p50": null,
+        "hits_max": null,
+        "rows_mean": null,
+        "rows_gt0_rate": null,
+        "distinct_top": 0,
+        "top1_jaccard": null,
+        "top_ids": [],
+        "hit_list": [],
+        "resolvable_rate": null,
+        "score": 8.0,
+        "chars": 6826,
+        "paras": 23,
+        "headings": 2,
+        "repetition": 0.199,
+        "kw_coverage": 0.833,
+        "done": false,
+        "chars_per_tick": 426.6,
+        "workMs": 628459,
+        "state": 1,
+        "outline_items": 12,
+        "outline_overlap": 0.0
+      },
+      {
+        "mission": "mab-03",
+        "idx": 3,
+        "ticks": 18,
+        "producer_lines": 0,
+        "hits_mean": null,
+        "hits_p50": null,
+        "hits_max": null,
+        "rows_mean": null,
+        "rows_gt0_rate": null,
+        "distinct_top": 0,
+        "top1_jaccard": null,
+        "top_ids": [],
+        "hit_list": [],
+        "resolvable_rate": null,
+        "score": 9.0,
+        "chars": 4586,
+        "paras": 12,
+        "headings": 3,
+        "repetition": 0.231,
+        "kw_coverage": 0.6,
+        "done": false,
+        "chars_per_tick": 254.8,
+        "workMs": 629797,
+        "state": 1,
+        "outline_items": 12,
+        "outline_overlap": 0.0
+      },
+      {
+        "mission": "mab-04",
+        "idx": 4,
+        "ticks": 19,
+        "producer_lines": 0,
+        "hits_mean": null,
+        "hits_p50": null,
+        "hits_max": null,
+        "rows_mean": null,
+        "rows_gt0_rate": null,
+        "distinct_top": 0,
+        "top1_jaccard": null,
+        "top_ids": [],
+        "hit_list": [],
+        "resolvable_rate": null,
+        "score": 6.0,
+        "chars": 4868,
+        "paras": 54,
+        "headings": 0,
+        "repetition": 0.333,
+        "kw_coverage": 0.167,
+        "done": false,
+        "chars_per_tick": 256.2,
+        "workMs": 686697,
+        "state": 1,
+        "outline_items": 12,
+        "outline_overlap": 0.0
+      },
+      {
+        "mission": "mab-05",
+        "idx": 5,
+        "ticks": 17,
+        "producer_lines": 0,
+        "hits_mean": null,
+        "hits_p50": null,
+        "hits_max": null,
+        "rows_mean": null,
+        "rows_gt0_rate": null,
+        "distinct_top": 0,
+        "top1_jaccard": null,
+        "top_ids": [],
+        "hit_list": [],
+        "resolvable_rate": null,
+        "score": 7.0,
+        "chars": 2134,
+        "paras": 10,
+        "headings": 0,
+        "repetition": 0.207,
+        "kw_coverage": 1.0,
+        "done": false,
+        "chars_per_tick": 125.5,
+        "workMs": 782678,
+        "state": 1,
+        "outline_items": 12,
+        "outline_overlap": 0.0
+      },
+      {
+        "mission": "mab-06",
+        "idx": 6,
+        "ticks": 19,
+        "producer_lines": 0,
+        "hits_mean": null,
+        "hits_p50": null,
+        "hits_max": null,
+        "rows_mean": null,
+        "rows_gt0_rate": null,
+        "distinct_top": 0,
+        "top1_jaccard": null,
+        "top_ids": [],
+        "hit_list": [],
+        "resolvable_rate": null,
+        "score": 9.0,
+        "chars": 8647,
+        "paras": 26,
+        "headings": 4,
+        "repetition": 0.155,
+        "kw_coverage": 0.833,
+        "done": false,
+        "chars_per_tick": 455.1,
+        "workMs": 672851,
+        "state": 1,
+        "outline_items": 12,
+        "outline_overlap": 0.0
+      },
+      {
+        "mission": "mab-07",
+        "idx": 7,
+        "ticks": 19,
+        "producer_lines": 0,
+        "hits_mean": null,
+        "hits_p50": null,
+        "hits_max": null,
+        "rows_mean": null,
+        "rows_gt0_rate": null,
+        "distinct_top": 0,
+        "top1_jaccard": null,
+        "top_ids": [],
+        "hit_list": [],
+        "resolvable_rate": null,
+        "score": 7.0,
+        "chars": 5817,
+        "paras": 22,
+        "headings": 0,
+        "repetition": 0.212,
+        "kw_coverage": 1.0,
+        "done": false,
+        "chars_per_tick": 306.2,
+        "workMs": 663151,
+        "state": 1,
+        "outline_items": 12,
+        "outline_overlap": 0.0
+      }
+    ],
+    "ON": [
+      {
+        "mission": "mab-00",
+        "idx": 0,
+        "ticks": 21,
+        "producer_lines": 0,
+        "hits_mean": null,
+        "hits_p50": null,
+        "hits_max": null,
+        "rows_mean": null,
+        "rows_gt0_rate": null,
+        "distinct_top": 0,
+        "top1_jaccard": null,
+        "top_ids": [],
+        "hit_list": [],
+        "resolvable_rate": null,
+        "score": 7.0,
+        "chars": 3789,
+        "paras": 12,
+        "headings": 0,
+        "repetition": 0.196,
+        "kw_coverage": 0.4,
+        "done": false,
+        "chars_per_tick": 180.4,
+        "workMs": 666830,
+        "state": 1,
+        "outline_items": 12,
+        "outline_overlap": 0.0
+      },
+      {
+        "mission": "mab-01",
+        "idx": 1,
+        "ticks": 20,
+        "producer_lines": 0,
+        "hits_mean": null,
+        "hits_p50": null,
+        "hits_max": null,
+        "rows_mean": null,
+        "rows_gt0_rate": null,
+        "distinct_top": 0,
+        "top1_jaccard": null,
+        "top_ids": [],
+        "hit_list": [],
+        "resolvable_rate": null,
+        "score": 7.0,
+        "chars": 3860,
+        "paras": 11,
+        "headings": 0,
+        "repetition": 0.182,
+        "kw_coverage": 0.857,
+        "done": false,
+        "chars_per_tick": 193.0,
+        "workMs": 660606,
+        "state": 1,
+        "outline_items": 12,
+        "outline_overlap": 0.0
+      },
+      {
+        "mission": "mab-02",
+        "idx": 2,
+        "ticks": 21,
+        "producer_lines": 2,
+        "hits_mean": 6,
+        "hits_p50": 6,
+        "hits_max": 6,
+        "rows_mean": null,
+        "rows_gt0_rate": null,
+        "distinct_top": 1,
+        "top1_jaccard": 1.0,
+        "top_ids": [
+          "meme_7FA818A17A1D611F5C1FA41A48E496EAAA5761D9",
+          "meme_7FA818A17A1D611F5C1FA41A48E496EAAA5761D9"
+        ],
+        "hit_list": [
+          6,
+          6
+        ],
+        "resolvable_rate": 1.0,
+        "score": 7.0,
+        "chars": 3628,
+        "paras": 13,
+        "headings": 0,
+        "repetition": 0.094,
+        "kw_coverage": 0.833,
+        "done": false,
+        "chars_per_tick": 172.8,
+        "workMs": 642278,
+        "state": 1,
+        "outline_items": 12,
+        "outline_overlap": 0.0
+      },
+      {
+        "mission": "mab-03",
+        "idx": 3,
+        "ticks": 20,
+        "producer_lines": 0,
+        "hits_mean": null,
+        "hits_p50": null,
+        "hits_max": null,
+        "rows_mean": null,
+        "rows_gt0_rate": null,
+        "distinct_top": 0,
+        "top1_jaccard": null,
+        "top_ids": [],
+        "hit_list": [],
+        "resolvable_rate": null,
+        "score": 7.0,
+        "chars": 4664,
+        "paras": 14,
+        "headings": 0,
+        "repetition": 0.192,
+        "kw_coverage": 0.6,
+        "done": false,
+        "chars_per_tick": 233.2,
+        "workMs": 658002,
+        "state": 1,
+        "outline_items": 12,
+        "outline_overlap": 0.0
+      },
+      {
+        "mission": "mab-04",
+        "idx": 4,
+        "ticks": 18,
+        "producer_lines": 1,
+        "hits_mean": 6,
+        "hits_p50": 6,
+        "hits_max": 6,
+        "rows_mean": null,
+        "rows_gt0_rate": null,
+        "distinct_top": 1,
+        "top1_jaccard": null,
+        "top_ids": [
+          "meme_7FA818A17A1D611F5C1FA41A48E496EAAA5761D9"
+        ],
+        "hit_list": [
+          6
+        ],
+        "resolvable_rate": 1.0,
+        "score": 7.0,
+        "chars": 4167,
+        "paras": 31,
+        "headings": 0,
+        "repetition": 0.199,
+        "kw_coverage": 0.5,
+        "done": false,
+        "chars_per_tick": 231.5,
+        "workMs": 732567,
+        "state": 1,
+        "outline_items": 12,
+        "outline_overlap": 0.0
+      },
+      {
+        "mission": "mab-05",
+        "idx": 5,
+        "ticks": 19,
+        "producer_lines": 0,
+        "hits_mean": null,
+        "hits_p50": null,
+        "hits_max": null,
+        "rows_mean": null,
+        "rows_gt0_rate": null,
+        "distinct_top": 0,
+        "top1_jaccard": null,
+        "top_ids": [],
+        "hit_list": [],
+        "resolvable_rate": null,
+        "score": 7.0,
+        "chars": 2513,
+        "paras": 16,
+        "headings": 0,
+        "repetition": 0.154,
+        "kw_coverage": 1.0,
+        "done": false,
+        "chars_per_tick": 132.3,
+        "workMs": 743265,
+        "state": 1,
+        "outline_items": 12,
+        "outline_overlap": 0.0
+      },
+      {
+        "mission": "mab-06",
+        "idx": 6,
+        "ticks": 21,
+        "producer_lines": 18,
+        "hits_mean": 6,
+        "hits_p50": 6,
+        "hits_max": 6,
+        "rows_mean": 6,
+        "rows_gt0_rate": 1.0,
+        "distinct_top": 1,
+        "top1_jaccard": 1.0,
+        "top_ids": [
+          "meme_7FA818A17A1D611F5C1FA41A48E496EAAA5761D9",
+          "meme_7FA818A17A1D611F5C1FA41A48E496EAAA5761D9",
+          "meme_7FA818A17A1D611F5C1FA41A48E496EAAA5761D9",
+          "meme_7FA818A17A1D611F5C1FA41A48E496EAAA5761D9",
+          "meme_7FA818A17A1D611F5C1FA41A48E496EAAA5761D9",
+          "meme_7FA818A17A1D611F5C1FA41A48E496EAAA5761D9",
+          "meme_7FA818A17A1D611F5C1FA41A48E496EAAA5761D9",
+          "meme_7FA818A17A1D611F5C1FA41A48E496EAAA5761D9",
+          "meme_7FA818A17A1D611F5C1FA41A48E496EAAA5761D9",
+          "meme_7FA818A17A1D611F5C1FA41A48E496EAAA5761D9",
+          "meme_7FA818A17A1D611F5C1FA41A48E496EAAA5761D9",
+          "meme_7FA818A17A1D611F5C1FA41A48E496EAAA5761D9",
+          "meme_7FA818A17A1D611F5C1FA41A48E496EAAA5761D9",
+          "meme_7FA818A17A1D611F5C1FA41A48E496EAAA5761D9",
+          "meme_7FA818A17A1D611F5C1FA41A48E496EAAA5761D9",
+          "meme_7FA818A17A1D611F5C1FA41A48E496EAAA5761D9",
+          "meme_7FA818A17A1D611F5C1FA41A48E496EAAA5761D9",
+          "meme_7FA818A17A1D611F5C1FA41A48E496EAAA5761D9"
+        ],
+        "hit_list": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "resolvable_rate": 1.0,
+        "score": 7.0,
+        "chars": 2832,
+        "paras": 8,
+        "headings": 0,
+        "repetition": 0.284,
+        "kw_coverage": 0.5,
+        "done": false,
+        "chars_per_tick": 134.9,
+        "workMs": 648801,
+        "state": 1,
+        "outline_items": 12,
+        "outline_overlap": 0.0
+      },
+      {
+        "mission": "mab-07",
+        "idx": 7,
+        "ticks": 20,
+        "producer_lines": 0,
+        "hits_mean": null,
+        "hits_p50": null,
+        "hits_max": null,
+        "rows_mean": null,
+        "rows_gt0_rate": null,
+        "distinct_top": 0,
+        "top1_jaccard": null,
+        "top_ids": [],
+        "hit_list": [],
+        "resolvable_rate": null,
+        "score": 5.0,
+        "chars": 1062,
+        "paras": 3,
+        "headings": 0,
+        "repetition": 0.158,
+        "kw_coverage": 0.75,
+        "done": false,
+        "chars_per_tick": 53.1,
+        "workMs": 683680,
+        "state": 1,
+        "outline_items": 12,
+        "outline_overlap": 0.0
+      }
+    ]
+  },
+  "caveats": [
+    "n=8 missions per arm (paired by identical goal), 1 repetition per arm; no run-to-run replication -> arm effect cannot be separated from run noise.",
+    "OFF arm by design emits no [io-decomp] lines; coverage metrics are ON-only.",
+    "Reports/U1-U3 are text-side surrogates: missions are text-only, so the media 576x4096 channel and media U1-U4 are not exercised -> U4 marked unsupported.",
+    "Producer attribution uses the next [mission-genome] scope= line (verified pattern)."
+  ]
+}

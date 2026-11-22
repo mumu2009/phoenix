@@ -1,0 +1,14 @@
+{
+  "schema": "phoenix.item_set/1",
+  "label": "memetic A/B missions mab-00..07",
+  "entries": [
+    "mab-00",
+    "mab-01",
+    "mab-02",
+    "mab-03",
+    "mab-04",
+    "mab-05",
+    "mab-06",
+    "mab-07"
+  ]
+}

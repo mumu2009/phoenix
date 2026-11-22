@@ -1,0 +1,13 @@
+{
+  "target": "gtest",
+  "mode": "build",
+  "exit": 0,
+  "out_exe": "gtest_runner.exe",
+  "out_size": 276656917,
+  "out_sha256": "79a090eed6d74973b2ac83d881d2f62ab05be219c73041a32ded4fdb469b8838",
+  "sources": 181,
+  "objects": 181,
+  "link_inputs": 181,
+  "generated_at": "2026-11-21T18:36:59+08:00",
+  "claim": "SUCCESS"
+}

@@ -1,0 +1,11 @@
+{
+  "schema": "phoenix.item_set/1",
+  "label": "summarytune eval cases",
+  "entries": [
+    {
+      "eval_sha256": "304e382ee3151bbe779812f63b3eb133e2e1af0cc2189a4028851eca9b8a8636",
+      "case_count": 60,
+      "source": "build/tmp/summarytune/PREREGISTRATION.md"
+    }
+  ]
+}

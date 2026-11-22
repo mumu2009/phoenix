@@ -1,0 +1,12 @@
+{
+  "n": 8,
+  "delta": 0.375,
+  "sd": 1.245,
+  "ci95": [
+    -0.083,
+    0.875
+  ],
+  "decision": "no measurable quality benefit",
+  "run_ts": "2026-11-21T18:55:00+08:00",
+  "source": "doc/v10.1/arch_backlog.md section 1; doc/v10.1/memetic_ab_eval.md section 4"
+}

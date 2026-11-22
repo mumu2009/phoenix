@@ -1,0 +1,8 @@
+{
+  "id": "memetic-ab-formal",
+  "n_planned": 24,
+  "assumed_sd": 1.245,
+  "mde": 0.83,
+  "prereg_ts": "2026-11-21T20:00:00+08:00",
+  "decision_rule": "keep iff ci_low(delta) > 0 and delta >= mde and mechanism_ok"
+}

@@ -1,0 +1,9 @@
+{
+  "schema": "phoenix.item_set/1",
+  "label": "video caches audited",
+  "entries": [
+    "build/tmp/video_meme_seg/live128_T16.npz (legacy, 74.8% duplicate frames)",
+    "build/tmp/video_meme_seg/live128_T16_heldout60.npz (legacy, 72.9% duplicate frames)",
+    "build/tmp/video_meme_seg/live128_T16_vsync0.npz (corrected)"
+  ]
+}

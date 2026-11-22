@@ -1,0 +1,12 @@
+{
+  "n": 24,
+  "delta": 0.375,
+  "sd": 1.245,
+  "ci95": [
+    -0.083,
+    0.875
+  ],
+  "decision": null,
+  "run_ts": "2026-11-21T18:55:00+08:00",
+  "source": "doc/v10.1/stability_evidence/memetic_ab_formal_stats_2026-11-21.json"
+}

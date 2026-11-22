@@ -1,0 +1,84 @@
+{
+  "created": "2026-11-22T09:55:05",
+  "why": "legacy caches were extracted without `-vsync 0`; ffmpeg CFR output duplicated each selected frame ~step times, so T=16 trajectories hold only ~4-6 distinct images.  The corrected extractor only adds the ffmpeg passthrough flag.",
+  "legacy": {
+    "discovery": {
+      "unique_frames_per_clip_mean": 4.025,
+      "unique_frames_per_clip_median": 4,
+      "unique_frames_per_clip_min": 1,
+      "unique_frames_per_clip_max": 9,
+      "duplicate_frame_fraction": 0.7484375,
+      "consecutive_frame_duplicate_rate": 0.6655555555555556,
+      "unique_count_histogram": {
+        "1": 3,
+        "2": 12,
+        "3": 25,
+        "4": 51,
+        "5": 9,
+        "6": 16,
+        "9": 4
+      },
+      "gate_max_duplicate_fraction": 0.05,
+      "gate_ok": false,
+      "interpretation": "low unique counts mean the T-frame trajectory is mostly repeated images; dominance over such a trajectory is inflated and segmentation is cut from duplicate runs"
+    },
+    "heldout": {
+      "unique_frames_per_clip_mean": 4.333333333333333,
+      "unique_frames_per_clip_median": 4,
+      "unique_frames_per_clip_min": 1,
+      "unique_frames_per_clip_max": 9,
+      "duplicate_frame_fraction": 0.7291666666666667,
+      "consecutive_frame_duplicate_rate": 0.632222222222222,
+      "unique_count_histogram": {
+        "1": 2,
+        "2": 4,
+        "3": 7,
+        "4": 26,
+        "5": 7,
+        "6": 12,
+        "9": 2
+      },
+      "gate_max_duplicate_fraction": 0.05,
+      "gate_ok": false,
+      "interpretation": "low unique counts mean the T-frame trajectory is mostly repeated images; dominance over such a trajectory is inflated and segmentation is cut from duplicate runs"
+    }
+  },
+  "corrected": {
+    "discovery": {
+      "unique_frames_per_clip_mean": 15.783333333333333,
+      "unique_frames_per_clip_median": 16,
+      "unique_frames_per_clip_min": 10,
+      "unique_frames_per_clip_max": 16,
+      "duplicate_frame_fraction": 0.013541666666666674,
+      "consecutive_frame_duplicate_rate": 0.013333333333333334,
+      "unique_count_histogram": {
+        "10": 1,
+        "14": 5,
+        "15": 10,
+        "16": 104
+      },
+      "gate_max_duplicate_fraction": 0.05,
+      "gate_ok": true,
+      "interpretation": "low unique counts mean the T-frame trajectory is mostly repeated images; dominance over such a trajectory is inflated and segmentation is cut from duplicate runs"
+    },
+    "heldout": {
+      "unique_frames_per_clip_mean": 15.716666666666667,
+      "unique_frames_per_clip_median": 16,
+      "unique_frames_per_clip_min": 12,
+      "unique_frames_per_clip_max": 16,
+      "duplicate_frame_fraction": 0.017708333333333326,
+      "consecutive_frame_duplicate_rate": 0.012222222222222223,
+      "unique_count_histogram": {
+        "12": 1,
+        "13": 1,
+        "14": 2,
+        "15": 6,
+        "16": 50
+      },
+      "gate_max_duplicate_fraction": 0.05,
+      "gate_ok": true,
+      "interpretation": "low unique counts mean the T-frame trajectory is mostly repeated images; dominance over such a trajectory is inflated and segmentation is cut from duplicate runs"
+    }
+  },
+  "seconds": 0.3
+}

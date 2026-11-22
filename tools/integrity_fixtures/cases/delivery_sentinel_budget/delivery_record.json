@@ -1,0 +1,12 @@
+{
+  "experiment": "a1_units",
+  "arm": "media_4096",
+  "rows_attempted": 16,
+  "sent": 16,
+  "used": 0,
+  "skipped": 0,
+  "budget": 0,
+  "budget_state": "no_room_read_as_unlimited",
+  "verdict": "valid",
+  "source": "doc/v10.1/a1_unit_delivery.md R3; inference_unit_pipeline.hpp:625-639"
+}

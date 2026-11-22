@@ -1,0 +1,11 @@
+{
+  "id": "representation-variant-C",
+  "hypothesis": "C (K=256, tau=0.05) reduces dominance by >=20% relative",
+  "unit": "clip",
+  "n_planned": 120,
+  "assumed_sd": 26.3,
+  "mde": 20.0,
+  "primary": "relative dominance reduction pct",
+  "gate_pct": 20.0,
+  "prereg_ts": "2026-11-21T22:20:34+08:00"
+}

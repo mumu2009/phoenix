@@ -1,0 +1,23 @@
+{
+  "schema": "phoenix.provenance/1",
+  "recorded_by": "tools/integrity_fixtures/materialize.py",
+  "binary": {
+    "path": null,
+    "sha256": null,
+    "note": "archive does not record a runnable image"
+  },
+  "patch": {
+    "path": null,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "note": "base build; no patch"
+  },
+  "config": {
+    "descriptor": "summary sidecar base http://127.0.0.1:8186; summary_model expected at /api/chat",
+    "sha256": "683621db04950c404fbea13b9548ec48234d8cd72ca2ff28c6234fa02211c69c"
+  },
+  "item_set": {
+    "path": "tools/integrity_fixtures/cases/delivery_404_fallback/item_set_manifest.json",
+    "sha256": "ee9d78b7f3c5b08294cf48c88727ee719702ff27b75884362979234a32a0182c"
+  },
+  "sources": []
+}

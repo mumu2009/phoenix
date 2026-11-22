@@ -1,0 +1,25 @@
+{
+  "generated_at": "2026-11-21T21:34:11.3592536+08:00",
+  "executable": "E:\\079\\v6.0Alixander\\phoenix\\gtest_runner.exe",
+  "filter": "*Autonomy*:*Mission*:*Study*:*Population*:*Summon*:*Memetic*:*TinyExpert*:*Expert*",
+  "shards": 4,
+  "sharding_mode": "parallel-native",
+  "serial": {
+    "wall_seconds": 20.62,
+    "tests": 268,
+    "exit": 0
+  },
+  "parallel": {
+    "wall_seconds": 7.24,
+    "tests": 268,
+    "exit": 0
+  },
+  "speedup": 2.85,
+  "identical_test_set": true,
+  "identical_statuses": true,
+  "duplicates": [],
+  "missing_in_parallel": [],
+  "extra_in_parallel": [],
+  "status_mismatches": [],
+  "equivalent": true
+}

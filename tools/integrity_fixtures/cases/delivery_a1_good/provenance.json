@@ -1,0 +1,27 @@
+{
+  "schema": "phoenix.provenance/1",
+  "recorded_by": "tools/integrity_fixtures/materialize.py",
+  "binary": {
+    "path": "build/tmp/a1_build/phoenix_a1.exe",
+    "sha256": "060f63a87b9bc55c93830badede29b8184e806b6fbbec688c43fa64e50d1a881",
+    "bytes": 47711395
+  },
+  "patch": {
+    "path": null,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "note": "base build; no patch"
+  },
+  "config": {
+    "path": "tools/integrity_fixtures/cases/delivery_a1_good/config_snapshot.json",
+    "sha256": "b0f75bfd0dd527688f0e02fafe1262e5e4b0a7d6303adecb3436a260f7c6f949"
+  },
+  "item_set": {
+    "path": "tools/integrity_fixtures/cases/delivery_a1_good/item_set_manifest.json",
+    "sha256": "863672515a727ff205ddd75289906e1d0800659cb4e52baa4c58007a4d4f17de"
+  },
+  "sources": [],
+  "process_image": {
+    "path": "build/tmp/a1_build/phoenix_a1.exe",
+    "sha256": "060f63a87b9bc55c93830badede29b8184e806b6fbbec688c43fa64e50d1a881"
+  }
+}

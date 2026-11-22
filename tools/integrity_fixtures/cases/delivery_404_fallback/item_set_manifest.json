@@ -1,0 +1,9 @@
+{
+  "schema": "phoenix.item_set/1",
+  "label": "summary endpoints exercised",
+  "entries": [
+    "POST /api/chat -> 404 (swallowed)",
+    "POST /v1/chat/completions -> 200",
+    "summary fallback -> keyword cloud"
+  ]
+}

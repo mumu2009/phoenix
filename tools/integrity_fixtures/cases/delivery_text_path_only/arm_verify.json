@@ -1,0 +1,18 @@
+{
+  "arm": "ON",
+  "rep": 1,
+  "valid": true,
+  "binary_sha256": "5ACD7964AF3C1C68205694C07E3AFDF321CB3A4CCAC4F0097054B31EAB07DBFF",
+  "env_proof": "AI_IO_DECOMP_ENABLED=1 | AI_IO_MEME_PRODUCER_ENABLED=1 | AI_IO_MEME_PRODUCER_DEBUG=1 | AI_IO_MEME_PRODUCER_ARTIFACT_DIR=E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\memetic_eval\\20261121T1840_clean\\ON-r1\\meme_sets | CONTROLLER_PORT=5101 | AI_BASE_DIR=E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\memetic_eval\\20261121T1840_clean\\ON-r1\\state",
+  "healthy": true,
+  "assigned": 8,
+  "banner_lines": 2,
+  "producer_lines": 319,
+  "rows_lines": 160,
+  "genome_lines": 160,
+  "decomp_lines_total": 2701,
+  "first_banner": "2026-11-21T18:39:26.7897403+08:00",
+  "first_producer": "2026-11-21T18:39:46.8640525+08:00",
+  "abort_reason": null,
+  "exit": "stopped-by-harness"
+}
