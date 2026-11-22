@@ -1,0 +1,124 @@
+========================================
+Phoenix GTest Suite
+========================================
+Note: Google Test filter = EmotionSystemLifecycle.*:EmotionSystemProcessMessage.*:EmotionSystemGetContext.*:EmotionSystemGetState.*:EmotionSystemTest.*
+[==========] Running 50 tests from 5 test suites.
+[----------] Global test environment set-up.
+[----------] 10 tests from EmotionSystemTest
+[ RUN      ] EmotionSystemTest.Sample1_ProcessMessage
+[       OK ] EmotionSystemTest.Sample1_ProcessMessage (1042 ms)
+[ RUN      ] EmotionSystemTest.Sample2_GetEmotionState
+[       OK ] EmotionSystemTest.Sample2_GetEmotionState (1005 ms)
+[ RUN      ] EmotionSystemTest.Sample3_GetEmotionContext
+[       OK ] EmotionSystemTest.Sample3_GetEmotionContext (1089 ms)
+[ RUN      ] EmotionSystemTest.Sample4_EnableDisable
+[       OK ] EmotionSystemTest.Sample4_EnableDisable (15 ms)
+[ RUN      ] EmotionSystemTest.Sample5_MultipleTurns
+[       OK ] EmotionSystemTest.Sample5_MultipleTurns (953 ms)
+[ RUN      ] EmotionSystemTest.Sample6_MultipleSessions
+[       OK ] EmotionSystemTest.Sample6_MultipleSessions (900 ms)
+[ RUN      ] EmotionSystemTest.Sample7_EmotionDecay
+[       OK ] EmotionSystemTest.Sample7_EmotionDecay (1045 ms)
+[ RUN      ] EmotionSystemTest.Sample8_CustomAnalyzer
+[       OK ] EmotionSystemTest.Sample8_CustomAnalyzer (807 ms)
+[ RUN      ] EmotionSystemTest.Sample9_Hacktest_EmptySessionId
+[       OK ] EmotionSystemTest.Sample9_Hacktest_EmptySessionId (1177 ms)
+[ RUN      ] EmotionSystemTest.Sample10_Hacktest_EmptyMessage
+[       OK ] EmotionSystemTest.Sample10_Hacktest_EmptyMessage (975 ms)
+[----------] 10 tests from EmotionSystemTest (10114 ms total)
+
+[----------] 10 tests from EmotionSystemProcessMessage
+[ RUN      ] EmotionSystemProcessMessage.Sample1_SimpleMessage
+[       OK ] EmotionSystemProcessMessage.Sample1_SimpleMessage (1061 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample2_PositiveMessage
+[       OK ] EmotionSystemProcessMessage.Sample2_PositiveMessage (1590 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample3_NegativeMessage
+[       OK ] EmotionSystemProcessMessage.Sample3_NegativeMessage (1406 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample4_ZeroTurn
+[       OK ] EmotionSystemProcessMessage.Sample4_ZeroTurn (1009 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample5_LargeTurnNumber
+[       OK ] EmotionSystemProcessMessage.Sample5_LargeTurnNumber (951 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample6_NegativeTurnNumber
+[       OK ] EmotionSystemProcessMessage.Sample6_NegativeTurnNumber (1349 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample7_VeryLongMessage
+[       OK ] EmotionSystemProcessMessage.Sample7_VeryLongMessage (1163 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample8_UnicodeMessage
+[       OK ] EmotionSystemProcessMessage.Sample8_UnicodeMessage (1135 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample9_Hacktest_NullMessage
+[       OK ] EmotionSystemProcessMessage.Sample9_Hacktest_NullMessage (1043 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample10_Hacktest_SpecialChars
+[       OK ] EmotionSystemProcessMessage.Sample10_Hacktest_SpecialChars (1317 ms)
+[----------] 10 tests from EmotionSystemProcessMessage (13803 ms total)
+
+[----------] 10 tests from EmotionSystemGetState
+[ RUN      ] EmotionSystemGetState.Sample1_ExistingSession
+[       OK ] EmotionSystemGetState.Sample1_ExistingSession (1094 ms)
+[ RUN      ] EmotionSystemGetState.Sample2_NonExistingSession
+[       OK ] EmotionSystemGetState.Sample2_NonExistingSession (1308 ms)
+[ RUN      ] EmotionSystemGetState.Sample3_EmptySessionId
+[       OK ] EmotionSystemGetState.Sample3_EmptySessionId (971 ms)
+[ RUN      ] EmotionSystemGetState.Sample4_AfterMultipleTurns
+[       OK ] EmotionSystemGetState.Sample4_AfterMultipleTurns (1424 ms)
+[ RUN      ] EmotionSystemGetState.Sample5_DifferentSessions
+[       OK ] EmotionSystemGetState.Sample5_DifferentSessions (742 ms)
+[ RUN      ] EmotionSystemGetState.Sample6_LongSessionId
+[       OK ] EmotionSystemGetState.Sample6_LongSessionId (558 ms)
+[ RUN      ] EmotionSystemGetState.Sample7_UnicodeSessionId
+[       OK ] EmotionSystemGetState.Sample7_UnicodeSessionId (1191 ms)
+[ RUN      ] EmotionSystemGetState.Sample8_SessionWithSpecialChars
+[       OK ] EmotionSystemGetState.Sample8_SessionWithSpecialChars (1409 ms)
+[ RUN      ] EmotionSystemGetState.Sample9_Hacktest_NullSessionId
+[       OK ] EmotionSystemGetState.Sample9_Hacktest_NullSessionId (885 ms)
+[ RUN      ] EmotionSystemGetState.Sample10_Hacktest_SqlInjection
+[       OK ] EmotionSystemGetState.Sample10_Hacktest_SqlInjection (1074 ms)
+[----------] 10 tests from EmotionSystemGetState (12082 ms total)
+
+[----------] 10 tests from EmotionSystemGetContext
+[ RUN      ] EmotionSystemGetContext.Sample1_SimpleContext
+[       OK ] EmotionSystemGetContext.Sample1_SimpleContext (965 ms)
+[ RUN      ] EmotionSystemGetContext.Sample2_NonExistingSession
+[       OK ] EmotionSystemGetContext.Sample2_NonExistingSession (1195 ms)
+[ RUN      ] EmotionSystemGetContext.Sample3_AfterMultipleTurns
+[       OK ] EmotionSystemGetContext.Sample3_AfterMultipleTurns (1052 ms)
+[ RUN      ] EmotionSystemGetContext.Sample4_DisabledSystem
+[       OK ] EmotionSystemGetContext.Sample4_DisabledSystem (6 ms)
+[ RUN      ] EmotionSystemGetContext.Sample5_WithCustomAnalyzer
+[       OK ] EmotionSystemGetContext.Sample5_WithCustomAnalyzer (998 ms)
+[ RUN      ] EmotionSystemGetContext.Sample6_VeryLongSessionId
+[       OK ] EmotionSystemGetContext.Sample6_VeryLongSessionId (1128 ms)
+[ RUN      ] EmotionSystemGetContext.Sample7_UnicodeSessionId
+[       OK ] EmotionSystemGetContext.Sample7_UnicodeSessionId (1144 ms)
+[ RUN      ] EmotionSystemGetContext.Sample8_MultipleSessions
+[       OK ] EmotionSystemGetContext.Sample8_MultipleSessions (1448 ms)
+[ RUN      ] EmotionSystemGetContext.Sample9_Hacktest_EmptySessionId
+[       OK ] EmotionSystemGetContext.Sample9_Hacktest_EmptySessionId (1045 ms)
+[ RUN      ] EmotionSystemGetContext.Sample10_Hacktest_SqlInjection
+[       OK ] EmotionSystemGetContext.Sample10_Hacktest_SqlInjection (985 ms)
+[----------] 10 tests from EmotionSystemGetContext (11743 ms total)
+
+[----------] 10 tests from EmotionSystemLifecycle
+[ RUN      ] EmotionSystemLifecycle.Sample1_Configuration
+[       OK ] EmotionSystemLifecycle.Sample1_Configuration (61 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample2_EnableDisable
+[       OK ] EmotionSystemLifecycle.Sample2_EnableDisable (68 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample3_SessionLifecycle
+[       OK ] EmotionSystemLifecycle.Sample3_SessionLifecycle (830 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample4_MultipleSessionsLifecycle
+[       OK ] EmotionSystemLifecycle.Sample4_MultipleSessionsLifecycle (2253 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample5_EmotionEvolution
+[       OK ] EmotionSystemLifecycle.Sample5_EmotionEvolution (1038 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample6_CustomAnalyzerLifecycle
+[       OK ] EmotionSystemLifecycle.Sample6_CustomAnalyzerLifecycle (943 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample7_Persistence
+[       OK ] EmotionSystemLifecycle.Sample7_Persistence (890 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample8_ConcurrentSessions
+[       OK ] EmotionSystemLifecycle.Sample8_ConcurrentSessions (849 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample9_Hacktest_InvalidConfig
+[       OK ] EmotionSystemLifecycle.Sample9_Hacktest_InvalidConfig (5 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample10_Hacktest_EmptyConfig
+[       OK ] EmotionSystemLifecycle.Sample10_Hacktest_EmptyConfig (5 ms)
+[----------] 10 tests from EmotionSystemLifecycle (7981 ms total)
+
+[----------] Global test environment tear-down
+[==========] 50 tests from 5 test suites ran. (56416 ms total)
+[  PASSED  ] 50 tests.

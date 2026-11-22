@@ -1,0 +1,734 @@
+========================================
+Phoenix GTest Suite
+========================================
+Note: Google Test filter = MissionReplyParse.*:EmotionPluginSubsystem.*:EmotionAnalyzerAnalyzeText.*:EmotionSystemGetState.*:DatasetCatalogManagerTest.*:BuildCognitionAutonomySeedPayload.*:EnsureBackendReady.*:BugShooterSpecTest.*:Database079ModuleTest.*:FrontendServerHacktest.*:PopulationFeatures.*:HierarchicalMemory.*:ResearchStateGuardTest.*:SemanticChunker.*:SearchAddonCreation.*:StmFieldRace.*:AutonomyAutonomyLifecycle.*
+[==========] Running 163 tests from 17 test suites.
+[----------] Global test environment set-up.
+[----------] 52 tests from MissionReplyParse
+[ RUN      ] MissionReplyParse.ExtractMultipleJsonObjects
+[       OK ] MissionReplyParse.ExtractMultipleJsonObjects (0 ms)
+[ RUN      ] MissionReplyParse.MetaReplyDetection
+[       OK ] MissionReplyParse.MetaReplyDetection (0 ms)
+[ RUN      ] MissionReplyParse.ShortLineLoopIsStructural
+[       OK ] MissionReplyParse.ShortLineLoopIsStructural (0 ms)
+[ RUN      ] MissionReplyParse.OutlineFromGoalChapters
+[       OK ] MissionReplyParse.OutlineFromGoalChapters (0 ms)
+[ RUN      ] MissionReplyParse.LooksStructured
+[       OK ] MissionReplyParse.LooksStructured (0 ms)
+[ RUN      ] MissionReplyParse.StripMarkdownFencesKeepsCode
+[       OK ] MissionReplyParse.StripMarkdownFencesKeepsCode (0 ms)
+[ RUN      ] MissionReplyParse.CutAtChatMarkupStopsAssistantTurn
+[       OK ] MissionReplyParse.CutAtChatMarkupStopsAssistantTurn (0 ms)
+[ RUN      ] MissionReplyParse.RecoverShorterWriteKeepsHead
+[       OK ] MissionReplyParse.RecoverShorterWriteKeepsHead (0 ms)
+[ RUN      ] MissionReplyParse.SanitizePlainChunk
+[       OK ] MissionReplyParse.SanitizePlainChunk (0 ms)
+[ RUN      ] MissionReplyParse.ScrubPollutedDeliverable
+[       OK ] MissionReplyParse.ScrubPollutedDeliverable (0 ms)
+[ RUN      ] MissionReplyParse.InferPressureTau
+[       OK ] MissionReplyParse.InferPressureTau (0 ms)
+[ RUN      ] MissionReplyParse.FormatContinuationContextShowsDraftNotNext
+[       OK ] MissionReplyParse.FormatContinuationContextShowsDraftNotNext (0 ms)
+[ RUN      ] MissionReplyParse.KeepCompleteParagraphIoDropsMidWordTail
+[       OK ] MissionReplyParse.KeepCompleteParagraphIoDropsMidWordTail (0 ms)
+[ RUN      ] MissionReplyParse.JoinDeliverableGluesDecimalSplit
+[       OK ] MissionReplyParse.JoinDeliverableGluesDecimalSplit (0 ms)
+[ RUN      ] MissionReplyParse.KeepCompleteParagraphIoKeepsDecimalListItem
+[       OK ] MissionReplyParse.KeepCompleteParagraphIoKeepsDecimalListItem (0 ms)
+[ RUN      ] MissionReplyParse.KeepCompleteParagraphIoKeepsFinishedSentence
+[       OK ] MissionReplyParse.KeepCompleteParagraphIoKeepsFinishedSentence (0 ms)
+[ RUN      ] MissionReplyParse.KeepCompleteParagraphIoDropsHeadingAndLabel
+[       OK ] MissionReplyParse.KeepCompleteParagraphIoDropsHeadingAndLabel (0 ms)
+[ RUN      ] MissionReplyParse.ContinuationResumeOmitsClosedFenceCloser
+[       OK ] MissionReplyParse.ContinuationResumeOmitsClosedFenceCloser (0 ms)
+[ RUN      ] MissionReplyParse.ContinuationStripsTrailingFenceEvenIfDraftOdd
+[       OK ] MissionReplyParse.ContinuationStripsTrailingFenceEvenIfDraftOdd (0 ms)
+[ RUN      ] MissionReplyParse.ContinuationResumeWindowHasEvenFences
+[       OK ] MissionReplyParse.ContinuationResumeWindowHasEvenFences (0 ms)
+[ RUN      ] MissionReplyParse.FenceOnlyReplyIsRejected
+[       OK ] MissionReplyParse.FenceOnlyReplyIsRejected (0 ms)
+[ RUN      ] MissionReplyParse.MarkdownFenceProtocolOnce
+[       OK ] MissionReplyParse.MarkdownFenceProtocolOnce (0 ms)
+[ RUN      ] MissionReplyParse.ContinuationSkipsRemainingPlanTail
+[       OK ] MissionReplyParse.ContinuationSkipsRemainingPlanTail (0 ms)
+[ RUN      ] MissionReplyParse.FormatContinuationContextEmptyPlanHasNoOutline
+[       OK ] MissionReplyParse.FormatContinuationContextEmptyPlanHasNoOutline (0 ms)
+[ RUN      ] MissionReplyParse.CollectPlanItemsIgnoresProse
+[       OK ] MissionReplyParse.CollectPlanItemsIgnoresProse (0 ms)
+[ RUN      ] MissionReplyParse.ScrubKeepsAuthorWrappers
+[       OK ] MissionReplyParse.ScrubKeepsAuthorWrappers (0 ms)
+[ RUN      ] MissionReplyParse.InspectDeliverableHealth
+[       OK ] MissionReplyParse.InspectDeliverableHealth (0 ms)
+[ RUN      ] MissionReplyParse.PrefixBeforeRestartedHeadingKeepsContinuation
+[       OK ] MissionReplyParse.PrefixBeforeRestartedHeadingKeepsContinuation (0 ms)
+[ RUN      ] MissionReplyParse.ReplyRestartsExistingHeading
+[       OK ] MissionReplyParse.ReplyRestartsExistingHeading (0 ms)
+[ RUN      ] MissionReplyParse.DeliverableEndsIncomplete
+[       OK ] MissionReplyParse.DeliverableEndsIncomplete (0 ms)
+[ RUN      ] MissionReplyParse.JoinKeepsAuthorText
+[       OK ] MissionReplyParse.JoinKeepsAuthorText (0 ms)
+[ RUN      ] MissionReplyParse.FormatExistingSectionsBlock
+[       OK ] MissionReplyParse.FormatExistingSectionsBlock (0 ms)
+[ RUN      ] MissionReplyParse.InferMinDeliverableChars
+[       OK ] MissionReplyParse.InferMinDeliverableChars (0 ms)
+[ RUN      ] MissionReplyParse.FitMissionPromptParts
+[       OK ] MissionReplyParse.FitMissionPromptParts (0 ms)
+[ RUN      ] MissionReplyParse.FitKeepsHeadAndTail
+[       OK ] MissionReplyParse.FitKeepsHeadAndTail (0 ms)
+[ RUN      ] MissionReplyParse.FormatGoalChapterLinesFromAssignment
+[       OK ] MissionReplyParse.FormatGoalChapterLinesFromAssignment (0 ms)
+[ RUN      ] MissionReplyParse.PinAndSeedAreNotAssignmentBrief
+[       OK ] MissionReplyParse.PinAndSeedAreNotAssignmentBrief (1 ms)
+[ RUN      ] MissionReplyParse.SearchHitsAlignToThisGoalFactsNotTopicOverlap
+[       OK ] MissionReplyParse.SearchHitsAlignToThisGoalFactsNotTopicOverlap (0 ms)
+[ RUN      ] MissionReplyParse.RetrievedPrefixIsLogClipOnly
+[       OK ] MissionReplyParse.RetrievedPrefixIsLogClipOnly (0 ms)
+[ RUN      ] MissionReplyParse.HealthFlagsDraftMissingAssignmentTerms
+[       OK ] MissionReplyParse.HealthFlagsDraftMissingAssignmentTerms (0 ms)
+[ RUN      ] MissionReplyParse.WorkingContextDefaultKeepsLongBrief
+[       OK ] MissionReplyParse.WorkingContextDefaultKeepsLongBrief (0 ms)
+[ RUN      ] MissionReplyParse.WorkingContextDropsCatalogHeaderBeforeChapters
+[       OK ] MissionReplyParse.WorkingContextDropsCatalogHeaderBeforeChapters (0 ms)
+[ RUN      ] MissionReplyParse.WorkingContextKeepsFactSectionDropsAuthorInstructions
+[       OK ] MissionReplyParse.WorkingContextKeepsFactSectionDropsAuthorInstructions (0 ms)
+[ RUN      ] MissionReplyParse.FitMissionPromptSplitKeepsFullStaticWhenBudgetAllows
+[       OK ] MissionReplyParse.FitMissionPromptSplitKeepsFullStaticWhenBudgetAllows (0 ms)
+[ RUN      ] MissionReplyParse.FitMissionPromptSplitKeepsRecentTail
+[       OK ] MissionReplyParse.FitMissionPromptSplitKeepsRecentTail (0 ms)
+[ RUN      ] MissionReplyParse.KeepUniqueContinuationKeepsNewAfterSlogan
+[       OK ] MissionReplyParse.KeepUniqueContinuationKeepsNewAfterSlogan (0 ms)
+[ RUN      ] MissionReplyParse.KeepUniqueContinuationDropsRestatedOpeningText
+[       OK ] MissionReplyParse.KeepUniqueContinuationDropsRestatedOpeningText (0 ms)
+[ RUN      ] MissionReplyParse.KeepUniqueContinuationDropsPureSloganLoop
+[       OK ] MissionReplyParse.KeepUniqueContinuationDropsPureSloganLoop (0 ms)
+[ RUN      ] MissionReplyParse.ContinuationSkipsTrailingRepeatedSlogan
+[       OK ] MissionReplyParse.ContinuationSkipsTrailingRepeatedSlogan (0 ms)
+[ RUN      ] MissionReplyParse.PrefixBeforeSelfRepeatCutsSloganLoop
+[       OK ] MissionReplyParse.PrefixBeforeSelfRepeatCutsSloganLoop (0 ms)
+[ RUN      ] MissionReplyParse.OnesJunkFenceSpin
+[       OK ] MissionReplyParse.OnesJunkFenceSpin (0 ms)
+[ RUN      ] MissionReplyParse.ClipGoalKeepsLaterChapters
+[       OK ] MissionReplyParse.ClipGoalKeepsLaterChapters (0 ms)
+[----------] 52 tests from MissionReplyParse (35 ms total)
+
+[----------] 10 tests from BugShooterSpecTest
+[ RUN      ] BugShooterSpecTest.Sample1_DefaultConstructor
+[       OK ] BugShooterSpecTest.Sample1_DefaultConstructor (0 ms)
+[ RUN      ] BugShooterSpecTest.Sample2_Disabled
+[       OK ] BugShooterSpecTest.Sample2_Disabled (0 ms)
+[ RUN      ] BugShooterSpecTest.Sample3_CustomMemoryLimits
+[       OK ] BugShooterSpecTest.Sample3_CustomMemoryLimits (0 ms)
+[ RUN      ] BugShooterSpecTest.Sample4_CustomPollInterval
+[       OK ] BugShooterSpecTest.Sample4_CustomPollInterval (0 ms)
+[ RUN      ] BugShooterSpecTest.Sample5_WithExecutablePath
+[       OK ] BugShooterSpecTest.Sample5_WithExecutablePath (0 ms)
+[ RUN      ] BugShooterSpecTest.Sample6_WithRuntimeDir
+[       OK ] BugShooterSpecTest.Sample6_WithRuntimeDir (0 ms)
+[ RUN      ] BugShooterSpecTest.Sample7_WithTargetPid
+[       OK ] BugShooterSpecTest.Sample7_WithTargetPid (0 ms)
+[ RUN      ] BugShooterSpecTest.Sample8_WithTargetName
+[       OK ] BugShooterSpecTest.Sample8_WithTargetName (0 ms)
+[ RUN      ] BugShooterSpecTest.Sample9_Hacktest_NegativePollInterval
+[       OK ] BugShooterSpecTest.Sample9_Hacktest_NegativePollInterval (0 ms)
+[ RUN      ] BugShooterSpecTest.Sample10_Hacktest_VeryLargePollInterval
+[       OK ] BugShooterSpecTest.Sample10_Hacktest_VeryLargePollInterval (0 ms)
+[----------] 10 tests from BugShooterSpecTest (0 ms total)
+
+[----------] 10 tests from EnsureBackendReady
+[ RUN      ] EnsureBackendReady.Sample1_BasicCall
+[       OK ] EnsureBackendReady.Sample1_BasicCall (5 ms)
+[ RUN      ] EnsureBackendReady.Sample2_WithProvider
+[       OK ] EnsureBackendReady.Sample2_WithProvider (4 ms)
+[ RUN      ] EnsureBackendReady.Sample3_WithModelPath
+[       OK ] EnsureBackendReady.Sample3_WithModelPath (4 ms)
+[ RUN      ] EnsureBackendReady.Sample4_WithBaseUrl
+[       OK ] EnsureBackendReady.Sample4_WithBaseUrl (18 ms)
+[ RUN      ] EnsureBackendReady.Sample5_AutoLaunchDisabled
+[       OK ] EnsureBackendReady.Sample5_AutoLaunchDisabled (4 ms)
+[ RUN      ] EnsureBackendReady.Sample6_WithRuntimeDir
+[       OK ] EnsureBackendReady.Sample6_WithRuntimeDir (4 ms)
+[ RUN      ] EnsureBackendReady.Sample7_WithTimeout
+[       OK ] EnsureBackendReady.Sample7_WithTimeout (4 ms)
+[ RUN      ] EnsureBackendReady.Sample8_MultipleCalls
+[       OK ] EnsureBackendReady.Sample8_MultipleCalls (23 ms)
+[ RUN      ] EnsureBackendReady.Sample9_Hacktest_InvalidSpec
+[       OK ] EnsureBackendReady.Sample9_Hacktest_InvalidSpec (4 ms)
+[ RUN      ] EnsureBackendReady.Sample10_Hacktest_RapidCalls
+[       OK ] EnsureBackendReady.Sample10_Hacktest_RapidCalls (466 ms)
+[----------] 10 tests from EnsureBackendReady (540 ms total)
+
+[----------] 2 tests from StmFieldRace
+[ RUN      ] StmFieldRace.SetterAndGetterRoundTripUnderLock
+[       OK ] StmFieldRace.SetterAndGetterRoundTripUnderLock (0 ms)
+[ RUN      ] StmFieldRace.ConcurrentHotAndFieldWritesAreGuarded
+[       OK ] StmFieldRace.ConcurrentHotAndFieldWritesAreGuarded (20 ms)
+[----------] 2 tests from StmFieldRace (20 ms total)
+
+[----------] 8 tests from FrontendServerHacktest
+[ RUN      ] FrontendServerHacktest.Sample3_Hacktest_RapidSetup
+[summary] using tinyllama backend at http://127.0.0.1:8086
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[       OK ] FrontendServerHacktest.Sample3_Hacktest_RapidSetup (387 ms)
+[ RUN      ] FrontendServerHacktest.Sample4_Hacktest_ConcurrentSetup
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[       OK ] FrontendServerHacktest.Sample4_Hacktest_ConcurrentSetup (135 ms)
+[ RUN      ] FrontendServerHacktest.Sample5_Hacktest_EnvironmentSetup
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[       OK ] FrontendServerHacktest.Sample5_Hacktest_EnvironmentSetup (2 ms)
+[ RUN      ] FrontendServerHacktest.Sample6_Hacktest_PortConfiguration
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[       OK ] FrontendServerHacktest.Sample6_Hacktest_PortConfiguration (2 ms)
+[ RUN      ] FrontendServerHacktest.Sample7_Hacktest_ResourceCleanup
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[       OK ] FrontendServerHacktest.Sample7_Hacktest_ResourceCleanup (2 ms)
+[ RUN      ] FrontendServerHacktest.Sample8_Hacktest_MemoryPressure
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[       OK ] FrontendServerHacktest.Sample8_Hacktest_MemoryPressure (2 ms)
+[ RUN      ] FrontendServerHacktest.Sample9_Hacktest_FileDescriptorLimit
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[       OK ] FrontendServerHacktest.Sample9_Hacktest_FileDescriptorLimit (2 ms)
+[ RUN      ] FrontendServerHacktest.Sample10_Hacktest_NetworkInterface
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[       OK ] FrontendServerHacktest.Sample10_Hacktest_NetworkInterface (2 ms)
+[----------] 8 tests from FrontendServerHacktest (538 ms total)
+
+[----------] 10 tests from EmotionSystemGetState
+[ RUN      ] EmotionSystemGetState.Sample1_ExistingSession
+[       OK ] EmotionSystemGetState.Sample1_ExistingSession (768 ms)
+[ RUN      ] EmotionSystemGetState.Sample2_NonExistingSession
+[       OK ] EmotionSystemGetState.Sample2_NonExistingSession (639 ms)
+[ RUN      ] EmotionSystemGetState.Sample3_EmptySessionId
+[       OK ] EmotionSystemGetState.Sample3_EmptySessionId (517 ms)
+[ RUN      ] EmotionSystemGetState.Sample4_AfterMultipleTurns
+[       OK ] EmotionSystemGetState.Sample4_AfterMultipleTurns (589 ms)
+[ RUN      ] EmotionSystemGetState.Sample5_DifferentSessions
+[       OK ] EmotionSystemGetState.Sample5_DifferentSessions (767 ms)
+[ RUN      ] EmotionSystemGetState.Sample6_LongSessionId
+[       OK ] EmotionSystemGetState.Sample6_LongSessionId (709 ms)
+[ RUN      ] EmotionSystemGetState.Sample7_UnicodeSessionId
+[       OK ] EmotionSystemGetState.Sample7_UnicodeSessionId (657 ms)
+[ RUN      ] EmotionSystemGetState.Sample8_SessionWithSpecialChars
+[       OK ] EmotionSystemGetState.Sample8_SessionWithSpecialChars (665 ms)
+[ RUN      ] EmotionSystemGetState.Sample9_Hacktest_NullSessionId
+[       OK ] EmotionSystemGetState.Sample9_Hacktest_NullSessionId (625 ms)
+[ RUN      ] EmotionSystemGetState.Sample10_Hacktest_SqlInjection
+[       OK ] EmotionSystemGetState.Sample10_Hacktest_SqlInjection (574 ms)
+[----------] 10 tests from EmotionSystemGetState (6515 ms total)
+
+[----------] 10 tests from EmotionAnalyzerAnalyzeText
+[ RUN      ] EmotionAnalyzerAnalyzeText.Sample1_HappyKeyword
+[       OK ] EmotionAnalyzerAnalyzeText.Sample1_HappyKeyword (0 ms)
+[ RUN      ] EmotionAnalyzerAnalyzeText.Sample2_ExcitedKeyword
+[       OK ] EmotionAnalyzerAnalyzeText.Sample2_ExcitedKeyword (0 ms)
+[ RUN      ] EmotionAnalyzerAnalyzeText.Sample3_JoyKeyword
+[       OK ] EmotionAnalyzerAnalyzeText.Sample3_JoyKeyword (0 ms)
+[ RUN      ] EmotionAnalyzerAnalyzeText.Sample4_SadKeyword
+[       OK ] EmotionAnalyzerAnalyzeText.Sample4_SadKeyword (0 ms)
+[ RUN      ] EmotionAnalyzerAnalyzeText.Sample5_AngryKeyword
+[       OK ] EmotionAnalyzerAnalyzeText.Sample5_AngryKeyword (0 ms)
+[ RUN      ] EmotionAnalyzerAnalyzeText.Sample6_FearKeyword
+[       OK ] EmotionAnalyzerAnalyzeText.Sample6_FearKeyword (0 ms)
+[ RUN      ] EmotionAnalyzerAnalyzeText.Sample7_CaseInsensitive
+[       OK ] EmotionAnalyzerAnalyzeText.Sample7_CaseInsensitive (0 ms)
+[ RUN      ] EmotionAnalyzerAnalyzeText.Sample8_MixedKeywords
+[       OK ] EmotionAnalyzerAnalyzeText.Sample8_MixedKeywords (0 ms)
+[ RUN      ] EmotionAnalyzerAnalyzeText.Sample9_Hacktest_VeryLongText
+[       OK ] EmotionAnalyzerAnalyzeText.Sample9_Hacktest_VeryLongText (0 ms)
+[ RUN      ] EmotionAnalyzerAnalyzeText.Sample10_Hacktest_SpecialCharacters
+[       OK ] EmotionAnalyzerAnalyzeText.Sample10_Hacktest_SpecialCharacters (0 ms)
+[----------] 10 tests from EmotionAnalyzerAnalyzeText (0 ms total)
+
+[----------] 3 tests from SemanticChunker
+[ RUN      ] SemanticChunker.ChunkTextParagraphs
+[       OK ] SemanticChunker.ChunkTextParagraphs (0 ms)
+[ RUN      ] SemanticChunker.MergeChunks
+[       OK ] SemanticChunker.MergeChunks (0 ms)
+[ RUN      ] SemanticChunker.GetChunkStatistics
+[       OK ] SemanticChunker.GetChunkStatistics (0 ms)
+[----------] 3 tests from SemanticChunker (0 ms total)
+
+[----------] 4 tests from ResearchStateGuardTest
+[ RUN      ] ResearchStateGuardTest.SerialisesWithPlainLockGuardOnSameMutex
+[       OK ] ResearchStateGuardTest.SerialisesWithPlainLockGuardOnSameMutex (105 ms)
+[ RUN      ] ResearchStateGuardTest.ConcurrentResearchCallbacksNeverOverlap
+[       OK ] ResearchStateGuardTest.ConcurrentResearchCallbacksNeverOverlap (2 ms)
+[ RUN      ] ResearchStateGuardTest.ReleasesLockWhenCallbackThrows
+[       OK ] ResearchStateGuardTest.ReleasesLockWhenCallbackThrows (0 ms)
+[ RUN      ] ResearchStateGuardTest.OwnsLockTracksOwnership
+[       OK ] ResearchStateGuardTest.OwnsLockTracksOwnership (0 ms)
+[----------] 4 tests from ResearchStateGuardTest (109 ms total)
+
+[----------] 6 tests from PopulationFeatures
+[ RUN      ] PopulationFeatures.Sample1_FeatureVectorIsFixedLengthAndNormalised
+[       OK ] PopulationFeatures.Sample1_FeatureVectorIsFixedLengthAndNormalised (0 ms)
+[ RUN      ] PopulationFeatures.Sample2_LongerDeliverableRaisesTheSizeFeature
+[       OK ] PopulationFeatures.Sample2_LongerDeliverableRaisesTheSizeFeature (0 ms)
+[ RUN      ] PopulationFeatures.Sample3_RepetitionIsDetected
+[       OK ] PopulationFeatures.Sample3_RepetitionIsDetected (0 ms)
+[ RUN      ] PopulationFeatures.Sample4_GainRewardsNewInformation
+[       OK ] PopulationFeatures.Sample4_GainRewardsNewInformation (0 ms)
+[ RUN      ] PopulationFeatures.Sample5_GrowthByPureRepetitionScoresZero
+[       OK ] PopulationFeatures.Sample5_GrowthByPureRepetitionScoresZero (0 ms)
+[ RUN      ] PopulationFeatures.Sample6_GoalPayloadHasBothShapes
+[       OK ] PopulationFeatures.Sample6_GoalPayloadHasBothShapes (0 ms)
+[----------] 6 tests from PopulationFeatures (0 ms total)
+
+[----------] 5 tests from HierarchicalMemory
+[ RUN      ] HierarchicalMemory.PutAndGet
+[       OK ] HierarchicalMemory.PutAndGet (0 ms)
+[ RUN      ] HierarchicalMemory.PromotesHighActivationToWorkingTier
+[       OK ] HierarchicalMemory.PromotesHighActivationToWorkingTier (0 ms)
+[ RUN      ] HierarchicalMemory.DeleteRemovesFromAllTiers
+[       OK ] HierarchicalMemory.DeleteRemovesFromAllTiers (0 ms)
+[ RUN      ] HierarchicalMemory.QueryReturnsTopKByPrefix
+[       OK ] HierarchicalMemory.QueryReturnsTopKByPrefix (0 ms)
+[ RUN      ] HierarchicalMemory.SnapshotRoundTrip
+[       OK ] HierarchicalMemory.SnapshotRoundTrip (0 ms)
+[----------] 5 tests from HierarchicalMemory (0 ms total)
+
+[----------] 10 tests from DatasetCatalogManagerTest
+[ RUN      ] DatasetCatalogManagerTest.Sample1_Status
+[       OK ] DatasetCatalogManagerTest.Sample1_Status (0 ms)
+[ RUN      ] DatasetCatalogManagerTest.Sample2_List
+[       OK ] DatasetCatalogManagerTest.Sample2_List (0 ms)
+[ RUN      ] DatasetCatalogManagerTest.Sample3_RegisterDataset
+[       OK ] DatasetCatalogManagerTest.Sample3_RegisterDataset (0 ms)
+[ RUN      ] DatasetCatalogManagerTest.Sample4_Activate
+[       OK ] DatasetCatalogManagerTest.Sample4_Activate (0 ms)
+[ RUN      ] DatasetCatalogManagerTest.Sample5_UpdateCleaningProfile
+[       OK ] DatasetCatalogManagerTest.Sample5_UpdateCleaningProfile (1 ms)
+[ RUN      ] DatasetCatalogManagerTest.Sample6_CollectData
+[       OK ] DatasetCatalogManagerTest.Sample6_CollectData (1 ms)
+[ RUN      ] DatasetCatalogManagerTest.Sample7_Governance
+[       OK ] DatasetCatalogManagerTest.Sample7_Governance (0 ms)
+[ RUN      ] DatasetCatalogManagerTest.Sample8_EmptyPayload
+[       OK ] DatasetCatalogManagerTest.Sample8_EmptyPayload (0 ms)
+[ RUN      ] DatasetCatalogManagerTest.Sample9_Hacktest_InvalidDataset
+[       OK ] DatasetCatalogManagerTest.Sample9_Hacktest_InvalidDataset (0 ms)
+[ RUN      ] DatasetCatalogManagerTest.Sample10_Hacktest_RapidRegistrations
+[       OK ] DatasetCatalogManagerTest.Sample10_Hacktest_RapidRegistrations (1 ms)
+[----------] 10 tests from DatasetCatalogManagerTest (8 ms total)
+
+[----------] 10 tests from BuildCognitionAutonomySeedPayload
+[ RUN      ] BuildCognitionAutonomySeedPayload.Sample1_BasicPayload
+[       OK ] BuildCognitionAutonomySeedPayload.Sample1_BasicPayload (0 ms)
+[ RUN      ] BuildCognitionAutonomySeedPayload.Sample2_WithUncertainty
+[       OK ] BuildCognitionAutonomySeedPayload.Sample2_WithUncertainty (0 ms)
+[ RUN      ] BuildCognitionAutonomySeedPayload.Sample3_EmptySessionId
+[       OK ] BuildCognitionAutonomySeedPayload.Sample3_EmptySessionId (0 ms)
+[ RUN      ] BuildCognitionAutonomySeedPayload.Sample4_EmptyMission
+[       OK ] BuildCognitionAutonomySeedPayload.Sample4_EmptyMission (0 ms)
+[ RUN      ] BuildCognitionAutonomySeedPayload.Sample5_HighUncertainty
+[       OK ] BuildCognitionAutonomySeedPayload.Sample5_HighUncertainty (0 ms)
+[ RUN      ] BuildCognitionAutonomySeedPayload.Sample6_LowUncertainty
+[       OK ] BuildCognitionAutonomySeedPayload.Sample6_LowUncertainty (0 ms)
+[ RUN      ] BuildCognitionAutonomySeedPayload.Sample7_ZeroUncertainty
+[       OK ] BuildCognitionAutonomySeedPayload.Sample7_ZeroUncertainty (0 ms)
+[ RUN      ] BuildCognitionAutonomySeedPayload.Sample8_OneUncertainty
+[       OK ] BuildCognitionAutonomySeedPayload.Sample8_OneUncertainty (0 ms)
+[ RUN      ] BuildCognitionAutonomySeedPayload.Sample9_Hacktest_NegativeUncertainty
+[       OK ] BuildCognitionAutonomySeedPayload.Sample9_Hacktest_NegativeUncertainty (0 ms)
+[ RUN      ] BuildCognitionAutonomySeedPayload.Sample10_Hacktest_GreaterThanOneUncertainty
+[       OK ] BuildCognitionAutonomySeedPayload.Sample10_Hacktest_GreaterThanOneUncertainty (0 ms)
+[----------] 10 tests from BuildCognitionAutonomySeedPayload (1 ms total)
+
+[----------] 1 test from AutonomyAutonomyLifecycle
+[ RUN      ] AutonomyAutonomyLifecycle.Sample5_OptimizerFullCycle
+[       OK ] AutonomyAutonomyLifecycle.Sample5_OptimizerFullCycle (0 ms)
+[----------] 1 test from AutonomyAutonomyLifecycle (0 ms total)
+
+[----------] 2 tests from SearchAddonCreation
+[ RUN      ] SearchAddonCreation.DefaultName
+[       OK ] SearchAddonCreation.DefaultName (0 ms)
+[ RUN      ] SearchAddonCreation.CustomName
+[       OK ] SearchAddonCreation.CustomName (0 ms)
+[----------] 2 tests from SearchAddonCreation (0 ms total)
+
+[----------] 10 tests from EmotionPluginSubsystem
+[ RUN      ] EmotionPluginSubsystem.Sample1_FullIntegration
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_subsystem_full.db]" thrown in the test body.
+
+[  FAILED  ] EmotionPluginSubsystem.Sample1_FullIntegration (618 ms)
+[ RUN      ] EmotionPluginSubsystem.Sample2_PluginModifiesEmotion
+[       OK ] EmotionPluginSubsystem.Sample2_PluginModifiesEmotion (178 ms)
+[ RUN      ] EmotionPluginSubsystem.Sample3_PluginChainWithEmotion
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_subsystem_chain.db]" thrown in the test body.
+
+[  FAILED  ] EmotionPluginSubsystem.Sample3_PluginChainWithEmotion (710 ms)
+[ RUN      ] EmotionPluginSubsystem.Sample4_EmotionContextInjection
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_subsystem_context.db]" thrown in the test body.
+
+[  FAILED  ] EmotionPluginSubsystem.Sample4_EmotionContextInjection (666 ms)
+[ RUN      ] EmotionPluginSubsystem.Sample5_PluginHealthWithEmotion
+[       OK ] EmotionPluginSubsystem.Sample5_PluginHealthWithEmotion (134 ms)
+[ RUN      ] EmotionPluginSubsystem.Sample6_CapabilityBasedAccess
+[       OK ] EmotionPluginSubsystem.Sample6_CapabilityBasedAccess (176 ms)
+[ RUN      ] EmotionPluginSubsystem.Sample7_MultipleSessionsWithPlugin
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_subsystem_multi.db]" thrown in the test body.
+
+[  FAILED  ] EmotionPluginSubsystem.Sample7_MultipleSessionsWithPlugin (757 ms)
+[ RUN      ] EmotionPluginSubsystem.Sample8_PluginUnregisterWithEmotion
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_subsystem_unregister.db]" thrown in the test body.
+
+[  FAILED  ] EmotionPluginSubsystem.Sample8_PluginUnregisterWithEmotion (742 ms)
+[ RUN      ] EmotionPluginSubsystem.Sample9_Hacktest_PluginWithoutEmotionSystem
+[       OK ] EmotionPluginSubsystem.Sample9_Hacktest_PluginWithoutEmotionSystem (0 ms)
+[ RUN      ] EmotionPluginSubsystem.Sample10_Hacktest_RapidEmotionPluginCalls
+[SQLiteEmotionStorage] stats writes=139 fails=0 busy_retries=0 lock_errors=0 schema_init_fail=0 history=120 wal=1
+[SQLiteEmotionStorage] stats writes=259 fails=0 busy_retries=0 lock_errors=0 schema_init_fail=0 history=240 wal=1
+[SQLiteEmotionStorage] stats writes=379 fails=0 busy_retries=0 lock_errors=0 schema_init_fail=0 history=360 wal=1
+[SQLiteEmotionStorage] stats writes=499 fails=0 busy_retries=0 lock_errors=0 schema_init_fail=0 history=480 wal=1
+[SQLiteEmotionStorage] stats writes=619 fails=0 busy_retries=0 lock_errors=0 schema_init_fail=0 history=600 wal=1
+[SQLiteEmotionStorage] stats writes=739 fails=0 busy_retries=0 lock_errors=0 schema_init_fail=0 history=720 wal=1
+[SQLiteEmotionStorage] stats writes=859 fails=0 busy_retries=0 lock_errors=0 schema_init_fail=0 history=840 wal=1
+[SQLiteEmotionStorage] stats writes=979 fails=0 busy_retries=0 lock_errors=0 schema_init_fail=0 history=960 wal=1
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_subsystem_rapid.db]" thrown in the test body.
+
+[  FAILED  ] EmotionPluginSubsystem.Sample10_Hacktest_RapidEmotionPluginCalls (4558 ms)
+[----------] 10 tests from EmotionPluginSubsystem (8543 ms total)
+
+[----------] 10 tests from Database079ModuleTest
+[ RUN      ] Database079ModuleTest.Sample1_DatabaseCreation
+[       OK ] Database079ModuleTest.Sample1_DatabaseCreation (599 ms)
+[ RUN      ] Database079ModuleTest.Sample2_DatabaseClosure
+[       OK ] Database079ModuleTest.Sample2_DatabaseClosure (457 ms)
+[ RUN      ] Database079ModuleTest.Sample3_CreateStore
+[       OK ] Database079ModuleTest.Sample3_CreateStore (510 ms)
+[ RUN      ] Database079ModuleTest.Sample4_OpenWithoutPath
+[       OK ] Database079ModuleTest.Sample4_OpenWithoutPath (1 ms)
+[ RUN      ] Database079ModuleTest.Sample5_CloseWithoutOpen
+[       OK ] Database079ModuleTest.Sample5_CloseWithoutOpen (0 ms)
+[ RUN      ] Database079ModuleTest.Sample6_CreateStoreWithoutOpen
+[       OK ] Database079ModuleTest.Sample6_CreateStoreWithoutOpen (412 ms)
+[ RUN      ] Database079ModuleTest.Sample7_MultipleStores
+[       OK ] Database079ModuleTest.Sample7_MultipleStores (541 ms)
+[ RUN      ] Database079ModuleTest.Sample8_InferenceCache
+[       OK ] Database079ModuleTest.Sample8_InferenceCache (575 ms)
+[ RUN      ] Database079ModuleTest.Sample9_Hacktest_InvalidDbPath
+[       OK ] Database079ModuleTest.Sample9_Hacktest_InvalidDbPath (1 ms)
+[ RUN      ] Database079ModuleTest.Sample10_Hacktest_RapidOpenClose
+[       OK ] Database079ModuleTest.Sample10_Hacktest_RapidOpenClose (486 ms)
+[----------] 10 tests from Database079ModuleTest (3586 ms total)
+
+[----------] Global test environment tear-down
+[==========] 163 tests from 17 test suites ran. (19902 ms total)
+[  PASSED  ] 157 tests.
+[  FAILED  ] 6 tests, listed below:
+[  FAILED  ] EmotionPluginSubsystem.Sample1_FullIntegration
+[  FAILED  ] EmotionPluginSubsystem.Sample3_PluginChainWithEmotion
+[  FAILED  ] EmotionPluginSubsystem.Sample4_EmotionContextInjection
+[  FAILED  ] EmotionPluginSubsystem.Sample7_MultipleSessionsWithPlugin
+[  FAILED  ] EmotionPluginSubsystem.Sample8_PluginUnregisterWithEmotion
+[  FAILED  ] EmotionPluginSubsystem.Sample10_Hacktest_RapidEmotionPluginCalls
+
+ 6 FAILED TESTS

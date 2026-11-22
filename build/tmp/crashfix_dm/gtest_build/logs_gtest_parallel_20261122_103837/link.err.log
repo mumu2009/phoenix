@@ -1,0 +1,2 @@
+C:/msys64/mingw64/bin/../lib/gcc/x86_64-w64-mingw32/16.1.0/../../../../x86_64-w64-mingw32/bin/ld.exe: cannot open output file E:/079/v6.0Alixander/phoenix/build/tmp/crashfix_dm/gtest_build/gtest.crashfix.exe: Permission denied
+collect2.exe: error: ld returned 1 exit status

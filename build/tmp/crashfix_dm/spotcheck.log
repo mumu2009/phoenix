@@ -1,0 +1,29 @@
+========================================
+Phoenix GTest Suite
+========================================
+Note: Google Test filter = EmotionSystemLifecycle.Sample3_SessionLifecycle:FullSystemIntegration.Sample1_EmotionContextPluginChain:EndToEndSessionFlow.Sample1_CompleteUserSession:EmotionPluginSubsystem.Sample1_FullIntegration
+[==========] Running 4 tests from 4 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from EmotionSystemLifecycle
+[ RUN      ] EmotionSystemLifecycle.Sample3_SessionLifecycle
+[       OK ] EmotionSystemLifecycle.Sample3_SessionLifecycle (36572 ms)
+[----------] 1 test from EmotionSystemLifecycle (36632 ms total)
+
+[----------] 1 test from FullSystemIntegration
+[ RUN      ] FullSystemIntegration.Sample1_EmotionContextPluginChain
+[       OK ] FullSystemIntegration.Sample1_EmotionContextPluginChain (38019 ms)
+[----------] 1 test from FullSystemIntegration (38020 ms total)
+
+[----------] 1 test from EmotionPluginSubsystem
+[ RUN      ] EmotionPluginSubsystem.Sample1_FullIntegration
+[       OK ] EmotionPluginSubsystem.Sample1_FullIntegration (35612 ms)
+[----------] 1 test from EmotionPluginSubsystem (35613 ms total)
+
+[----------] 1 test from EndToEndSessionFlow
+[ RUN      ] EndToEndSessionFlow.Sample1_CompleteUserSession
+[       OK ] EndToEndSessionFlow.Sample1_CompleteUserSession (36055 ms)
+[----------] 1 test from EndToEndSessionFlow (36056 ms total)
+
+[----------] Global test environment tear-down
+[==========] 4 tests from 4 test suites ran. (146481 ms total)
+[  PASSED  ] 4 tests.

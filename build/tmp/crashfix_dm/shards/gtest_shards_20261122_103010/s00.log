@@ -1,0 +1,386 @@
+========================================
+Phoenix GTest Suite
+========================================
+Note: Google Test filter = MissionReplyParse.*:TokenCounterEstimate.*:SpiderAutonomyManagerTest.*:CreateDefaultAddons.*:ModernContextManagerPrune.*:EmotionStateLifecycle.*:PlatformManagerDispatchCompute.*:ContextCachePut.*:ContextBuilderAddSystem.*:SpeakIOAnalyzeWavBytes.*:SummonSelect.*:HierarchicalMemory.*:EmotionSampling.*:MissionEvolutionKnobs.*:TransformerOllamaFineTuningSmokeTest.*:MissionGenomeTest.*:ComputerShellAddonNoHandler.*
+[==========] Running 163 tests from 17 test suites.
+[----------] Global test environment set-up.
+[----------] 52 tests from MissionReplyParse
+[ RUN      ] MissionReplyParse.ExtractMultipleJsonObjects
+[       OK ] MissionReplyParse.ExtractMultipleJsonObjects (0 ms)
+[ RUN      ] MissionReplyParse.MetaReplyDetection
+[       OK ] MissionReplyParse.MetaReplyDetection (0 ms)
+[ RUN      ] MissionReplyParse.ShortLineLoopIsStructural
+[       OK ] MissionReplyParse.ShortLineLoopIsStructural (0 ms)
+[ RUN      ] MissionReplyParse.OutlineFromGoalChapters
+[       OK ] MissionReplyParse.OutlineFromGoalChapters (0 ms)
+[ RUN      ] MissionReplyParse.LooksStructured
+[       OK ] MissionReplyParse.LooksStructured (0 ms)
+[ RUN      ] MissionReplyParse.StripMarkdownFencesKeepsCode
+[       OK ] MissionReplyParse.StripMarkdownFencesKeepsCode (0 ms)
+[ RUN      ] MissionReplyParse.CutAtChatMarkupStopsAssistantTurn
+[       OK ] MissionReplyParse.CutAtChatMarkupStopsAssistantTurn (0 ms)
+[ RUN      ] MissionReplyParse.RecoverShorterWriteKeepsHead
+[       OK ] MissionReplyParse.RecoverShorterWriteKeepsHead (0 ms)
+[ RUN      ] MissionReplyParse.SanitizePlainChunk
+[       OK ] MissionReplyParse.SanitizePlainChunk (0 ms)
+[ RUN      ] MissionReplyParse.ScrubPollutedDeliverable
+[       OK ] MissionReplyParse.ScrubPollutedDeliverable (0 ms)
+[ RUN      ] MissionReplyParse.InferPressureTau
+[       OK ] MissionReplyParse.InferPressureTau (0 ms)
+[ RUN      ] MissionReplyParse.FormatContinuationContextShowsDraftNotNext
+[       OK ] MissionReplyParse.FormatContinuationContextShowsDraftNotNext (0 ms)
+[ RUN      ] MissionReplyParse.KeepCompleteParagraphIoDropsMidWordTail
+[       OK ] MissionReplyParse.KeepCompleteParagraphIoDropsMidWordTail (0 ms)
+[ RUN      ] MissionReplyParse.JoinDeliverableGluesDecimalSplit
+[       OK ] MissionReplyParse.JoinDeliverableGluesDecimalSplit (0 ms)
+[ RUN      ] MissionReplyParse.KeepCompleteParagraphIoKeepsDecimalListItem
+[       OK ] MissionReplyParse.KeepCompleteParagraphIoKeepsDecimalListItem (0 ms)
+[ RUN      ] MissionReplyParse.KeepCompleteParagraphIoKeepsFinishedSentence
+[       OK ] MissionReplyParse.KeepCompleteParagraphIoKeepsFinishedSentence (0 ms)
+[ RUN      ] MissionReplyParse.KeepCompleteParagraphIoDropsHeadingAndLabel
+[       OK ] MissionReplyParse.KeepCompleteParagraphIoDropsHeadingAndLabel (0 ms)
+[ RUN      ] MissionReplyParse.ContinuationResumeOmitsClosedFenceCloser
+[       OK ] MissionReplyParse.ContinuationResumeOmitsClosedFenceCloser (0 ms)
+[ RUN      ] MissionReplyParse.ContinuationStripsTrailingFenceEvenIfDraftOdd
+[       OK ] MissionReplyParse.ContinuationStripsTrailingFenceEvenIfDraftOdd (0 ms)
+[ RUN      ] MissionReplyParse.ContinuationResumeWindowHasEvenFences
+[       OK ] MissionReplyParse.ContinuationResumeWindowHasEvenFences (0 ms)
+[ RUN      ] MissionReplyParse.FenceOnlyReplyIsRejected
+[       OK ] MissionReplyParse.FenceOnlyReplyIsRejected (0 ms)
+[ RUN      ] MissionReplyParse.MarkdownFenceProtocolOnce
+[       OK ] MissionReplyParse.MarkdownFenceProtocolOnce (0 ms)
+[ RUN      ] MissionReplyParse.ContinuationSkipsRemainingPlanTail
+[       OK ] MissionReplyParse.ContinuationSkipsRemainingPlanTail (0 ms)
+[ RUN      ] MissionReplyParse.FormatContinuationContextEmptyPlanHasNoOutline
+[       OK ] MissionReplyParse.FormatContinuationContextEmptyPlanHasNoOutline (0 ms)
+[ RUN      ] MissionReplyParse.CollectPlanItemsIgnoresProse
+[       OK ] MissionReplyParse.CollectPlanItemsIgnoresProse (0 ms)
+[ RUN      ] MissionReplyParse.ScrubKeepsAuthorWrappers
+[       OK ] MissionReplyParse.ScrubKeepsAuthorWrappers (0 ms)
+[ RUN      ] MissionReplyParse.InspectDeliverableHealth
+[       OK ] MissionReplyParse.InspectDeliverableHealth (0 ms)
+[ RUN      ] MissionReplyParse.PrefixBeforeRestartedHeadingKeepsContinuation
+[       OK ] MissionReplyParse.PrefixBeforeRestartedHeadingKeepsContinuation (0 ms)
+[ RUN      ] MissionReplyParse.ReplyRestartsExistingHeading
+[       OK ] MissionReplyParse.ReplyRestartsExistingHeading (0 ms)
+[ RUN      ] MissionReplyParse.DeliverableEndsIncomplete
+[       OK ] MissionReplyParse.DeliverableEndsIncomplete (0 ms)
+[ RUN      ] MissionReplyParse.JoinKeepsAuthorText
+[       OK ] MissionReplyParse.JoinKeepsAuthorText (0 ms)
+[ RUN      ] MissionReplyParse.FormatExistingSectionsBlock
+[       OK ] MissionReplyParse.FormatExistingSectionsBlock (0 ms)
+[ RUN      ] MissionReplyParse.InferMinDeliverableChars
+[       OK ] MissionReplyParse.InferMinDeliverableChars (0 ms)
+[ RUN      ] MissionReplyParse.FitMissionPromptParts
+[       OK ] MissionReplyParse.FitMissionPromptParts (0 ms)
+[ RUN      ] MissionReplyParse.FitKeepsHeadAndTail
+[       OK ] MissionReplyParse.FitKeepsHeadAndTail (0 ms)
+[ RUN      ] MissionReplyParse.FormatGoalChapterLinesFromAssignment
+[       OK ] MissionReplyParse.FormatGoalChapterLinesFromAssignment (0 ms)
+[ RUN      ] MissionReplyParse.PinAndSeedAreNotAssignmentBrief
+[       OK ] MissionReplyParse.PinAndSeedAreNotAssignmentBrief (0 ms)
+[ RUN      ] MissionReplyParse.SearchHitsAlignToThisGoalFactsNotTopicOverlap
+[       OK ] MissionReplyParse.SearchHitsAlignToThisGoalFactsNotTopicOverlap (0 ms)
+[ RUN      ] MissionReplyParse.RetrievedPrefixIsLogClipOnly
+[       OK ] MissionReplyParse.RetrievedPrefixIsLogClipOnly (0 ms)
+[ RUN      ] MissionReplyParse.HealthFlagsDraftMissingAssignmentTerms
+[       OK ] MissionReplyParse.HealthFlagsDraftMissingAssignmentTerms (0 ms)
+[ RUN      ] MissionReplyParse.WorkingContextDefaultKeepsLongBrief
+[       OK ] MissionReplyParse.WorkingContextDefaultKeepsLongBrief (0 ms)
+[ RUN      ] MissionReplyParse.WorkingContextDropsCatalogHeaderBeforeChapters
+[       OK ] MissionReplyParse.WorkingContextDropsCatalogHeaderBeforeChapters (0 ms)
+[ RUN      ] MissionReplyParse.WorkingContextKeepsFactSectionDropsAuthorInstructions
+[       OK ] MissionReplyParse.WorkingContextKeepsFactSectionDropsAuthorInstructions (0 ms)
+[ RUN      ] MissionReplyParse.FitMissionPromptSplitKeepsFullStaticWhenBudgetAllows
+[       OK ] MissionReplyParse.FitMissionPromptSplitKeepsFullStaticWhenBudgetAllows (0 ms)
+[ RUN      ] MissionReplyParse.FitMissionPromptSplitKeepsRecentTail
+[       OK ] MissionReplyParse.FitMissionPromptSplitKeepsRecentTail (0 ms)
+[ RUN      ] MissionReplyParse.KeepUniqueContinuationKeepsNewAfterSlogan
+[       OK ] MissionReplyParse.KeepUniqueContinuationKeepsNewAfterSlogan (0 ms)
+[ RUN      ] MissionReplyParse.KeepUniqueContinuationDropsRestatedOpeningText
+[       OK ] MissionReplyParse.KeepUniqueContinuationDropsRestatedOpeningText (0 ms)
+[ RUN      ] MissionReplyParse.KeepUniqueContinuationDropsPureSloganLoop
+[       OK ] MissionReplyParse.KeepUniqueContinuationDropsPureSloganLoop (0 ms)
+[ RUN      ] MissionReplyParse.ContinuationSkipsTrailingRepeatedSlogan
+[       OK ] MissionReplyParse.ContinuationSkipsTrailingRepeatedSlogan (0 ms)
+[ RUN      ] MissionReplyParse.PrefixBeforeSelfRepeatCutsSloganLoop
+[       OK ] MissionReplyParse.PrefixBeforeSelfRepeatCutsSloganLoop (0 ms)
+[ RUN      ] MissionReplyParse.OnesJunkFenceSpin
+[       OK ] MissionReplyParse.OnesJunkFenceSpin (0 ms)
+[ RUN      ] MissionReplyParse.ClipGoalKeepsLaterChapters
+[       OK ] MissionReplyParse.ClipGoalKeepsLaterChapters (0 ms)
+[----------] 52 tests from MissionReplyParse (5 ms total)
+
+[----------] 2 tests from MissionGenomeTest
+[ RUN      ] MissionGenomeTest.SpawnedChildrenStayWithinClampBounds
+[       OK ] MissionGenomeTest.SpawnedChildrenStayWithinClampBounds (0 ms)
+[ RUN      ] MissionGenomeTest.ZeroMutationRateProducesIdenticalChild
+[       OK ] MissionGenomeTest.ZeroMutationRateProducesIdenticalChild (0 ms)
+[----------] 2 tests from MissionGenomeTest (1 ms total)
+
+[----------] 4 tests from EmotionSampling
+[ RUN      ] EmotionSampling.NeutralFineAppraisalMatchesBenefitHarm
+[       OK ] EmotionSampling.NeutralFineAppraisalMatchesBenefitHarm (0 ms)
+[ RUN      ] EmotionSampling.ChatTemperatureStaysInBand
+[       OK ] EmotionSampling.ChatTemperatureStaysInBand (0 ms)
+[ RUN      ] EmotionSampling.ThoughtChangesAffectButNotTheCausalStringOrPolicy
+[       OK ] EmotionSampling.ThoughtChangesAffectButNotTheCausalStringOrPolicy (1 ms)
+[ RUN      ] EmotionSampling.InstinctNoveltyLiftsArousalWithoutBreakingTheOldCore
+[       OK ] EmotionSampling.InstinctNoveltyLiftsArousalWithoutBreakingTheOldCore (0 ms)
+[----------] 4 tests from EmotionSampling (2 ms total)
+
+[----------] 2 tests from TransformerOllamaFineTuningSmokeTest
+[ RUN      ] TransformerOllamaFineTuningSmokeTest.ModuleInitSymbolExistsAndReturnsModule
+[       OK ] TransformerOllamaFineTuningSmokeTest.ModuleInitSymbolExistsAndReturnsModule (23 ms)
+[ RUN      ] TransformerOllamaFineTuningSmokeTest.ModuleInitIsRepeatable
+[       OK ] TransformerOllamaFineTuningSmokeTest.ModuleInitIsRepeatable (0 ms)
+[----------] 2 tests from TransformerOllamaFineTuningSmokeTest (23 ms total)
+
+[----------] 6 tests from SummonSelect
+[ RUN      ] SummonSelect.Sample1_RequiresMatchingRole
+[       OK ] SummonSelect.Sample1_RequiresMatchingRole (0 ms)
+[ RUN      ] SummonSelect.Sample2_ProvenEndpointOutranksUnproven
+[       OK ] SummonSelect.Sample2_ProvenEndpointOutranksUnproven (0 ms)
+[ RUN      ] SummonSelect.Sample3_ConsecutiveFailuresOutweighLoad
+[       OK ] SummonSelect.Sample3_ConsecutiveFailuresOutweighLoad (0 ms)
+[ RUN      ] SummonSelect.Sample4_LoadSpreadsBetweenEqualEndpoints
+[       OK ] SummonSelect.Sample4_LoadSpreadsBetweenEqualEndpoints (0 ms)
+[ RUN      ] SummonSelect.Sample5_StickyBonusKeepsTheJustUsedEndpoint
+[       OK ] SummonSelect.Sample5_StickyBonusKeepsTheJustUsedEndpoint (0 ms)
+[ RUN      ] SummonSelect.Sample6_UnlocatedEndpointIsNeverPicked
+[       OK ] SummonSelect.Sample6_UnlocatedEndpointIsNeverPicked (0 ms)
+[----------] 6 tests from SummonSelect (0 ms total)
+
+[----------] 8 tests from SpeakIOAnalyzeWavBytes
+[ RUN      ] SpeakIOAnalyzeWavBytes.Sample1_SimpleWav
+[       OK ] SpeakIOAnalyzeWavBytes.Sample1_SimpleWav (20 ms)
+[ RUN      ] SpeakIOAnalyzeWavBytes.Sample2_EmptyBytes
+[       OK ] SpeakIOAnalyzeWavBytes.Sample2_EmptyBytes (0 ms)
+[ RUN      ] SpeakIOAnalyzeWavBytes.Sample3_SmallWav
+[       OK ] SpeakIOAnalyzeWavBytes.Sample3_SmallWav (0 ms)
+[ RUN      ] SpeakIOAnalyzeWavBytes.Sample4_LargeWav
+[       OK ] SpeakIOAnalyzeWavBytes.Sample4_LargeWav (0 ms)
+[ RUN      ] SpeakIOAnalyzeWavBytes.Sample5_InvalidHeader
+[       OK ] SpeakIOAnalyzeWavBytes.Sample5_InvalidHeader (0 ms)
+[ RUN      ] SpeakIOAnalyzeWavBytes.Sample6_PartialHeader
+[       OK ] SpeakIOAnalyzeWavBytes.Sample6_PartialHeader (0 ms)
+[ RUN      ] SpeakIOAnalyzeWavBytes.Sample7_Hacktest_VeryLargeWav
+[       OK ] SpeakIOAnalyzeWavBytes.Sample7_Hacktest_VeryLargeWav (3 ms)
+[ RUN      ] SpeakIOAnalyzeWavBytes.Sample8_Hacktest_RapidAnalysis
+[       OK ] SpeakIOAnalyzeWavBytes.Sample8_Hacktest_RapidAnalysis (2 ms)
+[----------] 8 tests from SpeakIOAnalyzeWavBytes (27 ms total)
+
+[----------] 10 tests from EmotionStateLifecycle
+[ RUN      ] EmotionStateLifecycle.Sample1_SessionIdAssignment
+[       OK ] EmotionStateLifecycle.Sample1_SessionIdAssignment (0 ms)
+[ RUN      ] EmotionStateLifecycle.Sample2_TurnNumberIncrement
+[       OK ] EmotionStateLifecycle.Sample2_TurnNumberIncrement (0 ms)
+[ RUN      ] EmotionStateLifecycle.Sample3_EmotionTransition
+[       OK ] EmotionStateLifecycle.Sample3_EmotionTransition (0 ms)
+[ RUN      ] EmotionStateLifecycle.Sample4_BaselineUpdate
+[       OK ] EmotionStateLifecycle.Sample4_BaselineUpdate (0 ms)
+[ RUN      ] EmotionStateLifecycle.Sample5_TimestampProgression
+[       OK ] EmotionStateLifecycle.Sample5_TimestampProgression (13 ms)
+[ RUN      ] EmotionStateLifecycle.Sample6_StateCopy
+[       OK ] EmotionStateLifecycle.Sample6_StateCopy (0 ms)
+[ RUN      ] EmotionStateLifecycle.Sample7_MultipleTurns
+[       OK ] EmotionStateLifecycle.Sample7_MultipleTurns (0 ms)
+[ RUN      ] EmotionStateLifecycle.Sample8_EmotionEvolution
+[       OK ] EmotionStateLifecycle.Sample8_EmotionEvolution (0 ms)
+[ RUN      ] EmotionStateLifecycle.Sample9_Hacktest_InvalidTurnNumber
+[       OK ] EmotionStateLifecycle.Sample9_Hacktest_InvalidTurnNumber (0 ms)
+[ RUN      ] EmotionStateLifecycle.Sample10_Hacktest_EmptySessionId
+[       OK ] EmotionStateLifecycle.Sample10_Hacktest_EmptySessionId (0 ms)
+[----------] 10 tests from EmotionStateLifecycle (13 ms total)
+
+[----------] 10 tests from TokenCounterEstimate
+[ RUN      ] TokenCounterEstimate.Sample1_EmptyText
+[       OK ] TokenCounterEstimate.Sample1_EmptyText (0 ms)
+[ RUN      ] TokenCounterEstimate.Sample2_SingleWord
+[       OK ] TokenCounterEstimate.Sample2_SingleWord (0 ms)
+[ RUN      ] TokenCounterEstimate.Sample3_MultipleWords
+[       OK ] TokenCounterEstimate.Sample3_MultipleWords (0 ms)
+[ RUN      ] TokenCounterEstimate.Sample4_LongText
+[       OK ] TokenCounterEstimate.Sample4_LongText (0 ms)
+[ RUN      ] TokenCounterEstimate.Sample5_WithPunctuation
+[       OK ] TokenCounterEstimate.Sample5_WithPunctuation (0 ms)
+[ RUN      ] TokenCounterEstimate.Sample6_WithNumbers
+[       OK ] TokenCounterEstimate.Sample6_WithNumbers (0 ms)
+[ RUN      ] TokenCounterEstimate.Sample7_WithNewlines
+[       OK ] TokenCounterEstimate.Sample7_WithNewlines (0 ms)
+[ RUN      ] TokenCounterEstimate.Sample8_WithTabs
+[       OK ] TokenCounterEstimate.Sample8_WithTabs (0 ms)
+[ RUN      ] TokenCounterEstimate.Sample9_Hacktest_UnicodeText
+[       OK ] TokenCounterEstimate.Sample9_Hacktest_UnicodeText (0 ms)
+[ RUN      ] TokenCounterEstimate.Sample10_Hacktest_SpecialChars
+[       OK ] TokenCounterEstimate.Sample10_Hacktest_SpecialChars (0 ms)
+[----------] 10 tests from TokenCounterEstimate (0 ms total)
+
+[----------] 10 tests from ContextBuilderAddSystem
+[ RUN      ] ContextBuilderAddSystem.Sample1_SinglePrompt
+[       OK ] ContextBuilderAddSystem.Sample1_SinglePrompt (0 ms)
+[ RUN      ] ContextBuilderAddSystem.Sample2_MultiplePrompts
+[       OK ] ContextBuilderAddSystem.Sample2_MultiplePrompts (0 ms)
+[ RUN      ] ContextBuilderAddSystem.Sample3_EmptyPrompt
+[       OK ] ContextBuilderAddSystem.Sample3_EmptyPrompt (0 ms)
+[ RUN      ] ContextBuilderAddSystem.Sample4_LongPrompt
+[       OK ] ContextBuilderAddSystem.Sample4_LongPrompt (0 ms)
+[ RUN      ] ContextBuilderAddSystem.Sample5_UnicodePrompt
+[       OK ] ContextBuilderAddSystem.Sample5_UnicodePrompt (0 ms)
+[ RUN      ] ContextBuilderAddSystem.Sample6_WithNewlines
+[       OK ] ContextBuilderAddSystem.Sample6_WithNewlines (0 ms)
+[ RUN      ] ContextBuilderAddSystem.Sample7_Chaining
+[       OK ] ContextBuilderAddSystem.Sample7_Chaining (0 ms)
+[ RUN      ] ContextBuilderAddSystem.Sample8_AfterReset
+[       OK ] ContextBuilderAddSystem.Sample8_AfterReset (0 ms)
+[ RUN      ] ContextBuilderAddSystem.Sample9_Hacktest_SpecialChars
+[       OK ] ContextBuilderAddSystem.Sample9_Hacktest_SpecialChars (0 ms)
+[ RUN      ] ContextBuilderAddSystem.Sample10_Hacktest_NullPrompt
+[       OK ] ContextBuilderAddSystem.Sample10_Hacktest_NullPrompt (0 ms)
+[----------] 10 tests from ContextBuilderAddSystem (0 ms total)
+
+[----------] 10 tests from ContextCachePut
+[ RUN      ] ContextCachePut.Sample1_SingleEntry
+[       OK ] ContextCachePut.Sample1_SingleEntry (0 ms)
+[ RUN      ] ContextCachePut.Sample2_Overwrite
+[       OK ] ContextCachePut.Sample2_Overwrite (0 ms)
+[ RUN      ] ContextCachePut.Sample3_EmptyContext
+[       OK ] ContextCachePut.Sample3_EmptyContext (0 ms)
+[ RUN      ] ContextCachePut.Sample4_LargeContext
+[       OK ] ContextCachePut.Sample4_LargeContext (2 ms)
+[ RUN      ] ContextCachePut.Sample5_UnicodeKey
+[       OK ] ContextCachePut.Sample5_UnicodeKey (0 ms)
+[ RUN      ] ContextCachePut.Sample6_SpecialCharsKey
+[       OK ] ContextCachePut.Sample6_SpecialCharsKey (0 ms)
+[ RUN      ] ContextCachePut.Sample7_MultiplePuts
+[       OK ] ContextCachePut.Sample7_MultiplePuts (0 ms)
+[ RUN      ] ContextCachePut.Sample8_SameKeyMultiplePuts
+[       OK ] ContextCachePut.Sample8_SameKeyMultiplePuts (0 ms)
+[ RUN      ] ContextCachePut.Sample9_Hacktest_NullKey
+[       OK ] ContextCachePut.Sample9_Hacktest_NullKey (0 ms)
+[ RUN      ] ContextCachePut.Sample10_Hacktest_VeryLargeContext
+[       OK ] ContextCachePut.Sample10_Hacktest_VeryLargeContext (27 ms)
+[----------] 10 tests from ContextCachePut (30 ms total)
+
+[----------] 10 tests from ModernContextManagerPrune
+[ RUN      ] ModernContextManagerPrune.Sample1_EmptyContext
+[       OK ] ModernContextManagerPrune.Sample1_EmptyContext (0 ms)
+[ RUN      ] ModernContextManagerPrune.Sample2_SingleEntry
+[       OK ] ModernContextManagerPrune.Sample2_SingleEntry (0 ms)
+[ RUN      ] ModernContextManagerPrune.Sample3_MultipleEntries
+[       OK ] ModernContextManagerPrune.Sample3_MultipleEntries (2 ms)
+[ RUN      ] ModernContextManagerPrune.Sample4_WithImportance
+[       OK ] ModernContextManagerPrune.Sample4_WithImportance (0 ms)
+[ RUN      ] ModernContextManagerPrune.Sample5_AfterPrune
+[       OK ] ModernContextManagerPrune.Sample5_AfterPrune (2 ms)
+[ RUN      ] ModernContextManagerPrune.Sample6_MultiplePrunes
+[       OK ] ModernContextManagerPrune.Sample6_MultiplePrunes (0 ms)
+[ RUN      ] ModernContextManagerPrune.Sample7_PruneAddCycle
+[       OK ] ModernContextManagerPrune.Sample7_PruneAddCycle (0 ms)
+[ RUN      ] ModernContextManagerPrune.Sample8_ZeroThreshold
+[       OK ] ModernContextManagerPrune.Sample8_ZeroThreshold (0 ms)
+[ RUN      ] ModernContextManagerPrune.Sample9_Hacktest_NegativeThreshold
+[       OK ] ModernContextManagerPrune.Sample9_Hacktest_NegativeThreshold (0 ms)
+[ RUN      ] ModernContextManagerPrune.Sample10_Hacktest_GreaterThanOneThreshold
+[       OK ] ModernContextManagerPrune.Sample10_Hacktest_GreaterThanOneThreshold (0 ms)
+[----------] 10 tests from ModernContextManagerPrune (5 ms total)
+
+[----------] 3 tests from MissionEvolutionKnobs
+[ RUN      ] MissionEvolutionKnobs.Sample1_AnnealZeroKeepsBaseRate
+[       OK ] MissionEvolutionKnobs.Sample1_AnnealZeroKeepsBaseRate (0 ms)
+[ RUN      ] MissionEvolutionKnobs.Sample2_EarlyStopFreshStateNotStalled
+[       OK ] MissionEvolutionKnobs.Sample2_EarlyStopFreshStateNotStalled (0 ms)
+[ RUN      ] MissionEvolutionKnobs.Sample3_AnnealClampsNonNegative
+[       OK ] MissionEvolutionKnobs.Sample3_AnnealClampsNonNegative (0 ms)
+[----------] 3 tests from MissionEvolutionKnobs (0 ms total)
+
+[----------] 5 tests from HierarchicalMemory
+[ RUN      ] HierarchicalMemory.PutAndGet
+[       OK ] HierarchicalMemory.PutAndGet (0 ms)
+[ RUN      ] HierarchicalMemory.PromotesHighActivationToWorkingTier
+[       OK ] HierarchicalMemory.PromotesHighActivationToWorkingTier (0 ms)
+[ RUN      ] HierarchicalMemory.DeleteRemovesFromAllTiers
+[       OK ] HierarchicalMemory.DeleteRemovesFromAllTiers (0 ms)
+[ RUN      ] HierarchicalMemory.QueryReturnsTopKByPrefix
+[       OK ] HierarchicalMemory.QueryReturnsTopKByPrefix (0 ms)
+[ RUN      ] HierarchicalMemory.SnapshotRoundTrip
+[       OK ] HierarchicalMemory.SnapshotRoundTrip (0 ms)
+[----------] 5 tests from HierarchicalMemory (0 ms total)
+
+[----------] 10 tests from SpiderAutonomyManagerTest
+[ RUN      ] SpiderAutonomyManagerTest.Sample1_Status
+[       OK ] SpiderAutonomyManagerTest.Sample1_Status (0 ms)
+[ RUN      ] SpiderAutonomyManagerTest.Sample2_Adapt
+[       OK ] SpiderAutonomyManagerTest.Sample2_Adapt (0 ms)
+[ RUN      ] SpiderAutonomyManagerTest.Sample3_EmptyPayload
+[       OK ] SpiderAutonomyManagerTest.Sample3_EmptyPayload (0 ms)
+[ RUN      ] SpiderAutonomyManagerTest.Sample4_NullPayload
+[       OK ] SpiderAutonomyManagerTest.Sample4_NullPayload (0 ms)
+[ RUN      ] SpiderAutonomyManagerTest.Sample5_WithCrawlDepth
+[       OK ] SpiderAutonomyManagerTest.Sample5_WithCrawlDepth (0 ms)
+[ RUN      ] SpiderAutonomyManagerTest.Sample6_WithMaxPages
+[       OK ] SpiderAutonomyManagerTest.Sample6_WithMaxPages (0 ms)
+[ RUN      ] SpiderAutonomyManagerTest.Sample7_WithBanPatterns
+[       OK ] SpiderAutonomyManagerTest.Sample7_WithBanPatterns (0 ms)
+[ RUN      ] SpiderAutonomyManagerTest.Sample8_MultipleAdaptations
+[       OK ] SpiderAutonomyManagerTest.Sample8_MultipleAdaptations (0 ms)
+[ RUN      ] SpiderAutonomyManagerTest.Sample9_Hacktest_NegativeDepth
+[       OK ] SpiderAutonomyManagerTest.Sample9_Hacktest_NegativeDepth (0 ms)
+[ RUN      ] SpiderAutonomyManagerTest.Sample10_Hacktest_VeryLargeMaxPages
+[       OK ] SpiderAutonomyManagerTest.Sample10_Hacktest_VeryLargeMaxPages (0 ms)
+[----------] 10 tests from SpiderAutonomyManagerTest (1 ms total)
+
+[----------] 1 test from ComputerShellAddonNoHandler
+[ RUN      ] ComputerShellAddonNoHandler.HandleWithoutHandler
+[       OK ] ComputerShellAddonNoHandler.HandleWithoutHandler (0 ms)
+[----------] 1 test from ComputerShellAddonNoHandler (0 ms total)
+
+[----------] 10 tests from CreateDefaultAddons
+[ RUN      ] CreateDefaultAddons.Sample1_DefaultSelection
+[       OK ] CreateDefaultAddons.Sample1_DefaultSelection (0 ms)
+[ RUN      ] CreateDefaultAddons.Sample2_EmptySelection
+[       OK ] CreateDefaultAddons.Sample2_EmptySelection (0 ms)
+[ RUN      ] CreateDefaultAddons.Sample3_MathSelection
+[       OK ] CreateDefaultAddons.Sample3_MathSelection (0 ms)
+[ RUN      ] CreateDefaultAddons.Sample4_SearchSelection
+[       OK ] CreateDefaultAddons.Sample4_SearchSelection (0 ms)
+[ RUN      ] CreateDefaultAddons.Sample5_ComputerShellSelection
+[       OK ] CreateDefaultAddons.Sample5_ComputerShellSelection (0 ms)
+[ RUN      ] CreateDefaultAddons.Sample6_MultipleSelections
+[       OK ] CreateDefaultAddons.Sample6_MultipleSelections (0 ms)
+[ RUN      ] CreateDefaultAddons.Sample7_AllSelections
+[       OK ] CreateDefaultAddons.Sample7_AllSelections (0 ms)
+[ RUN      ] CreateDefaultAddons.Sample8_InvalidSelection
+[       OK ] CreateDefaultAddons.Sample8_InvalidSelection (0 ms)
+[ RUN      ] CreateDefaultAddons.Sample9_Hacktest_VeryLongSelection
+[       OK ] CreateDefaultAddons.Sample9_Hacktest_VeryLongSelection (0 ms)
+[ RUN      ] CreateDefaultAddons.Sample10_Hacktest_SpecialCharsSelection
+[       OK ] CreateDefaultAddons.Sample10_Hacktest_SpecialCharsSelection (0 ms)
+[----------] 10 tests from CreateDefaultAddons (2 ms total)
+
+[----------] 10 tests from PlatformManagerDispatchCompute
+[ RUN      ] PlatformManagerDispatchCompute.Sample1_EmptyPayload
+[       OK ] PlatformManagerDispatchCompute.Sample1_EmptyPayload (0 ms)
+[ RUN      ] PlatformManagerDispatchCompute.Sample2_WithOperation
+[       OK ] PlatformManagerDispatchCompute.Sample2_WithOperation (0 ms)
+[ RUN      ] PlatformManagerDispatchCompute.Sample3_WithPlan
+[       OK ] PlatformManagerDispatchCompute.Sample3_WithPlan (0 ms)
+[ RUN      ] PlatformManagerDispatchCompute.Sample4_WithNPUEnabled
+[       OK ] PlatformManagerDispatchCompute.Sample4_WithNPUEnabled (0 ms)
+[ RUN      ] PlatformManagerDispatchCompute.Sample5_WithNPUDisabled
+[       OK ] PlatformManagerDispatchCompute.Sample5_WithNPUDisabled (0 ms)
+[ RUN      ] PlatformManagerDispatchCompute.Sample6_MultipleDispatches
+[       OK ] PlatformManagerDispatchCompute.Sample6_MultipleDispatches (5 ms)
+[ RUN      ] PlatformManagerDispatchCompute.Sample7_WithBackend
+[       OK ] PlatformManagerDispatchCompute.Sample7_WithBackend (0 ms)
+[ RUN      ] PlatformManagerDispatchCompute.Sample8_WithMaxInflight
+[       OK ] PlatformManagerDispatchCompute.Sample8_WithMaxInflight (0 ms)
+[ RUN      ] PlatformManagerDispatchCompute.Sample9_Hacktest_InvalidOperation
+[       OK ] PlatformManagerDispatchCompute.Sample9_Hacktest_InvalidOperation (0 ms)
+[ RUN      ] PlatformManagerDispatchCompute.Sample10_Hacktest_RapidDispatches
+[       OK ] PlatformManagerDispatchCompute.Sample10_Hacktest_RapidDispatches (53 ms)
+[----------] 10 tests from PlatformManagerDispatchCompute (63 ms total)
+
+[----------] Global test environment tear-down
+[==========] 163 tests from 17 test suites ran. (180 ms total)
+[  PASSED  ] 163 tests.

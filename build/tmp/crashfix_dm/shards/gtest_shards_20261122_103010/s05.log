@@ -1,0 +1,398 @@
+========================================
+Phoenix GTest Suite
+========================================
+Note: Google Test filter = MissionUnitWorkflow.*:WriteStructuredExportFiles.*:ContextCacheTest.*:ContextCacheLifecycle.*:InspectFile.*:EmotionPluginManagerFunctions.*:PhysicsWorldRuntimeTest.*:SelectModeTest.*:ModelLifecycleTest.*:RuntimeConfigTest.*:GnnGALearnerAdvancedTest.*:PluginOnEmotionRead.*:MissionLifecycleTest.*:ExploreWidth.*:HierarchicalContextManager.*:SemanticSlicer.*:ContextCompressor.*:TransformerMainSmokeTest.*:HardEmbedHash.*:MathAddonHacktest.*:ContextHooks.*
+[==========] Running 163 tests from 21 test suites.
+[----------] Global test environment set-up.
+[----------] 4 tests from SemanticSlicer
+[ RUN      ] SemanticSlicer.FindsHardSeam
+[       OK ] SemanticSlicer.FindsHardSeam (0 ms)
+[ RUN      ] SemanticSlicer.RespectsMinAndMax
+[       OK ] SemanticSlicer.RespectsMinAndMax (0 ms)
+[ RUN      ] SemanticSlicer.EmptyUnitsDoNotFakeSeams
+[       OK ] SemanticSlicer.EmptyUnitsDoNotFakeSeams (0 ms)
+[ RUN      ] SemanticSlicer.TinyCorpusSingleSlice
+[       OK ] SemanticSlicer.TinyCorpusSingleSlice (0 ms)
+[----------] 4 tests from SemanticSlicer (6 ms total)
+
+[----------] 1 test from HardEmbedHash
+[ RUN      ] HardEmbedHash.KnownVectors
+[       OK ] HardEmbedHash.KnownVectors (0 ms)
+[----------] 1 test from HardEmbedHash (0 ms total)
+
+[----------] 20 tests from MissionUnitWorkflow
+[ RUN      ] MissionUnitWorkflow.EmotionVocabTokensAlnumLower
+[       OK ] MissionUnitWorkflow.EmotionVocabTokensAlnumLower (0 ms)
+[ RUN      ] MissionUnitWorkflow.RecallQueryPutsGoalFirst
+[       OK ] MissionUnitWorkflow.RecallQueryPutsGoalFirst (0 ms)
+[ RUN      ] MissionUnitWorkflow.RecallQueryDefaultKeepsGoalAndDraftTail
+[       OK ] MissionUnitWorkflow.RecallQueryDefaultKeepsGoalAndDraftTail (0 ms)
+[ RUN      ] MissionUnitWorkflow.PluginSearchQueryUsesThisGoal
+[       OK ] MissionUnitWorkflow.PluginSearchQueryUsesThisGoal (0 ms)
+[ RUN      ] MissionUnitWorkflow.PluginSearchSkipsTitleLineWithoutSentence
+[       OK ] MissionUnitWorkflow.PluginSearchSkipsTitleLineWithoutSentence (0 ms)
+[ RUN      ] MissionUnitWorkflow.PluginSearchQueriesBackgroundBeforeTitle
+[       OK ] MissionUnitWorkflow.PluginSearchQueriesBackgroundBeforeTitle (0 ms)
+[ RUN      ] MissionUnitWorkflow.ProjectRowsRepeatsShortVectors
+[       OK ] MissionUnitWorkflow.ProjectRowsRepeatsShortVectors (0 ms)
+[ RUN      ] MissionUnitWorkflow.DepositThenRecallSameMission
+[       OK ] MissionUnitWorkflow.DepositThenRecallSameMission (2 ms)
+[ RUN      ] MissionUnitWorkflow.DepositRejectsOffGoalSpan
+[       OK ] MissionUnitWorkflow.DepositRejectsOffGoalSpan (0 ms)
+[ RUN      ] MissionUnitWorkflow.NoCrossMissionThemeBleed
+[       OK ] MissionUnitWorkflow.NoCrossMissionThemeBleed (2 ms)
+[ RUN      ] MissionUnitWorkflow.CrossMissionSameThemeStillRecalled
+[       OK ] MissionUnitWorkflow.CrossMissionSameThemeStillRecalled (2 ms)
+[ RUN      ] MissionUnitWorkflow.IoEncSplitsParagraphsToUnits
+[       OK ] MissionUnitWorkflow.IoEncSplitsParagraphsToUnits (0 ms)
+[ RUN      ] MissionUnitWorkflow.CollapsedProseIsRejected
+[       OK ] MissionUnitWorkflow.CollapsedProseIsRejected (0 ms)
+[ RUN      ] MissionUnitWorkflow.IoEncKeepsSingleBlobAsOneUnit
+[       OK ] MissionUnitWorkflow.IoEncKeepsSingleBlobAsOneUnit (0 ms)
+[ RUN      ] MissionUnitWorkflow.RagMixIsResidualNotConcat
+[       OK ] MissionUnitWorkflow.RagMixIsResidualNotConcat (0 ms)
+[ RUN      ] MissionUnitWorkflow.NgramMergeCompactsAdjacentUnits
+[       OK ] MissionUnitWorkflow.NgramMergeCompactsAdjacentUnits (0 ms)
+[ RUN      ] MissionUnitWorkflow.RagProtectLeavesShortPrefixOpen
+[       OK ] MissionUnitWorkflow.RagProtectLeavesShortPrefixOpen (0 ms)
+[ RUN      ] MissionUnitWorkflow.EstimateTokensTwoWordsPerPackedToken
+[       OK ] MissionUnitWorkflow.EstimateTokensTwoWordsPerPackedToken (0 ms)
+[ RUN      ] MissionUnitWorkflow.PackSplitsRecentCausalFromSummaryRag
+[       OK ] MissionUnitWorkflow.PackSplitsRecentCausalFromSummaryRag (0 ms)
+[ RUN      ] MissionUnitWorkflow.EmotionScalesUnitWeightsAndTemperature
+[       OK ] MissionUnitWorkflow.EmotionScalesUnitWeightsAndTemperature (0 ms)
+[----------] 20 tests from MissionUnitWorkflow (9 ms total)
+
+[----------] 9 tests from MissionLifecycleTest
+[ RUN      ] MissionLifecycleTest.AsymptoticPressureIsDefaultAndApproachesButNeverHitsMax
+[       OK ] MissionLifecycleTest.AsymptoticPressureIsDefaultAndApproachesButNeverHitsMax (0 ms)
+[ RUN      ] MissionLifecycleTest.LogarithmicPressureIsMonotoneWhenSelected
+[       OK ] MissionLifecycleTest.LogarithmicPressureIsMonotoneWhenSelected (0 ms)
+[ RUN      ] MissionLifecycleTest.ExpressionPressureSupportsElementaryFunctions
+[       OK ] MissionLifecycleTest.ExpressionPressureSupportsElementaryFunctions (0 ms)
+[ RUN      ] MissionLifecycleTest.StatsExposeCompletionTimeForSupervisorSelection
+[       OK ] MissionLifecycleTest.StatsExposeCompletionTimeForSupervisorSelection (0 ms)
+[ RUN      ] MissionLifecycleTest.ReplicateMutatesAndRecords
+[       OK ] MissionLifecycleTest.ReplicateMutatesAndRecords (0 ms)
+[ RUN      ] MissionLifecycleTest.ReplicaLimitBoundsReproduction
+[       OK ] MissionLifecycleTest.ReplicaLimitBoundsReproduction (0 ms)
+[ RUN      ] MissionLifecycleTest.AmendGoalRedirectsWithoutRestart
+[       OK ] MissionLifecycleTest.AmendGoalRedirectsWithoutRestart (0 ms)
+[ RUN      ] MissionLifecycleTest.MarkCompleteEndsPainAndIsIdempotent
+[       OK ] MissionLifecycleTest.MarkCompleteEndsPainAndIsIdempotent (39 ms)
+[ RUN      ] MissionLifecycleTest.MarkFailedIsTerminal
+[       OK ] MissionLifecycleTest.MarkFailedIsTerminal (14 ms)
+[----------] 9 tests from MissionLifecycleTest (55 ms total)
+
+[----------] 2 tests from TransformerMainSmokeTest
+[ RUN      ] TransformerMainSmokeTest.ModuleInitSymbolExistsAndReturnsModule
+[       OK ] TransformerMainSmokeTest.ModuleInitSymbolExistsAndReturnsModule (23 ms)
+[ RUN      ] TransformerMainSmokeTest.ModuleInitIsRepeatable
+[       OK ] TransformerMainSmokeTest.ModuleInitIsRepeatable (0 ms)
+[----------] 2 tests from TransformerMainSmokeTest (23 ms total)
+
+[----------] 10 tests from PluginOnEmotionRead
+[ RUN      ] PluginOnEmotionRead.Sample1_BasicRead
+[       OK ] PluginOnEmotionRead.Sample1_BasicRead (0 ms)
+[ RUN      ] PluginOnEmotionRead.Sample2_EmptySessionId
+[       OK ] PluginOnEmotionRead.Sample2_EmptySessionId (0 ms)
+[ RUN      ] PluginOnEmotionRead.Sample3_LongSessionId
+[       OK ] PluginOnEmotionRead.Sample3_LongSessionId (0 ms)
+[ RUN      ] PluginOnEmotionRead.Sample4_UnicodeSessionId
+[       OK ] PluginOnEmotionRead.Sample4_UnicodeSessionId (0 ms)
+[ RUN      ] PluginOnEmotionRead.Sample5_SpecialChars
+[       OK ] PluginOnEmotionRead.Sample5_SpecialChars (0 ms)
+[ RUN      ] PluginOnEmotionRead.Sample6_WithDashes
+[       OK ] PluginOnEmotionRead.Sample6_WithDashes (0 ms)
+[ RUN      ] PluginOnEmotionRead.Sample7_WithUnderscores
+[       OK ] PluginOnEmotionRead.Sample7_WithUnderscores (0 ms)
+[ RUN      ] PluginOnEmotionRead.Sample8_WithTimestamp
+[       OK ] PluginOnEmotionRead.Sample8_WithTimestamp (0 ms)
+[ RUN      ] PluginOnEmotionRead.Sample9_Hacktest_NullSessionId
+[       OK ] PluginOnEmotionRead.Sample9_Hacktest_NullSessionId (0 ms)
+[ RUN      ] PluginOnEmotionRead.Sample10_Hacktest_SqlInjection
+[       OK ] PluginOnEmotionRead.Sample10_Hacktest_SqlInjection (0 ms)
+[----------] 10 tests from PluginOnEmotionRead (0 ms total)
+
+[----------] 10 tests from PhysicsWorldRuntimeTest
+[ RUN      ] PhysicsWorldRuntimeTest.Sample1_BasicExecution
+[       OK ] PhysicsWorldRuntimeTest.Sample1_BasicExecution (0 ms)
+[ RUN      ] PhysicsWorldRuntimeTest.Sample2_WithFrameCount
+[       OK ] PhysicsWorldRuntimeTest.Sample2_WithFrameCount (0 ms)
+[ RUN      ] PhysicsWorldRuntimeTest.Sample3_WithCustomStep
+[       OK ] PhysicsWorldRuntimeTest.Sample3_WithCustomStep (0 ms)
+[ RUN      ] PhysicsWorldRuntimeTest.Sample4_EmptyScene
+[       OK ] PhysicsWorldRuntimeTest.Sample4_EmptyScene (0 ms)
+[ RUN      ] PhysicsWorldRuntimeTest.Sample5_ZeroFrameCount
+[       OK ] PhysicsWorldRuntimeTest.Sample5_ZeroFrameCount (0 ms)
+[ RUN      ] PhysicsWorldRuntimeTest.Sample6_VerySmallStep
+[       OK ] PhysicsWorldRuntimeTest.Sample6_VerySmallStep (0 ms)
+[ RUN      ] PhysicsWorldRuntimeTest.Sample7_ComplexScene
+[       OK ] PhysicsWorldRuntimeTest.Sample7_ComplexScene (0 ms)
+[ RUN      ] PhysicsWorldRuntimeTest.Sample8_MultipleObjects
+[       OK ] PhysicsWorldRuntimeTest.Sample8_MultipleObjects (0 ms)
+[ RUN      ] PhysicsWorldRuntimeTest.Sample9_Hacktest_InvalidScene
+[       OK ] PhysicsWorldRuntimeTest.Sample9_Hacktest_InvalidScene (0 ms)
+[ RUN      ] PhysicsWorldRuntimeTest.Sample10_Hacktest_VeryLargeFrameCount
+[       OK ] PhysicsWorldRuntimeTest.Sample10_Hacktest_VeryLargeFrameCount (0 ms)
+[----------] 10 tests from PhysicsWorldRuntimeTest (7 ms total)
+
+[----------] 10 tests from GnnGALearnerAdvancedTest
+[ RUN      ] GnnGALearnerAdvancedTest.Sample1_Evolve
+[       OK ] GnnGALearnerAdvancedTest.Sample1_Evolve (4 ms)
+[ RUN      ] GnnGALearnerAdvancedTest.Sample2_Latest
+[       OK ] GnnGALearnerAdvancedTest.Sample2_Latest (0 ms)
+[ RUN      ] GnnGALearnerAdvancedTest.Sample3_MultipleEvolutions
+[       OK ] GnnGALearnerAdvancedTest.Sample3_MultipleEvolutions (9 ms)
+[ RUN      ] GnnGALearnerAdvancedTest.Sample4_EmptyDocuments
+[       OK ] GnnGALearnerAdvancedTest.Sample4_EmptyDocuments (0 ms)
+[ RUN      ] GnnGALearnerAdvancedTest.Sample5_SingleDocument
+[       OK ] GnnGALearnerAdvancedTest.Sample5_SingleDocument (3 ms)
+[ RUN      ] GnnGALearnerAdvancedTest.Sample6_ManyDocuments
+[       OK ] GnnGALearnerAdvancedTest.Sample6_ManyDocuments (7 ms)
+[ RUN      ] GnnGALearnerAdvancedTest.Sample7_LargeDocumentSet
+[       OK ] GnnGALearnerAdvancedTest.Sample7_LargeDocumentSet (11 ms)
+[ RUN      ] GnnGALearnerAdvancedTest.Sample8_CustomParameters
+[       OK ] GnnGALearnerAdvancedTest.Sample8_CustomParameters (3 ms)
+[ RUN      ] GnnGALearnerAdvancedTest.Sample9_Hacktest_ZeroGenerations
+[       OK ] GnnGALearnerAdvancedTest.Sample9_Hacktest_ZeroGenerations (1 ms)
+[ RUN      ] GnnGALearnerAdvancedTest.Sample10_Hacktest_RapidEvolutions
+[       OK ] GnnGALearnerAdvancedTest.Sample10_Hacktest_RapidEvolutions (11 ms)
+[----------] 10 tests from GnnGALearnerAdvancedTest (54 ms total)
+
+[----------] 6 tests from ExploreWidth
+[ RUN      ] ExploreWidth.Sample1_SingleCandidateIsReturnedUnchanged
+[       OK ] ExploreWidth.Sample1_SingleCandidateIsReturnedUnchanged (0 ms)
+[ RUN      ] ExploreWidth.Sample2_NoCandidateReturnsEmpty
+[       OK ] ExploreWidth.Sample2_NoCandidateReturnsEmpty (0 ms)
+[ RUN      ] ExploreWidth.Sample3_ZeroTemperatureIsDeterministicArgmax
+[       OK ] ExploreWidth.Sample3_ZeroTemperatureIsDeterministicArgmax (0 ms)
+[ RUN      ] ExploreWidth.Sample4_AmbiguityGuardStillReturnsNothingForKeep1
+[       OK ] ExploreWidth.Sample4_AmbiguityGuardStillReturnsNothingForKeep1 (0 ms)
+[ RUN      ] ExploreWidth.Sample5_HighTemperatureReachesBothCandidates
+[       OK ] ExploreWidth.Sample5_HighTemperatureReachesBothCandidates (4 ms)
+[ RUN      ] ExploreWidth.Sample6_EmptyPathListIsSafe
+[       OK ] ExploreWidth.Sample6_EmptyPathListIsSafe (0 ms)
+[----------] 6 tests from ExploreWidth (5 ms total)
+
+[----------] 10 tests from ModelLifecycleTest
+[ RUN      ] ModelLifecycleTest.Sample1_GetStatus
+[       OK ] ModelLifecycleTest.Sample1_GetStatus (0 ms)
+[ RUN      ] ModelLifecycleTest.Sample2_CompressPlan
+[       OK ] ModelLifecycleTest.Sample2_CompressPlan (1 ms)
+[ RUN      ] ModelLifecycleTest.Sample3_ExplainOutput
+[       OK ] ModelLifecycleTest.Sample3_ExplainOutput (1 ms)
+[ RUN      ] ModelLifecycleTest.Sample4_EmptyPayload
+[       OK ] ModelLifecycleTest.Sample4_EmptyPayload (1 ms)
+[ RUN      ] ModelLifecycleTest.Sample5_NullPayload
+[       OK ] ModelLifecycleTest.Sample5_NullPayload (2 ms)
+[ RUN      ] ModelLifecycleTest.Sample6_MultipleStatusCalls
+[       OK ] ModelLifecycleTest.Sample6_MultipleStatusCalls (1 ms)
+[ RUN      ] ModelLifecycleTest.Sample7_DeployTarget
+[       OK ] ModelLifecycleTest.Sample7_DeployTarget (1 ms)
+[ RUN      ] ModelLifecycleTest.Sample8_OnlineUpdate
+[       OK ] ModelLifecycleTest.Sample8_OnlineUpdate (1 ms)
+[ RUN      ] ModelLifecycleTest.Sample9_Hacktest_InvalidPayload
+[       OK ] ModelLifecycleTest.Sample9_Hacktest_InvalidPayload (2 ms)
+[ RUN      ] ModelLifecycleTest.Sample10_Hacktest_RapidOperations
+[       OK ] ModelLifecycleTest.Sample10_Hacktest_RapidOperations (670 ms)
+[----------] 10 tests from ModelLifecycleTest (686 ms total)
+
+[----------] 10 tests from InspectFile
+[ RUN      ] InspectFile.Sample1_DefaultOptions
+[       OK ] InspectFile.Sample1_DefaultOptions (0 ms)
+[ RUN      ] InspectFile.Sample2_CustomLargestTensorCount
+[       OK ] InspectFile.Sample2_CustomLargestTensorCount (0 ms)
+[ RUN      ] InspectFile.Sample3_CustomKvPreviewCount
+[       OK ] InspectFile.Sample3_CustomKvPreviewCount (0 ms)
+[ RUN      ] InspectFile.Sample4_CustomTokenPreviewCount
+[       OK ] InspectFile.Sample4_CustomTokenPreviewCount (0 ms)
+[ RUN      ] InspectFile.Sample5_AllCustomOptions
+[       OK ] InspectFile.Sample5_AllCustomOptions (0 ms)
+[ RUN      ] InspectFile.Sample6_ZeroLargestTensorCount
+[       OK ] InspectFile.Sample6_ZeroLargestTensorCount (0 ms)
+[ RUN      ] InspectFile.Sample7_ZeroKvPreviewCount
+[       OK ] InspectFile.Sample7_ZeroKvPreviewCount (0 ms)
+[ RUN      ] InspectFile.Sample8_ZeroTokenPreviewCount
+[       OK ] InspectFile.Sample8_ZeroTokenPreviewCount (0 ms)
+[ RUN      ] InspectFile.Sample9_Hacktest_NegativeOptions
+[       OK ] InspectFile.Sample9_Hacktest_NegativeOptions (0 ms)
+[ RUN      ] InspectFile.Sample10_Hacktest_RapidInspections
+[       OK ] InspectFile.Sample10_Hacktest_RapidInspections (10 ms)
+[----------] 10 tests from InspectFile (11 ms total)
+
+[----------] 10 tests from WriteStructuredExportFiles
+[ RUN      ] WriteStructuredExportFiles.Sample1_BasicWrite
+[       OK ] WriteStructuredExportFiles.Sample1_BasicWrite (105 ms)
+[ RUN      ] WriteStructuredExportFiles.Sample2_WithoutError
+[       OK ] WriteStructuredExportFiles.Sample2_WithoutError (143 ms)
+[ RUN      ] WriteStructuredExportFiles.Sample3_EmptyBundle
+[       OK ] WriteStructuredExportFiles.Sample3_EmptyBundle (108 ms)
+[ RUN      ] WriteStructuredExportFiles.Sample4_NullBundle
+[       OK ] WriteStructuredExportFiles.Sample4_NullBundle (161 ms)
+[ RUN      ] WriteStructuredExportFiles.Sample5_NonExistentOutputRoot
+[       OK ] WriteStructuredExportFiles.Sample5_NonExistentOutputRoot (2 ms)
+[ RUN      ] WriteStructuredExportFiles.Sample6_EmptyOutputRoot
+[       OK ] WriteStructuredExportFiles.Sample6_EmptyOutputRoot (89 ms)
+[ RUN      ] WriteStructuredExportFiles.Sample7_LargeBundle
+[       OK ] WriteStructuredExportFiles.Sample7_LargeBundle (132 ms)
+[ RUN      ] WriteStructuredExportFiles.Sample8_WithSpecialCharsRoot
+[       OK ] WriteStructuredExportFiles.Sample8_WithSpecialCharsRoot (125 ms)
+[ RUN      ] WriteStructuredExportFiles.Sample9_Hacktest_VeryLongPath
+[       OK ] WriteStructuredExportFiles.Sample9_Hacktest_VeryLongPath (1 ms)
+[ RUN      ] WriteStructuredExportFiles.Sample10_Hacktest_RapidWrites
+[       OK ] WriteStructuredExportFiles.Sample10_Hacktest_RapidWrites (372 ms)
+[----------] 10 tests from WriteStructuredExportFiles (1243 ms total)
+
+[----------] 10 tests from EmotionPluginManagerFunctions
+[ RUN      ] EmotionPluginManagerFunctions.Sample1_EmptyManager
+[       OK ] EmotionPluginManagerFunctions.Sample1_EmptyManager (0 ms)
+[ RUN      ] EmotionPluginManagerFunctions.Sample2_SinglePlugin
+[       OK ] EmotionPluginManagerFunctions.Sample2_SinglePlugin (0 ms)
+[ RUN      ] EmotionPluginManagerFunctions.Sample3_MultiplePlugins
+[       OK ] EmotionPluginManagerFunctions.Sample3_MultiplePlugins (0 ms)
+[ RUN      ] EmotionPluginManagerFunctions.Sample4_GetAfterRegister
+[       OK ] EmotionPluginManagerFunctions.Sample4_GetAfterRegister (0 ms)
+[ RUN      ] EmotionPluginManagerFunctions.Sample5_GetAfterUnregister
+[       OK ] EmotionPluginManagerFunctions.Sample5_GetAfterUnregister (0 ms)
+[ RUN      ] EmotionPluginManagerFunctions.Sample6_NotifyWithNoPlugins
+[       OK ] EmotionPluginManagerFunctions.Sample6_NotifyWithNoPlugins (0 ms)
+[ RUN      ] EmotionPluginManagerFunctions.Sample7_CollectContextWithNoPlugins
+[       OK ] EmotionPluginManagerFunctions.Sample7_CollectContextWithNoPlugins (0 ms)
+[ RUN      ] EmotionPluginManagerFunctions.Sample8_CollectContextWithPlugins
+[       OK ] EmotionPluginManagerFunctions.Sample8_CollectContextWithPlugins (0 ms)
+[ RUN      ] EmotionPluginManagerFunctions.Sample9_Hacktest_ConcurrentRegistration
+[       OK ] EmotionPluginManagerFunctions.Sample9_Hacktest_ConcurrentRegistration (0 ms)
+[ RUN      ] EmotionPluginManagerFunctions.Sample10_Hacktest_ConcurrentUnregistration
+[       OK ] EmotionPluginManagerFunctions.Sample10_Hacktest_ConcurrentUnregistration (0 ms)
+[----------] 10 tests from EmotionPluginManagerFunctions (1 ms total)
+
+[----------] 5 tests from HierarchicalContextManager
+[ RUN      ] HierarchicalContextManager.DefaultLevels
+[       OK ] HierarchicalContextManager.DefaultLevels (0 ms)
+[ RUN      ] HierarchicalContextManager.AddContextKnownLevel
+[       OK ] HierarchicalContextManager.AddContextKnownLevel (0 ms)
+[ RUN      ] HierarchicalContextManager.AddContextUnknownLevel
+[       OK ] HierarchicalContextManager.AddContextUnknownLevel (0 ms)
+[ RUN      ] HierarchicalContextManager.GetFlattenedContext
+[       OK ] HierarchicalContextManager.GetFlattenedContext (0 ms)
+[ RUN      ] HierarchicalContextManager.UpdateAndRemoveLevel
+[       OK ] HierarchicalContextManager.UpdateAndRemoveLevel (0 ms)
+[----------] 5 tests from HierarchicalContextManager (0 ms total)
+
+[----------] 4 tests from ContextCompressor
+[ RUN      ] ContextCompressor.CompressUnderLimit
+[       OK ] ContextCompressor.CompressUnderLimit (0 ms)
+[ RUN      ] ContextCompressor.CompressPruneOverLimit
+[       OK ] ContextCompressor.CompressPruneOverLimit (0 ms)
+[ RUN      ] ContextCompressor.DecompressRoundTrip
+[       OK ] ContextCompressor.DecompressRoundTrip (0 ms)
+[ RUN      ] ContextCompressor.GetCompressionStatistics
+[       OK ] ContextCompressor.GetCompressionStatistics (0 ms)
+[----------] 4 tests from ContextCompressor (0 ms total)
+
+[----------] 1 test from ContextHooks
+[ RUN      ] ContextHooks.SetHooks
+[       OK ] ContextHooks.SetHooks (0 ms)
+[----------] 1 test from ContextHooks (0 ms total)
+
+[----------] 10 tests from ContextCacheTest
+[ RUN      ] ContextCacheTest.Sample1_PutAndGet
+[       OK ] ContextCacheTest.Sample1_PutAndGet (0 ms)
+[ RUN      ] ContextCacheTest.Sample2_GetNonExisting
+[       OK ] ContextCacheTest.Sample2_GetNonExisting (0 ms)
+[ RUN      ] ContextCacheTest.Sample3_Invalidate
+[       OK ] ContextCacheTest.Sample3_Invalidate (0 ms)
+[ RUN      ] ContextCacheTest.Sample4_EmptyContext
+[       OK ] ContextCacheTest.Sample4_EmptyContext (0 ms)
+[ RUN      ] ContextCacheTest.Sample5_EmptyKey
+[       OK ] ContextCacheTest.Sample5_EmptyKey (0 ms)
+[ RUN      ] ContextCacheTest.Sample6_ClearCache
+[       OK ] ContextCacheTest.Sample6_ClearCache (0 ms)
+[ RUN      ] ContextCacheTest.Sample7_MultipleEntries
+[       OK ] ContextCacheTest.Sample7_MultipleEntries (0 ms)
+[ RUN      ] ContextCacheTest.Sample8_Statistics
+[       OK ] ContextCacheTest.Sample8_Statistics (0 ms)
+[ RUN      ] ContextCacheTest.Sample9_Hacktest_VeryLongKey
+[       OK ] ContextCacheTest.Sample9_Hacktest_VeryLongKey (0 ms)
+[ RUN      ] ContextCacheTest.Sample10_Hacktest_OverMaxEntries
+[       OK ] ContextCacheTest.Sample10_Hacktest_OverMaxEntries (2 ms)
+[----------] 10 tests from ContextCacheTest (2 ms total)
+
+[----------] 10 tests from ContextCacheLifecycle
+[ RUN      ] ContextCacheLifecycle.Sample1_Creation
+[       OK ] ContextCacheLifecycle.Sample1_Creation (0 ms)
+[ RUN      ] ContextCacheLifecycle.Sample2_PutGetCycle
+[       OK ] ContextCacheLifecycle.Sample2_PutGetCycle (0 ms)
+[ RUN      ] ContextCacheLifecycle.Sample3_PutInvalidateCycle
+[       OK ] ContextCacheLifecycle.Sample3_PutInvalidateCycle (0 ms)
+[ RUN      ] ContextCacheLifecycle.Sample4_MultipleCycles
+[       OK ] ContextCacheLifecycle.Sample4_MultipleCycles (0 ms)
+[ RUN      ] ContextCacheLifecycle.Sample5_ClearCycle
+[       OK ] ContextCacheLifecycle.Sample5_ClearCycle (0 ms)
+[ RUN      ] ContextCacheLifecycle.Sample6_OverwriteCycle
+[       OK ] ContextCacheLifecycle.Sample6_OverwriteCycle (0 ms)
+[ RUN      ] ContextCacheLifecycle.Sample7_StatisticsTracking
+[       OK ] ContextCacheLifecycle.Sample7_StatisticsTracking (0 ms)
+[ RUN      ] ContextCacheLifecycle.Sample8_MaxEntries
+[       OK ] ContextCacheLifecycle.Sample8_MaxEntries (0 ms)
+[ RUN      ] ContextCacheLifecycle.Sample9_Hacktest_RapidOperations
+[       OK ] ContextCacheLifecycle.Sample9_Hacktest_RapidOperations (15 ms)
+[ RUN      ] ContextCacheLifecycle.Sample10_Hacktest_ConcurrentAccess
+[       OK ] ContextCacheLifecycle.Sample10_Hacktest_ConcurrentAccess (0 ms)
+[----------] 10 tests from ContextCacheLifecycle (17 ms total)
+
+[----------] 10 tests from SelectModeTest
+[ RUN      ] SelectModeTest.Sample1_ConcatPhase
+[       OK ] SelectModeTest.Sample1_ConcatPhase (0 ms)
+[ RUN      ] SelectModeTest.Sample2_RnnPhase
+[       OK ] SelectModeTest.Sample2_RnnPhase (0 ms)
+[ RUN      ] SelectModeTest.Sample3_LstmPhase
+[       OK ] SelectModeTest.Sample3_LstmPhase (0 ms)
+[ RUN      ] SelectModeTest.Sample4_HintOverridesAutoMode
+[       OK ] SelectModeTest.Sample4_HintOverridesAutoMode (0 ms)
+[ RUN      ] SelectModeTest.Sample5_ThresholdBoundaryConcat
+[       OK ] SelectModeTest.Sample5_ThresholdBoundaryConcat (0 ms)
+[ RUN      ] SelectModeTest.Sample6_ThresholdBoundaryRnn
+[       OK ] SelectModeTest.Sample6_ThresholdBoundaryRnn (0 ms)
+[ RUN      ] SelectModeTest.Sample7_CustomThresholds
+[       OK ] SelectModeTest.Sample7_CustomThresholds (0 ms)
+[ RUN      ] SelectModeTest.Sample8_AdaptiveThresholdTightened
+[       OK ] SelectModeTest.Sample8_AdaptiveThresholdTightened (0 ms)
+[ RUN      ] SelectModeTest.Sample9_Hacktest_ZeroMessageCount
+[       OK ] SelectModeTest.Sample9_Hacktest_ZeroMessageCount (0 ms)
+[ RUN      ] SelectModeTest.Sample10_Hacktest_NegativeMessageCount
+[       OK ] SelectModeTest.Sample10_Hacktest_NegativeMessageCount (0 ms)
+[----------] 10 tests from SelectModeTest (0 ms total)
+
+[----------] 1 test from MathAddonHacktest
+[ RUN      ] MathAddonHacktest.VeryLongExpression
+[       OK ] MathAddonHacktest.VeryLongExpression (1 ms)
+[----------] 1 test from MathAddonHacktest (1 ms total)
+
+[----------] 10 tests from RuntimeConfigTest
+[ RUN      ] RuntimeConfigTest.Sample1_DefaultConfig
+[       OK ] RuntimeConfigTest.Sample1_DefaultConfig (0 ms)
+[ RUN      ] RuntimeConfigTest.Sample2_CustomBaseDir
+[       OK ] RuntimeConfigTest.Sample2_CustomBaseDir (0 ms)
+[ RUN      ] RuntimeConfigTest.Sample3_DisabledNPU
+[       OK ] RuntimeConfigTest.Sample3_DisabledNPU (0 ms)
+[ RUN      ] RuntimeConfigTest.Sample4_CustomBackend
+[       OK ] RuntimeConfigTest.Sample4_CustomBackend (0 ms)
+[ RUN      ] RuntimeConfigTest.Sample5_CustomMaxInflight
+[       OK ] RuntimeConfigTest.Sample5_CustomMaxInflight (0 ms)
+[ RUN      ] RuntimeConfigTest.Sample6_CustomSpiSpeed
+[       OK ] RuntimeConfigTest.Sample6_CustomSpiSpeed (0 ms)
+[ RUN      ] RuntimeConfigTest.Sample7_MCUConfiguration
+[       OK ] RuntimeConfigTest.Sample7_MCUConfiguration (0 ms)
+[ RUN      ] RuntimeConfigTest.Sample8_SDRAMConfiguration
+[       OK ] RuntimeConfigTest.Sample8_SDRAMConfiguration (0 ms)
+[ RUN      ] RuntimeConfigTest.Sample9_Hacktest_NegativeInflight
+[       OK ] RuntimeConfigTest.Sample9_Hacktest_NegativeInflight (0 ms)
+[ RUN      ] RuntimeConfigTest.Sample10_Hacktest_VeryLargeMemory
+[       OK ] RuntimeConfigTest.Sample10_Hacktest_VeryLargeMemory (0 ms)
+[----------] 10 tests from RuntimeConfigTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 163 tests from 21 test suites ran. (2130 ms total)
+[  PASSED  ] 163 tests.

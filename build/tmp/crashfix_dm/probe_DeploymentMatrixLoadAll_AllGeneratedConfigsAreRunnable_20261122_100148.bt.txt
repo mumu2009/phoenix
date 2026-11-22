@@ -1,0 +1,30 @@
+[New Thread 34352.0x69f8]
+
+Thread 2 (Thread 34352.0x69f8):
+#0  0x00007ffa6a1710d1 in ntdll!DbgBreakPoint () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffa6a19cb3e in ntdll!DbgUiRemoteBreakin () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#2  0x00007ffa69b87374 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#3  0x00007ffa6a11cc91 in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#4  0x0000000000000000 in ?? ()
+
+Thread 1 (Thread 34352.0xdc64):
+#0  0x00007ffa6a16d664 in ntdll!ZwReadFile () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffa67abdc43 in ReadFile () from C:\WINDOWS\System32\KernelBase.dll
+#2  0x00007ffa68f1e84a in msvcrt!_read () from C:\WINDOWS\System32\msvcrt.dll
+#3  0x00007ffa68f1e52b in msvcrt!_read () from C:\WINDOWS\System32\msvcrt.dll
+#4  0x00007ffa68f46f32 in msvcrt!_filbuf () from C:\WINDOWS\System32\msvcrt.dll
+#5  0x00007ffa68f4cdc4 in msvcrt!fgets () from C:\WINDOWS\System32\msvcrt.dll
+#6  0x00007ff7e0f58de4 in onnxRuntimeAvailable () at audio_model.cpp:1420
+#7  0x00007ff7e0f56a32 in status () at audio_model.cpp:1250
+#8  0x00007ff7e0f5974a in phoenix::io::createAudioModel () at audio_model.cpp:1507
+#9  0x00007ff7e0f59c54 in phoenix::io::createAudioEncoder () at audio_model.cpp:1528
+#10 0x00007ff7e06f7c77 in DeploymentMatrixLoadAll_AllGeneratedConfigsAreRunnable_Test::TestBody () at tests\gtest\unit\autonomy\test_deployment_matrix_load_all.cpp:111
+#11 0x00007ff7e2037834 in void testing::internal::HandleExceptionsInMethodIfSupported<testing::Test, void>(testing::Test*, void (testing::Test::*)(), char const*) ()
+#12 0x00007ff7e198f9da in testing::Test::Run() [clone .part.0] ()
+#13 0x00007ff7e198ff34 in testing::TestInfo::Run() ()
+#14 0x00007ff7e1994788 in testing::TestSuite::Run() [clone .part.0] ()
+#15 0x00007ff7e199a0f9 in testing::internal::UnitTestImpl::RunAllTests() ()
+#16 0x00007ff7e199a803 in testing::UnitTest::Run() ()
+#17 0x00007ff7e19b1b35 in RUN_ALL_TESTS () at build/conan_home/p/b/gtest85ec487a18d6b/p/include/gtest/gtest.h:2317
+#18 0x00007ff7e06015b1 in main () at tests\gtest\gtest_main.cpp:12
+[Inferior 1 (process 34352) detached]

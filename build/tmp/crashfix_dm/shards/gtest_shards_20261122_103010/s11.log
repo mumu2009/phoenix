@@ -1,0 +1,394 @@
+========================================
+Phoenix GTest Suite
+========================================
+Note: Google Test filter = CognitionHardeningTest.*:InstinctEngineTest.*:AddonGlobalHandlers.*:PlatformManagerRefreshTopology.*:EmotionSystemTest.*:EmotionSystemProcessMessage.*:AddonManagerListAddons.*:EmotionTensorTest.*:AddonManagerRegisterAddon.*:LlmEmotionWeightMapperTest.*:EmotionSystemLifecycle.*:EmotionAnalyzerAnalyzeAudio.*:LoggerCXXLog.*:FrameMemeSet.*:LoggingPolicy.*:SignalMatrixUnitTest.*:MissionGenomeEdgeCases.*:CliJsonRegistryTest.*:ProductMonitorDb.*:MathAddonFloat.*
+[==========] Running 162 tests from 20 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from ProductMonitorDb
+[ RUN      ] ProductMonitorDb.SnapshotAndBackup
+[       OK ] ProductMonitorDb.SnapshotAndBackup (4 ms)
+[----------] 1 test from ProductMonitorDb (4 ms total)
+
+[----------] 3 tests from MissionGenomeEdgeCases
+[ RUN      ] MissionGenomeEdgeCases.HighMutationRateStillWithinBounds
+[       OK ] MissionGenomeEdgeCases.HighMutationRateStillWithinBounds (0 ms)
+[ RUN      ] MissionGenomeEdgeCases.MutationClampsExtremeParent
+[       OK ] MissionGenomeEdgeCases.MutationClampsExtremeParent (0 ms)
+[ RUN      ] MissionGenomeEdgeCases.InstinctMutationsStayWithinBounds
+[       OK ] MissionGenomeEdgeCases.InstinctMutationsStayWithinBounds (0 ms)
+[----------] 3 tests from MissionGenomeEdgeCases (0 ms total)
+
+[----------] 5 tests from SignalMatrixUnitTest
+[ RUN      ] SignalMatrixUnitTest.SemanticUnitRowsSurviveSerialization
+[       OK ] SignalMatrixUnitTest.SemanticUnitRowsSurviveSerialization (4 ms)
+[ RUN      ] SignalMatrixUnitTest.SemanticUnitMemeSetSurvivesSerialization
+[       OK ] SignalMatrixUnitTest.SemanticUnitMemeSetSurvivesSerialization (0 ms)
+[ RUN      ] SignalMatrixUnitTest.MediaRowsAreNotForcedThrough128
+[       OK ] SignalMatrixUnitTest.MediaRowsAreNotForcedThrough128 (7 ms)
+[ RUN      ] SignalMatrixUnitTest.ContentKeyIsDeterministicAndScoped
+[       OK ] SignalMatrixUnitTest.ContentKeyIsDeterministicAndScoped (0 ms)
+[ RUN      ] SignalMatrixUnitTest.MissingArtifactFailsOpen
+[       OK ] SignalMatrixUnitTest.MissingArtifactFailsOpen (0 ms)
+[----------] 5 tests from SignalMatrixUnitTest (12 ms total)
+
+[----------] 7 tests from FrameMemeSet
+[ RUN      ] FrameMemeSet.UnionPreservesBothChannelsNoAveraging
+[       OK ] FrameMemeSet.UnionPreservesBothChannelsNoAveraging (0 ms)
+[ RUN      ] FrameMemeSet.PartitionOfUnityEnforcedPerExtractor
+[       OK ] FrameMemeSet.PartitionOfUnityEnforcedPerExtractor (0 ms)
+[ RUN      ] FrameMemeSet.SameSourceSameMemeTakesMaxNotSum
+[       OK ] FrameMemeSet.SameSourceSameMemeTakesMaxNotSum (0 ms)
+[ RUN      ] FrameMemeSet.AliasNormalisationBeforeMerge
+[       OK ] FrameMemeSet.AliasNormalisationBeforeMerge (0 ms)
+[ RUN      ] FrameMemeSet.EmptyAndSingleElementAreSafe
+[       OK ] FrameMemeSet.EmptyAndSingleElementAreSafe (0 ms)
+[ RUN      ] FrameMemeSet.UnitQueryShapeMatchesHitsAndDim
+[       OK ] FrameMemeSet.UnitQueryShapeMatchesHitsAndDim (0 ms)
+[ RUN      ] FrameMemeSet.ExtractorRegistryRegisterFindList
+[       OK ] FrameMemeSet.ExtractorRegistryRegisterFindList (0 ms)
+[----------] 7 tests from FrameMemeSet (0 ms total)
+
+[----------] 5 tests from LoggingPolicy
+[ RUN      ] LoggingPolicy.ClampSampleRate
+[       OK ] LoggingPolicy.ClampSampleRate (0 ms)
+[ RUN      ] LoggingPolicy.SampleDivisorAndDeterministicDecimation
+[       OK ] LoggingPolicy.SampleDivisorAndDeterministicDecimation (0 ms)
+[ RUN      ] LoggingPolicy.VerboseTagMatching
+[       OK ] LoggingPolicy.VerboseTagMatching (0 ms)
+[ RUN      ] LoggingPolicy.SplitTagList
+[       OK ] LoggingPolicy.SplitTagList (0 ms)
+[ RUN      ] LoggingPolicy.SaneDefaultsCutVolumeButKeepRateAtOne
+[       OK ] LoggingPolicy.SaneDefaultsCutVolumeButKeepRateAtOne (0 ms)
+[----------] 5 tests from LoggingPolicy (0 ms total)
+
+[----------] 10 tests from LoggerCXXLog
+[ RUN      ] LoggerCXXLog.Sample1_LogFatal
+[       OK ] LoggerCXXLog.Sample1_LogFatal (1 ms)
+[ RUN      ] LoggerCXXLog.Sample2_LogError
+[       OK ] LoggerCXXLog.Sample2_LogError (1 ms)
+[ RUN      ] LoggerCXXLog.Sample3_LogWarning
+[       OK ] LoggerCXXLog.Sample3_LogWarning (1 ms)
+[ RUN      ] LoggerCXXLog.Sample4_LogMemory
+[       OK ] LoggerCXXLog.Sample4_LogMemory (1 ms)
+[ RUN      ] LoggerCXXLog.Sample5_LogCompute
+[       OK ] LoggerCXXLog.Sample5_LogCompute (1 ms)
+[ RUN      ] LoggerCXXLog.Sample6_LogDebug
+[       OK ] LoggerCXXLog.Sample6_LogDebug (1 ms)
+[ RUN      ] LoggerCXXLog.Sample7_LogTest
+[       OK ] LoggerCXXLog.Sample7_LogTest (1 ms)
+[ RUN      ] LoggerCXXLog.Sample8_LogBenchmark
+[       OK ] LoggerCXXLog.Sample8_LogBenchmark (1 ms)
+[ RUN      ] LoggerCXXLog.Sample9_Hacktest_VeryLongMessage
+[       OK ] LoggerCXXLog.Sample9_Hacktest_VeryLongMessage (4 ms)
+[ RUN      ] LoggerCXXLog.Sample10_Hacktest_UnicodeMessage
+[       OK ] LoggerCXXLog.Sample10_Hacktest_UnicodeMessage (2 ms)
+[----------] 10 tests from LoggerCXXLog (18 ms total)
+
+[----------] 10 tests from LlmEmotionWeightMapperTest
+[ RUN      ] LlmEmotionWeightMapperTest.Sample1_LinearStrategy
+[       OK ] LlmEmotionWeightMapperTest.Sample1_LinearStrategy (0 ms)
+[ RUN      ] LlmEmotionWeightMapperTest.Sample2_ExponentialStrategy
+[       OK ] LlmEmotionWeightMapperTest.Sample2_ExponentialStrategy (0 ms)
+[ RUN      ] LlmEmotionWeightMapperTest.Sample3_SigmoidStrategy
+[       OK ] LlmEmotionWeightMapperTest.Sample3_SigmoidStrategy (0 ms)
+[ RUN      ] LlmEmotionWeightMapperTest.Sample4_SetStrategy
+[       OK ] LlmEmotionWeightMapperTest.Sample4_SetStrategy (0 ms)
+[ RUN      ] LlmEmotionWeightMapperTest.Sample5_CustomMapping
+[       OK ] LlmEmotionWeightMapperTest.Sample5_CustomMapping (0 ms)
+[ RUN      ] LlmEmotionWeightMapperTest.Sample6_ZeroEmotion
+[       OK ] LlmEmotionWeightMapperTest.Sample6_ZeroEmotion (0 ms)
+[ RUN      ] LlmEmotionWeightMapperTest.Sample7_MaxEmotion
+[       OK ] LlmEmotionWeightMapperTest.Sample7_MaxEmotion (0 ms)
+[ RUN      ] LlmEmotionWeightMapperTest.Sample8_DifferentWeightTypes
+[       OK ] LlmEmotionWeightMapperTest.Sample8_DifferentWeightTypes (0 ms)
+[ RUN      ] LlmEmotionWeightMapperTest.Sample9_Hacktest_NegativeEmotion
+[       OK ] LlmEmotionWeightMapperTest.Sample9_Hacktest_NegativeEmotion (0 ms)
+[ RUN      ] LlmEmotionWeightMapperTest.Sample10_Hacktest_VeryLargeEmotion
+[       OK ] LlmEmotionWeightMapperTest.Sample10_Hacktest_VeryLargeEmotion (0 ms)
+[----------] 10 tests from LlmEmotionWeightMapperTest (0 ms total)
+
+[----------] 10 tests from EmotionTensorTest
+[ RUN      ] EmotionTensorTest.Sample1_DefaultConstruction
+[       OK ] EmotionTensorTest.Sample1_DefaultConstruction (0 ms)
+[ RUN      ] EmotionTensorTest.Sample2_JsonSerialization
+[       OK ] EmotionTensorTest.Sample2_JsonSerialization (0 ms)
+[ RUN      ] EmotionTensorTest.Sample3_JsonDeserialization
+[       OK ] EmotionTensorTest.Sample3_JsonDeserialization (0 ms)
+[ RUN      ] EmotionTensorTest.Sample4_LerpZero
+[       OK ] EmotionTensorTest.Sample4_LerpZero (0 ms)
+[ RUN      ] EmotionTensorTest.Sample5_LerpOne
+[       OK ] EmotionTensorTest.Sample5_LerpOne (0 ms)
+[ RUN      ] EmotionTensorTest.Sample6_LerpHalf
+[       OK ] EmotionTensorTest.Sample6_LerpHalf (0 ms)
+[ RUN      ] EmotionTensorTest.Sample7_MultiDimensionLerp
+[       OK ] EmotionTensorTest.Sample7_MultiDimensionLerp (0 ms)
+[ RUN      ] EmotionTensorTest.Sample8_DistanceCalculation
+[       OK ] EmotionTensorTest.Sample8_DistanceCalculation (0 ms)
+[ RUN      ] EmotionTensorTest.Sample9_Hacktest_InvalidJson
+[       OK ] EmotionTensorTest.Sample9_Hacktest_InvalidJson (0 ms)
+[ RUN      ] EmotionTensorTest.Sample10_Hacktest_NanLerp
+[       OK ] EmotionTensorTest.Sample10_Hacktest_NanLerp (0 ms)
+[----------] 10 tests from EmotionTensorTest (0 ms total)
+
+[----------] 10 tests from EmotionSystemTest
+[ RUN      ] EmotionSystemTest.Sample1_ProcessMessage
+[       OK ] EmotionSystemTest.Sample1_ProcessMessage (1610 ms)
+[ RUN      ] EmotionSystemTest.Sample2_GetEmotionState
+[       OK ] EmotionSystemTest.Sample2_GetEmotionState (551 ms)
+[ RUN      ] EmotionSystemTest.Sample3_GetEmotionContext
+[       OK ] EmotionSystemTest.Sample3_GetEmotionContext (604 ms)
+[ RUN      ] EmotionSystemTest.Sample4_EnableDisable
+[       OK ] EmotionSystemTest.Sample4_EnableDisable (5 ms)
+[ RUN      ] EmotionSystemTest.Sample5_MultipleTurns
+[       OK ] EmotionSystemTest.Sample5_MultipleTurns (459 ms)
+[ RUN      ] EmotionSystemTest.Sample6_MultipleSessions
+[       OK ] EmotionSystemTest.Sample6_MultipleSessions (614 ms)
+[ RUN      ] EmotionSystemTest.Sample7_EmotionDecay
+[       OK ] EmotionSystemTest.Sample7_EmotionDecay (799 ms)
+[ RUN      ] EmotionSystemTest.Sample8_CustomAnalyzer
+[       OK ] EmotionSystemTest.Sample8_CustomAnalyzer (973 ms)
+[ RUN      ] EmotionSystemTest.Sample9_Hacktest_EmptySessionId
+[       OK ] EmotionSystemTest.Sample9_Hacktest_EmptySessionId (890 ms)
+[ RUN      ] EmotionSystemTest.Sample10_Hacktest_EmptyMessage
+[       OK ] EmotionSystemTest.Sample10_Hacktest_EmptyMessage (1283 ms)
+[----------] 10 tests from EmotionSystemTest (7793 ms total)
+
+[----------] 10 tests from EmotionSystemProcessMessage
+[ RUN      ] EmotionSystemProcessMessage.Sample1_SimpleMessage
+[       OK ] EmotionSystemProcessMessage.Sample1_SimpleMessage (916 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample2_PositiveMessage
+[       OK ] EmotionSystemProcessMessage.Sample2_PositiveMessage (517 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample3_NegativeMessage
+[       OK ] EmotionSystemProcessMessage.Sample3_NegativeMessage (832 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample4_ZeroTurn
+[       OK ] EmotionSystemProcessMessage.Sample4_ZeroTurn (892 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample5_LargeTurnNumber
+[       OK ] EmotionSystemProcessMessage.Sample5_LargeTurnNumber (996 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample6_NegativeTurnNumber
+[       OK ] EmotionSystemProcessMessage.Sample6_NegativeTurnNumber (625 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample7_VeryLongMessage
+[       OK ] EmotionSystemProcessMessage.Sample7_VeryLongMessage (918 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample8_UnicodeMessage
+[       OK ] EmotionSystemProcessMessage.Sample8_UnicodeMessage (1106 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample9_Hacktest_NullMessage
+[       OK ] EmotionSystemProcessMessage.Sample9_Hacktest_NullMessage (652 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample10_Hacktest_SpecialChars
+[       OK ] EmotionSystemProcessMessage.Sample10_Hacktest_SpecialChars (738 ms)
+[----------] 10 tests from EmotionSystemProcessMessage (8197 ms total)
+
+[----------] 10 tests from EmotionSystemLifecycle
+[ RUN      ] EmotionSystemLifecycle.Sample1_Configuration
+[       OK ] EmotionSystemLifecycle.Sample1_Configuration (36 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample2_EnableDisable
+[       OK ] EmotionSystemLifecycle.Sample2_EnableDisable (11 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample3_SessionLifecycle
+[       OK ] EmotionSystemLifecycle.Sample3_SessionLifecycle (711 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample4_MultipleSessionsLifecycle
+[       OK ] EmotionSystemLifecycle.Sample4_MultipleSessionsLifecycle (898 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample5_EmotionEvolution
+[       OK ] EmotionSystemLifecycle.Sample5_EmotionEvolution (742 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample6_CustomAnalyzerLifecycle
+[       OK ] EmotionSystemLifecycle.Sample6_CustomAnalyzerLifecycle (803 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample7_Persistence
+[       OK ] EmotionSystemLifecycle.Sample7_Persistence (617 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample8_ConcurrentSessions
+[       OK ] EmotionSystemLifecycle.Sample8_ConcurrentSessions (493 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample9_Hacktest_InvalidConfig
+[       OK ] EmotionSystemLifecycle.Sample9_Hacktest_InvalidConfig (13 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample10_Hacktest_EmptyConfig
+[       OK ] EmotionSystemLifecycle.Sample10_Hacktest_EmptyConfig (2 ms)
+[----------] 10 tests from EmotionSystemLifecycle (4332 ms total)
+
+[----------] 10 tests from EmotionAnalyzerAnalyzeAudio
+[ RUN      ] EmotionAnalyzerAnalyzeAudio.Sample1_PositiveArousal
+[       OK ] EmotionAnalyzerAnalyzeAudio.Sample1_PositiveArousal (0 ms)
+[ RUN      ] EmotionAnalyzerAnalyzeAudio.Sample2_NegativeArousal
+[       OK ] EmotionAnalyzerAnalyzeAudio.Sample2_NegativeArousal (0 ms)
+[ RUN      ] EmotionAnalyzerAnalyzeAudio.Sample3_ZeroArousal
+[       OK ] EmotionAnalyzerAnalyzeAudio.Sample3_ZeroArousal (0 ms)
+[ RUN      ] EmotionAnalyzerAnalyzeAudio.Sample4_MultipleFeatures
+[       OK ] EmotionAnalyzerAnalyzeAudio.Sample4_MultipleFeatures (0 ms)
+[ RUN      ] EmotionAnalyzerAnalyzeAudio.Sample5_MaxArousal
+[       OK ] EmotionAnalyzerAnalyzeAudio.Sample5_MaxArousal (0 ms)
+[ RUN      ] EmotionAnalyzerAnalyzeAudio.Sample6_MinArousal
+[       OK ] EmotionAnalyzerAnalyzeAudio.Sample6_MinArousal (0 ms)
+[ RUN      ] EmotionAnalyzerAnalyzeAudio.Sample7_LargeArousal
+[       OK ] EmotionAnalyzerAnalyzeAudio.Sample7_LargeArousal (0 ms)
+[ RUN      ] EmotionAnalyzerAnalyzeAudio.Sample8_SmallArousal
+[       OK ] EmotionAnalyzerAnalyzeAudio.Sample8_SmallArousal (0 ms)
+[ RUN      ] EmotionAnalyzerAnalyzeAudio.Sample9_Hacktest_NanFeature
+[       OK ] EmotionAnalyzerAnalyzeAudio.Sample9_Hacktest_NanFeature (0 ms)
+[ RUN      ] EmotionAnalyzerAnalyzeAudio.Sample10_Hacktest_InfFeature
+[       OK ] EmotionAnalyzerAnalyzeAudio.Sample10_Hacktest_InfFeature (0 ms)
+[----------] 10 tests from EmotionAnalyzerAnalyzeAudio (0 ms total)
+
+[----------] 11 tests from InstinctEngineTest
+[ RUN      ] InstinctEngineTest.DefaultConstructor
+[       OK ] InstinctEngineTest.DefaultConstructor (0 ms)
+[ RUN      ] InstinctEngineTest.DefaultEngineHasInstincts
+[       OK ] InstinctEngineTest.DefaultEngineHasInstincts (0 ms)
+[ RUN      ] InstinctEngineTest.ConstructorWithDefaults
+[       OK ] InstinctEngineTest.ConstructorWithDefaults (0 ms)
+[ RUN      ] InstinctEngineTest.RegisterInstinct
+[       OK ] InstinctEngineTest.RegisterInstinct (0 ms)
+[ RUN      ] InstinctEngineTest.EngineFromJsonInvalid
+[       OK ] InstinctEngineTest.EngineFromJsonInvalid (0 ms)
+[ RUN      ] InstinctEngineTest.EvaluateNoInstincts
+[       OK ] InstinctEngineTest.EvaluateNoInstincts (0 ms)
+[ RUN      ] InstinctEngineTest.EvaluateActionNoInstincts
+[       OK ] InstinctEngineTest.EvaluateActionNoInstincts (0 ms)
+[ RUN      ] InstinctEngineTest.CurrentActivationsParallelToInstincts
+[       OK ] InstinctEngineTest.CurrentActivationsParallelToInstincts (0 ms)
+[ RUN      ] InstinctEngineTest.UpdateAmplifiesMatchingSensation
+[       OK ] InstinctEngineTest.UpdateAmplifiesMatchingSensation (0 ms)
+[ RUN      ] InstinctEngineTest.UpdateDecaysWhenNoSensation
+[       OK ] InstinctEngineTest.UpdateDecaysWhenNoSensation (0 ms)
+[ RUN      ] InstinctEngineTest.EvaluateUsesUpdatedActivation
+[       OK ] InstinctEngineTest.EvaluateUsesUpdatedActivation (0 ms)
+[----------] 11 tests from InstinctEngineTest (0 ms total)
+
+[----------] 16 tests from CognitionHardeningTest
+[ RUN      ] CognitionHardeningTest.Volume_DoubleToolDispatchLoop
+[       OK ] CognitionHardeningTest.Volume_DoubleToolDispatchLoop (13 ms)
+[ RUN      ] CognitionHardeningTest.Extreme_EmptyAndNullPayloads
+[io-head] image encoder variant=video-encoder conceptDim=128 targetDim=64 backend=local-onnx
+[       OK ] CognitionHardeningTest.Extreme_EmptyAndNullPayloads (1122 ms)
+[ RUN      ] CognitionHardeningTest.Extreme_OversizedInputs
+[       OK ] CognitionHardeningTest.Extreme_OversizedInputs (8 ms)
+[ RUN      ] CognitionHardeningTest.Extreme_MalformedTransition
+[       OK ] CognitionHardeningTest.Extreme_MalformedTransition (1 ms)
+[ RUN      ] CognitionHardeningTest.Extreme_MismatchedDimensions
+[       OK ] CognitionHardeningTest.Extreme_MismatchedDimensions (1 ms)
+[ RUN      ] CognitionHardeningTest.Penetration_InvalidActionName
+[       OK ] CognitionHardeningTest.Penetration_InvalidActionName (1 ms)
+[ RUN      ] CognitionHardeningTest.Penetration_SqlLikePayload
+[       OK ] CognitionHardeningTest.Penetration_SqlLikePayload (1 ms)
+[ RUN      ] CognitionHardeningTest.Penetration_AdversarialRegisterAction
+[       OK ] CognitionHardeningTest.Penetration_AdversarialRegisterAction (1 ms)
+[ RUN      ] CognitionHardeningTest.Penetration_LongGoalFlood
+[       OK ] CognitionHardeningTest.Penetration_LongGoalFlood (1057 ms)
+[ RUN      ] CognitionHardeningTest.Performance_ExecuteActionWithinThreshold
+[       OK ] CognitionHardeningTest.Performance_ExecuteActionWithinThreshold (1 ms)
+[ RUN      ] CognitionHardeningTest.Performance_IterateWithinThreshold
+[       OK ] CognitionHardeningTest.Performance_IterateWithinThreshold (2 ms)
+[ RUN      ] CognitionHardeningTest.Performance_StatusAndPlanWithinThreshold
+[       OK ] CognitionHardeningTest.Performance_StatusAndPlanWithinThreshold (1 ms)
+[ RUN      ] CognitionHardeningTest.Coverage_AllPublicMethodsReturnObjects
+[       OK ] CognitionHardeningTest.Coverage_AllPublicMethodsReturnObjects (323 ms)
+[ RUN      ] CognitionHardeningTest.Realism_StatusHasExpectedFields
+[       OK ] CognitionHardeningTest.Realism_StatusHasExpectedFields (2 ms)
+[ RUN      ] CognitionHardeningTest.Realism_IterateResultHasAgiPlanAndBenefitHarm
+[       OK ] CognitionHardeningTest.Realism_IterateResultHasAgiPlanAndBenefitHarm (2 ms)
+[ RUN      ] CognitionHardeningTest.Realism_RegisteredActionHasAllFields
+[       OK ] CognitionHardeningTest.Realism_RegisteredActionHasAllFields (1 ms)
+[----------] 16 tests from CognitionHardeningTest (2543 ms total)
+
+[----------] 1 test from MathAddonFloat
+[ RUN      ] MathAddonFloat.Transcendentals
+[       OK ] MathAddonFloat.Transcendentals (0 ms)
+[----------] 1 test from MathAddonFloat (0 ms total)
+
+[----------] 3 tests from CliJsonRegistryTest
+[ RUN      ] CliJsonRegistryTest.WhitelistRejectsUnknownTool
+[       OK ] CliJsonRegistryTest.WhitelistRejectsUnknownTool (0 ms)
+[ RUN      ] CliJsonRegistryTest.WhitelistedCommandRuns
+[       OK ] CliJsonRegistryTest.WhitelistedCommandRuns (56 ms)
+[ RUN      ] CliJsonRegistryTest.RegistryRoundTrip
+[       OK ] CliJsonRegistryTest.RegistryRoundTrip (0 ms)
+[----------] 3 tests from CliJsonRegistryTest (56 ms total)
+
+[----------] 10 tests from AddonManagerRegisterAddon
+[ RUN      ] AddonManagerRegisterAddon.Sample1_BasicRegistration
+[       OK ] AddonManagerRegisterAddon.Sample1_BasicRegistration (0 ms)
+[ RUN      ] AddonManagerRegisterAddon.Sample2_MultipleRegistrations
+[       OK ] AddonManagerRegisterAddon.Sample2_MultipleRegistrations (0 ms)
+[ RUN      ] AddonManagerRegisterAddon.Sample3_SameNameDifferentInstance
+[       OK ] AddonManagerRegisterAddon.Sample3_SameNameDifferentInstance (0 ms)
+[ RUN      ] AddonManagerRegisterAddon.Sample4_DifferentTypes
+[       OK ] AddonManagerRegisterAddon.Sample4_DifferentTypes (0 ms)
+[ RUN      ] AddonManagerRegisterAddon.Sample5_NullAddon
+[       OK ] AddonManagerRegisterAddon.Sample5_NullAddon (0 ms)
+[ RUN      ] AddonManagerRegisterAddon.Sample6_EmptyName
+[       OK ] AddonManagerRegisterAddon.Sample6_EmptyName (0 ms)
+[ RUN      ] AddonManagerRegisterAddon.Sample7_EmptyType
+[       OK ] AddonManagerRegisterAddon.Sample7_EmptyType (0 ms)
+[ RUN      ] AddonManagerRegisterAddon.Sample8_SpecialCharsName
+[       OK ] AddonManagerRegisterAddon.Sample8_SpecialCharsName (0 ms)
+[ RUN      ] AddonManagerRegisterAddon.Sample9_Hacktest_VeryLongName
+[       OK ] AddonManagerRegisterAddon.Sample9_Hacktest_VeryLongName (0 ms)
+[ RUN      ] AddonManagerRegisterAddon.Sample10_Hacktest_UnicodeName
+[       OK ] AddonManagerRegisterAddon.Sample10_Hacktest_UnicodeName (0 ms)
+[----------] 10 tests from AddonManagerRegisterAddon (0 ms total)
+
+[----------] 10 tests from AddonManagerListAddons
+[ RUN      ] AddonManagerListAddons.Sample1_EmptyList
+[       OK ] AddonManagerListAddons.Sample1_EmptyList (0 ms)
+[ RUN      ] AddonManagerListAddons.Sample2_SingleAddon
+[       OK ] AddonManagerListAddons.Sample2_SingleAddon (0 ms)
+[ RUN      ] AddonManagerListAddons.Sample3_MultipleAddons
+[       OK ] AddonManagerListAddons.Sample3_MultipleAddons (0 ms)
+[ RUN      ] AddonManagerListAddons.Sample4_AfterRemoval
+[       OK ] AddonManagerListAddons.Sample4_AfterRemoval (0 ms)
+[ RUN      ] AddonManagerListAddons.Sample5_AfterBuiltin
+[       OK ] AddonManagerListAddons.Sample5_AfterBuiltin (0 ms)
+[ RUN      ] AddonManagerListAddons.Sample6_MultipleListCalls
+[       OK ] AddonManagerListAddons.Sample6_MultipleListCalls (0 ms)
+[ RUN      ] AddonManagerListAddons.Sample7_DifferentTypes
+[       OK ] AddonManagerListAddons.Sample7_DifferentTypes (0 ms)
+[ RUN      ] AddonManagerListAddons.Sample8_WithBuiltinAndCustom
+[       OK ] AddonManagerListAddons.Sample8_WithBuiltinAndCustom (0 ms)
+[ RUN      ] AddonManagerListAddons.Sample9_Hacktest_RapidListCalls
+[       OK ] AddonManagerListAddons.Sample9_Hacktest_RapidListCalls (18 ms)
+[ RUN      ] AddonManagerListAddons.Sample10_Hacktest_ListWhileModifying
+[       OK ] AddonManagerListAddons.Sample10_Hacktest_ListWhileModifying (23 ms)
+[----------] 10 tests from AddonManagerListAddons (43 ms total)
+
+[----------] 10 tests from AddonGlobalHandlers
+[ RUN      ] AddonGlobalHandlers.Sample1_SetOnlineLookupHandler
+[       OK ] AddonGlobalHandlers.Sample1_SetOnlineLookupHandler (0 ms)
+[ RUN      ] AddonGlobalHandlers.Sample2_ClearOnlineLookupHandler
+[       OK ] AddonGlobalHandlers.Sample2_ClearOnlineLookupHandler (0 ms)
+[ RUN      ] AddonGlobalHandlers.Sample3_InvokeOnlineLookup
+[       OK ] AddonGlobalHandlers.Sample3_InvokeOnlineLookup (0 ms)
+[ RUN      ] AddonGlobalHandlers.Sample4_SetComputerShellHandler
+[       OK ] AddonGlobalHandlers.Sample4_SetComputerShellHandler (0 ms)
+[ RUN      ] AddonGlobalHandlers.Sample5_ClearComputerShellHandler
+[       OK ] AddonGlobalHandlers.Sample5_ClearComputerShellHandler (0 ms)
+[ RUN      ] AddonGlobalHandlers.Sample6_InvokeComputerShell
+[       OK ] AddonGlobalHandlers.Sample6_InvokeComputerShell (0 ms)
+[ RUN      ] AddonGlobalHandlers.Sample7_InvokeWithoutHandler
+[       OK ] AddonGlobalHandlers.Sample7_InvokeWithoutHandler (0 ms)
+[ RUN      ] AddonGlobalHandlers.Sample8_MultipleHandlers
+[       OK ] AddonGlobalHandlers.Sample8_MultipleHandlers (0 ms)
+[ RUN      ] AddonGlobalHandlers.Sample9_Hacktest_NullHandler
+[       OK ] AddonGlobalHandlers.Sample9_Hacktest_NullHandler (0 ms)
+[ RUN      ] AddonGlobalHandlers.Sample10_Hacktest_RapidHandlerChanges
+[       OK ] AddonGlobalHandlers.Sample10_Hacktest_RapidHandlerChanges (0 ms)
+[----------] 10 tests from AddonGlobalHandlers (0 ms total)
+
+[----------] 10 tests from PlatformManagerRefreshTopology
+[ RUN      ] PlatformManagerRefreshTopology.Sample1_BasicRefresh
+[       OK ] PlatformManagerRefreshTopology.Sample1_BasicRefresh (1 ms)
+[ RUN      ] PlatformManagerRefreshTopology.Sample2_WithNetlistRoot
+[       OK ] PlatformManagerRefreshTopology.Sample2_WithNetlistRoot (1 ms)
+[ RUN      ] PlatformManagerRefreshTopology.Sample3_WithNetlistFiles
+[       OK ] PlatformManagerRefreshTopology.Sample3_WithNetlistFiles (0 ms)
+[ RUN      ] PlatformManagerRefreshTopology.Sample4_MultipleRefreshes
+[       OK ] PlatformManagerRefreshTopology.Sample4_MultipleRefreshes (5 ms)
+[ RUN      ] PlatformManagerRefreshTopology.Sample5_AfterReconfigure
+[       OK ] PlatformManagerRefreshTopology.Sample5_AfterReconfigure (0 ms)
+[ RUN      ] PlatformManagerRefreshTopology.Sample6_WithGerberMap
+[       OK ] PlatformManagerRefreshTopology.Sample6_WithGerberMap (1 ms)
+[ RUN      ] PlatformManagerRefreshTopology.Sample7_WithEnabledNPU
+[       OK ] PlatformManagerRefreshTopology.Sample7_WithEnabledNPU (1 ms)
+[ RUN      ] PlatformManagerRefreshTopology.Sample8_WithDisabledNPU
+[       OK ] PlatformManagerRefreshTopology.Sample8_WithDisabledNPU (1 ms)
+[ RUN      ] PlatformManagerRefreshTopology.Sample9_Hacktest_InvalidNetlistPath
+[       OK ] PlatformManagerRefreshTopology.Sample9_Hacktest_InvalidNetlistPath (0 ms)
+[ RUN      ] PlatformManagerRefreshTopology.Sample10_Hacktest_RapidRefreshes
+[       OK ] PlatformManagerRefreshTopology.Sample10_Hacktest_RapidRefreshes (145 ms)
+[----------] 10 tests from PlatformManagerRefreshTopology (162 ms total)
+
+[----------] Global test environment tear-down
+[==========] 162 tests from 20 test suites ran. (23171 ms total)
+[  PASSED  ] 162 tests.

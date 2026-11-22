@@ -1,0 +1,1299 @@
+========================================
+Phoenix GTest Suite
+========================================
+Note: Google Test filter = ComputerShellAddonTest.*:BackendRuntimeStateTest.*:CreateDefaultAddons.*:ModernContextManagerTest.*:PluginManagerRegister.*:EmotionPluginFunctions.*:AddonLifecycle.*:GnnGALearnerEvolve.*:ContextCacheLifecycle.*:AddonManagerAddBuiltin.*:GgufTensorParserLifecycle.*:PluginOnResponse.*:AutonomyStackLifecycle.*:RuntimeSupervisor.*:TokenCounter.*:SecurityExempt.*:SummonRegistryTest.*:LinearTest.*:ProductMonitorDb.*:MissionEvolutionEdgeCases.*
+[==========] Running 162 tests from 20 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from ProductMonitorDb
+[ RUN      ] ProductMonitorDb.SnapshotAndBackup
+[       OK ] ProductMonitorDb.SnapshotAndBackup (5 ms)
+[----------] 1 test from ProductMonitorDb (32 ms total)
+
+[----------] 4 tests from SummonRegistryTest
+[ RUN      ] SummonRegistryTest.DisabledByDefaultRejectsEverything
+[       OK ] SummonRegistryTest.DisabledByDefaultRejectsEverything (0 ms)
+[ RUN      ] SummonRegistryTest.LoadsValidEntriesAndSkipsInvalid
+[       OK ] SummonRegistryTest.LoadsValidEntriesAndSkipsInvalid (0 ms)
+[ RUN      ] SummonRegistryTest.ScopeOverrideRoundtrip
+[       OK ] SummonRegistryTest.ScopeOverrideRoundtrip (0 ms)
+[ RUN      ] SummonRegistryTest.DisabledRegistryHidesOverrides
+[       OK ] SummonRegistryTest.DisabledRegistryHidesOverrides (0 ms)
+[----------] 4 tests from SummonRegistryTest (0 ms total)
+
+[----------] 1 test from MissionEvolutionEdgeCases
+[ RUN      ] MissionEvolutionEdgeCases.DifferentSeedsProduceDifferentTrajectories
+[       OK ] MissionEvolutionEdgeCases.DifferentSeedsProduceDifferentTrajectories (0 ms)
+[----------] 1 test from MissionEvolutionEdgeCases (0 ms total)
+
+[----------] 10 tests from BackendRuntimeStateTest
+[ RUN      ] BackendRuntimeStateTest.Sample1_DefaultConstructor
+[       OK ] BackendRuntimeStateTest.Sample1_DefaultConstructor (0 ms)
+[ RUN      ] BackendRuntimeStateTest.Sample2_SetReady
+[       OK ] BackendRuntimeStateTest.Sample2_SetReady (0 ms)
+[ RUN      ] BackendRuntimeStateTest.Sample3_SetPid
+[       OK ] BackendRuntimeStateTest.Sample3_SetPid (0 ms)
+[ RUN      ] BackendRuntimeStateTest.Sample4_SetStatus
+[       OK ] BackendRuntimeStateTest.Sample4_SetStatus (0 ms)
+[ RUN      ] BackendRuntimeStateTest.Sample5_SetError
+[       OK ] BackendRuntimeStateTest.Sample5_SetError (0 ms)
+[ RUN      ] BackendRuntimeStateTest.Sample6_SetCommandLine
+[       OK ] BackendRuntimeStateTest.Sample6_SetCommandLine (0 ms)
+[ RUN      ] BackendRuntimeStateTest.Sample7_BinaryFound
+[       OK ] BackendRuntimeStateTest.Sample7_BinaryFound (0 ms)
+[ RUN      ] BackendRuntimeStateTest.Sample8_BrainMapReady
+[       OK ] BackendRuntimeStateTest.Sample8_BrainMapReady (0 ms)
+[ RUN      ] BackendRuntimeStateTest.Sample9_Hacktest_ZeroPid
+[       OK ] BackendRuntimeStateTest.Sample9_Hacktest_ZeroPid (0 ms)
+[ RUN      ] BackendRuntimeStateTest.Sample10_Hacktest_VeryLargePid
+[       OK ] BackendRuntimeStateTest.Sample10_Hacktest_VeryLargePid (0 ms)
+[----------] 10 tests from BackendRuntimeStateTest (0 ms total)
+
+[----------] 6 tests from RuntimeSupervisor
+[ RUN      ] RuntimeSupervisor.CheckpointRoundTrip
+[       OK ] RuntimeSupervisor.CheckpointRoundTrip (0 ms)
+[ RUN      ] RuntimeSupervisor.DirtyMissionRefuseRestore
+[       OK ] RuntimeSupervisor.DirtyMissionRefuseRestore (0 ms)
+[ RUN      ] RuntimeSupervisor.BuiltinDenyEvenIfCheckpointOmitsList
+[       OK ] RuntimeSupervisor.BuiltinDenyEvenIfCheckpointOmitsList (0 ms)
+[ RUN      ] RuntimeSupervisor.RestartDeadGatewayLeavesLiveLlama
+[       OK ] RuntimeSupervisor.RestartDeadGatewayLeavesLiveLlama (0 ms)
+[ RUN      ] RuntimeSupervisor.RssFuseGatewayOnlyAndNoHealth
+[       OK ] RuntimeSupervisor.RssFuseGatewayOnlyAndNoHealth (0 ms)
+[ RUN      ] RuntimeSupervisor.RejectInvalidCheckpointText
+[       OK ] RuntimeSupervisor.RejectInvalidCheckpointText (0 ms)
+[----------] 6 tests from RuntimeSupervisor (1 ms total)
+
+[----------] 10 tests from PluginOnResponse
+[ RUN      ] PluginOnResponse.Sample1_BasicResponse
+[       OK ] PluginOnResponse.Sample1_BasicResponse (0 ms)
+[ RUN      ] PluginOnResponse.Sample2_EmptyResponse
+[       OK ] PluginOnResponse.Sample2_EmptyResponse (0 ms)
+[ RUN      ] PluginOnResponse.Sample3_WithHeaders
+[       OK ] PluginOnResponse.Sample3_WithHeaders (0 ms)
+[ RUN      ] PluginOnResponse.Sample4_WithEndpoint
+[       OK ] PluginOnResponse.Sample4_WithEndpoint (0 ms)
+[ RUN      ] PluginOnResponse.Sample5_RequestContext
+[       OK ] PluginOnResponse.Sample5_RequestContext (0 ms)
+[ RUN      ] PluginOnResponse.Sample6_WithSessionId
+[       OK ] PluginOnResponse.Sample6_WithSessionId (0 ms)
+[ RUN      ] PluginOnResponse.Sample7_WithTimestamp
+[       OK ] PluginOnResponse.Sample7_WithTimestamp (0 ms)
+[ RUN      ] PluginOnResponse.Sample8_ModifiedResponse
+[       OK ] PluginOnResponse.Sample8_ModifiedResponse (0 ms)
+[ RUN      ] PluginOnResponse.Sample9_Hacktest_VeryLongResponse
+[       OK ] PluginOnResponse.Sample9_Hacktest_VeryLongResponse (0 ms)
+[ RUN      ] PluginOnResponse.Sample10_Hacktest_InvalidJson
+[       OK ] PluginOnResponse.Sample10_Hacktest_InvalidJson (0 ms)
+[----------] 10 tests from PluginOnResponse (0 ms total)
+
+[----------] 10 tests from PluginManagerRegister
+[ RUN      ] PluginManagerRegister.Sample1_SinglePlugin
+[       OK ] PluginManagerRegister.Sample1_SinglePlugin (1 ms)
+[ RUN      ] PluginManagerRegister.Sample2_MultiplePlugins
+[       OK ] PluginManagerRegister.Sample2_MultiplePlugins (1 ms)
+[ RUN      ] PluginManagerRegister.Sample3_OverwritePlugin
+[       OK ] PluginManagerRegister.Sample3_OverwritePlugin (0 ms)
+[ RUN      ] PluginManagerRegister.Sample4_MaxPlugins
+[PluginManager] Maximum plugin count (5) reached, cannot register plugin_5
+[PluginManager] Maximum plugin count (5) reached, cannot register plugin_6
+[PluginManager] Maximum plugin count (5) reached, cannot register plugin_7
+[PluginManager] Maximum plugin count (5) reached, cannot register plugin_8
+[PluginManager] Maximum plugin count (5) reached, cannot register plugin_9
+[       OK ] PluginManagerRegister.Sample4_MaxPlugins (1 ms)
+[ RUN      ] PluginManagerRegister.Sample5_ZeroMaxPlugins
+[PluginManager] Maximum plugin count (0) reached, cannot register mock_plugin
+[       OK ] PluginManagerRegister.Sample5_ZeroMaxPlugins (0 ms)
+[ RUN      ] PluginManagerRegister.Sample6_NegativeMaxPlugins
+[       OK ] PluginManagerRegister.Sample6_NegativeMaxPlugins (1 ms)
+[ RUN      ] PluginManagerRegister.Sample7_LongPluginName
+[       OK ] PluginManagerRegister.Sample7_LongPluginName (0 ms)
+[ RUN      ] PluginManagerRegister.Sample8_UnicodePluginName
+[       OK ] PluginManagerRegister.Sample8_UnicodePluginName (0 ms)
+[ RUN      ] PluginManagerRegister.Sample9_Hacktest_SpecialCharsName
+[       OK ] PluginManagerRegister.Sample9_Hacktest_SpecialCharsName (0 ms)
+[ RUN      ] PluginManagerRegister.Sample10_Hacktest_RapidRegistration
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_100
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_101
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_102
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_103
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_104
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_105
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_106
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_107
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_108
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_109
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_110
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_111
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_112
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_113
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_114
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_115
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_116
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_117
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_118
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_119
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_120
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_121
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_122
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_123
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_124
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_125
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_126
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_127
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_128
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_129
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_130
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_131
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_132
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_133
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_134
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_135
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_136
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_137
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_138
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_139
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_140
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_141
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_142
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_143
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_144
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_145
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_146
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_147
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_148
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_149
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_150
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_151
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_152
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_153
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_154
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_155
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_156
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_157
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_158
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_159
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_160
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_161
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_162
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_163
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_164
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_165
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_166
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_167
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_168
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_169
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_170
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_171
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_172
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_173
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_174
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_175
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_176
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_177
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_178
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_179
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_180
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_181
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_182
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_183
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_184
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_185
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_186
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_187
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_188
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_189
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_190
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_191
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_192
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_193
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_194
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_195
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_196
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_197
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_198
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_199
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_200
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_201
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_202
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_203
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_204
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_205
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_206
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_207
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_208
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_209
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_210
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_211
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_212
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_213
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_214
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_215
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_216
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_217
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_218
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_219
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_220
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_221
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_222
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_223
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_224
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_225
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_226
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_227
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_228
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_229
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_230
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_231
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_232
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_233
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_234
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_235
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_236
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_237
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_238
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_239
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_240
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_241
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_242
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_243
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_244
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_245
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_246
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_247
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_248
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_249
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_250
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_251
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_252
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_253
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_254
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_255
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_256
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_257
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_258
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_259
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_260
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_261
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_262
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_263
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_264
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_265
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_266
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_267
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_268
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_269
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_270
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_271
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_272
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_273
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_274
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_275
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_276
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_277
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_278
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_279
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_280
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_281
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_282
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_283
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_284
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_285
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_286
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_287
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_288
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_289
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_290
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_291
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_292
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_293
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_294
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_295
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_296
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_297
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_298
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_299
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_300
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_301
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_302
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_303
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_304
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_305
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_306
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_307
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_308
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_309
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_310
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_311
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_312
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_313
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_314
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_315
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_316
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_317
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_318
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_319
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_320
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_321
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_322
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_323
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_324
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_325
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_326
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_327
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_328
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_329
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_330
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_331
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_332
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_333
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_334
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_335
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_336
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_337
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_338
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_339
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_340
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_341
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_342
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_343
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_344
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_345
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_346
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_347
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_348
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_349
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_350
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_351
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_352
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_353
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_354
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_355
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_356
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_357
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_358
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_359
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_360
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_361
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_362
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_363
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_364
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_365
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_366
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_367
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_368
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_369
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_370
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_371
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_372
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_373
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_374
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_375
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_376
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_377
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_378
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_379
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_380
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_381
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_382
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_383
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_384
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_385
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_386
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_387
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_388
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_389
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_390
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_391
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_392
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_393
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_394
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_395
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_396
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_397
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_398
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_399
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_400
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_401
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_402
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_403
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_404
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_405
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_406
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_407
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_408
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_409
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_410
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_411
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_412
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_413
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_414
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_415
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_416
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_417
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_418
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_419
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_420
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_421
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_422
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_423
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_424
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_425
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_426
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_427
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_428
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_429
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_430
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_431
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_432
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_433
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_434
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_435
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_436
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_437
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_438
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_439
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_440
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_441
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_442
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_443
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_444
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_445
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_446
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_447
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_448
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_449
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_450
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_451
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_452
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_453
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_454
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_455
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_456
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_457
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_458
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_459
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_460
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_461
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_462
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_463
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_464
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_465
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_466
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_467
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_468
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_469
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_470
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_471
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_472
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_473
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_474
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_475
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_476
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_477
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_478
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_479
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_480
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_481
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_482
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_483
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_484
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_485
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_486
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_487
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_488
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_489
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_490
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_491
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_492
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_493
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_494
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_495
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_496
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_497
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_498
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_499
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_500
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_501
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_502
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_503
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_504
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_505
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_506
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_507
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_508
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_509
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_510
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_511
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_512
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_513
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_514
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_515
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_516
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_517
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_518
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_519
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_520
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_521
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_522
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_523
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_524
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_525
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_526
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_527
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_528
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_529
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_530
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_531
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_532
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_533
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_534
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_535
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_536
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_537
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_538
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_539
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_540
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_541
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_542
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_543
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_544
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_545
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_546
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_547
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_548
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_549
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_550
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_551
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_552
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_553
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_554
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_555
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_556
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_557
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_558
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_559
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_560
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_561
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_562
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_563
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_564
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_565
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_566
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_567
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_568
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_569
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_570
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_571
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_572
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_573
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_574
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_575
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_576
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_577
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_578
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_579
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_580
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_581
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_582
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_583
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_584
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_585
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_586
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_587
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_588
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_589
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_590
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_591
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_592
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_593
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_594
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_595
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_596
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_597
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_598
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_599
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_600
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_601
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_602
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_603
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_604
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_605
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_606
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_607
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_608
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_609
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_610
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_611
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_612
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_613
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_614
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_615
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_616
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_617
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_618
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_619
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_620
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_621
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_622
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_623
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_624
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_625
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_626
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_627
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_628
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_629
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_630
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_631
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_632
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_633
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_634
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_635
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_636
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_637
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_638
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_639
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_640
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_641
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_642
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_643
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_644
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_645
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_646
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_647
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_648
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_649
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_650
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_651
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_652
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_653
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_654
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_655
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_656
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_657
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_658
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_659
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_660
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_661
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_662
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_663
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_664
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_665
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_666
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_667
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_668
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_669
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_670
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_671
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_672
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_673
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_674
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_675
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_676
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_677
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_678
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_679
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_680
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_681
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_682
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_683
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_684
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_685
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_686
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_687
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_688
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_689
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_690
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_691
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_692
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_693
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_694
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_695
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_696
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_697
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_698
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_699
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_700
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_701
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_702
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_703
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_704
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_705
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_706
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_707
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_708
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_709
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_710
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_711
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_712
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_713
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_714
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_715
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_716
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_717
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_718
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_719
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_720
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_721
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_722
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_723
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_724
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_725
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_726
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_727
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_728
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_729
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_730
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_731
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_732
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_733
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_734
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_735
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_736
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_737
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_738
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_739
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_740
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_741
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_742
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_743
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_744
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_745
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_746
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_747
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_748
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_749
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_750
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_751
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_752
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_753
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_754
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_755
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_756
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_757
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_758
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_759
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_760
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_761
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_762
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_763
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_764
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_765
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_766
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_767
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_768
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_769
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_770
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_771
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_772
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_773
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_774
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_775
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_776
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_777
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_778
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_779
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_780
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_781
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_782
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_783
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_784
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_785
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_786
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_787
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_788
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_789
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_790
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_791
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_792
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_793
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_794
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_795
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_796
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_797
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_798
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_799
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_800
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_801
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_802
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_803
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_804
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_805
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_806
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_807
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_808
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_809
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_810
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_811
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_812
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_813
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_814
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_815
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_816
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_817
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_818
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_819
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_820
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_821
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_822
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_823
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_824
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_825
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_826
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_827
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_828
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_829
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_830
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_831
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_832
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_833
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_834
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_835
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_836
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_837
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_838
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_839
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_840
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_841
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_842
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_843
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_844
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_845
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_846
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_847
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_848
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_849
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_850
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_851
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_852
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_853
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_854
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_855
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_856
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_857
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_858
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_859
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_860
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_861
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_862
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_863
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_864
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_865
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_866
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_867
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_868
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_869
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_870
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_871
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_872
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_873
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_874
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_875
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_876
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_877
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_878
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_879
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_880
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_881
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_882
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_883
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_884
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_885
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_886
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_887
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_888
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_889
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_890
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_891
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_892
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_893
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_894
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_895
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_896
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_897
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_898
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_899
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_900
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_901
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_902
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_903
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_904
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_905
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_906
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_907
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_908
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_909
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_910
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_911
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_912
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_913
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_914
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_915
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_916
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_917
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_918
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_919
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_920
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_921
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_922
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_923
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_924
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_925
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_926
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_927
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_928
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_929
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_930
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_931
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_932
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_933
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_934
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_935
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_936
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_937
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_938
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_939
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_940
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_941
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_942
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_943
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_944
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_945
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_946
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_947
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_948
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_949
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_950
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_951
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_952
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_953
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_954
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_955
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_956
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_957
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_958
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_959
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_960
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_961
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_962
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_963
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_964
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_965
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_966
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_967
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_968
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_969
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_970
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_971
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_972
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_973
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_974
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_975
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_976
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_977
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_978
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_979
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_980
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_981
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_982
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_983
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_984
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_985
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_986
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_987
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_988
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_989
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_990
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_991
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_992
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_993
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_994
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_995
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_996
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_997
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_998
+[PluginManager] Maximum plugin count (100) reached, cannot register plugin_999
+[       OK ] PluginManagerRegister.Sample10_Hacktest_RapidRegistration (36 ms)
+[----------] 10 tests from PluginManagerRegister (46 ms total)
+
+[----------] 10 tests from GnnGALearnerEvolve
+[ RUN      ] GnnGALearnerEvolve.Sample1_BasicCall
+[       OK ] GnnGALearnerEvolve.Sample1_BasicCall (4 ms)
+[ RUN      ] GnnGALearnerEvolve.Sample2_WithSpecialChars
+[       OK ] GnnGALearnerEvolve.Sample2_WithSpecialChars (4 ms)
+[ RUN      ] GnnGALearnerEvolve.Sample3_WithUnicode
+[       OK ] GnnGALearnerEvolve.Sample3_WithUnicode (5 ms)
+[ RUN      ] GnnGALearnerEvolve.Sample4_VeryLongDocument
+[       OK ] GnnGALearnerEvolve.Sample4_VeryLongDocument (4 ms)
+[ RUN      ] GnnGALearnerEvolve.Sample5_HighGenerations
+[       OK ] GnnGALearnerEvolve.Sample5_HighGenerations (16 ms)
+[ RUN      ] GnnGALearnerEvolve.Sample6_LargePopulation
+[       OK ] GnnGALearnerEvolve.Sample6_LargePopulation (5 ms)
+[ RUN      ] GnnGALearnerEvolve.Sample7_HighMutationRate
+[       OK ] GnnGALearnerEvolve.Sample7_HighMutationRate (3 ms)
+[ RUN      ] GnnGALearnerEvolve.Sample8_Hacktest_NullLearner
+[       OK ] GnnGALearnerEvolve.Sample8_Hacktest_NullLearner (0 ms)
+[ RUN      ] GnnGALearnerEvolve.Sample9_Hacktest_ZeroGenerations
+[       OK ] GnnGALearnerEvolve.Sample9_Hacktest_ZeroGenerations (2 ms)
+[ RUN      ] GnnGALearnerEvolve.Sample10_Hacktest_ZeroPopulation
+[       OK ] GnnGALearnerEvolve.Sample10_Hacktest_ZeroPopulation (2 ms)
+[----------] 10 tests from GnnGALearnerEvolve (50 ms total)
+
+[----------] 10 tests from GgufTensorParserLifecycle
+[ RUN      ] GgufTensorParserLifecycle.Sample1_FullInspectionCycle
+[       OK ] GgufTensorParserLifecycle.Sample1_FullInspectionCycle (0 ms)
+[ RUN      ] GgufTensorParserLifecycle.Sample2_InspectionWithBrainMap
+[       OK ] GgufTensorParserLifecycle.Sample2_InspectionWithBrainMap (0 ms)
+[ RUN      ] GgufTensorParserLifecycle.Sample3_MultipleInspections
+[       OK ] GgufTensorParserLifecycle.Sample3_MultipleInspections (0 ms)
+[ RUN      ] GgufTensorParserLifecycle.Sample4_DifferentProviders
+[       OK ] GgufTensorParserLifecycle.Sample4_DifferentProviders (0 ms)
+[ RUN      ] GgufTensorParserLifecycle.Sample5_ExportWriteCycle
+[       OK ] GgufTensorParserLifecycle.Sample5_ExportWriteCycle (38 ms)
+[ RUN      ] GgufTensorParserLifecycle.Sample6_ErrorRecovery
+[       OK ] GgufTensorParserLifecycle.Sample6_ErrorRecovery (0 ms)
+[ RUN      ] GgufTensorParserLifecycle.Sample7_ConcurrentOperations
+[       OK ] GgufTensorParserLifecycle.Sample7_ConcurrentOperations (42 ms)
+[ RUN      ] GgufTensorParserLifecycle.Sample8_ResourceCleanup
+[       OK ] GgufTensorParserLifecycle.Sample8_ResourceCleanup (38 ms)
+[ RUN      ] GgufTensorParserLifecycle.Sample9_Hacktest_MixedOperations
+[       OK ] GgufTensorParserLifecycle.Sample9_Hacktest_MixedOperations (34 ms)
+[ RUN      ] GgufTensorParserLifecycle.Sample10_Hacktest_LargeScaleOperations
+[       OK ] GgufTensorParserLifecycle.Sample10_Hacktest_LargeScaleOperations (67 ms)
+[----------] 10 tests from GgufTensorParserLifecycle (224 ms total)
+
+[----------] 10 tests from EmotionPluginFunctions
+[ RUN      ] EmotionPluginFunctions.Sample1_DefaultName
+[       OK ] EmotionPluginFunctions.Sample1_DefaultName (0 ms)
+[ RUN      ] EmotionPluginFunctions.Sample2_DefaultVersion
+[       OK ] EmotionPluginFunctions.Sample2_DefaultVersion (0 ms)
+[ RUN      ] EmotionPluginFunctions.Sample3_CustomName
+[       OK ] EmotionPluginFunctions.Sample3_CustomName (0 ms)
+[ RUN      ] EmotionPluginFunctions.Sample4_CustomVersion
+[       OK ] EmotionPluginFunctions.Sample4_CustomVersion (0 ms)
+[ RUN      ] EmotionPluginFunctions.Sample5_EmptyName
+[       OK ] EmotionPluginFunctions.Sample5_EmptyName (0 ms)
+[ RUN      ] EmotionPluginFunctions.Sample6_EmptyVersion
+[       OK ] EmotionPluginFunctions.Sample6_EmptyVersion (0 ms)
+[ RUN      ] EmotionPluginFunctions.Sample7_LongName
+[       OK ] EmotionPluginFunctions.Sample7_LongName (0 ms)
+[ RUN      ] EmotionPluginFunctions.Sample8_UnicodeName
+[       OK ] EmotionPluginFunctions.Sample8_UnicodeName (0 ms)
+[ RUN      ] EmotionPluginFunctions.Sample9_Hacktest_SpecialCharsName
+[       OK ] EmotionPluginFunctions.Sample9_Hacktest_SpecialCharsName (0 ms)
+[ RUN      ] EmotionPluginFunctions.Sample10_Hacktest_NullCharName
+[       OK ] EmotionPluginFunctions.Sample10_Hacktest_NullCharName (0 ms)
+[----------] 10 tests from EmotionPluginFunctions (0 ms total)
+
+[----------] 2 tests from LinearTest
+[ RUN      ] LinearTest.Sample1_ForwardShape
+[       OK ] LinearTest.Sample1_ForwardShape (0 ms)
+[ RUN      ] LinearTest.Sample2_ForwardDeterministic
+[       OK ] LinearTest.Sample2_ForwardDeterministic (0 ms)
+[----------] 2 tests from LinearTest (0 ms total)
+
+[----------] 5 tests from TokenCounter
+[ RUN      ] TokenCounter.EstimateTokensEmpty
+[       OK ] TokenCounter.EstimateTokensEmpty (0 ms)
+[ RUN      ] TokenCounter.EstimateTokensEnglish
+[       OK ] TokenCounter.EstimateTokensEnglish (0 ms)
+[ RUN      ] TokenCounter.EstimateTokensEntries
+[       OK ] TokenCounter.EstimateTokensEntries (0 ms)
+[ RUN      ] TokenCounter.CharToTokenRatioEnglish
+[       OK ] TokenCounter.CharToTokenRatioEnglish (0 ms)
+[ RUN      ] TokenCounter.CharToTokenRatioCJK
+[       OK ] TokenCounter.CharToTokenRatioCJK (0 ms)
+[----------] 5 tests from TokenCounter (0 ms total)
+
+[----------] 10 tests from ContextCacheLifecycle
+[ RUN      ] ContextCacheLifecycle.Sample1_Creation
+[       OK ] ContextCacheLifecycle.Sample1_Creation (0 ms)
+[ RUN      ] ContextCacheLifecycle.Sample2_PutGetCycle
+[       OK ] ContextCacheLifecycle.Sample2_PutGetCycle (0 ms)
+[ RUN      ] ContextCacheLifecycle.Sample3_PutInvalidateCycle
+[       OK ] ContextCacheLifecycle.Sample3_PutInvalidateCycle (0 ms)
+[ RUN      ] ContextCacheLifecycle.Sample4_MultipleCycles
+[       OK ] ContextCacheLifecycle.Sample4_MultipleCycles (0 ms)
+[ RUN      ] ContextCacheLifecycle.Sample5_ClearCycle
+[       OK ] ContextCacheLifecycle.Sample5_ClearCycle (0 ms)
+[ RUN      ] ContextCacheLifecycle.Sample6_OverwriteCycle
+[       OK ] ContextCacheLifecycle.Sample6_OverwriteCycle (0 ms)
+[ RUN      ] ContextCacheLifecycle.Sample7_StatisticsTracking
+[       OK ] ContextCacheLifecycle.Sample7_StatisticsTracking (0 ms)
+[ RUN      ] ContextCacheLifecycle.Sample8_MaxEntries
+[       OK ] ContextCacheLifecycle.Sample8_MaxEntries (0 ms)
+[ RUN      ] ContextCacheLifecycle.Sample9_Hacktest_RapidOperations
+[       OK ] ContextCacheLifecycle.Sample9_Hacktest_RapidOperations (13 ms)
+[ RUN      ] ContextCacheLifecycle.Sample10_Hacktest_ConcurrentAccess
+[       OK ] ContextCacheLifecycle.Sample10_Hacktest_ConcurrentAccess (0 ms)
+[----------] 10 tests from ContextCacheLifecycle (14 ms total)
+
+[----------] 10 tests from ModernContextManagerTest
+[ RUN      ] ModernContextManagerTest.Sample1_AddEntry
+[       OK ] ModernContextManagerTest.Sample1_AddEntry (0 ms)
+[ RUN      ] ModernContextManagerTest.Sample2_GetContext
+[       OK ] ModernContextManagerTest.Sample2_GetContext (0 ms)
+[ RUN      ] ModernContextManagerTest.Sample3_SemanticSearch
+[       OK ] ModernContextManagerTest.Sample3_SemanticSearch (0 ms)
+[ RUN      ] ModernContextManagerTest.Sample4_EmptyEntry
+[       OK ] ModernContextManagerTest.Sample4_EmptyEntry (0 ms)
+[ RUN      ] ModernContextManagerTest.Sample5_MaxTokens
+[       OK ] ModernContextManagerTest.Sample5_MaxTokens (0 ms)
+[ RUN      ] ModernContextManagerTest.Sample6_ClearContext
+[       OK ] ModernContextManagerTest.Sample6_ClearContext (0 ms)
+[ RUN      ] ModernContextManagerTest.Sample7_MultipleEntries
+[       OK ] ModernContextManagerTest.Sample7_MultipleEntries (0 ms)
+[ RUN      ] ModernContextManagerTest.Sample8_Statistics
+[       OK ] ModernContextManagerTest.Sample8_Statistics (0 ms)
+[ RUN      ] ModernContextManagerTest.Sample9_Hacktest_VeryLongContent
+[       OK ] ModernContextManagerTest.Sample9_Hacktest_VeryLongContent (0 ms)
+[ RUN      ] ModernContextManagerTest.Sample10_Hacktest_InvalidImportance
+[       OK ] ModernContextManagerTest.Sample10_Hacktest_InvalidImportance (0 ms)
+[----------] 10 tests from ModernContextManagerTest (1 ms total)
+
+[----------] 9 tests from AutonomyStackLifecycle
+[ RUN      ] AutonomyStackLifecycle.Sample1_AllManagersConstruction
+[       OK ] AutonomyStackLifecycle.Sample1_AllManagersConstruction (1 ms)
+[ RUN      ] AutonomyStackLifecycle.Sample2_AllManagersStatus
+[       OK ] AutonomyStackLifecycle.Sample2_AllManagersStatus (2 ms)
+[ RUN      ] AutonomyStackLifecycle.Sample3_CognitionFullCycle
+[       OK ] AutonomyStackLifecycle.Sample3_CognitionFullCycle (11 ms)
+[ RUN      ] AutonomyStackLifecycle.Sample4_ClusterFullCycle
+[       OK ] AutonomyStackLifecycle.Sample4_ClusterFullCycle (0 ms)
+[ RUN      ] AutonomyStackLifecycle.Sample6_CatalogFullCycle
+[       OK ] AutonomyStackLifecycle.Sample6_CatalogFullCycle (0 ms)
+[ RUN      ] AutonomyStackLifecycle.Sample7_ErrorRecovery
+[       OK ] AutonomyStackLifecycle.Sample7_ErrorRecovery (2 ms)
+[ RUN      ] AutonomyStackLifecycle.Sample8_ConcurrentAccess
+[       OK ] AutonomyStackLifecycle.Sample8_ConcurrentAccess (109 ms)
+[ RUN      ] AutonomyStackLifecycle.Sample9_Hacktest_RapidConstruction
+[       OK ] AutonomyStackLifecycle.Sample9_Hacktest_RapidConstruction (133 ms)
+[ RUN      ] AutonomyStackLifecycle.Sample10_Hacktest_MixedOperations
+[       OK ] AutonomyStackLifecycle.Sample10_Hacktest_MixedOperations (97 ms)
+[----------] 9 tests from AutonomyStackLifecycle (360 ms total)
+
+[----------] 4 tests from SecurityExempt
+[ RUN      ] SecurityExempt.Sample1_DefaultSurfacesAreExempt
+[       OK ] SecurityExempt.Sample1_DefaultSurfacesAreExempt (0 ms)
+[ RUN      ] SecurityExempt.Sample2_ExternalHintIsNotExempt
+[       OK ] SecurityExempt.Sample2_ExternalHintIsNotExempt (0 ms)
+[ RUN      ] SecurityExempt.Sample3_ConfigAdditionsExtendExemption
+[       OK ] SecurityExempt.Sample3_ConfigAdditionsExtendExemption (0 ms)
+[ RUN      ] SecurityExempt.Sample4_ShortPrefixesAreIgnored
+[       OK ] SecurityExempt.Sample4_ShortPrefixesAreIgnored (0 ms)
+[----------] 4 tests from SecurityExempt (0 ms total)
+
+[----------] 20 tests from ComputerShellAddonTest
+[ RUN      ] ComputerShellAddonTest.EmptyInputReturnsStatus
+[       OK ] ComputerShellAddonTest.EmptyInputReturnsStatus (0 ms)
+[ RUN      ] ComputerShellAddonTest.StatusCommand
+[       OK ] ComputerShellAddonTest.StatusCommand (0 ms)
+[ RUN      ] ComputerShellAddonTest.PwdCommand
+[       OK ] ComputerShellAddonTest.PwdCommand (0 ms)
+[ RUN      ] ComputerShellAddonTest.ListCommand
+[       OK ] ComputerShellAddonTest.ListCommand (0 ms)
+[ RUN      ] ComputerShellAddonTest.DirCommand
+[       OK ] ComputerShellAddonTest.DirCommand (0 ms)
+[ RUN      ] ComputerShellAddonTest.ReadCommand
+[       OK ] ComputerShellAddonTest.ReadCommand (0 ms)
+[ RUN      ] ComputerShellAddonTest.CatCommand
+[       OK ] ComputerShellAddonTest.CatCommand (0 ms)
+[ RUN      ] ComputerShellAddonTest.OpenUrlCommand
+[       OK ] ComputerShellAddonTest.OpenUrlCommand (0 ms)
+[ RUN      ] ComputerShellAddonTest.OpenPathCommand
+[       OK ] ComputerShellAddonTest.OpenPathCommand (0 ms)
+[ RUN      ] ComputerShellAddonTest.GenericRunCommand
+[       OK ] ComputerShellAddonTest.GenericRunCommand (0 ms)
+[ RUN      ] ComputerShellAddonTest.PrefixComputer
+[       OK ] ComputerShellAddonTest.PrefixComputer (0 ms)
+[ RUN      ] ComputerShellAddonTest.PrefixShell
+[       OK ] ComputerShellAddonTest.PrefixShell (0 ms)
+[ RUN      ] ComputerShellAddonTest.PrefixDesktop
+[       OK ] ComputerShellAddonTest.PrefixDesktop (0 ms)
+[ RUN      ] ComputerShellAddonTest.JsonPayload
+[       OK ] ComputerShellAddonTest.JsonPayload (0 ms)
+[ RUN      ] ComputerShellAddonTest.InvalidJsonPayload
+[       OK ] ComputerShellAddonTest.InvalidJsonPayload (0 ms)
+[ RUN      ] ComputerShellAddonTest.NoHandlerUnavailable
+[       OK ] ComputerShellAddonTest.NoHandlerUnavailable (0 ms)
+[ RUN      ] ComputerShellAddonTest.NonComputerAliasIgnored
+[       OK ] ComputerShellAddonTest.NonComputerAliasIgnored (0 ms)
+[ RUN      ] ComputerShellAddonTest.MetaContainsOp
+[       OK ] ComputerShellAddonTest.MetaContainsOp (0 ms)
+[ RUN      ] ComputerShellAddonTest.LongReplyTruncated
+[       OK ] ComputerShellAddonTest.LongReplyTruncated (0 ms)
+[ RUN      ] ComputerShellAddonTest.EntriesSummary
+[       OK ] ComputerShellAddonTest.EntriesSummary (0 ms)
+[----------] 20 tests from ComputerShellAddonTest (2 ms total)
+
+[----------] 10 tests from AddonManagerAddBuiltin
+[ RUN      ] AddonManagerAddBuiltin.Sample1_MathBuiltin
+[       OK ] AddonManagerAddBuiltin.Sample1_MathBuiltin (0 ms)
+[ RUN      ] AddonManagerAddBuiltin.Sample2_SearchBuiltin
+[       OK ] AddonManagerAddBuiltin.Sample2_SearchBuiltin (0 ms)
+[ RUN      ] AddonManagerAddBuiltin.Sample3_ComputerShellBuiltin
+[       OK ] AddonManagerAddBuiltin.Sample3_ComputerShellBuiltin (0 ms)
+[ RUN      ] AddonManagerAddBuiltin.Sample4_WithoutError
+[       OK ] AddonManagerAddBuiltin.Sample4_WithoutError (0 ms)
+[ RUN      ] AddonManagerAddBuiltin.Sample5_EmptyType
+[       OK ] AddonManagerAddBuiltin.Sample5_EmptyType (0 ms)
+[ RUN      ] AddonManagerAddBuiltin.Sample6_EmptyName
+[       OK ] AddonManagerAddBuiltin.Sample6_EmptyName (0 ms)
+[ RUN      ] AddonManagerAddBuiltin.Sample7_InvalidType
+[       OK ] AddonManagerAddBuiltin.Sample7_InvalidType (0 ms)
+[ RUN      ] AddonManagerAddBuiltin.Sample8_MultipleBuiltins
+[       OK ] AddonManagerAddBuiltin.Sample8_MultipleBuiltins (0 ms)
+[ RUN      ] AddonManagerAddBuiltin.Sample9_Hacktest_DuplicateBuiltin
+[       OK ] AddonManagerAddBuiltin.Sample9_Hacktest_DuplicateBuiltin (0 ms)
+[ RUN      ] AddonManagerAddBuiltin.Sample10_Hacktest_RapidAdditions
+[       OK ] AddonManagerAddBuiltin.Sample10_Hacktest_RapidAdditions (5 ms)
+[----------] 10 tests from AddonManagerAddBuiltin (5 ms total)
+
+[----------] 10 tests from CreateDefaultAddons
+[ RUN      ] CreateDefaultAddons.Sample1_DefaultSelection
+[       OK ] CreateDefaultAddons.Sample1_DefaultSelection (0 ms)
+[ RUN      ] CreateDefaultAddons.Sample2_EmptySelection
+[       OK ] CreateDefaultAddons.Sample2_EmptySelection (0 ms)
+[ RUN      ] CreateDefaultAddons.Sample3_MathSelection
+[       OK ] CreateDefaultAddons.Sample3_MathSelection (0 ms)
+[ RUN      ] CreateDefaultAddons.Sample4_SearchSelection
+[       OK ] CreateDefaultAddons.Sample4_SearchSelection (0 ms)
+[ RUN      ] CreateDefaultAddons.Sample5_ComputerShellSelection
+[       OK ] CreateDefaultAddons.Sample5_ComputerShellSelection (0 ms)
+[ RUN      ] CreateDefaultAddons.Sample6_MultipleSelections
+[       OK ] CreateDefaultAddons.Sample6_MultipleSelections (0 ms)
+[ RUN      ] CreateDefaultAddons.Sample7_AllSelections
+[       OK ] CreateDefaultAddons.Sample7_AllSelections (0 ms)
+[ RUN      ] CreateDefaultAddons.Sample8_InvalidSelection
+[       OK ] CreateDefaultAddons.Sample8_InvalidSelection (0 ms)
+[ RUN      ] CreateDefaultAddons.Sample9_Hacktest_VeryLongSelection
+[       OK ] CreateDefaultAddons.Sample9_Hacktest_VeryLongSelection (0 ms)
+[ RUN      ] CreateDefaultAddons.Sample10_Hacktest_SpecialCharsSelection
+[       OK ] CreateDefaultAddons.Sample10_Hacktest_SpecialCharsSelection (0 ms)
+[----------] 10 tests from CreateDefaultAddons (1 ms total)
+
+[----------] 10 tests from AddonLifecycle
+[ RUN      ] AddonLifecycle.Sample1_FullLifecycle
+[       OK ] AddonLifecycle.Sample1_FullLifecycle (0 ms)
+[ RUN      ] AddonLifecycle.Sample2_MultipleAddonsLifecycle
+[       OK ] AddonLifecycle.Sample2_MultipleAddonsLifecycle (0 ms)
+[ RUN      ] AddonLifecycle.Sample3_BuiltinLifecycle
+[       OK ] AddonLifecycle.Sample3_BuiltinLifecycle (0 ms)
+[ RUN      ] AddonLifecycle.Sample4_ErrorRecovery
+[       OK ] AddonLifecycle.Sample4_ErrorRecovery (0 ms)
+[ RUN      ] AddonLifecycle.Sample5_ConcurrentAccess
+[       OK ] AddonLifecycle.Sample5_ConcurrentAccess (2 ms)
+[ RUN      ] AddonLifecycle.Sample6_ResourceCleanup
+[       OK ] AddonLifecycle.Sample6_ResourceCleanup (0 ms)
+[ RUN      ] AddonLifecycle.Sample7_MixedBuiltinAndCustom
+[       OK ] AddonLifecycle.Sample7_MixedBuiltinAndCustom (0 ms)
+[ RUN      ] AddonLifecycle.Sample8_Hacktest_RapidConstruction
+[       OK ] AddonLifecycle.Sample8_Hacktest_RapidConstruction (3 ms)
+[ RUN      ] AddonLifecycle.Sample9_Hacktest_MixedOperations
+[       OK ] AddonLifecycle.Sample9_Hacktest_MixedOperations (2 ms)
+[ RUN      ] AddonLifecycle.Sample10_Hacktest_HandlerIntegration
+[       OK ] AddonLifecycle.Sample10_Hacktest_HandlerIntegration (0 ms)
+[----------] 10 tests from AddonLifecycle (10 ms total)
+
+[----------] Global test environment tear-down
+[==========] 162 tests from 20 test suites ran. (754 ms total)
+[  PASSED  ] 162 tests.

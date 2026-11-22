@@ -1,0 +1,1987 @@
+{
+  "tests": 162,
+  "failures": 0,
+  "disabled": 0,
+  "errors": 0,
+  "timestamp": "2026-11-22T10:30:14Z",
+  "time": "179.411s",
+  "name": "AllTests",
+  "testsuites": [
+    {
+      "name": "SpeakIOLifecycle",
+      "tests": 10,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:30:14Z",
+      "time": "86.926s",
+      "testsuite": [
+        {
+          "name": "Sample1_Construction",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/speak\/test_speak_io.cpp",
+          "line": 356,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:30:14Z",
+          "time": "0.028s",
+          "classname": "SpeakIOLifecycle"
+        },
+        {
+          "name": "Sample2_AnalyzeSynthesizeCycle",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/speak\/test_speak_io.cpp",
+          "line": 361,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:30:14Z",
+          "time": "0.003s",
+          "classname": "SpeakIOLifecycle"
+        },
+        {
+          "name": "Sample3_MultipleAnalyses",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/speak\/test_speak_io.cpp",
+          "line": 375,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:30:14Z",
+          "time": "0s",
+          "classname": "SpeakIOLifecycle"
+        },
+        {
+          "name": "Sample4_MultipleSyntheses",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/speak\/test_speak_io.cpp",
+          "line": 389,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:30:14Z",
+          "time": "0.041s",
+          "classname": "SpeakIOLifecycle"
+        },
+        {
+          "name": "Sample5_ErrorRecovery",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/speak\/test_speak_io.cpp",
+          "line": 399,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:30:14Z",
+          "time": "0s",
+          "classname": "SpeakIOLifecycle"
+        },
+        {
+          "name": "Sample6_ConcurrentOperations",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/speak\/test_speak_io.cpp",
+          "line": 416,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:30:14Z",
+          "time": "0.243s",
+          "classname": "SpeakIOLifecycle"
+        },
+        {
+          "name": "Sample7_ResourceCleanup",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/speak\/test_speak_io.cpp",
+          "line": 431,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:30:14Z",
+          "time": "0s",
+          "classname": "SpeakIOLifecycle"
+        },
+        {
+          "name": "Sample8_Hacktest_RapidConstruction",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/speak\/test_speak_io.cpp",
+          "line": 444,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:30:14Z",
+          "time": "0s",
+          "classname": "SpeakIOLifecycle"
+        },
+        {
+          "name": "Sample9_Hacktest_MixedOperations",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/speak\/test_speak_io.cpp",
+          "line": 452,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:30:14Z",
+          "time": "0.183s",
+          "classname": "SpeakIOLifecycle"
+        },
+        {
+          "name": "Sample10_Hacktest_LargeDataProcessing",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/speak\/test_speak_io.cpp",
+          "line": 467,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:30:14Z",
+          "time": "86.424s",
+          "classname": "SpeakIOLifecycle"
+        }
+      ]
+    },
+    {
+      "name": "EmergencyStopTest",
+      "tests": 5,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:31:41Z",
+      "time": "2.194s",
+      "testsuite": [
+        {
+          "name": "RegistryRegisterUnregisterStopAll",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/safety\/test_emergency_stop.cpp",
+          "line": 35,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:41Z",
+          "time": "0s",
+          "classname": "EmergencyStopTest"
+        },
+        {
+          "name": "PressLatchesOnceAndStopsAll",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/safety\/test_emergency_stop.cpp",
+          "line": 52,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:41Z",
+          "time": "0s",
+          "classname": "EmergencyStopTest"
+        },
+        {
+          "name": "PressRunsShutdownHandler",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/safety\/test_emergency_stop.cpp",
+          "line": 72,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:41Z",
+          "time": "0s",
+          "classname": "EmergencyStopTest"
+        },
+        {
+          "name": "LatchBlocksIterateAndInterject",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/safety\/test_emergency_stop.cpp",
+          "line": 83,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:41Z",
+          "time": "0.003s",
+          "classname": "EmergencyStopTest"
+        },
+        {
+          "name": "EstopKillsRunningAutonomyLoop",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/safety\/test_emergency_stop.cpp",
+          "line": 102,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:41Z",
+          "time": "2.19s",
+          "classname": "EmergencyStopTest"
+        }
+      ]
+    },
+    {
+      "name": "BugShooterStateTest",
+      "tests": 10,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:31:43Z",
+      "time": "0s",
+      "testsuite": [
+        {
+          "name": "Sample1_DefaultConstructor",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/runtime\/test_external_runtime.cpp",
+          "line": 304,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "BugShooterStateTest"
+        },
+        {
+          "name": "Sample2_SetEnabled",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/runtime\/test_external_runtime.cpp",
+          "line": 310,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "BugShooterStateTest"
+        },
+        {
+          "name": "Sample3_SetRunning",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/runtime\/test_external_runtime.cpp",
+          "line": 316,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "BugShooterStateTest"
+        },
+        {
+          "name": "Sample4_SetPid",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/runtime\/test_external_runtime.cpp",
+          "line": 322,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "BugShooterStateTest"
+        },
+        {
+          "name": "Sample5_SetStatus",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/runtime\/test_external_runtime.cpp",
+          "line": 328,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "BugShooterStateTest"
+        },
+        {
+          "name": "Sample6_SetError",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/runtime\/test_external_runtime.cpp",
+          "line": 334,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "BugShooterStateTest"
+        },
+        {
+          "name": "Sample7_ExecutableFound",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/runtime\/test_external_runtime.cpp",
+          "line": 340,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "BugShooterStateTest"
+        },
+        {
+          "name": "Sample8_LaunchAttempted",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/runtime\/test_external_runtime.cpp",
+          "line": 346,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "BugShooterStateTest"
+        },
+        {
+          "name": "Sample9_Hacktest_ZeroPid",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/runtime\/test_external_runtime.cpp",
+          "line": 352,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "BugShooterStateTest"
+        },
+        {
+          "name": "Sample10_Hacktest_VeryLargePid",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/runtime\/test_external_runtime.cpp",
+          "line": 358,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "BugShooterStateTest"
+        }
+      ]
+    },
+    {
+      "name": "RuntimeOpt",
+      "tests": 9,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:31:43Z",
+      "time": "0s",
+      "testsuite": [
+        {
+          "name": "SafeProfileKeepsModulesOff",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/runtime_opt\/test_runtime_opt.cpp",
+          "line": 20,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "RuntimeOpt"
+        },
+        {
+          "name": "LinuxRdkEnablesGuardAndMlock",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/runtime_opt\/test_runtime_opt.cpp",
+          "line": 29,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "RuntimeOpt"
+        },
+        {
+          "name": "ProcessGuardNeverGroupsLlama",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/runtime_opt\/test_runtime_opt.cpp",
+          "line": 40,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "RuntimeOpt"
+        },
+        {
+          "name": "SpeculativeForbidsSecondServer",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/runtime_opt\/test_runtime_opt.cpp",
+          "line": 49,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "RuntimeOpt"
+        },
+        {
+          "name": "MlockHardCapFarBelowUlimitL",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/runtime_opt\/test_runtime_opt.cpp",
+          "line": 58,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "RuntimeOpt"
+        },
+        {
+          "name": "MlockOverMaxDegrades",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/runtime_opt\/test_runtime_opt.cpp",
+          "line": 76,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "RuntimeOpt"
+        },
+        {
+          "name": "RouterSingleBackend",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/runtime_opt\/test_runtime_opt.cpp",
+          "line": 85,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "RuntimeOpt"
+        },
+        {
+          "name": "AmplifiersSerialAndVeto",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/runtime_opt\/test_runtime_opt.cpp",
+          "line": 93,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "RuntimeOpt"
+        },
+        {
+          "name": "WatchdogLeavesLiveLlama",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/runtime_opt\/test_runtime_opt.cpp",
+          "line": 112,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "RuntimeOpt"
+        }
+      ]
+    },
+    {
+      "name": "RaceSentinelExperiment",
+      "tests": 1,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:31:43Z",
+      "time": "0s",
+      "testsuite": [
+        {
+          "name": "Matrix",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/race\/test_race_sentinel.cpp",
+          "line": 1058,
+          "status": "RUN",
+          "result": "SKIPPED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "RaceSentinelExperiment"
+        }
+      ]
+    },
+    {
+      "name": "PluginBaseDefaults",
+      "tests": 1,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:31:43Z",
+      "time": "0s",
+      "testsuite": [
+        {
+          "name": "DefaultOperations",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/plugin_system\/test_plugin_system.cpp",
+          "line": 206,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "PluginBaseDefaults"
+        }
+      ]
+    },
+    {
+      "name": "PluginManagerGetLoaded",
+      "tests": 10,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:31:43Z",
+      "time": "0.013s",
+      "testsuite": [
+        {
+          "name": "Sample1_EmptyManager",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/plugin_system\/test_plugin_manager.cpp",
+          "line": 770,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0.001s",
+          "classname": "PluginManagerGetLoaded"
+        },
+        {
+          "name": "Sample2_SinglePlugin",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/plugin_system\/test_plugin_manager.cpp",
+          "line": 785,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "PluginManagerGetLoaded"
+        },
+        {
+          "name": "Sample3_MultiplePlugins",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/plugin_system\/test_plugin_manager.cpp",
+          "line": 804,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0.001s",
+          "classname": "PluginManagerGetLoaded"
+        },
+        {
+          "name": "Sample4_AfterUnregister",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/plugin_system\/test_plugin_manager.cpp",
+          "line": 825,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "PluginManagerGetLoaded"
+        },
+        {
+          "name": "Sample5_PartialUnregister",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/plugin_system\/test_plugin_manager.cpp",
+          "line": 844,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "PluginManagerGetLoaded"
+        },
+        {
+          "name": "Sample6_OverwritePlugin",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/plugin_system\/test_plugin_manager.cpp",
+          "line": 867,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "PluginManagerGetLoaded"
+        },
+        {
+          "name": "Sample7_MaxPlugins",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/plugin_system\/test_plugin_manager.cpp",
+          "line": 889,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "PluginManagerGetLoaded"
+        },
+        {
+          "name": "Sample8_PluginOrder",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/plugin_system\/test_plugin_manager.cpp",
+          "line": 911,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "PluginManagerGetLoaded"
+        },
+        {
+          "name": "Sample9_Hacktest_RapidCalls",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/plugin_system\/test_plugin_manager.cpp",
+          "line": 932,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "PluginManagerGetLoaded"
+        },
+        {
+          "name": "Sample10_Hacktest_ConcurrentModification",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/plugin_system\/test_plugin_manager.cpp",
+          "line": 953,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0.005s",
+          "classname": "PluginManagerGetLoaded"
+        }
+      ]
+    },
+    {
+      "name": "PluginOnLoad",
+      "tests": 10,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:31:43Z",
+      "time": "0.001s",
+      "testsuite": [
+        {
+          "name": "Sample1_BasicMetadata",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/plugin_system\/test_plugin_lifecycle.cpp",
+          "line": 221,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "PluginOnLoad"
+        },
+        {
+          "name": "Sample2_EmptyMetadata",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/plugin_system\/test_plugin_lifecycle.cpp",
+          "line": 231,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "PluginOnLoad"
+        },
+        {
+          "name": "Sample3_WithDependencies",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/plugin_system\/test_plugin_lifecycle.cpp",
+          "line": 238,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "PluginOnLoad"
+        },
+        {
+          "name": "Sample4_WithCapabilities",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/plugin_system\/test_plugin_lifecycle.cpp",
+          "line": 247,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "PluginOnLoad"
+        },
+        {
+          "name": "Sample5_WithConfig",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/plugin_system\/test_plugin_lifecycle.cpp",
+          "line": 256,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "PluginOnLoad"
+        },
+        {
+          "name": "Sample6_LongName",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/plugin_system\/test_plugin_lifecycle.cpp",
+          "line": 265,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "PluginOnLoad"
+        },
+        {
+          "name": "Sample7_UnicodeName",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/plugin_system\/test_plugin_lifecycle.cpp",
+          "line": 273,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "PluginOnLoad"
+        },
+        {
+          "name": "Sample8_SpecialCharsName",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/plugin_system\/test_plugin_lifecycle.cpp",
+          "line": 281,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "PluginOnLoad"
+        },
+        {
+          "name": "Sample9_Hacktest_NullName",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/plugin_system\/test_plugin_lifecycle.cpp",
+          "line": 291,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "PluginOnLoad"
+        },
+        {
+          "name": "Sample10_Hacktest_VeryLongDependencies",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/plugin_system\/test_plugin_lifecycle.cpp",
+          "line": 301,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "PluginOnLoad"
+        }
+      ]
+    },
+    {
+      "name": "SemanticUnitTest",
+      "tests": 18,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:31:43Z",
+      "time": "0.013s",
+      "testsuite": [
+        {
+          "name": "DefaultConstruction",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/multimodal\/test_semantic_unit.cpp",
+          "line": 13,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "SemanticUnitTest"
+        },
+        {
+          "name": "GenerateSemanticIdUnique",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/multimodal\/test_semantic_unit.cpp",
+          "line": 21,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "SemanticUnitTest"
+        },
+        {
+          "name": "ModalityStringConversions",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/multimodal\/test_semantic_unit.cpp",
+          "line": 29,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "SemanticUnitTest"
+        },
+        {
+          "name": "JsonRoundTrip",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/multimodal\/test_semantic_unit.cpp",
+          "line": 46,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "SemanticUnitTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "InvalidJsonFallback",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/multimodal\/test_semantic_unit.cpp",
+          "line": 65,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "SemanticUnitTest"
+        },
+        {
+          "name": "CosineSimilarityIdentical",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/multimodal\/test_semantic_unit.cpp",
+          "line": 72,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "SemanticUnitTest"
+        },
+        {
+          "name": "CosineSimilarityOrthogonal",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/multimodal\/test_semantic_unit.cpp",
+          "line": 78,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "SemanticUnitTest"
+        },
+        {
+          "name": "CosineSimilarityDifferentLengths",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/multimodal\/test_semantic_unit.cpp",
+          "line": 85,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "SemanticUnitTest"
+        },
+        {
+          "name": "NormalizeVector",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/multimodal\/test_semantic_unit.cpp",
+          "line": 92,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "SemanticUnitTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "ProjectToDimension",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/multimodal\/test_semantic_unit.cpp",
+          "line": 100,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "SemanticUnitTest"
+        },
+        {
+          "name": "ProjectToDimensionSparse",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/multimodal\/test_semantic_unit.cpp",
+          "line": 110,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "SemanticUnitTest"
+        },
+        {
+          "name": "ProjectToDimensionSparseOneHotNormLarge",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/multimodal\/test_semantic_unit.cpp",
+          "line": 126,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0.005s",
+          "classname": "SemanticUnitTest"
+        },
+        {
+          "name": "ProjectToDimensionUsesSparseForLargeProjections",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/multimodal\/test_semantic_unit.cpp",
+          "line": 141,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0.002s",
+          "classname": "SemanticUnitTest"
+        },
+        {
+          "name": "ProjectToDimensionSparseDeterminism",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/multimodal\/test_semantic_unit.cpp",
+          "line": 156,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "SemanticUnitTest"
+        },
+        {
+          "name": "FuseAddSemanticUnits",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/multimodal\/test_semantic_unit.cpp",
+          "line": 167,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "SemanticUnitTest"
+        },
+        {
+          "name": "SemanticMemoryAddAndSearch",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/multimodal\/test_semantic_unit.cpp",
+          "line": 185,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "SemanticUnitTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "SemanticMemoryFusionSearch",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/multimodal\/test_semantic_unit.cpp",
+          "line": 210,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "SemanticUnitTest"
+        },
+        {
+          "name": "FuseAttentionParallelManyUnits",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/multimodal\/test_semantic_unit.cpp",
+          "line": 231,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0.003s",
+          "classname": "SemanticUnitTest"
+        }
+      ]
+    },
+    {
+      "name": "ReinforcementLearnerSetTestsDir",
+      "tests": 3,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:31:43Z",
+      "time": "0.007s",
+      "testsuite": [
+        {
+          "name": "Sample1_BasicCall",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/module_overrides\/test_reinforcement_learner_advanced.cpp",
+          "line": 510,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0.004s",
+          "classname": "ReinforcementLearnerSetTestsDir"
+        },
+        {
+          "name": "Sample2_WithEmptyDir",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/module_overrides\/test_reinforcement_learner_advanced.cpp",
+          "line": 529,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0.002s",
+          "classname": "ReinforcementLearnerSetTestsDir"
+        },
+        {
+          "name": "Sample3_Hacktest_NullLearner",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/module_overrides\/test_reinforcement_learner_advanced.cpp",
+          "line": 546,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0s",
+          "classname": "ReinforcementLearnerSetTestsDir"
+        }
+      ]
+    },
+    {
+      "name": "ReinforcementLearnerLifecycle",
+      "tests": 10,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:31:43Z",
+      "time": "90.214s",
+      "testsuite": [
+        {
+          "name": "Sample1_Construction",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/module_overrides\/test_reinforcement_learner_advanced.cpp",
+          "line": 558,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0.001s",
+          "classname": "ReinforcementLearnerLifecycle"
+        },
+        {
+          "name": "Sample2_FullCycle",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/module_overrides\/test_reinforcement_learner_advanced.cpp",
+          "line": 569,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "0.123s",
+          "classname": "ReinforcementLearnerLifecycle"
+        },
+        {
+          "name": "Sample3_MultipleCycles",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/module_overrides\/test_reinforcement_learner_advanced.cpp",
+          "line": 584,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:43Z",
+          "time": "3.791s",
+          "classname": "ReinforcementLearnerLifecycle"
+        },
+        {
+          "name": "Sample4_ErrorRecovery",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/module_overrides\/test_reinforcement_learner_advanced.cpp",
+          "line": 600,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:47Z",
+          "time": "0.116s",
+          "classname": "ReinforcementLearnerLifecycle"
+        },
+        {
+          "name": "Sample5_ResourceCleanup",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/module_overrides\/test_reinforcement_learner_advanced.cpp",
+          "line": 616,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:47Z",
+          "time": "0.109s",
+          "classname": "ReinforcementLearnerLifecycle"
+        },
+        {
+          "name": "Sample6_HistoryManagement",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/module_overrides\/test_reinforcement_learner_advanced.cpp",
+          "line": 630,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:31:47Z",
+          "time": "74.35s",
+          "classname": "ReinforcementLearnerLifecycle"
+        },
+        {
+          "name": "Sample7_ConcurrentAccess",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/module_overrides\/test_reinforcement_learner_advanced.cpp",
+          "line": 648,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:01Z",
+          "time": "3.718s",
+          "classname": "ReinforcementLearnerLifecycle"
+        },
+        {
+          "name": "Sample8_Hacktest_RapidConstruction",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/module_overrides\/test_reinforcement_learner_advanced.cpp",
+          "line": 666,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:05Z",
+          "time": "0.006s",
+          "classname": "ReinforcementLearnerLifecycle"
+        },
+        {
+          "name": "Sample9_Hacktest_MixedOperations",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/module_overrides\/test_reinforcement_learner_advanced.cpp",
+          "line": 679,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:05Z",
+          "time": "3.594s",
+          "classname": "ReinforcementLearnerLifecycle"
+        },
+        {
+          "name": "Sample10_Hacktest_LargeScale",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/module_overrides\/test_reinforcement_learner_advanced.cpp",
+          "line": 706,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:09Z",
+          "time": "4.4s",
+          "classname": "ReinforcementLearnerLifecycle"
+        }
+      ]
+    },
+    {
+      "name": "LoggerCXXTest",
+      "tests": 10,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:33:13Z",
+      "time": "0.027s",
+      "testsuite": [
+        {
+          "name": "Sample1_GetInstance",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/logger\/test_loggercxx.cpp",
+          "line": 25,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "LoggerCXXTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample2_Initialize",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/logger\/test_loggercxx.cpp",
+          "line": 30,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "LoggerCXXTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample3_LogMessage",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/logger\/test_loggercxx.cpp",
+          "line": 36,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0.001s",
+          "classname": "LoggerCXXTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample4_InitializeWithOffMode",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/logger\/test_loggercxx.cpp",
+          "line": 44,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "LoggerCXXTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample5_LogWithoutInitialize",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/logger\/test_loggercxx.cpp",
+          "line": 50,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "LoggerCXXTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample6_LogEmptyMessage",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/logger\/test_loggercxx.cpp",
+          "line": 56,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0.001s",
+          "classname": "LoggerCXXTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample7_MultipleLogTypes",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/logger\/test_loggercxx.cpp",
+          "line": 64,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0.001s",
+          "classname": "LoggerCXXTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample8_MultipleLogCalls",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/logger\/test_loggercxx.cpp",
+          "line": 77,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0.003s",
+          "classname": "LoggerCXXTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample9_Hacktest_InvalidMode",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/logger\/test_loggercxx.cpp",
+          "line": 89,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "LoggerCXXTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample10_Hacktest_RapidLogCalls",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/logger\/test_loggercxx.cpp",
+          "line": 102,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0.016s",
+          "classname": "LoggerCXXTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        }
+      ]
+    },
+    {
+      "name": "EmotionVocabWeightTable",
+      "tests": 4,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:33:13Z",
+      "time": "0.007s",
+      "testsuite": [
+        {
+          "name": "BasicObserveAndBias",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_vocab_weight_table.cpp",
+          "line": 8,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0.002s",
+          "classname": "EmotionVocabWeightTable"
+        },
+        {
+          "name": "PromptModulation",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_vocab_weight_table.cpp",
+          "line": 23,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0.001s",
+          "classname": "EmotionVocabWeightTable"
+        },
+        {
+          "name": "LogitBiasJson",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_vocab_weight_table.cpp",
+          "line": 34,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0.001s",
+          "classname": "EmotionVocabWeightTable"
+        },
+        {
+          "name": "UpdateFromResponse",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_vocab_weight_table.cpp",
+          "line": 47,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0.001s",
+          "classname": "EmotionVocabWeightTable"
+        }
+      ]
+    },
+    {
+      "name": "EmotionStateTest",
+      "tests": 10,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:33:13Z",
+      "time": "0s",
+      "testsuite": [
+        {
+          "name": "Sample1_DefaultConstruction",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_state.cpp",
+          "line": 17,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "EmotionStateTest"
+        },
+        {
+          "name": "Sample2_StabilityCalculation",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_state.cpp",
+          "line": 22,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "EmotionStateTest"
+        },
+        {
+          "name": "Sample3_IntensityCalculation",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_state.cpp",
+          "line": 30,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "EmotionStateTest"
+        },
+        {
+          "name": "Sample4_MaximumStability",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_state.cpp",
+          "line": 40,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "EmotionStateTest"
+        },
+        {
+          "name": "Sample5_MinimumStability",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_state.cpp",
+          "line": 49,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "EmotionStateTest"
+        },
+        {
+          "name": "Sample6_ZeroIntensity",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_state.cpp",
+          "line": 58,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "EmotionStateTest"
+        },
+        {
+          "name": "Sample7_ComplexEmotion",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_state.cpp",
+          "line": 68,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "EmotionStateTest"
+        },
+        {
+          "name": "Sample8_TimestampSet",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_state.cpp",
+          "line": 77,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "EmotionStateTest"
+        },
+        {
+          "name": "Sample9_Hacktest_NanStability",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_state.cpp",
+          "line": 87,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "EmotionStateTest"
+        },
+        {
+          "name": "Sample10_Hacktest_InfIntensity",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_state.cpp",
+          "line": 101,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "EmotionStateTest",
+          "hacktest_type": "invalid_input",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        }
+      ]
+    },
+    {
+      "name": "EmotionAnalyzerTest",
+      "tests": 10,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:33:13Z",
+      "time": "0s",
+      "testsuite": [
+        {
+          "name": "Sample1_PositiveText",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_analyzer.cpp",
+          "line": 95,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "EmotionAnalyzerTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample2_NegativeText",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_analyzer.cpp",
+          "line": 101,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "EmotionAnalyzerTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample3_FearText",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_analyzer.cpp",
+          "line": 108,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "EmotionAnalyzerTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample4_EmptyText",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_analyzer.cpp",
+          "line": 119,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "EmotionAnalyzerTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample5_NeutralText",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_analyzer.cpp",
+          "line": 125,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "EmotionAnalyzerTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample6_EmptyAudio",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_analyzer.cpp",
+          "line": 131,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "EmotionAnalyzerTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample7_MixedEmotions",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_analyzer.cpp",
+          "line": 138,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "EmotionAnalyzerTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample8_MultipleSources",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_analyzer.cpp",
+          "line": 150,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "EmotionAnalyzerTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample9_Hacktest_NullText",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_analyzer.cpp",
+          "line": 164,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "EmotionAnalyzerTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample10_Hacktest_InvalidWeights",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_analyzer.cpp",
+          "line": 176,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "EmotionAnalyzerTest",
+          "hacktest_type": "null_pointer",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        }
+      ]
+    },
+    {
+      "name": "TokenizerTest",
+      "tests": 10,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:33:13Z",
+      "time": "0s",
+      "testsuite": [
+        {
+          "name": "Sample1_EncodeDecodeRoundtrip",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/context_system\/test_transformer_model.cpp",
+          "line": 18,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "TokenizerTest",
+          "hacktest_type": "dependency_failure",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample2_ObserveAndEncode",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/context_system\/test_transformer_model.cpp",
+          "line": 26,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "TokenizerTest",
+          "hacktest_type": "dependency_failure",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample3_AddBosEos",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/context_system\/test_transformer_model.cpp",
+          "line": 32,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "TokenizerTest",
+          "hacktest_type": "dependency_failure",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample4_EmptyString",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/context_system\/test_transformer_model.cpp",
+          "line": 39,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "TokenizerTest",
+          "hacktest_type": "dependency_failure",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample5_MaxLenTruncation",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/context_system\/test_transformer_model.cpp",
+          "line": 44,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "TokenizerTest",
+          "hacktest_type": "dependency_failure",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample6_DecodeEmptyIds",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/context_system\/test_transformer_model.cpp",
+          "line": 50,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "TokenizerTest",
+          "hacktest_type": "dependency_failure",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample7_ActiveVocabLimit",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/context_system\/test_transformer_model.cpp",
+          "line": 56,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "TokenizerTest",
+          "hacktest_type": "dependency_failure",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample8_ToJsonFromJson",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/context_system\/test_transformer_model.cpp",
+          "line": 63,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "TokenizerTest",
+          "hacktest_type": "dependency_failure",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample9_Hacktest_OversizeMaxLen",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/context_system\/test_transformer_model.cpp",
+          "line": 73,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "TokenizerTest",
+          "hacktest_type": "dependency_failure",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample10_Hacktest_OutOfVocabDecode",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/context_system\/test_transformer_model.cpp",
+          "line": 83,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "TokenizerTest"
+        }
+      ]
+    },
+    {
+      "name": "ContextEntryFromJson",
+      "tests": 10,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:33:13Z",
+      "time": "0s",
+      "testsuite": [
+        {
+          "name": "Sample1_CompleteJson",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/context_system\/test_context_manager.cpp",
+          "line": 201,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "ContextEntryFromJson"
+        },
+        {
+          "name": "Sample2_PartialJson",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/context_system\/test_context_manager.cpp",
+          "line": 215,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "ContextEntryFromJson"
+        },
+        {
+          "name": "Sample3_EmptyJson",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/context_system\/test_context_manager.cpp",
+          "line": 224,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "ContextEntryFromJson"
+        },
+        {
+          "name": "Sample4_LongContent",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/context_system\/test_context_manager.cpp",
+          "line": 231,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "ContextEntryFromJson"
+        },
+        {
+          "name": "Sample5_UnicodeContent",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/context_system\/test_context_manager.cpp",
+          "line": 240,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "ContextEntryFromJson"
+        },
+        {
+          "name": "Sample6_WithMetadata",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/context_system\/test_context_manager.cpp",
+          "line": 249,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "ContextEntryFromJson"
+        },
+        {
+          "name": "Sample7_WithTimestamp",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/context_system\/test_context_manager.cpp",
+          "line": 259,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "ContextEntryFromJson"
+        },
+        {
+          "name": "Sample8_InvalidTimestamp",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/context_system\/test_context_manager.cpp",
+          "line": 269,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "ContextEntryFromJson"
+        },
+        {
+          "name": "Sample9_Hacktest_NullContent",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/context_system\/test_context_manager.cpp",
+          "line": 280,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "ContextEntryFromJson"
+        },
+        {
+          "name": "Sample10_Hacktest_InvalidImportance",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/context_system\/test_context_manager.cpp",
+          "line": 290,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "ContextEntryFromJson"
+        }
+      ]
+    },
+    {
+      "name": "PromptSplitTest",
+      "tests": 7,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:33:13Z",
+      "time": "0s",
+      "testsuite": [
+        {
+          "name": "SystemPromptDefault",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/autonomy\/test_prompt_split.cpp",
+          "line": 12,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "PromptSplitTest"
+        },
+        {
+          "name": "SystemPromptJsonRoundTrip",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/autonomy\/test_prompt_split.cpp",
+          "line": 22,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "PromptSplitTest"
+        },
+        {
+          "name": "MemoryPromptJsonRoundTrip",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/autonomy\/test_prompt_split.cpp",
+          "line": 37,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "PromptSplitTest"
+        },
+        {
+          "name": "ComposeIncludesSystemAndMemory",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/autonomy\/test_prompt_split.cpp",
+          "line": 54,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "PromptSplitTest"
+        },
+        {
+          "name": "ComposeCanOmitMemory",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/autonomy\/test_prompt_split.cpp",
+          "line": 79,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "PromptSplitTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "ComposeMessagesStructure",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/autonomy\/test_prompt_split.cpp",
+          "line": 91,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "PromptSplitTest"
+        },
+        {
+          "name": "FromContextBuildsMemory",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/autonomy\/test_prompt_split.cpp",
+          "line": 110,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "PromptSplitTest"
+        }
+      ]
+    },
+    {
+      "name": "InstinctJson",
+      "tests": 3,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:33:13Z",
+      "time": "0s",
+      "testsuite": [
+        {
+          "name": "ToJsonContainsFields",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/autonomy\/test_instinct.cpp",
+          "line": 54,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "InstinctJson"
+        },
+        {
+          "name": "FromJsonRoundTrip",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/autonomy\/test_instinct.cpp",
+          "line": 66,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "InstinctJson"
+        },
+        {
+          "name": "FromJsonInvalid",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/autonomy\/test_instinct.cpp",
+          "line": 78,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "InstinctJson"
+        }
+      ]
+    },
+    {
+      "name": "InstinctLogicTest",
+      "tests": 11,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:33:13Z",
+      "time": "0s",
+      "testsuite": [
+        {
+          "name": "EvaluateEmptySensations",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/autonomy\/test_instinct.cpp",
+          "line": 127,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "InstinctLogicTest"
+        },
+        {
+          "name": "EvaluateWithThreat",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/autonomy\/test_instinct.cpp",
+          "line": 143,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "InstinctLogicTest"
+        },
+        {
+          "name": "EvaluateWithPleasure",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/autonomy\/test_instinct.cpp",
+          "line": 152,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "InstinctLogicTest"
+        },
+        {
+          "name": "EvaluateTemperatureVariations",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/autonomy\/test_instinct.cpp",
+          "line": 161,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "InstinctLogicTest"
+        },
+        {
+          "name": "EvaluateActionProtect",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/autonomy\/test_instinct.cpp",
+          "line": 172,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "InstinctLogicTest"
+        },
+        {
+          "name": "EvaluateActionExplore",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/autonomy\/test_instinct.cpp",
+          "line": 180,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "InstinctLogicTest"
+        },
+        {
+          "name": "DriveToEmotionFullVector",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/autonomy\/test_instinct.cpp",
+          "line": 189,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "InstinctLogicTest"
+        },
+        {
+          "name": "EngineToJson",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/autonomy\/test_instinct.cpp",
+          "line": 204,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "InstinctLogicTest"
+        },
+        {
+          "name": "EngineFromJsonRoundTrip",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/autonomy\/test_instinct.cpp",
+          "line": 211,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "InstinctLogicTest"
+        },
+        {
+          "name": "MultipleSensations",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/autonomy\/test_instinct.cpp",
+          "line": 242,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "InstinctLogicTest"
+        },
+        {
+          "name": "DriveVectorValuesClamped",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/autonomy\/test_instinct.cpp",
+          "line": 256,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:33:13Z",
+          "time": "0s",
+          "classname": "InstinctLogicTest"
+        }
+      ]
+    }
+  ]
+}

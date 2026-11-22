@@ -1,0 +1,101 @@
+========================================
+Phoenix GTest Suite
+========================================
+Note: Google Test filter = MathAddonTest.*:EmotionPluginManagerLifecycle.*:PluginOnRequest.*:EmotionSystemLifecycle.*:ContextEntryTest.*:TokenizerTest.*:EmotionStateStability.*:EmotionAnalyzerCombineEmotions.*:V51RuntimeProcess.*:TokenCounterEstimateEntries.*:AddonManagerAddBuiltin.*:FullSystemIntegrationTest.*:ImageEncoderVariantTest.*:SummonSelect.*:WorkspaceSandbox.*:ActiveInferenceProtocol.*:PluginConfigManagerTest.*:MissionPressureTest.*:ProductMonitorDb.*
+Note: This is test shard 1 of 8.
+[==========] Running 21 tests from 16 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from ProductMonitorDb
+[ RUN      ] ProductMonitorDb.SnapshotAndBackup
+[       OK ] ProductMonitorDb.SnapshotAndBackup (6 ms)
+[----------] 1 test from ProductMonitorDb (6 ms total)
+
+[----------] 1 test from SummonSelect
+[ RUN      ] SummonSelect.Sample1_RequiresMatchingRole
+[       OK ] SummonSelect.Sample1_RequiresMatchingRole (0 ms)
+[----------] 1 test from SummonSelect (0 ms total)
+
+[----------] 1 test from V51RuntimeProcess
+[ RUN      ] V51RuntimeProcess.Sample3_WithArray
+[       OK ] V51RuntimeProcess.Sample3_WithArray (0 ms)
+[----------] 1 test from V51RuntimeProcess (0 ms total)
+
+[----------] 1 test from PluginConfigManagerTest
+[ RUN      ] PluginConfigManagerTest.LoadMissingReturnsEmpty
+[       OK ] PluginConfigManagerTest.LoadMissingReturnsEmpty (0 ms)
+[----------] 1 test from PluginConfigManagerTest (0 ms total)
+
+[----------] 1 test from PluginOnRequest
+[ RUN      ] PluginOnRequest.Sample6_WithRequestId
+[       OK ] PluginOnRequest.Sample6_WithRequestId (0 ms)
+[----------] 1 test from PluginOnRequest (0 ms total)
+
+[----------] 1 test from EmotionSystemLifecycle
+[ RUN      ] EmotionSystemLifecycle.Sample4_MultipleSessionsLifecycle
+[       OK ] EmotionSystemLifecycle.Sample4_MultipleSessionsLifecycle (36518 ms)
+[----------] 1 test from EmotionSystemLifecycle (36518 ms total)
+
+[----------] 2 tests from EmotionStateStability
+[ RUN      ] EmotionStateStability.Sample2_MaximumDeviation
+[       OK ] EmotionStateStability.Sample2_MaximumDeviation (0 ms)
+[ RUN      ] EmotionStateStability.Sample10_Hacktest_NanBaseline
+[       OK ] EmotionStateStability.Sample10_Hacktest_NanBaseline (0 ms)
+[----------] 2 tests from EmotionStateStability (0 ms total)
+
+[----------] 1 test from EmotionPluginManagerLifecycle
+[ RUN      ] EmotionPluginManagerLifecycle.Sample8_StatePreservation
+[       OK ] EmotionPluginManagerLifecycle.Sample8_StatePreservation (0 ms)
+[----------] 1 test from EmotionPluginManagerLifecycle (0 ms total)
+
+[----------] 1 test from EmotionAnalyzerCombineEmotions
+[ RUN      ] EmotionAnalyzerCombineEmotions.Sample6_AllDimensions
+[       OK ] EmotionAnalyzerCombineEmotions.Sample6_AllDimensions (0 ms)
+[----------] 1 test from EmotionAnalyzerCombineEmotions (0 ms total)
+
+[----------] 1 test from TokenizerTest
+[ RUN      ] TokenizerTest.Sample4_EmptyString
+[       OK ] TokenizerTest.Sample4_EmptyString (0 ms)
+[----------] 1 test from TokenizerTest (0 ms total)
+
+[----------] 2 tests from TokenCounterEstimateEntries
+[ RUN      ] TokenCounterEstimateEntries.Sample2_SingleEntry
+[       OK ] TokenCounterEstimateEntries.Sample2_SingleEntry (0 ms)
+[ RUN      ] TokenCounterEstimateEntries.Sample10_Hacktest_EmptyContentWithMetadata
+[       OK ] TokenCounterEstimateEntries.Sample10_Hacktest_EmptyContentWithMetadata (0 ms)
+[----------] 2 tests from TokenCounterEstimateEntries (0 ms total)
+
+[----------] 1 test from ContextEntryTest
+[ RUN      ] ContextEntryTest.Sample8_WithEmbedding
+[       OK ] ContextEntryTest.Sample8_WithEmbedding (0 ms)
+[----------] 1 test from ContextEntryTest (0 ms total)
+
+[----------] 1 test from ImageEncoderVariantTest
+[ RUN      ] ImageEncoderVariantTest.EmptyRequestUsesShippedVariant
+[io-head] image encoder variant=video-encoder conceptDim=128 targetDim=128 backend=local-onnx
+[       OK ] ImageEncoderVariantTest.EmptyRequestUsesShippedVariant (0 ms)
+[----------] 1 test from ImageEncoderVariantTest (1 ms total)
+
+[----------] 3 tests from MathAddonTest
+[ RUN      ] MathAddonTest.BasicMultiplication
+[       OK ] MathAddonTest.BasicMultiplication (0 ms)
+[ RUN      ] MathAddonTest.FunctionsCos
+[       OK ] MathAddonTest.FunctionsCos (0 ms)
+[ RUN      ] MathAddonTest.UnaryPlusIsValid
+[       OK ] MathAddonTest.UnaryPlusIsValid (0 ms)
+[----------] 3 tests from MathAddonTest (0 ms total)
+
+[----------] 2 tests from AddonManagerAddBuiltin
+[ RUN      ] AddonManagerAddBuiltin.Sample2_SearchBuiltin
+[       OK ] AddonManagerAddBuiltin.Sample2_SearchBuiltin (0 ms)
+[ RUN      ] AddonManagerAddBuiltin.Sample10_Hacktest_RapidAdditions
+[       OK ] AddonManagerAddBuiltin.Sample10_Hacktest_RapidAdditions (4 ms)
+[----------] 2 tests from AddonManagerAddBuiltin (5 ms total)
+
+[----------] 1 test from FullSystemIntegrationTest
+[ RUN      ] FullSystemIntegrationTest.Sample8_MultipleSessions
+[       OK ] FullSystemIntegrationTest.Sample8_MultipleSessions (36983 ms)
+[----------] 1 test from FullSystemIntegrationTest (36984 ms total)
+
+[----------] Global test environment tear-down
+[==========] 21 tests from 16 test suites ran. (73765 ms total)
+[  PASSED  ] 21 tests.

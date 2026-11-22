@@ -1,0 +1,4 @@
+E:/079/v6.0Alixander/phoenix/autonomy_stack.cpp: In member function 'autonomy::json autonomy::CognitionAutonomyManager::interject(const autonomy::json&)':
+E:/079/v6.0Alixander/phoenix/autonomy_stack.cpp:3638:48: warning: narrowing conversion of 'autonomy::{anonymous}::nowMs()' from 'int64_t' {aka 'long long int'} to 'uint64_t' {aka 'long long unsigned int'} [-Wnarrowing]
+ 3638 |     interjections_.push_back(Interjection{nowMs(), scopeKey, text});
+      |                                           ~~~~~^~

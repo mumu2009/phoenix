@@ -1,0 +1,403 @@
+========================================
+Phoenix GTest Suite
+========================================
+Note: Google Test filter = SemanticUnitTest.*:InstinctLogicTest.*:BugShooterStateTest.*:ReinforcementLearnerLifecycle.*:EmotionAnalyzerTest.*:ContextEntryFromJson.*:TokenizerTest.*:SpeakIOLifecycle.*:LoggerCXXTest.*:EmotionStateTest.*:PluginOnLoad.*:PluginManagerGetLoaded.*:RuntimeOpt.*:PromptSplitTest.*:EmergencyStopTest.*:EmotionVocabWeightTable.*:InstinctJson.*:ReinforcementLearnerSetTestsDir.*:RaceSentinelExperiment.*:PluginBaseDefaults.*
+[==========] Running 162 tests from 20 test suites.
+[----------] Global test environment set-up.
+[----------] 10 tests from SpeakIOLifecycle
+[ RUN      ] SpeakIOLifecycle.Sample1_Construction
+[       OK ] SpeakIOLifecycle.Sample1_Construction (28 ms)
+[ RUN      ] SpeakIOLifecycle.Sample2_AnalyzeSynthesizeCycle
+[       OK ] SpeakIOLifecycle.Sample2_AnalyzeSynthesizeCycle (3 ms)
+[ RUN      ] SpeakIOLifecycle.Sample3_MultipleAnalyses
+[       OK ] SpeakIOLifecycle.Sample3_MultipleAnalyses (0 ms)
+[ RUN      ] SpeakIOLifecycle.Sample4_MultipleSyntheses
+[       OK ] SpeakIOLifecycle.Sample4_MultipleSyntheses (41 ms)
+[ RUN      ] SpeakIOLifecycle.Sample5_ErrorRecovery
+[       OK ] SpeakIOLifecycle.Sample5_ErrorRecovery (0 ms)
+[ RUN      ] SpeakIOLifecycle.Sample6_ConcurrentOperations
+[       OK ] SpeakIOLifecycle.Sample6_ConcurrentOperations (243 ms)
+[ RUN      ] SpeakIOLifecycle.Sample7_ResourceCleanup
+[       OK ] SpeakIOLifecycle.Sample7_ResourceCleanup (0 ms)
+[ RUN      ] SpeakIOLifecycle.Sample8_Hacktest_RapidConstruction
+[       OK ] SpeakIOLifecycle.Sample8_Hacktest_RapidConstruction (0 ms)
+[ RUN      ] SpeakIOLifecycle.Sample9_Hacktest_MixedOperations
+[       OK ] SpeakIOLifecycle.Sample9_Hacktest_MixedOperations (183 ms)
+[ RUN      ] SpeakIOLifecycle.Sample10_Hacktest_LargeDataProcessing
+[       OK ] SpeakIOLifecycle.Sample10_Hacktest_LargeDataProcessing (86424 ms)
+[----------] 10 tests from SpeakIOLifecycle (86926 ms total)
+
+[----------] 5 tests from EmergencyStopTest
+[ RUN      ] EmergencyStopTest.RegistryRegisterUnregisterStopAll
+[       OK ] EmergencyStopTest.RegistryRegisterUnregisterStopAll (0 ms)
+[ RUN      ] EmergencyStopTest.PressLatchesOnceAndStopsAll
+[       OK ] EmergencyStopTest.PressLatchesOnceAndStopsAll (0 ms)
+[ RUN      ] EmergencyStopTest.PressRunsShutdownHandler
+[       OK ] EmergencyStopTest.PressRunsShutdownHandler (0 ms)
+[ RUN      ] EmergencyStopTest.LatchBlocksIterateAndInterject
+[       OK ] EmergencyStopTest.LatchBlocksIterateAndInterject (3 ms)
+[ RUN      ] EmergencyStopTest.EstopKillsRunningAutonomyLoop
+[       OK ] EmergencyStopTest.EstopKillsRunningAutonomyLoop (2190 ms)
+[----------] 5 tests from EmergencyStopTest (2194 ms total)
+
+[----------] 10 tests from BugShooterStateTest
+[ RUN      ] BugShooterStateTest.Sample1_DefaultConstructor
+[       OK ] BugShooterStateTest.Sample1_DefaultConstructor (0 ms)
+[ RUN      ] BugShooterStateTest.Sample2_SetEnabled
+[       OK ] BugShooterStateTest.Sample2_SetEnabled (0 ms)
+[ RUN      ] BugShooterStateTest.Sample3_SetRunning
+[       OK ] BugShooterStateTest.Sample3_SetRunning (0 ms)
+[ RUN      ] BugShooterStateTest.Sample4_SetPid
+[       OK ] BugShooterStateTest.Sample4_SetPid (0 ms)
+[ RUN      ] BugShooterStateTest.Sample5_SetStatus
+[       OK ] BugShooterStateTest.Sample5_SetStatus (0 ms)
+[ RUN      ] BugShooterStateTest.Sample6_SetError
+[       OK ] BugShooterStateTest.Sample6_SetError (0 ms)
+[ RUN      ] BugShooterStateTest.Sample7_ExecutableFound
+[       OK ] BugShooterStateTest.Sample7_ExecutableFound (0 ms)
+[ RUN      ] BugShooterStateTest.Sample8_LaunchAttempted
+[       OK ] BugShooterStateTest.Sample8_LaunchAttempted (0 ms)
+[ RUN      ] BugShooterStateTest.Sample9_Hacktest_ZeroPid
+[       OK ] BugShooterStateTest.Sample9_Hacktest_ZeroPid (0 ms)
+[ RUN      ] BugShooterStateTest.Sample10_Hacktest_VeryLargePid
+[       OK ] BugShooterStateTest.Sample10_Hacktest_VeryLargePid (0 ms)
+[----------] 10 tests from BugShooterStateTest (0 ms total)
+
+[----------] 9 tests from RuntimeOpt
+[ RUN      ] RuntimeOpt.SafeProfileKeepsModulesOff
+[       OK ] RuntimeOpt.SafeProfileKeepsModulesOff (0 ms)
+[ RUN      ] RuntimeOpt.LinuxRdkEnablesGuardAndMlock
+[       OK ] RuntimeOpt.LinuxRdkEnablesGuardAndMlock (0 ms)
+[ RUN      ] RuntimeOpt.ProcessGuardNeverGroupsLlama
+[       OK ] RuntimeOpt.ProcessGuardNeverGroupsLlama (0 ms)
+[ RUN      ] RuntimeOpt.SpeculativeForbidsSecondServer
+[       OK ] RuntimeOpt.SpeculativeForbidsSecondServer (0 ms)
+[ RUN      ] RuntimeOpt.MlockHardCapFarBelowUlimitL
+[       OK ] RuntimeOpt.MlockHardCapFarBelowUlimitL (0 ms)
+[ RUN      ] RuntimeOpt.MlockOverMaxDegrades
+[       OK ] RuntimeOpt.MlockOverMaxDegrades (0 ms)
+[ RUN      ] RuntimeOpt.RouterSingleBackend
+[       OK ] RuntimeOpt.RouterSingleBackend (0 ms)
+[ RUN      ] RuntimeOpt.AmplifiersSerialAndVeto
+[       OK ] RuntimeOpt.AmplifiersSerialAndVeto (0 ms)
+[ RUN      ] RuntimeOpt.WatchdogLeavesLiveLlama
+[       OK ] RuntimeOpt.WatchdogLeavesLiveLlama (0 ms)
+[----------] 9 tests from RuntimeOpt (0 ms total)
+
+[----------] 1 test from RaceSentinelExperiment
+[ RUN      ] RaceSentinelExperiment.Matrix
+E:/079/v6.0Alixander/phoenix/tests/gtest/unit/race/test_race_sentinel.cpp:1062: Skipped
+RACE_SENTINEL_MODE not set (experiment driver only)
+
+[  SKIPPED ] RaceSentinelExperiment.Matrix (0 ms)
+[----------] 1 test from RaceSentinelExperiment (0 ms total)
+
+[----------] 1 test from PluginBaseDefaults
+[ RUN      ] PluginBaseDefaults.DefaultOperations
+[       OK ] PluginBaseDefaults.DefaultOperations (0 ms)
+[----------] 1 test from PluginBaseDefaults (0 ms total)
+
+[----------] 10 tests from PluginManagerGetLoaded
+[ RUN      ] PluginManagerGetLoaded.Sample1_EmptyManager
+[       OK ] PluginManagerGetLoaded.Sample1_EmptyManager (1 ms)
+[ RUN      ] PluginManagerGetLoaded.Sample2_SinglePlugin
+[       OK ] PluginManagerGetLoaded.Sample2_SinglePlugin (0 ms)
+[ RUN      ] PluginManagerGetLoaded.Sample3_MultiplePlugins
+[       OK ] PluginManagerGetLoaded.Sample3_MultiplePlugins (1 ms)
+[ RUN      ] PluginManagerGetLoaded.Sample4_AfterUnregister
+[       OK ] PluginManagerGetLoaded.Sample4_AfterUnregister (0 ms)
+[ RUN      ] PluginManagerGetLoaded.Sample5_PartialUnregister
+[       OK ] PluginManagerGetLoaded.Sample5_PartialUnregister (0 ms)
+[ RUN      ] PluginManagerGetLoaded.Sample6_OverwritePlugin
+[       OK ] PluginManagerGetLoaded.Sample6_OverwritePlugin (0 ms)
+[ RUN      ] PluginManagerGetLoaded.Sample7_MaxPlugins
+[PluginManager] Maximum plugin count (5) reached, cannot register plugin_5
+[PluginManager] Maximum plugin count (5) reached, cannot register plugin_6
+[PluginManager] Maximum plugin count (5) reached, cannot register plugin_7
+[PluginManager] Maximum plugin count (5) reached, cannot register plugin_8
+[PluginManager] Maximum plugin count (5) reached, cannot register plugin_9
+[       OK ] PluginManagerGetLoaded.Sample7_MaxPlugins (0 ms)
+[ RUN      ] PluginManagerGetLoaded.Sample8_PluginOrder
+[       OK ] PluginManagerGetLoaded.Sample8_PluginOrder (0 ms)
+[ RUN      ] PluginManagerGetLoaded.Sample9_Hacktest_RapidCalls
+[       OK ] PluginManagerGetLoaded.Sample9_Hacktest_RapidCalls (0 ms)
+[ RUN      ] PluginManagerGetLoaded.Sample10_Hacktest_ConcurrentModification
+[       OK ] PluginManagerGetLoaded.Sample10_Hacktest_ConcurrentModification (5 ms)
+[----------] 10 tests from PluginManagerGetLoaded (13 ms total)
+
+[----------] 10 tests from PluginOnLoad
+[ RUN      ] PluginOnLoad.Sample1_BasicMetadata
+[       OK ] PluginOnLoad.Sample1_BasicMetadata (0 ms)
+[ RUN      ] PluginOnLoad.Sample2_EmptyMetadata
+[       OK ] PluginOnLoad.Sample2_EmptyMetadata (0 ms)
+[ RUN      ] PluginOnLoad.Sample3_WithDependencies
+[       OK ] PluginOnLoad.Sample3_WithDependencies (0 ms)
+[ RUN      ] PluginOnLoad.Sample4_WithCapabilities
+[       OK ] PluginOnLoad.Sample4_WithCapabilities (0 ms)
+[ RUN      ] PluginOnLoad.Sample5_WithConfig
+[       OK ] PluginOnLoad.Sample5_WithConfig (0 ms)
+[ RUN      ] PluginOnLoad.Sample6_LongName
+[       OK ] PluginOnLoad.Sample6_LongName (0 ms)
+[ RUN      ] PluginOnLoad.Sample7_UnicodeName
+[       OK ] PluginOnLoad.Sample7_UnicodeName (0 ms)
+[ RUN      ] PluginOnLoad.Sample8_SpecialCharsName
+[       OK ] PluginOnLoad.Sample8_SpecialCharsName (0 ms)
+[ RUN      ] PluginOnLoad.Sample9_Hacktest_NullName
+[       OK ] PluginOnLoad.Sample9_Hacktest_NullName (0 ms)
+[ RUN      ] PluginOnLoad.Sample10_Hacktest_VeryLongDependencies
+[       OK ] PluginOnLoad.Sample10_Hacktest_VeryLongDependencies (0 ms)
+[----------] 10 tests from PluginOnLoad (1 ms total)
+
+[----------] 18 tests from SemanticUnitTest
+[ RUN      ] SemanticUnitTest.DefaultConstruction
+[       OK ] SemanticUnitTest.DefaultConstruction (0 ms)
+[ RUN      ] SemanticUnitTest.GenerateSemanticIdUnique
+[       OK ] SemanticUnitTest.GenerateSemanticIdUnique (0 ms)
+[ RUN      ] SemanticUnitTest.ModalityStringConversions
+[       OK ] SemanticUnitTest.ModalityStringConversions (0 ms)
+[ RUN      ] SemanticUnitTest.JsonRoundTrip
+[       OK ] SemanticUnitTest.JsonRoundTrip (0 ms)
+[ RUN      ] SemanticUnitTest.InvalidJsonFallback
+[       OK ] SemanticUnitTest.InvalidJsonFallback (0 ms)
+[ RUN      ] SemanticUnitTest.CosineSimilarityIdentical
+[       OK ] SemanticUnitTest.CosineSimilarityIdentical (0 ms)
+[ RUN      ] SemanticUnitTest.CosineSimilarityOrthogonal
+[       OK ] SemanticUnitTest.CosineSimilarityOrthogonal (0 ms)
+[ RUN      ] SemanticUnitTest.CosineSimilarityDifferentLengths
+[       OK ] SemanticUnitTest.CosineSimilarityDifferentLengths (0 ms)
+[ RUN      ] SemanticUnitTest.NormalizeVector
+[       OK ] SemanticUnitTest.NormalizeVector (0 ms)
+[ RUN      ] SemanticUnitTest.ProjectToDimension
+[       OK ] SemanticUnitTest.ProjectToDimension (0 ms)
+[ RUN      ] SemanticUnitTest.ProjectToDimensionSparse
+[       OK ] SemanticUnitTest.ProjectToDimensionSparse (0 ms)
+[ RUN      ] SemanticUnitTest.ProjectToDimensionSparseOneHotNormLarge
+[       OK ] SemanticUnitTest.ProjectToDimensionSparseOneHotNormLarge (5 ms)
+[ RUN      ] SemanticUnitTest.ProjectToDimensionUsesSparseForLargeProjections
+[       OK ] SemanticUnitTest.ProjectToDimensionUsesSparseForLargeProjections (2 ms)
+[ RUN      ] SemanticUnitTest.ProjectToDimensionSparseDeterminism
+[       OK ] SemanticUnitTest.ProjectToDimensionSparseDeterminism (0 ms)
+[ RUN      ] SemanticUnitTest.FuseAddSemanticUnits
+[       OK ] SemanticUnitTest.FuseAddSemanticUnits (0 ms)
+[ RUN      ] SemanticUnitTest.SemanticMemoryAddAndSearch
+[       OK ] SemanticUnitTest.SemanticMemoryAddAndSearch (0 ms)
+[ RUN      ] SemanticUnitTest.SemanticMemoryFusionSearch
+[       OK ] SemanticUnitTest.SemanticMemoryFusionSearch (0 ms)
+[ RUN      ] SemanticUnitTest.FuseAttentionParallelManyUnits
+[       OK ] SemanticUnitTest.FuseAttentionParallelManyUnits (3 ms)
+[----------] 18 tests from SemanticUnitTest (13 ms total)
+
+[----------] 3 tests from ReinforcementLearnerSetTestsDir
+[ RUN      ] ReinforcementLearnerSetTestsDir.Sample1_BasicCall
+[       OK ] ReinforcementLearnerSetTestsDir.Sample1_BasicCall (4 ms)
+[ RUN      ] ReinforcementLearnerSetTestsDir.Sample2_WithEmptyDir
+[       OK ] ReinforcementLearnerSetTestsDir.Sample2_WithEmptyDir (2 ms)
+[ RUN      ] ReinforcementLearnerSetTestsDir.Sample3_Hacktest_NullLearner
+[       OK ] ReinforcementLearnerSetTestsDir.Sample3_Hacktest_NullLearner (0 ms)
+[----------] 3 tests from ReinforcementLearnerSetTestsDir (7 ms total)
+
+[----------] 10 tests from ReinforcementLearnerLifecycle
+[ RUN      ] ReinforcementLearnerLifecycle.Sample1_Construction
+[       OK ] ReinforcementLearnerLifecycle.Sample1_Construction (1 ms)
+[ RUN      ] ReinforcementLearnerLifecycle.Sample2_FullCycle
+[       OK ] ReinforcementLearnerLifecycle.Sample2_FullCycle (123 ms)
+[ RUN      ] ReinforcementLearnerLifecycle.Sample3_MultipleCycles
+[       OK ] ReinforcementLearnerLifecycle.Sample3_MultipleCycles (3791 ms)
+[ RUN      ] ReinforcementLearnerLifecycle.Sample4_ErrorRecovery
+[       OK ] ReinforcementLearnerLifecycle.Sample4_ErrorRecovery (116 ms)
+[ RUN      ] ReinforcementLearnerLifecycle.Sample5_ResourceCleanup
+[       OK ] ReinforcementLearnerLifecycle.Sample5_ResourceCleanup (109 ms)
+[ RUN      ] ReinforcementLearnerLifecycle.Sample6_HistoryManagement
+[       OK ] ReinforcementLearnerLifecycle.Sample6_HistoryManagement (74350 ms)
+[ RUN      ] ReinforcementLearnerLifecycle.Sample7_ConcurrentAccess
+[       OK ] ReinforcementLearnerLifecycle.Sample7_ConcurrentAccess (3718 ms)
+[ RUN      ] ReinforcementLearnerLifecycle.Sample8_Hacktest_RapidConstruction
+[       OK ] ReinforcementLearnerLifecycle.Sample8_Hacktest_RapidConstruction (6 ms)
+[ RUN      ] ReinforcementLearnerLifecycle.Sample9_Hacktest_MixedOperations
+[       OK ] ReinforcementLearnerLifecycle.Sample9_Hacktest_MixedOperations (3594 ms)
+[ RUN      ] ReinforcementLearnerLifecycle.Sample10_Hacktest_LargeScale
+[       OK ] ReinforcementLearnerLifecycle.Sample10_Hacktest_LargeScale (4400 ms)
+[----------] 10 tests from ReinforcementLearnerLifecycle (90214 ms total)
+
+[----------] 10 tests from LoggerCXXTest
+[ RUN      ] LoggerCXXTest.Sample1_GetInstance
+[       OK ] LoggerCXXTest.Sample1_GetInstance (0 ms)
+[ RUN      ] LoggerCXXTest.Sample2_Initialize
+[       OK ] LoggerCXXTest.Sample2_Initialize (0 ms)
+[ RUN      ] LoggerCXXTest.Sample3_LogMessage
+[       OK ] LoggerCXXTest.Sample3_LogMessage (1 ms)
+[ RUN      ] LoggerCXXTest.Sample4_InitializeWithOffMode
+[       OK ] LoggerCXXTest.Sample4_InitializeWithOffMode (0 ms)
+[ RUN      ] LoggerCXXTest.Sample5_LogWithoutInitialize
+[       OK ] LoggerCXXTest.Sample5_LogWithoutInitialize (0 ms)
+[ RUN      ] LoggerCXXTest.Sample6_LogEmptyMessage
+[       OK ] LoggerCXXTest.Sample6_LogEmptyMessage (1 ms)
+[ RUN      ] LoggerCXXTest.Sample7_MultipleLogTypes
+[       OK ] LoggerCXXTest.Sample7_MultipleLogTypes (1 ms)
+[ RUN      ] LoggerCXXTest.Sample8_MultipleLogCalls
+[       OK ] LoggerCXXTest.Sample8_MultipleLogCalls (3 ms)
+[ RUN      ] LoggerCXXTest.Sample9_Hacktest_InvalidMode
+[       OK ] LoggerCXXTest.Sample9_Hacktest_InvalidMode (0 ms)
+[ RUN      ] LoggerCXXTest.Sample10_Hacktest_RapidLogCalls
+[       OK ] LoggerCXXTest.Sample10_Hacktest_RapidLogCalls (16 ms)
+[----------] 10 tests from LoggerCXXTest (27 ms total)
+
+[----------] 4 tests from EmotionVocabWeightTable
+[ RUN      ] EmotionVocabWeightTable.BasicObserveAndBias
+[       OK ] EmotionVocabWeightTable.BasicObserveAndBias (2 ms)
+[ RUN      ] EmotionVocabWeightTable.PromptModulation
+[       OK ] EmotionVocabWeightTable.PromptModulation (1 ms)
+[ RUN      ] EmotionVocabWeightTable.LogitBiasJson
+[       OK ] EmotionVocabWeightTable.LogitBiasJson (1 ms)
+[ RUN      ] EmotionVocabWeightTable.UpdateFromResponse
+[       OK ] EmotionVocabWeightTable.UpdateFromResponse (1 ms)
+[----------] 4 tests from EmotionVocabWeightTable (7 ms total)
+
+[----------] 10 tests from EmotionStateTest
+[ RUN      ] EmotionStateTest.Sample1_DefaultConstruction
+[       OK ] EmotionStateTest.Sample1_DefaultConstruction (0 ms)
+[ RUN      ] EmotionStateTest.Sample2_StabilityCalculation
+[       OK ] EmotionStateTest.Sample2_StabilityCalculation (0 ms)
+[ RUN      ] EmotionStateTest.Sample3_IntensityCalculation
+[       OK ] EmotionStateTest.Sample3_IntensityCalculation (0 ms)
+[ RUN      ] EmotionStateTest.Sample4_MaximumStability
+[       OK ] EmotionStateTest.Sample4_MaximumStability (0 ms)
+[ RUN      ] EmotionStateTest.Sample5_MinimumStability
+[       OK ] EmotionStateTest.Sample5_MinimumStability (0 ms)
+[ RUN      ] EmotionStateTest.Sample6_ZeroIntensity
+[       OK ] EmotionStateTest.Sample6_ZeroIntensity (0 ms)
+[ RUN      ] EmotionStateTest.Sample7_ComplexEmotion
+[       OK ] EmotionStateTest.Sample7_ComplexEmotion (0 ms)
+[ RUN      ] EmotionStateTest.Sample8_TimestampSet
+[       OK ] EmotionStateTest.Sample8_TimestampSet (0 ms)
+[ RUN      ] EmotionStateTest.Sample9_Hacktest_NanStability
+[       OK ] EmotionStateTest.Sample9_Hacktest_NanStability (0 ms)
+[ RUN      ] EmotionStateTest.Sample10_Hacktest_InfIntensity
+[       OK ] EmotionStateTest.Sample10_Hacktest_InfIntensity (0 ms)
+[----------] 10 tests from EmotionStateTest (0 ms total)
+
+[----------] 10 tests from EmotionAnalyzerTest
+[ RUN      ] EmotionAnalyzerTest.Sample1_PositiveText
+[       OK ] EmotionAnalyzerTest.Sample1_PositiveText (0 ms)
+[ RUN      ] EmotionAnalyzerTest.Sample2_NegativeText
+[       OK ] EmotionAnalyzerTest.Sample2_NegativeText (0 ms)
+[ RUN      ] EmotionAnalyzerTest.Sample3_FearText
+[       OK ] EmotionAnalyzerTest.Sample3_FearText (0 ms)
+[ RUN      ] EmotionAnalyzerTest.Sample4_EmptyText
+[       OK ] EmotionAnalyzerTest.Sample4_EmptyText (0 ms)
+[ RUN      ] EmotionAnalyzerTest.Sample5_NeutralText
+[       OK ] EmotionAnalyzerTest.Sample5_NeutralText (0 ms)
+[ RUN      ] EmotionAnalyzerTest.Sample6_EmptyAudio
+[       OK ] EmotionAnalyzerTest.Sample6_EmptyAudio (0 ms)
+[ RUN      ] EmotionAnalyzerTest.Sample7_MixedEmotions
+[       OK ] EmotionAnalyzerTest.Sample7_MixedEmotions (0 ms)
+[ RUN      ] EmotionAnalyzerTest.Sample8_MultipleSources
+[       OK ] EmotionAnalyzerTest.Sample8_MultipleSources (0 ms)
+[ RUN      ] EmotionAnalyzerTest.Sample9_Hacktest_NullText
+[       OK ] EmotionAnalyzerTest.Sample9_Hacktest_NullText (0 ms)
+[ RUN      ] EmotionAnalyzerTest.Sample10_Hacktest_InvalidWeights
+[       OK ] EmotionAnalyzerTest.Sample10_Hacktest_InvalidWeights (0 ms)
+[----------] 10 tests from EmotionAnalyzerTest (0 ms total)
+
+[----------] 10 tests from TokenizerTest
+[ RUN      ] TokenizerTest.Sample1_EncodeDecodeRoundtrip
+[       OK ] TokenizerTest.Sample1_EncodeDecodeRoundtrip (0 ms)
+[ RUN      ] TokenizerTest.Sample2_ObserveAndEncode
+[       OK ] TokenizerTest.Sample2_ObserveAndEncode (0 ms)
+[ RUN      ] TokenizerTest.Sample3_AddBosEos
+[       OK ] TokenizerTest.Sample3_AddBosEos (0 ms)
+[ RUN      ] TokenizerTest.Sample4_EmptyString
+[       OK ] TokenizerTest.Sample4_EmptyString (0 ms)
+[ RUN      ] TokenizerTest.Sample5_MaxLenTruncation
+[       OK ] TokenizerTest.Sample5_MaxLenTruncation (0 ms)
+[ RUN      ] TokenizerTest.Sample6_DecodeEmptyIds
+[       OK ] TokenizerTest.Sample6_DecodeEmptyIds (0 ms)
+[ RUN      ] TokenizerTest.Sample7_ActiveVocabLimit
+[       OK ] TokenizerTest.Sample7_ActiveVocabLimit (0 ms)
+[ RUN      ] TokenizerTest.Sample8_ToJsonFromJson
+[       OK ] TokenizerTest.Sample8_ToJsonFromJson (0 ms)
+[ RUN      ] TokenizerTest.Sample9_Hacktest_OversizeMaxLen
+[       OK ] TokenizerTest.Sample9_Hacktest_OversizeMaxLen (0 ms)
+[ RUN      ] TokenizerTest.Sample10_Hacktest_OutOfVocabDecode
+[       OK ] TokenizerTest.Sample10_Hacktest_OutOfVocabDecode (0 ms)
+[----------] 10 tests from TokenizerTest (0 ms total)
+
+[----------] 10 tests from ContextEntryFromJson
+[ RUN      ] ContextEntryFromJson.Sample1_CompleteJson
+[       OK ] ContextEntryFromJson.Sample1_CompleteJson (0 ms)
+[ RUN      ] ContextEntryFromJson.Sample2_PartialJson
+[       OK ] ContextEntryFromJson.Sample2_PartialJson (0 ms)
+[ RUN      ] ContextEntryFromJson.Sample3_EmptyJson
+[       OK ] ContextEntryFromJson.Sample3_EmptyJson (0 ms)
+[ RUN      ] ContextEntryFromJson.Sample4_LongContent
+[       OK ] ContextEntryFromJson.Sample4_LongContent (0 ms)
+[ RUN      ] ContextEntryFromJson.Sample5_UnicodeContent
+[       OK ] ContextEntryFromJson.Sample5_UnicodeContent (0 ms)
+[ RUN      ] ContextEntryFromJson.Sample6_WithMetadata
+[       OK ] ContextEntryFromJson.Sample6_WithMetadata (0 ms)
+[ RUN      ] ContextEntryFromJson.Sample7_WithTimestamp
+[       OK ] ContextEntryFromJson.Sample7_WithTimestamp (0 ms)
+[ RUN      ] ContextEntryFromJson.Sample8_InvalidTimestamp
+[       OK ] ContextEntryFromJson.Sample8_InvalidTimestamp (0 ms)
+[ RUN      ] ContextEntryFromJson.Sample9_Hacktest_NullContent
+[       OK ] ContextEntryFromJson.Sample9_Hacktest_NullContent (0 ms)
+[ RUN      ] ContextEntryFromJson.Sample10_Hacktest_InvalidImportance
+[       OK ] ContextEntryFromJson.Sample10_Hacktest_InvalidImportance (0 ms)
+[----------] 10 tests from ContextEntryFromJson (0 ms total)
+
+[----------] 7 tests from PromptSplitTest
+[ RUN      ] PromptSplitTest.SystemPromptDefault
+[       OK ] PromptSplitTest.SystemPromptDefault (0 ms)
+[ RUN      ] PromptSplitTest.SystemPromptJsonRoundTrip
+[       OK ] PromptSplitTest.SystemPromptJsonRoundTrip (0 ms)
+[ RUN      ] PromptSplitTest.MemoryPromptJsonRoundTrip
+[       OK ] PromptSplitTest.MemoryPromptJsonRoundTrip (0 ms)
+[ RUN      ] PromptSplitTest.ComposeIncludesSystemAndMemory
+[       OK ] PromptSplitTest.ComposeIncludesSystemAndMemory (0 ms)
+[ RUN      ] PromptSplitTest.ComposeCanOmitMemory
+[       OK ] PromptSplitTest.ComposeCanOmitMemory (0 ms)
+[ RUN      ] PromptSplitTest.ComposeMessagesStructure
+[       OK ] PromptSplitTest.ComposeMessagesStructure (0 ms)
+[ RUN      ] PromptSplitTest.FromContextBuildsMemory
+[       OK ] PromptSplitTest.FromContextBuildsMemory (0 ms)
+[----------] 7 tests from PromptSplitTest (0 ms total)
+
+[----------] 3 tests from InstinctJson
+[ RUN      ] InstinctJson.ToJsonContainsFields
+[       OK ] InstinctJson.ToJsonContainsFields (0 ms)
+[ RUN      ] InstinctJson.FromJsonRoundTrip
+[       OK ] InstinctJson.FromJsonRoundTrip (0 ms)
+[ RUN      ] InstinctJson.FromJsonInvalid
+[       OK ] InstinctJson.FromJsonInvalid (0 ms)
+[----------] 3 tests from InstinctJson (0 ms total)
+
+[----------] 11 tests from InstinctLogicTest
+[ RUN      ] InstinctLogicTest.EvaluateEmptySensations
+[       OK ] InstinctLogicTest.EvaluateEmptySensations (0 ms)
+[ RUN      ] InstinctLogicTest.EvaluateWithThreat
+[       OK ] InstinctLogicTest.EvaluateWithThreat (0 ms)
+[ RUN      ] InstinctLogicTest.EvaluateWithPleasure
+[       OK ] InstinctLogicTest.EvaluateWithPleasure (0 ms)
+[ RUN      ] InstinctLogicTest.EvaluateTemperatureVariations
+[       OK ] InstinctLogicTest.EvaluateTemperatureVariations (0 ms)
+[ RUN      ] InstinctLogicTest.EvaluateActionProtect
+[       OK ] InstinctLogicTest.EvaluateActionProtect (0 ms)
+[ RUN      ] InstinctLogicTest.EvaluateActionExplore
+[       OK ] InstinctLogicTest.EvaluateActionExplore (0 ms)
+[ RUN      ] InstinctLogicTest.DriveToEmotionFullVector
+[       OK ] InstinctLogicTest.DriveToEmotionFullVector (0 ms)
+[ RUN      ] InstinctLogicTest.EngineToJson
+[       OK ] InstinctLogicTest.EngineToJson (0 ms)
+[ RUN      ] InstinctLogicTest.EngineFromJsonRoundTrip
+[       OK ] InstinctLogicTest.EngineFromJsonRoundTrip (0 ms)
+[ RUN      ] InstinctLogicTest.MultipleSensations
+[       OK ] InstinctLogicTest.MultipleSensations (0 ms)
+[ RUN      ] InstinctLogicTest.DriveVectorValuesClamped
+[       OK ] InstinctLogicTest.DriveVectorValuesClamped (0 ms)
+[----------] 11 tests from InstinctLogicTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 162 tests from 20 test suites ran. (179411 ms total)
+[  PASSED  ] 161 tests.
+[  SKIPPED ] 1 test, listed below:
+[  SKIPPED ] RaceSentinelExperiment.Matrix

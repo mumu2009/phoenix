@@ -1,0 +1,100 @@
+========================================
+Phoenix GTest Suite
+========================================
+Note: Google Test filter = MathAddonTest.*:EmotionPluginManagerLifecycle.*:PluginOnRequest.*:EmotionSystemLifecycle.*:ContextEntryTest.*:TokenizerTest.*:EmotionStateStability.*:EmotionAnalyzerCombineEmotions.*:V51RuntimeProcess.*:TokenCounterEstimateEntries.*:AddonManagerAddBuiltin.*:FullSystemIntegrationTest.*:ImageEncoderVariantTest.*:SummonSelect.*:WorkspaceSandbox.*:ActiveInferenceProtocol.*:PluginConfigManagerTest.*:MissionPressureTest.*:ProductMonitorDb.*
+Note: This is test shard 3 of 8.
+[==========] Running 21 tests from 16 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from MissionPressureTest
+[ RUN      ] MissionPressureTest.TotalPainIntegralMatchesTheorem
+[       OK ] MissionPressureTest.TotalPainIntegralMatchesTheorem (4 ms)
+[----------] 1 test from MissionPressureTest (4 ms total)
+
+[----------] 1 test from SummonSelect
+[ RUN      ] SummonSelect.Sample3_ConsecutiveFailuresOutweighLoad
+[       OK ] SummonSelect.Sample3_ConsecutiveFailuresOutweighLoad (0 ms)
+[----------] 1 test from SummonSelect (0 ms total)
+
+[----------] 1 test from V51RuntimeProcess
+[ RUN      ] V51RuntimeProcess.Sample5_WithNumber
+[       OK ] V51RuntimeProcess.Sample5_WithNumber (0 ms)
+[----------] 1 test from V51RuntimeProcess (0 ms total)
+
+[----------] 1 test from PluginConfigManagerTest
+[ RUN      ] PluginConfigManagerTest.LoadExistingConfig
+[       OK ] PluginConfigManagerTest.LoadExistingConfig (1 ms)
+[----------] 1 test from PluginConfigManagerTest (1 ms total)
+
+[----------] 1 test from PluginOnRequest
+[ RUN      ] PluginOnRequest.Sample8_ResponseContext
+[       OK ] PluginOnRequest.Sample8_ResponseContext (0 ms)
+[----------] 1 test from PluginOnRequest (0 ms total)
+
+[----------] 1 test from EmotionSystemLifecycle
+[ RUN      ] EmotionSystemLifecycle.Sample6_CustomAnalyzerLifecycle
+[       OK ] EmotionSystemLifecycle.Sample6_CustomAnalyzerLifecycle (37173 ms)
+[----------] 1 test from EmotionSystemLifecycle (37173 ms total)
+
+[----------] 1 test from EmotionStateStability
+[ RUN      ] EmotionStateStability.Sample4_NegativeDeviation
+[       OK ] EmotionStateStability.Sample4_NegativeDeviation (0 ms)
+[----------] 1 test from EmotionStateStability (0 ms total)
+
+[----------] 2 tests from EmotionPluginManagerLifecycle
+[ RUN      ] EmotionPluginManagerLifecycle.Sample2_RegistrationCycle
+[       OK ] EmotionPluginManagerLifecycle.Sample2_RegistrationCycle (0 ms)
+[ RUN      ] EmotionPluginManagerLifecycle.Sample10_Hacktest_RapidUnregistration
+[       OK ] EmotionPluginManagerLifecycle.Sample10_Hacktest_RapidUnregistration (3 ms)
+[----------] 2 tests from EmotionPluginManagerLifecycle (4 ms total)
+
+[----------] 1 test from EmotionAnalyzerCombineEmotions
+[ RUN      ] EmotionAnalyzerCombineEmotions.Sample8_MismatchedSizes
+[       OK ] EmotionAnalyzerCombineEmotions.Sample8_MismatchedSizes (0 ms)
+[----------] 1 test from EmotionAnalyzerCombineEmotions (0 ms total)
+
+[----------] 1 test from TokenizerTest
+[ RUN      ] TokenizerTest.Sample6_DecodeEmptyIds
+[       OK ] TokenizerTest.Sample6_DecodeEmptyIds (0 ms)
+[----------] 1 test from TokenizerTest (0 ms total)
+
+[----------] 1 test from TokenCounterEstimateEntries
+[ RUN      ] TokenCounterEstimateEntries.Sample4_WithEstimatedTokens
+[       OK ] TokenCounterEstimateEntries.Sample4_WithEstimatedTokens (0 ms)
+[----------] 1 test from TokenCounterEstimateEntries (0 ms total)
+
+[----------] 2 tests from ContextEntryTest
+[ RUN      ] ContextEntryTest.Sample2_JsonSerialization
+[       OK ] ContextEntryTest.Sample2_JsonSerialization (0 ms)
+[ RUN      ] ContextEntryTest.Sample10_Hacktest_InfImportance
+[       OK ] ContextEntryTest.Sample10_Hacktest_InfImportance (0 ms)
+[----------] 2 tests from ContextEntryTest (0 ms total)
+
+[----------] 1 test from ActiveInferenceProtocol
+[ RUN      ] ActiveInferenceProtocol.SteadyStateLearningCurve
+[       OK ] ActiveInferenceProtocol.SteadyStateLearningCurve (284 ms)
+[----------] 1 test from ActiveInferenceProtocol (284 ms total)
+
+[----------] 3 tests from MathAddonTest
+[ RUN      ] MathAddonTest.DivisionByZero
+[       OK ] MathAddonTest.DivisionByZero (0 ms)
+[ RUN      ] MathAddonTest.FunctionsPow
+[       OK ] MathAddonTest.FunctionsPow (0 ms)
+[ RUN      ] MathAddonTest.EmptyInput
+[       OK ] MathAddonTest.EmptyInput (0 ms)
+[----------] 3 tests from MathAddonTest (0 ms total)
+
+[----------] 1 test from AddonManagerAddBuiltin
+[ RUN      ] AddonManagerAddBuiltin.Sample4_WithoutError
+[       OK ] AddonManagerAddBuiltin.Sample4_WithoutError (0 ms)
+[----------] 1 test from AddonManagerAddBuiltin (0 ms total)
+
+[----------] 2 tests from FullSystemIntegrationTest
+[ RUN      ] FullSystemIntegrationTest.Sample2_EmotionContextToPlugin
+[       OK ] FullSystemIntegrationTest.Sample2_EmotionContextToPlugin (36173 ms)
+[ RUN      ] FullSystemIntegrationTest.Sample10_Hacktest_ConcurrentAccess
+[       OK ] FullSystemIntegrationTest.Sample10_Hacktest_ConcurrentAccess (36402 ms)
+[----------] 2 tests from FullSystemIntegrationTest (72576 ms total)
+
+[----------] Global test environment tear-down
+[==========] 21 tests from 16 test suites ran. (110047 ms total)
+[  PASSED  ] 21 tests.

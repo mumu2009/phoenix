@@ -1,0 +1,908 @@
+{
+  "tests": 50,
+  "failures": 45,
+  "disabled": 0,
+  "errors": 0,
+  "timestamp": "2026-11-22T10:21:46Z",
+  "time": "397.728s",
+  "name": "AllTests",
+  "testsuites": [
+    {
+      "name": "EmotionSystemTest",
+      "tests": 10,
+      "failures": 10,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:21:46Z",
+      "time": "74.667s",
+      "testsuite": [
+        {
+          "name": "Sample1_ProcessMessage",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 39,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:21:47Z",
+          "time": "39.576s",
+          "classname": "EmotionSystemTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_emotion_system.db]\" thrown in TearDown().\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample2_GetEmotionState",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 45,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:22:26Z",
+          "time": "34.916s",
+          "classname": "EmotionSystemTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_emotion_system.db]\" thrown in TearDown().\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample3_GetEmotionContext",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 52,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:23:01Z",
+          "time": "0.001s",
+          "classname": "EmotionSystemTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_emotion_system.db]\" thrown in SetUp().\n",
+              "type": ""
+            },
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_emotion_system.db]\" thrown in TearDown().\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample4_EnableDisable",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 59,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:23:01Z",
+          "time": "0.001s",
+          "classname": "EmotionSystemTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_emotion_system.db]\" thrown in SetUp().\n",
+              "type": ""
+            },
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_emotion_system.db]\" thrown in TearDown().\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample5_MultipleTurns",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 67,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:23:01Z",
+          "time": "0.001s",
+          "classname": "EmotionSystemTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_emotion_system.db]\" thrown in SetUp().\n",
+              "type": ""
+            },
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_emotion_system.db]\" thrown in TearDown().\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample6_MultipleSessions",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 77,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:23:01Z",
+          "time": "0.001s",
+          "classname": "EmotionSystemTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_emotion_system.db]\" thrown in SetUp().\n",
+              "type": ""
+            },
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_emotion_system.db]\" thrown in TearDown().\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample7_EmotionDecay",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 91,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:23:01Z",
+          "time": "0.001s",
+          "classname": "EmotionSystemTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_emotion_system.db]\" thrown in SetUp().\n",
+              "type": ""
+            },
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_emotion_system.db]\" thrown in TearDown().\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample8_CustomAnalyzer",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 102,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:23:01Z",
+          "time": "0.001s",
+          "classname": "EmotionSystemTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_emotion_system.db]\" thrown in SetUp().\n",
+              "type": ""
+            },
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_emotion_system.db]\" thrown in TearDown().\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample9_Hacktest_EmptySessionId",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 128,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:23:01Z",
+          "time": "0.002s",
+          "classname": "EmotionSystemTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_emotion_system.db]\" thrown in SetUp().\n",
+              "type": ""
+            },
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_emotion_system.db]\" thrown in TearDown().\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample10_Hacktest_EmptyMessage",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 139,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:23:01Z",
+          "time": "0.001s",
+          "classname": "EmotionSystemTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_emotion_system.db]\" thrown in SetUp().\n",
+              "type": ""
+            },
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_emotion_system.db]\" thrown in TearDown().\n",
+              "type": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "EmotionSystemProcessMessage",
+      "tests": 10,
+      "failures": 10,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:23:01Z",
+      "time": "305.767s",
+      "testsuite": [
+        {
+          "name": "Sample1_SimpleMessage",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 151,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:23:01Z",
+          "time": "35.203s",
+          "classname": "EmotionSystemProcessMessage",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_process_simple.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample2_PositiveMessage",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 169,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:23:36Z",
+          "time": "38.373s",
+          "classname": "EmotionSystemProcessMessage",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_process_positive.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample3_NegativeMessage",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 189,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:24:15Z",
+          "time": "35.284s",
+          "classname": "EmotionSystemProcessMessage",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_process_negative.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample4_ZeroTurn",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 209,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:24:50Z",
+          "time": "35.656s",
+          "classname": "EmotionSystemProcessMessage",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_process_zero.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample5_LargeTurnNumber",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 226,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:25:26Z",
+          "time": "35.831s",
+          "classname": "EmotionSystemProcessMessage",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_process_large.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample6_NegativeTurnNumber",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 243,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:26:02Z",
+          "time": "35.83s",
+          "classname": "EmotionSystemProcessMessage",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_process_negative_turn.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample7_VeryLongMessage",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 260,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:26:38Z",
+          "time": "36.504s",
+          "classname": "EmotionSystemProcessMessage",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_process_long.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample8_UnicodeMessage",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 278,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:27:14Z",
+          "time": "37.143s",
+          "classname": "EmotionSystemProcessMessage",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_process_unicode.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample9_Hacktest_NullMessage",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 295,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:27:51Z",
+          "time": "0.001s",
+          "classname": "EmotionSystemProcessMessage",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_process_null.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample10_Hacktest_SpecialChars",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 313,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:27:51Z",
+          "time": "15.545s",
+          "classname": "EmotionSystemProcessMessage",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_process_special.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "EmotionSystemGetState",
+      "tests": 10,
+      "failures": 10,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:28:07Z",
+      "time": "5.748s",
+      "testsuite": [
+        {
+          "name": "Sample1_ExistingSession",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 331,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:07Z",
+          "time": "0.842s",
+          "classname": "EmotionSystemGetState",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_get_existing.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample2_NonExistingSession",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 350,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:08Z",
+          "time": "0.045s",
+          "classname": "EmotionSystemGetState",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_get_nonexisting.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample3_EmptySessionId",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 367,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:08Z",
+          "time": "0.066s",
+          "classname": "EmotionSystemGetState",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_get_empty.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample4_AfterMultipleTurns",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 384,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:08Z",
+          "time": "0.878s",
+          "classname": "EmotionSystemGetState",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_get_multiple.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample5_DifferentSessions",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 405,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:09Z",
+          "time": "0.039s",
+          "classname": "EmotionSystemGetState",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_get_different.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample6_LongSessionId",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 428,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:09Z",
+          "time": "0.82s",
+          "classname": "EmotionSystemGetState",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_get_longid.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample7_UnicodeSessionId",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 447,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:10Z",
+          "time": "0.029s",
+          "classname": "EmotionSystemGetState",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_get_unicodeid.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample8_SessionWithSpecialChars",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 465,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:10Z",
+          "time": "1.02s",
+          "classname": "EmotionSystemGetState",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_get_specialid.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample9_Hacktest_NullSessionId",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 483,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:12Z",
+          "time": "0.119s",
+          "classname": "EmotionSystemGetState",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_get_nullid.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample10_Hacktest_SqlInjection",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 501,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:12Z",
+          "time": "0.848s",
+          "classname": "EmotionSystemGetState",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_get_sqlinjection.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "EmotionSystemGetContext",
+      "tests": 10,
+      "failures": 9,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:28:13Z",
+      "time": "5.765s",
+      "testsuite": [
+        {
+          "name": "Sample1_SimpleContext",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 520,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:13Z",
+          "time": "0.1s",
+          "classname": "EmotionSystemGetContext",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_context_simple.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample2_NonExistingSession",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 538,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:13Z",
+          "time": "0.895s",
+          "classname": "EmotionSystemGetContext",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_context_nonexisting.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample3_AfterMultipleTurns",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 555,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:14Z",
+          "time": "1.134s",
+          "classname": "EmotionSystemGetContext",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_context_multiple.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample4_DisabledSystem",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 575,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:15Z",
+          "time": "0.037s",
+          "classname": "EmotionSystemGetContext"
+        },
+        {
+          "name": "Sample5_WithCustomAnalyzer",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 593,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:15Z",
+          "time": "0.042s",
+          "classname": "EmotionSystemGetContext",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_context_custom.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample6_VeryLongSessionId",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 625,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:15Z",
+          "time": "0.807s",
+          "classname": "EmotionSystemGetContext",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_context_longid.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample7_UnicodeSessionId",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 644,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:16Z",
+          "time": "0.071s",
+          "classname": "EmotionSystemGetContext",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_context_unicodeid.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample8_MultipleSessions",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 662,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:16Z",
+          "time": "1.158s",
+          "classname": "EmotionSystemGetContext",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_context_multiple.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample9_Hacktest_EmptySessionId",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 684,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:18Z",
+          "time": "0.024s",
+          "classname": "EmotionSystemGetContext",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_context_emptyid.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample10_Hacktest_SqlInjection",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 701,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:18Z",
+          "time": "0.696s",
+          "classname": "EmotionSystemGetContext",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_context_sqlinjection.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "EmotionSystemLifecycle",
+      "tests": 10,
+      "failures": 6,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:28:19Z",
+      "time": "5.255s",
+      "testsuite": [
+        {
+          "name": "Sample1_Configuration",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 719,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:19Z",
+          "time": "0.002s",
+          "classname": "EmotionSystemLifecycle"
+        },
+        {
+          "name": "Sample2_EnableDisable",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 734,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:19Z",
+          "time": "0.003s",
+          "classname": "EmotionSystemLifecycle"
+        },
+        {
+          "name": "Sample3_SessionLifecycle",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 755,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:19Z",
+          "time": "0.145s",
+          "classname": "EmotionSystemLifecycle",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_lifecycle_session.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample4_MultipleSessionsLifecycle",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 780,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:19Z",
+          "time": "1.316s",
+          "classname": "EmotionSystemLifecycle",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_lifecycle_multi.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample5_EmotionEvolution",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 801,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:21Z",
+          "time": "0.097s",
+          "classname": "EmotionSystemLifecycle",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_lifecycle_evolution.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample6_CustomAnalyzerLifecycle",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 828,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:21Z",
+          "time": "1.095s",
+          "classname": "EmotionSystemLifecycle",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_lifecycle_analyzer.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample7_Persistence",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 860,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:22Z",
+          "time": "0.06s",
+          "classname": "EmotionSystemLifecycle",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_lifecycle_persist.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample8_ConcurrentSessions",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 888,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:22Z",
+          "time": "1.279s",
+          "classname": "EmotionSystemLifecycle",
+          "failures": [
+            {
+              "failure": "unknown file\nC++ exception with description \"filesystem error: cannot remove: \u00C1\u00ED\u00D2\u00BB\u00B8\u00F6\u00B3\u00CC\u00D0\u00F2\u00D5\u00FD\u00D4\u00DA\u00CA\u00B9\u00D3\u00C3\u00B4\u00CB\u00CE\u00C4\u00BC\u00FE\u00A3\u00AC\u00BD\u00F8\u00B3\u00CC\u00CE\u00DE\u00B7\u00A8\u00B7\u00C3\u00CE\u00CA\u00A1\u00A3 [test_lifecycle_concurrent.db]\" thrown in the test body.\n",
+              "type": ""
+            }
+          ]
+        },
+        {
+          "name": "Sample9_Hacktest_InvalidConfig",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 915,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:24Z",
+          "time": "0.006s",
+          "classname": "EmotionSystemLifecycle"
+        },
+        {
+          "name": "Sample10_Hacktest_EmptyConfig",
+          "file": "tests\\gtest\\unit\\emotion_system\\test_emotion_system.cpp",
+          "line": 929,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:24Z",
+          "time": "0.003s",
+          "classname": "EmotionSystemLifecycle"
+        }
+      ]
+    }
+  ]
+}

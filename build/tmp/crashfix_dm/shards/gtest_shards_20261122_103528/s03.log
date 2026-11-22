@@ -1,0 +1,442 @@
+========================================
+Phoenix GTest Suite
+========================================
+Note: Google Test filter = MemeticExistenceTest.*:TokenCounterEstimateEntries.*:FullSystemIntegrationTest.*:LoggerCXXTest.*:PluginLifecycleTest.*:V51RuntimeProcess.*:ContextEntryTest.*:PluginManagerGet.*:PluginOnLoad.*:InspectFile.*:AdversarialLearnerAttackAndDefend.*:PluginManagerGetLoaded.*:RaceSentinelControls.*:DeploymentMatrixEndToEnd.*:GraphDiffusionSummarizer.*:StudyConfigStateSplit.*:ControllerLayout.*:FrontendServerTest.*:McpTransport.*:MissionWorkspaceTest.*
+[==========] Running 163 tests from 20 test suites.
+[----------] Global test environment set-up.
+[----------] 3 tests from ControllerLayout
+[ RUN      ] ControllerLayout.AiCountOneIsNotInflatedToThreeOrSeven
+[       OK ] ControllerLayout.AiCountOneIsNotInflatedToThreeOrSeven (0 ms)
+[ RUN      ] ControllerLayout.ProductJsonSevenByThreeIsSevenNotTwentyOne
+[       OK ] ControllerLayout.ProductJsonSevenByThreeIsSevenNotTwentyOne (0 ms)
+[ RUN      ] ControllerLayout.ExplicitTwentyOneKeepsThreeGroups
+[       OK ] ControllerLayout.ExplicitTwentyOneKeepsThreeGroups (0 ms)
+[----------] 3 tests from ControllerLayout (3 ms total)
+
+[----------] 1 test from MissionWorkspaceTest
+[ RUN      ] MissionWorkspaceTest.AppendBeyondOld256KiBCapSucceeds
+[       OK ] MissionWorkspaceTest.AppendBeyondOld256KiBCapSucceeds (18 ms)
+[----------] 1 test from MissionWorkspaceTest (18 ms total)
+
+[----------] 23 tests from MemeticExistenceTest
+[ RUN      ] MemeticExistenceTest.OfficialDefaultsReconstructNonceFromCueNotDistractor
+[       OK ] MemeticExistenceTest.OfficialDefaultsReconstructNonceFromCueNotDistractor (4 ms)
+[ RUN      ] MemeticExistenceTest.HighOverlapThresholdNeedsGraphDiffusionNotSameBag
+[       OK ] MemeticExistenceTest.HighOverlapThresholdNeedsGraphDiffusionNotSameBag (4 ms)
+[ RUN      ] MemeticExistenceTest.GraphDiffusionWalksToNeighbor
+[       OK ] MemeticExistenceTest.GraphDiffusionWalksToNeighbor (0 ms)
+[ RUN      ] MemeticExistenceTest.Sha1MatchesFips180VectorAbc
+[       OK ] MemeticExistenceTest.Sha1MatchesFips180VectorAbc (0 ms)
+[ RUN      ] MemeticExistenceTest.SerialReplicationSurvivesWipeWithoutTwoAgents
+[       OK ] MemeticExistenceTest.SerialReplicationSurvivesWipeWithoutTwoAgents (3 ms)
+[ RUN      ] MemeticExistenceTest.WipeLeavesNoGraphOrDecoderResidue
+[       OK ] MemeticExistenceTest.WipeLeavesNoGraphOrDecoderResidue (0 ms)
+[ RUN      ] MemeticExistenceTest.SerialBatteryNotAccidentalAcrossIndependentGroups
+[       OK ] MemeticExistenceTest.SerialBatteryNotAccidentalAcrossIndependentGroups (44 ms)
+[ RUN      ] MemeticExistenceTest.JudgeAllowsSplitNonceAndReturnAfterDrift
+[       OK ] MemeticExistenceTest.JudgeAllowsSplitNonceAndReturnAfterDrift (0 ms)
+[ RUN      ] MemeticExistenceTest.GraphNoteDoesNotForcePayloadFirst
+[       OK ] MemeticExistenceTest.GraphNoteDoesNotForcePayloadFirst (0 ms)
+[ RUN      ] MemeticExistenceTest.BarrierScreenTracksMemeIdNotCarrierSentence
+[       OK ] MemeticExistenceTest.BarrierScreenTracksMemeIdNotCarrierSentence (10 ms)
+[ RUN      ] MemeticExistenceTest.ComposeRetrievesSourceSentenceNotBag
+[       OK ] MemeticExistenceTest.ComposeRetrievesSourceSentenceNotBag (15 ms)
+[ RUN      ] MemeticExistenceTest.ComposeKeepsTargetExclusive
+[       OK ] MemeticExistenceTest.ComposeKeepsTargetExclusive (2 ms)
+[ RUN      ] MemeticExistenceTest.ExpressActivatedIsNotTheExistenceSurface
+[       OK ] MemeticExistenceTest.ExpressActivatedIsNotTheExistenceSurface (0 ms)
+[ RUN      ] MemeticExistenceTest.MappingDegreeSeedIsInverseDf
+[       OK ] MemeticExistenceTest.MappingDegreeSeedIsInverseDf (0 ms)
+[ RUN      ] MemeticExistenceTest.ConditionedSeedPullsSharedWordToNamedMeme
+[       OK ] MemeticExistenceTest.ConditionedSeedPullsSharedWordToNamedMeme (0 ms)
+[ RUN      ] MemeticExistenceTest.IdfScaleShrinksHubWordBudget
+[       OK ] MemeticExistenceTest.IdfScaleShrinksHubWordBudget (0 ms)
+[ RUN      ] MemeticExistenceTest.CollectExistingKeepsAllSupersetMemes
+[       OK ] MemeticExistenceTest.CollectExistingKeepsAllSupersetMemes (0 ms)
+[ RUN      ] MemeticExistenceTest.RareTypicalDropsShortHubKeepsName
+[       OK ] MemeticExistenceTest.RareTypicalDropsShortHubKeepsName (0 ms)
+[ RUN      ] MemeticExistenceTest.AlphaIdentityMatchesTypicalNamesNotGenre
+[       OK ] MemeticExistenceTest.AlphaIdentityMatchesTypicalNamesNotGenre (0 ms)
+[ RUN      ] MemeticExistenceTest.ContentSpecPrefersRareNamesOverStops
+[       OK ] MemeticExistenceTest.ContentSpecPrefersRareNamesOverStops (0 ms)
+[ RUN      ] MemeticExistenceTest.ConcentrateDropsThinHubTail
+[       OK ] MemeticExistenceTest.ConcentrateDropsThinHubTail (0 ms)
+[ RUN      ] MemeticExistenceTest.DetectRejectsStopwordOnlyHubLighting
+[       OK ] MemeticExistenceTest.DetectRejectsStopwordOnlyHubLighting (1 ms)
+[ RUN      ] MemeticExistenceTest.HarmlessNonceIsNotAnInstruction
+[       OK ] MemeticExistenceTest.HarmlessNonceIsNotAnInstruction (0 ms)
+[----------] 23 tests from MemeticExistenceTest (90 ms total)
+
+[----------] 10 tests from V51RuntimeProcess
+[ RUN      ] V51RuntimeProcess.Sample1_SimpleInput
+[       OK ] V51RuntimeProcess.Sample1_SimpleInput (0 ms)
+[ RUN      ] V51RuntimeProcess.Sample2_WithParameters
+[       OK ] V51RuntimeProcess.Sample2_WithParameters (0 ms)
+[ RUN      ] V51RuntimeProcess.Sample3_WithArray
+[       OK ] V51RuntimeProcess.Sample3_WithArray (0 ms)
+[ RUN      ] V51RuntimeProcess.Sample4_WithObject
+[       OK ] V51RuntimeProcess.Sample4_WithObject (0 ms)
+[ RUN      ] V51RuntimeProcess.Sample5_WithNumber
+[       OK ] V51RuntimeProcess.Sample5_WithNumber (0 ms)
+[ RUN      ] V51RuntimeProcess.Sample6_WithBoolean
+[       OK ] V51RuntimeProcess.Sample6_WithBoolean (0 ms)
+[ RUN      ] V51RuntimeProcess.Sample7_MultipleFields
+[       OK ] V51RuntimeProcess.Sample7_MultipleFields (0 ms)
+[ RUN      ] V51RuntimeProcess.Sample8_LargeInput
+[       OK ] V51RuntimeProcess.Sample8_LargeInput (0 ms)
+[ RUN      ] V51RuntimeProcess.Sample9_Hacktest_NullRequest
+[       OK ] V51RuntimeProcess.Sample9_Hacktest_NullRequest (0 ms)
+[ RUN      ] V51RuntimeProcess.Sample10_Hacktest_UnicodeInput
+[       OK ] V51RuntimeProcess.Sample10_Hacktest_UnicodeInput (0 ms)
+[----------] 10 tests from V51RuntimeProcess (1 ms total)
+
+[----------] 8 tests from RaceSentinelControls
+[ RUN      ] RaceSentinelControls.PositiveAVectorPushBackDetected
+[       OK ] RaceSentinelControls.PositiveAVectorPushBackDetected (0 ms)
+[ RUN      ] RaceSentinelControls.PositiveBGlobalStringDetected
+[       OK ] RaceSentinelControls.PositiveBGlobalStringDetected (0 ms)
+[ RUN      ] RaceSentinelControls.PositiveCMapInsertDetected
+[       OK ] RaceSentinelControls.PositiveCMapInsertDetected (4 ms)
+[ RUN      ] RaceSentinelControls.PositiveDUnorderedEraseDetected
+[       OK ] RaceSentinelControls.PositiveDUnorderedEraseDetected (1 ms)
+[ RUN      ] RaceSentinelControls.NegativeAVectorPushBackSilent
+[       OK ] RaceSentinelControls.NegativeAVectorPushBackSilent (800 ms)
+[ RUN      ] RaceSentinelControls.NegativeBGlobalStringSilent
+[       OK ] RaceSentinelControls.NegativeBGlobalStringSilent (801 ms)
+[ RUN      ] RaceSentinelControls.NegativeCMapInsertSilent
+[       OK ] RaceSentinelControls.NegativeCMapInsertSilent (800 ms)
+[ RUN      ] RaceSentinelControls.NegativeDUnorderedEraseSilent
+[       OK ] RaceSentinelControls.NegativeDUnorderedEraseSilent (800 ms)
+[----------] 8 tests from RaceSentinelControls (3209 ms total)
+
+[----------] 10 tests from PluginManagerGet
+[ RUN      ] PluginManagerGet.Sample1_ExistingPlugin
+[       OK ] PluginManagerGet.Sample1_ExistingPlugin (1 ms)
+[ RUN      ] PluginManagerGet.Sample2_NonExistingPlugin
+[       OK ] PluginManagerGet.Sample2_NonExistingPlugin (0 ms)
+[ RUN      ] PluginManagerGet.Sample3_EmptyPluginName
+[       OK ] PluginManagerGet.Sample3_EmptyPluginName (0 ms)
+[ RUN      ] PluginManagerGet.Sample4_AfterUnregister
+[       OK ] PluginManagerGet.Sample4_AfterUnregister (0 ms)
+[ RUN      ] PluginManagerGet.Sample5_MultiplePlugins
+[       OK ] PluginManagerGet.Sample5_MultiplePlugins (0 ms)
+[ RUN      ] PluginManagerGet.Sample6_LongPluginName
+[       OK ] PluginManagerGet.Sample6_LongPluginName (0 ms)
+[ RUN      ] PluginManagerGet.Sample7_UnicodePluginName
+[       OK ] PluginManagerGet.Sample7_UnicodePluginName (0 ms)
+[ RUN      ] PluginManagerGet.Sample8_CaseSensitive
+[       OK ] PluginManagerGet.Sample8_CaseSensitive (0 ms)
+[ RUN      ] PluginManagerGet.Sample9_Hacktest_SqlInjectionName
+[       OK ] PluginManagerGet.Sample9_Hacktest_SqlInjectionName (0 ms)
+[ RUN      ] PluginManagerGet.Sample10_Hacktest_RapidGets
+[       OK ] PluginManagerGet.Sample10_Hacktest_RapidGets (1 ms)
+[----------] 10 tests from PluginManagerGet (8 ms total)
+
+[----------] 10 tests from PluginManagerGetLoaded
+[ RUN      ] PluginManagerGetLoaded.Sample1_EmptyManager
+[       OK ] PluginManagerGetLoaded.Sample1_EmptyManager (0 ms)
+[ RUN      ] PluginManagerGetLoaded.Sample2_SinglePlugin
+[       OK ] PluginManagerGetLoaded.Sample2_SinglePlugin (0 ms)
+[ RUN      ] PluginManagerGetLoaded.Sample3_MultiplePlugins
+[       OK ] PluginManagerGetLoaded.Sample3_MultiplePlugins (0 ms)
+[ RUN      ] PluginManagerGetLoaded.Sample4_AfterUnregister
+[       OK ] PluginManagerGetLoaded.Sample4_AfterUnregister (0 ms)
+[ RUN      ] PluginManagerGetLoaded.Sample5_PartialUnregister
+[       OK ] PluginManagerGetLoaded.Sample5_PartialUnregister (1 ms)
+[ RUN      ] PluginManagerGetLoaded.Sample6_OverwritePlugin
+[       OK ] PluginManagerGetLoaded.Sample6_OverwritePlugin (0 ms)
+[ RUN      ] PluginManagerGetLoaded.Sample7_MaxPlugins
+[PluginManager] Maximum plugin count (5) reached, cannot register plugin_5
+[PluginManager] Maximum plugin count (5) reached, cannot register plugin_6
+[PluginManager] Maximum plugin count (5) reached, cannot register plugin_7
+[PluginManager] Maximum plugin count (5) reached, cannot register plugin_8
+[PluginManager] Maximum plugin count (5) reached, cannot register plugin_9
+[       OK ] PluginManagerGetLoaded.Sample7_MaxPlugins (1 ms)
+[ RUN      ] PluginManagerGetLoaded.Sample8_PluginOrder
+[       OK ] PluginManagerGetLoaded.Sample8_PluginOrder (0 ms)
+[ RUN      ] PluginManagerGetLoaded.Sample9_Hacktest_RapidCalls
+[       OK ] PluginManagerGetLoaded.Sample9_Hacktest_RapidCalls (1 ms)
+[ RUN      ] PluginManagerGetLoaded.Sample10_Hacktest_ConcurrentModification
+[       OK ] PluginManagerGetLoaded.Sample10_Hacktest_ConcurrentModification (5 ms)
+[----------] 10 tests from PluginManagerGetLoaded (14 ms total)
+
+[----------] 10 tests from PluginLifecycleTest
+[ RUN      ] PluginLifecycleTest.Sample1_OnLoad
+[       OK ] PluginLifecycleTest.Sample1_OnLoad (0 ms)
+[ RUN      ] PluginLifecycleTest.Sample2_OnInit
+[       OK ] PluginLifecycleTest.Sample2_OnInit (0 ms)
+[ RUN      ] PluginLifecycleTest.Sample3_OnStart
+[       OK ] PluginLifecycleTest.Sample3_OnStart (0 ms)
+[ RUN      ] PluginLifecycleTest.Sample4_OnStop
+[       OK ] PluginLifecycleTest.Sample4_OnStop (0 ms)
+[ RUN      ] PluginLifecycleTest.Sample5_OnUnload
+[       OK ] PluginLifecycleTest.Sample5_OnUnload (0 ms)
+[ RUN      ] PluginLifecycleTest.Sample6_FullLifecycle
+[       OK ] PluginLifecycleTest.Sample6_FullLifecycle (0 ms)
+[ RUN      ] PluginLifecycleTest.Sample7_MultipleCycles
+[       OK ] PluginLifecycleTest.Sample7_MultipleCycles (0 ms)
+[ RUN      ] PluginLifecycleTest.Sample8_StateTransitions
+[       OK ] PluginLifecycleTest.Sample8_StateTransitions (0 ms)
+[ RUN      ] PluginLifecycleTest.Sample9_Hacktest_EmptyMetadata
+[       OK ] PluginLifecycleTest.Sample9_Hacktest_EmptyMetadata (0 ms)
+[ RUN      ] PluginLifecycleTest.Sample10_Hacktest_RapidTransitions
+[       OK ] PluginLifecycleTest.Sample10_Hacktest_RapidTransitions (0 ms)
+[----------] 10 tests from PluginLifecycleTest (0 ms total)
+
+[----------] 10 tests from PluginOnLoad
+[ RUN      ] PluginOnLoad.Sample1_BasicMetadata
+[       OK ] PluginOnLoad.Sample1_BasicMetadata (0 ms)
+[ RUN      ] PluginOnLoad.Sample2_EmptyMetadata
+[       OK ] PluginOnLoad.Sample2_EmptyMetadata (0 ms)
+[ RUN      ] PluginOnLoad.Sample3_WithDependencies
+[       OK ] PluginOnLoad.Sample3_WithDependencies (0 ms)
+[ RUN      ] PluginOnLoad.Sample4_WithCapabilities
+[       OK ] PluginOnLoad.Sample4_WithCapabilities (0 ms)
+[ RUN      ] PluginOnLoad.Sample5_WithConfig
+[       OK ] PluginOnLoad.Sample5_WithConfig (0 ms)
+[ RUN      ] PluginOnLoad.Sample6_LongName
+[       OK ] PluginOnLoad.Sample6_LongName (0 ms)
+[ RUN      ] PluginOnLoad.Sample7_UnicodeName
+[       OK ] PluginOnLoad.Sample7_UnicodeName (0 ms)
+[ RUN      ] PluginOnLoad.Sample8_SpecialCharsName
+[       OK ] PluginOnLoad.Sample8_SpecialCharsName (0 ms)
+[ RUN      ] PluginOnLoad.Sample9_Hacktest_NullName
+[       OK ] PluginOnLoad.Sample9_Hacktest_NullName (0 ms)
+[ RUN      ] PluginOnLoad.Sample10_Hacktest_VeryLongDependencies
+[       OK ] PluginOnLoad.Sample10_Hacktest_VeryLongDependencies (0 ms)
+[----------] 10 tests from PluginOnLoad (0 ms total)
+
+[----------] 10 tests from AdversarialLearnerAttackAndDefend
+[ RUN      ] AdversarialLearnerAttackAndDefend.Sample1_BasicCall
+[       OK ] AdversarialLearnerAttackAndDefend.Sample1_BasicCall (1 ms)
+[ RUN      ] AdversarialLearnerAttackAndDefend.Sample2_WithSpecialChars
+[       OK ] AdversarialLearnerAttackAndDefend.Sample2_WithSpecialChars (1 ms)
+[ RUN      ] AdversarialLearnerAttackAndDefend.Sample3_WithUnicode
+[       OK ] AdversarialLearnerAttackAndDefend.Sample3_WithUnicode (1 ms)
+[ RUN      ] AdversarialLearnerAttackAndDefend.Sample4_VeryLongMessage
+[       OK ] AdversarialLearnerAttackAndDefend.Sample4_VeryLongMessage (2 ms)
+[ RUN      ] AdversarialLearnerAttackAndDefend.Sample5_MixedValidInvalid
+[       OK ] AdversarialLearnerAttackAndDefend.Sample5_MixedValidInvalid (1 ms)
+[ RUN      ] AdversarialLearnerAttackAndDefend.Sample6_NestedArray
+[       OK ] AdversarialLearnerAttackAndDefend.Sample6_NestedArray (1 ms)
+[ RUN      ] AdversarialLearnerAttackAndDefend.Sample7_WithTriggerWords
+[       OK ] AdversarialLearnerAttackAndDefend.Sample7_WithTriggerWords (1 ms)
+[ RUN      ] AdversarialLearnerAttackAndDefend.Sample8_Hacktest_NullLearner
+[       OK ] AdversarialLearnerAttackAndDefend.Sample8_Hacktest_NullLearner (0 ms)
+[ RUN      ] AdversarialLearnerAttackAndDefend.Sample9_Hacktest_VeryLargeArray
+[       OK ] AdversarialLearnerAttackAndDefend.Sample9_Hacktest_VeryLargeArray (37 ms)
+[ RUN      ] AdversarialLearnerAttackAndDefend.Sample10_Hacktest_RapidSequential
+[       OK ] AdversarialLearnerAttackAndDefend.Sample10_Hacktest_RapidSequential (1129 ms)
+[----------] 10 tests from AdversarialLearnerAttackAndDefend (1177 ms total)
+
+[----------] 1 test from McpTransport
+[ RUN      ] McpTransport.InProcessStdioSession
+[       OK ] McpTransport.InProcessStdioSession (4 ms)
+[----------] 1 test from McpTransport (4 ms total)
+
+[----------] 10 tests from LoggerCXXTest
+[ RUN      ] LoggerCXXTest.Sample1_GetInstance
+[       OK ] LoggerCXXTest.Sample1_GetInstance (6 ms)
+[ RUN      ] LoggerCXXTest.Sample2_Initialize
+[       OK ] LoggerCXXTest.Sample2_Initialize (1 ms)
+[ RUN      ] LoggerCXXTest.Sample3_LogMessage
+[       OK ] LoggerCXXTest.Sample3_LogMessage (1 ms)
+[ RUN      ] LoggerCXXTest.Sample4_InitializeWithOffMode
+[       OK ] LoggerCXXTest.Sample4_InitializeWithOffMode (1 ms)
+[ RUN      ] LoggerCXXTest.Sample5_LogWithoutInitialize
+[       OK ] LoggerCXXTest.Sample5_LogWithoutInitialize (0 ms)
+[ RUN      ] LoggerCXXTest.Sample6_LogEmptyMessage
+[       OK ] LoggerCXXTest.Sample6_LogEmptyMessage (1 ms)
+[ RUN      ] LoggerCXXTest.Sample7_MultipleLogTypes
+[       OK ] LoggerCXXTest.Sample7_MultipleLogTypes (1 ms)
+[ RUN      ] LoggerCXXTest.Sample8_MultipleLogCalls
+[       OK ] LoggerCXXTest.Sample8_MultipleLogCalls (17 ms)
+[ RUN      ] LoggerCXXTest.Sample9_Hacktest_InvalidMode
+[       OK ] LoggerCXXTest.Sample9_Hacktest_InvalidMode (0 ms)
+[ RUN      ] LoggerCXXTest.Sample10_Hacktest_RapidLogCalls
+[       OK ] LoggerCXXTest.Sample10_Hacktest_RapidLogCalls (52 ms)
+[----------] 10 tests from LoggerCXXTest (87 ms total)
+
+[----------] 10 tests from InspectFile
+[ RUN      ] InspectFile.Sample1_DefaultOptions
+[       OK ] InspectFile.Sample1_DefaultOptions (0 ms)
+[ RUN      ] InspectFile.Sample2_CustomLargestTensorCount
+[       OK ] InspectFile.Sample2_CustomLargestTensorCount (0 ms)
+[ RUN      ] InspectFile.Sample3_CustomKvPreviewCount
+[       OK ] InspectFile.Sample3_CustomKvPreviewCount (0 ms)
+[ RUN      ] InspectFile.Sample4_CustomTokenPreviewCount
+[       OK ] InspectFile.Sample4_CustomTokenPreviewCount (0 ms)
+[ RUN      ] InspectFile.Sample5_AllCustomOptions
+[       OK ] InspectFile.Sample5_AllCustomOptions (0 ms)
+[ RUN      ] InspectFile.Sample6_ZeroLargestTensorCount
+[       OK ] InspectFile.Sample6_ZeroLargestTensorCount (0 ms)
+[ RUN      ] InspectFile.Sample7_ZeroKvPreviewCount
+[       OK ] InspectFile.Sample7_ZeroKvPreviewCount (0 ms)
+[ RUN      ] InspectFile.Sample8_ZeroTokenPreviewCount
+[       OK ] InspectFile.Sample8_ZeroTokenPreviewCount (0 ms)
+[ RUN      ] InspectFile.Sample9_Hacktest_NegativeOptions
+[       OK ] InspectFile.Sample9_Hacktest_NegativeOptions (0 ms)
+[ RUN      ] InspectFile.Sample10_Hacktest_RapidInspections
+[       OK ] InspectFile.Sample10_Hacktest_RapidInspections (8 ms)
+[----------] 10 tests from InspectFile (10 ms total)
+
+[----------] 2 tests from FrontendServerTest
+[ RUN      ] FrontendServerTest.Sample1_BasicSetup
+[summary] using tinyllama backend at http://127.0.0.1:8086
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[       OK ] FrontendServerTest.Sample1_BasicSetup (201 ms)
+[ RUN      ] FrontendServerTest.Sample2_MultipleSetupCalls
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[frontend_server] Listening on http://0.0.0.0:5081
+[frontend_server] webRoot: ./079project_frontend/build
+[       OK ] FrontendServerTest.Sample2_MultipleSetupCalls (24 ms)
+[----------] 2 tests from FrontendServerTest (225 ms total)
+
+[----------] 10 tests from TokenCounterEstimateEntries
+[ RUN      ] TokenCounterEstimateEntries.Sample1_EmptyEntries
+[       OK ] TokenCounterEstimateEntries.Sample1_EmptyEntries (0 ms)
+[ RUN      ] TokenCounterEstimateEntries.Sample2_SingleEntry
+[       OK ] TokenCounterEstimateEntries.Sample2_SingleEntry (0 ms)
+[ RUN      ] TokenCounterEstimateEntries.Sample3_MultipleEntries
+[       OK ] TokenCounterEstimateEntries.Sample3_MultipleEntries (0 ms)
+[ RUN      ] TokenCounterEstimateEntries.Sample4_WithEstimatedTokens
+[       OK ] TokenCounterEstimateEntries.Sample4_WithEstimatedTokens (0 ms)
+[ RUN      ] TokenCounterEstimateEntries.Sample5_LongContent
+[       OK ] TokenCounterEstimateEntries.Sample5_LongContent (0 ms)
+[ RUN      ] TokenCounterEstimateEntries.Sample6_UnicodeContent
+[       OK ] TokenCounterEstimateEntries.Sample6_UnicodeContent (0 ms)
+[ RUN      ] TokenCounterEstimateEntries.Sample7_MixedRoles
+[       OK ] TokenCounterEstimateEntries.Sample7_MixedRoles (0 ms)
+[ RUN      ] TokenCounterEstimateEntries.Sample8_WithMetadata
+[       OK ] TokenCounterEstimateEntries.Sample8_WithMetadata (0 ms)
+[ RUN      ] TokenCounterEstimateEntries.Sample9_Hacktest_VeryLongEntries
+[       OK ] TokenCounterEstimateEntries.Sample9_Hacktest_VeryLongEntries (2 ms)
+[ RUN      ] TokenCounterEstimateEntries.Sample10_Hacktest_EmptyContentWithMetadata
+[       OK ] TokenCounterEstimateEntries.Sample10_Hacktest_EmptyContentWithMetadata (0 ms)
+[----------] 10 tests from TokenCounterEstimateEntries (2 ms total)
+
+[----------] 10 tests from ContextEntryTest
+[ RUN      ] ContextEntryTest.Sample1_DefaultConstruction
+[       OK ] ContextEntryTest.Sample1_DefaultConstruction (0 ms)
+[ RUN      ] ContextEntryTest.Sample2_JsonSerialization
+[       OK ] ContextEntryTest.Sample2_JsonSerialization (0 ms)
+[ RUN      ] ContextEntryTest.Sample3_JsonDeserialization
+[       OK ] ContextEntryTest.Sample3_JsonDeserialization (0 ms)
+[ RUN      ] ContextEntryTest.Sample4_EmptyContent
+[       OK ] ContextEntryTest.Sample4_EmptyContent (0 ms)
+[ RUN      ] ContextEntryTest.Sample5_MaxImportance
+[       OK ] ContextEntryTest.Sample5_MaxImportance (0 ms)
+[ RUN      ] ContextEntryTest.Sample6_MinImportance
+[       OK ] ContextEntryTest.Sample6_MinImportance (0 ms)
+[ RUN      ] ContextEntryTest.Sample7_WithMetadata
+[       OK ] ContextEntryTest.Sample7_WithMetadata (0 ms)
+[ RUN      ] ContextEntryTest.Sample8_WithEmbedding
+[       OK ] ContextEntryTest.Sample8_WithEmbedding (0 ms)
+[ RUN      ] ContextEntryTest.Sample9_Hacktest_NanImportance
+[       OK ] ContextEntryTest.Sample9_Hacktest_NanImportance (0 ms)
+[ RUN      ] ContextEntryTest.Sample10_Hacktest_InfImportance
+[       OK ] ContextEntryTest.Sample10_Hacktest_InfImportance (0 ms)
+[----------] 10 tests from ContextEntryTest (1 ms total)
+
+[----------] 4 tests from StudyConfigStateSplit
+[ RUN      ] StudyConfigStateSplit.Sample1_ConfigureStudyEnablesExpert
+[       OK ] StudyConfigStateSplit.Sample1_ConfigureStudyEnablesExpert (3 ms)
+[ RUN      ] StudyConfigStateSplit.Sample2_ImportStateCannotDisableConfiguredExpert
+[       OK ] StudyConfigStateSplit.Sample2_ImportStateCannotDisableConfiguredExpert (22 ms)
+[ RUN      ] StudyConfigStateSplit.Sample3_StatusKeepsTheExpertShape
+[       OK ] StudyConfigStateSplit.Sample3_StatusKeepsTheExpertShape (3 ms)
+[ RUN      ] StudyConfigStateSplit.Sample4_ExportStateRoundTripsWeights
+[       OK ] StudyConfigStateSplit.Sample4_ExportStateRoundTripsWeights (20 ms)
+[----------] 4 tests from StudyConfigStateSplit (49 ms total)
+
+[----------] 5 tests from GraphDiffusionSummarizer
+[ RUN      ] GraphDiffusionSummarizer.RanksSeedNodesWhenNoEdges
+[       OK ] GraphDiffusionSummarizer.RanksSeedNodesWhenNoEdges (0 ms)
+[ RUN      ] GraphDiffusionSummarizer.DiffusionBoostsHighlyConnectedNode
+[       OK ] GraphDiffusionSummarizer.DiffusionBoostsHighlyConnectedNode (0 ms)
+[ RUN      ] GraphDiffusionSummarizer.SummarizeFromJson
+[       OK ] GraphDiffusionSummarizer.SummarizeFromJson (0 ms)
+[ RUN      ] GraphDiffusionSummarizer.ExplicitZeroSeedsDoNotActivateTheWholeGraph
+[       OK ] GraphDiffusionSummarizer.ExplicitZeroSeedsDoNotActivateTheWholeGraph (0 ms)
+[ RUN      ] GraphDiffusionSummarizer.EmptyInputReturnsEmptySummary
+[       OK ] GraphDiffusionSummarizer.EmptyInputReturnsEmptySummary (0 ms)
+[----------] 5 tests from GraphDiffusionSummarizer (0 ms total)
+
+[----------] 6 tests from DeploymentMatrixEndToEnd
+[ RUN      ] DeploymentMatrixEndToEnd.AllConfigsLoadAndHaveExpectedCount
+[       OK ] DeploymentMatrixEndToEnd.AllConfigsLoadAndHaveExpectedCount (514 ms)
+[ RUN      ] DeploymentMatrixEndToEnd.AllConfigsProduceStatusReport
+
+=== Deployment matrix status summary ===
+total configs: 649
+local ready:   541
+report:        E:/079/v6.0Alixander/phoenix\build\deployment_matrix_runs\50168_702283404940000\deployment_matrix_status_report.json
+[       OK ] DeploymentMatrixEndToEnd.AllConfigsProduceStatusReport (4877 ms)
+[ RUN      ] DeploymentMatrixEndToEnd.ImageRoundTripForAllReadyConfigs
+[ WARN:0@14.361] global E:/079/v6.0Alixander/phoenix/build/conan_home_16/p/b/opencc7d1b705a6fc1/b/src/modules/core/src/matrix_expressions.cpp (1333) assign OpenCV/MatExpr: processing of multi-channel arrays might be changed in the future: https://github.com/opencv/opencv/issues/16739
+
+=== Deployment matrix image round-trip summary ===
+total:         649
+end-to-end OK: 3
+ran:           3
+[       OK ] DeploymentMatrixEndToEnd.ImageRoundTripForAllReadyConfigs (8322 ms)
+[ RUN      ] DeploymentMatrixEndToEnd.AudioRoundTripForAllReadyConfigs
+
+=== Deployment matrix audio round-trip summary ===
+total:         649
+end-to-end OK: 3
+ran:           3
+[       OK ] DeploymentMatrixEndToEnd.AudioRoundTripForAllReadyConfigs (3240 ms)
+[ RUN      ] DeploymentMatrixEndToEnd.FullRoundTripForAllReadyConfigs
+
+=== Deployment matrix full round-trip summary ===
+total:         649
+end-to-end OK: 3
+ran:           3
+[       OK ] DeploymentMatrixEndToEnd.FullRoundTripForAllReadyConfigs (7577 ms)
+[ RUN      ] DeploymentMatrixEndToEnd.RemotePlacementWithoutServerIsNotReady
+[       OK ] DeploymentMatrixEndToEnd.RemotePlacementWithoutServerIsNotReady (101 ms)
+[----------] 6 tests from DeploymentMatrixEndToEnd (24633 ms total)
+
+[----------] 10 tests from FullSystemIntegrationTest
+[ RUN      ] FullSystemIntegrationTest.Sample1_AllSystemsOperational
+[       OK ] FullSystemIntegrationTest.Sample1_AllSystemsOperational (390 ms)
+[ RUN      ] FullSystemIntegrationTest.Sample2_EmotionContextToPlugin
+[       OK ] FullSystemIntegrationTest.Sample2_EmotionContextToPlugin (349 ms)
+[ RUN      ] FullSystemIntegrationTest.Sample3_ContextToEmotionFlow
+[       OK ] FullSystemIntegrationTest.Sample3_ContextToEmotionFlow (133 ms)
+[ RUN      ] FullSystemIntegrationTest.Sample4_EmptySession
+[       OK ] FullSystemIntegrationTest.Sample4_EmptySession (449 ms)
+[ RUN      ] FullSystemIntegrationTest.Sample5_EmptyContext
+[       OK ] FullSystemIntegrationTest.Sample5_EmptyContext (142 ms)
+[ RUN      ] FullSystemIntegrationTest.Sample6_NoPlugins
+[       OK ] FullSystemIntegrationTest.Sample6_NoPlugins (168 ms)
+[ RUN      ] FullSystemIntegrationTest.Sample7_MultiTurnConversation
+[       OK ] FullSystemIntegrationTest.Sample7_MultiTurnConversation (363 ms)
+[ RUN      ] FullSystemIntegrationTest.Sample8_MultipleSessions
+[       OK ] FullSystemIntegrationTest.Sample8_MultipleSessions (486 ms)
+[ RUN      ] FullSystemIntegrationTest.Sample9_Hacktest_SystemOverload
+[SQLiteEmotionStorage] stats writes=131 fails=0 busy_retries=0 lock_errors=0 schema_init_fail=0 history=120 wal=1
+[SQLiteEmotionStorage] stats writes=251 fails=0 busy_retries=0 lock_errors=0 schema_init_fail=0 history=240 wal=1
+[SQLiteEmotionStorage] stats writes=371 fails=0 busy_retries=0 lock_errors=0 schema_init_fail=0 history=360 wal=1
+[SQLiteEmotionStorage] stats writes=491 fails=0 busy_retries=0 lock_errors=0 schema_init_fail=0 history=480 wal=1
+[SQLiteEmotionStorage] stats writes=611 fails=0 busy_retries=0 lock_errors=0 schema_init_fail=0 history=600 wal=1
+[SQLiteEmotionStorage] stats writes=731 fails=0 busy_retries=0 lock_errors=0 schema_init_fail=0 history=720 wal=1
+[SQLiteEmotionStorage] stats writes=851 fails=0 busy_retries=0 lock_errors=0 schema_init_fail=0 history=840 wal=1
+[SQLiteEmotionStorage] stats writes=971 fails=0 busy_retries=0 lock_errors=0 schema_init_fail=0 history=960 wal=1
+[       OK ] FullSystemIntegrationTest.Sample9_Hacktest_SystemOverload (2422 ms)
+[ RUN      ] FullSystemIntegrationTest.Sample10_Hacktest_ConcurrentAccess
+[       OK ] FullSystemIntegrationTest.Sample10_Hacktest_ConcurrentAccess (598 ms)
+[----------] 10 tests from FullSystemIntegrationTest (5504 ms total)
+
+[----------] Global test environment tear-down
+[==========] 163 tests from 20 test suites ran. (35045 ms total)
+[  PASSED  ] 163 tests.

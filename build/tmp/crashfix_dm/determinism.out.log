@@ -1,0 +1,15 @@
+[before_r1] repro_exit=1 verdict=CRASH server_exit=3 err_log=build\tmp\token_crash\determinism\before_r1_18331.err.log
+[before_r2] repro_exit=1 verdict=CRASH server_exit=3 err_log=build\tmp\token_crash\determinism\before_r2_18332.err.log
+[before_r3] repro_exit=1 verdict=CRASH server_exit=3 err_log=build\tmp\token_crash\determinism\before_r3_18333.err.log
+[after_r1] repro_exit=0 verdict=CLEAN server_exit=killed-by-harness err_log=build\tmp\token_crash\determinism\after_r1_18341.err.log
+[after_r2] repro_exit=0 verdict=CLEAN server_exit=killed-by-harness err_log=build\tmp\token_crash\determinism\after_r2_18342.err.log
+
+label      port ready repro_exit verdict       server_exit json
+-----      ---- ----- ---------- -------       ----------- ----                                                        
+before_r1 18331  True          1 CRASH                   3 build\tmp\token_crash\determinism\before_r1_18331.repro.json
+before_r2 18332  True          1 CRASH                   3 build\tmp\token_crash\determinism\before_r2_18332.repro.json
+before_r3 18333  True          1 CRASH                   3 build\tmp\token_crash\determinism\before_r3_18333.repro.json
+after_r1  18341  True          0 CLEAN   killed-by-harness build\tmp\token_crash\determinism\after_r1_18341.repro.json 
+after_r2  18342  True          0 CLEAN   killed-by-harness build\tmp\token_crash\determinism\after_r2_18342.repro.json 
+
+

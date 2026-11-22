@@ -1,0 +1,4 @@
+@echo off
+cd /d "E:\079\v6.0Alixander\phoenix"
+"E:\079\v6.0Alixander\phoenix\build\tmp\crashfix_dm\gtest_build\gtest.crashfix2.exe" --gtest_color=no --gtest_output=json:"E:\079\v6.0Alixander\phoenix\build\tmp\crashfix_dm\proof\gtest_shards_20261122_112045\s00.json" --gtest_filter="ComputerShellAddonTest.*:GnnGALearnerLatest.*:GnnGALearnerEvolve.*:PluginOnReadData.*:PluginOnWriteData.*:ModernContextManagerLifecycle.*:EmotionAnalyzerAnalyzeAudio.*:EmotionTensorFromJson.*:BugShooterSpecTest.*:PluginOnResponse.*:ContextEntryToJson.*:BackendRuntimeSpecTest.*:PrimalSensationTest.*:ReinforcementLearnerRefreshTests.*:SignalMatrixUnitTest.*:ContextCompressor.*:LoggerCXXInstance.*:DeploymentMatrixLoadAll.*:MissionEvolutionEdgeCases.*:UnitQueryIO.*" > "E:\079\v6.0Alixander\phoenix\build\tmp\crashfix_dm\proof\gtest_shards_20261122_112045\s00.log" 2>&1
+exit /b %errorlevel%

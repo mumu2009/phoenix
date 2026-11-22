@@ -1,0 +1,9 @@
+E:/079/v6.0Alixander/phoenix/tests/gtest/unit/transformer/test_transformer_ollama_fine_tuning.cpp: In member function 'virtual void TransformerOllamaFineTuningSmokeTest::SetUp()':
+E:/079/v6.0Alixander/phoenix/tests/gtest/unit/transformer/test_transformer_ollama_fine_tuning.cpp:19:33: warning: 'void Py_SetPythonHome(const wchar_t*)' is deprecated [-Wdeprecated-declarations]
+   19 |                 Py_SetPythonHome(const_cast<wchar_t *>(home.c_str()));
+      |                 ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from E:/079/v6.0Alixander/phoenix/Python314/include/Python.h:134,
+                 from E:/079/v6.0Alixander/phoenix/tests/gtest/unit/transformer/test_transformer_ollama_fine_tuning.cpp:7:
+E:/079/v6.0Alixander/phoenix/Python314/include/pylifecycle.h:40:38: note: declared here
+   40 | Py_DEPRECATED(3.11) PyAPI_FUNC(void) Py_SetPythonHome(const wchar_t *);
+      |                                      ^~~~~~~~~~~~~~~~

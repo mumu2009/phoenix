@@ -1,0 +1,431 @@
+========================================
+Phoenix GTest Suite
+========================================
+Note: Google Test filter = MathAddonTest.*:ContextEntryTest.*:Database079Close.*:EmotionTensorLerp.*:AddonManagerAddBuiltin.*:Database079Open.*:FullSystemIntegration.*:TokenCounterRatio.*:ModelLifecycleLifecycle.*:Database079CreateStore.*:SummaryPathIntegrationTest.*:EmotionSystemGetContext.*:AdaptiveControllerAdapt.*:SummonActionTest.*:WorkspaceSandbox.*:ResearchStateGuardTest.*:IoMatrixConcurrencyTest.*:MathAddonCreation.*:ControllerPersistence.*
+[==========] Running 163 tests from 19 test suites.
+[----------] Global test environment set-up.
+[----------] 6 tests from SummonActionTest
+[ RUN      ] SummonActionTest.SummonActionSpawnsBoxOnExternalModel
+[       OK ] SummonActionTest.SummonActionSpawnsBoxOnExternalModel (5 ms)
+[ RUN      ] SummonActionTest.SummonRejectsUnregisteredModel
+[       OK ] SummonActionTest.SummonRejectsUnregisteredModel (2 ms)
+[ RUN      ] SummonActionTest.SpawnMissionChildAcceptsModelField
+[       OK ] SummonActionTest.SpawnMissionChildAcceptsModelField (1 ms)
+[ RUN      ] SummonActionTest.SpawnMissionChildRejectsUnknownModel
+[       OK ] SummonActionTest.SpawnMissionChildRejectsUnknownModel (1 ms)
+[ RUN      ] SummonActionTest.SpawnMissionChildEmptyModelIsBase
+[       OK ] SummonActionTest.SpawnMissionChildEmptyModelIsBase (2 ms)
+[ RUN      ] SummonActionTest.ReplicateStillWorksWithoutModel
+[       OK ] SummonActionTest.ReplicateStillWorksWithoutModel (2 ms)
+[----------] 6 tests from SummonActionTest (17 ms total)
+
+[----------] 5 tests from WorkspaceSandbox
+[ RUN      ] WorkspaceSandbox.ResetScopeClearsDeliverable
+[       OK ] WorkspaceSandbox.ResetScopeClearsDeliverable (3 ms)
+[ RUN      ] WorkspaceSandbox.ReplaceEditsExistingSpan
+[       OK ] WorkspaceSandbox.ReplaceEditsExistingSpan (6 ms)
+[ RUN      ] WorkspaceSandbox.WriteRefusesToShrinkDeliverable
+[       OK ] WorkspaceSandbox.WriteRefusesToShrinkDeliverable (8 ms)
+[ RUN      ] WorkspaceSandbox.AllowShrinkReplacesDeliverable
+[       OK ] WorkspaceSandbox.AllowShrinkReplacesDeliverable (4 ms)
+[ RUN      ] WorkspaceSandbox.RunRejectsNonPython
+[       OK ] WorkspaceSandbox.RunRejectsNonPython (1 ms)
+[----------] 5 tests from WorkspaceSandbox (24 ms total)
+
+[----------] 3 tests from IoMatrixConcurrencyTest
+[ RUN      ] IoMatrixConcurrencyTest.AttachmentsRmwKeepsAllEntriesUnderConcurrentWriters
+[       OK ] IoMatrixConcurrencyTest.AttachmentsRmwKeepsAllEntriesUnderConcurrentWriters (232 ms)
+[ RUN      ] IoMatrixConcurrencyTest.AtomicPublishNeverExposesMismatchedMetaAndF32
+[       OK ] IoMatrixConcurrencyTest.AtomicPublishNeverExposesMismatchedMetaAndF32 (18359 ms)
+[ RUN      ] IoMatrixConcurrencyTest.StatusSnapshotsAreCoherent
+[       OK ] IoMatrixConcurrencyTest.StatusSnapshotsAreCoherent (18555 ms)
+[----------] 3 tests from IoMatrixConcurrencyTest (37147 ms total)
+
+[----------] 10 tests from ModelLifecycleLifecycle
+[ RUN      ] ModelLifecycleLifecycle.Sample1_Construction
+[       OK ] ModelLifecycleLifecycle.Sample1_Construction (3 ms)
+[ RUN      ] ModelLifecycleLifecycle.Sample2_StatusAfterConstruction
+[       OK ] ModelLifecycleLifecycle.Sample2_StatusAfterConstruction (3 ms)
+[ RUN      ] ModelLifecycleLifecycle.Sample3_MultipleOperations
+[       OK ] ModelLifecycleLifecycle.Sample3_MultipleOperations (6 ms)
+[ RUN      ] ModelLifecycleLifecycle.Sample4_OperationSequence
+[       OK ] ModelLifecycleLifecycle.Sample4_OperationSequence (6 ms)
+[ RUN      ] ModelLifecycleLifecycle.Sample5_ErrorRecovery
+[       OK ] ModelLifecycleLifecycle.Sample5_ErrorRecovery (5 ms)
+[ RUN      ] ModelLifecycleLifecycle.Sample6_MultipleManagers
+[       OK ] ModelLifecycleLifecycle.Sample6_MultipleManagers (11 ms)
+[ RUN      ] ModelLifecycleLifecycle.Sample7_ResourceCleanup
+[       OK ] ModelLifecycleLifecycle.Sample7_ResourceCleanup (4 ms)
+[ RUN      ] ModelLifecycleLifecycle.Sample8_ConcurrentAccess
+[       OK ] ModelLifecycleLifecycle.Sample8_ConcurrentAccess (345 ms)
+[ RUN      ] ModelLifecycleLifecycle.Sample9_Hacktest_RapidConstruction
+[       OK ] ModelLifecycleLifecycle.Sample9_Hacktest_RapidConstruction (916 ms)
+[ RUN      ] ModelLifecycleLifecycle.Sample10_Hacktest_MixedOperations
+[       OK ] ModelLifecycleLifecycle.Sample10_Hacktest_MixedOperations (258 ms)
+[----------] 10 tests from ModelLifecycleLifecycle (1561 ms total)
+
+[----------] 10 tests from EmotionTensorLerp
+[ RUN      ] EmotionTensorLerp.Sample1_ZeroT
+[       OK ] EmotionTensorLerp.Sample1_ZeroT (0 ms)
+[ RUN      ] EmotionTensorLerp.Sample2_OneT
+[       OK ] EmotionTensorLerp.Sample2_OneT (0 ms)
+[ RUN      ] EmotionTensorLerp.Sample3_HalfT
+[       OK ] EmotionTensorLerp.Sample3_HalfT (0 ms)
+[ RUN      ] EmotionTensorLerp.Sample4_NegativeT
+[       OK ] EmotionTensorLerp.Sample4_NegativeT (0 ms)
+[ RUN      ] EmotionTensorLerp.Sample5_GreaterThanOneT
+[       OK ] EmotionTensorLerp.Sample5_GreaterThanOneT (0 ms)
+[ RUN      ] EmotionTensorLerp.Sample6_SameValues
+[       OK ] EmotionTensorLerp.Sample6_SameValues (0 ms)
+[ RUN      ] EmotionTensorLerp.Sample7_OppositeValues
+[       OK ] EmotionTensorLerp.Sample7_OppositeValues (0 ms)
+[ RUN      ] EmotionTensorLerp.Sample8_AllDimensions
+[       OK ] EmotionTensorLerp.Sample8_AllDimensions (0 ms)
+[ RUN      ] EmotionTensorLerp.Sample9_Hacktest_NanT
+[       OK ] EmotionTensorLerp.Sample9_Hacktest_NanT (0 ms)
+[ RUN      ] EmotionTensorLerp.Sample10_Hacktest_InfT
+[       OK ] EmotionTensorLerp.Sample10_Hacktest_InfT (0 ms)
+[----------] 10 tests from EmotionTensorLerp (0 ms total)
+
+[----------] 10 tests from EmotionSystemGetContext
+[ RUN      ] EmotionSystemGetContext.Sample1_SimpleContext
+[       OK ] EmotionSystemGetContext.Sample1_SimpleContext (728 ms)
+[ RUN      ] EmotionSystemGetContext.Sample2_NonExistingSession
+[       OK ] EmotionSystemGetContext.Sample2_NonExistingSession (533 ms)
+[ RUN      ] EmotionSystemGetContext.Sample3_AfterMultipleTurns
+[       OK ] EmotionSystemGetContext.Sample3_AfterMultipleTurns (799 ms)
+[ RUN      ] EmotionSystemGetContext.Sample4_DisabledSystem
+[       OK ] EmotionSystemGetContext.Sample4_DisabledSystem (12 ms)
+[ RUN      ] EmotionSystemGetContext.Sample5_WithCustomAnalyzer
+[       OK ] EmotionSystemGetContext.Sample5_WithCustomAnalyzer (1077 ms)
+[ RUN      ] EmotionSystemGetContext.Sample6_VeryLongSessionId
+[       OK ] EmotionSystemGetContext.Sample6_VeryLongSessionId (875 ms)
+[ RUN      ] EmotionSystemGetContext.Sample7_UnicodeSessionId
+[       OK ] EmotionSystemGetContext.Sample7_UnicodeSessionId (684 ms)
+[ RUN      ] EmotionSystemGetContext.Sample8_MultipleSessions
+[       OK ] EmotionSystemGetContext.Sample8_MultipleSessions (614 ms)
+[ RUN      ] EmotionSystemGetContext.Sample9_Hacktest_EmptySessionId
+[       OK ] EmotionSystemGetContext.Sample9_Hacktest_EmptySessionId (875 ms)
+[ RUN      ] EmotionSystemGetContext.Sample10_Hacktest_SqlInjection
+[       OK ] EmotionSystemGetContext.Sample10_Hacktest_SqlInjection (619 ms)
+[----------] 10 tests from EmotionSystemGetContext (6850 ms total)
+
+[----------] 10 tests from TokenCounterRatio
+[ RUN      ] TokenCounterRatio.Sample1_EnglishText
+[       OK ] TokenCounterRatio.Sample1_EnglishText (0 ms)
+[ RUN      ] TokenCounterRatio.Sample2_CJKText
+[       OK ] TokenCounterRatio.Sample2_CJKText (0 ms)
+[ RUN      ] TokenCounterRatio.Sample3_MixedText
+[       OK ] TokenCounterRatio.Sample3_MixedText (0 ms)
+[ RUN      ] TokenCounterRatio.Sample4_EmptyText
+[       OK ] TokenCounterRatio.Sample4_EmptyText (0 ms)
+[ RUN      ] TokenCounterRatio.Sample5_CodeText
+[       OK ] TokenCounterRatio.Sample5_CodeText (0 ms)
+[ RUN      ] TokenCounterRatio.Sample6_WithNumbers
+[       OK ] TokenCounterRatio.Sample6_WithNumbers (0 ms)
+[ RUN      ] TokenCounterRatio.Sample7_WithPunctuation
+[       OK ] TokenCounterRatio.Sample7_WithPunctuation (0 ms)
+[ RUN      ] TokenCounterRatio.Sample8_WithSpaces
+[       OK ] TokenCounterRatio.Sample8_WithSpaces (0 ms)
+[ RUN      ] TokenCounterRatio.Sample9_Hacktest_UnicodeEmoji
+[       OK ] TokenCounterRatio.Sample9_Hacktest_UnicodeEmoji (0 ms)
+[ RUN      ] TokenCounterRatio.Sample10_Hacktest_SpecialChars
+[       OK ] TokenCounterRatio.Sample10_Hacktest_SpecialChars (0 ms)
+[----------] 10 tests from TokenCounterRatio (0 ms total)
+
+[----------] 10 tests from SummaryPathIntegrationTest
+[ RUN      ] SummaryPathIntegrationTest.Sample1_KeywordsToTokens
+[       OK ] SummaryPathIntegrationTest.Sample1_KeywordsToTokens (1 ms)
+[ RUN      ] SummaryPathIntegrationTest.Sample2_GenerationProducesOutput
+[       OK ] SummaryPathIntegrationTest.Sample2_GenerationProducesOutput (0 ms)
+[ RUN      ] SummaryPathIntegrationTest.Sample3_OutputLengthBounded
+[       OK ] SummaryPathIntegrationTest.Sample3_OutputLengthBounded (0 ms)
+[ RUN      ] SummaryPathIntegrationTest.Sample4_TrainedPathLowerLoss
+[       OK ] SummaryPathIntegrationTest.Sample4_TrainedPathLowerLoss (0 ms)
+[ RUN      ] SummaryPathIntegrationTest.Sample5_FallbackOnEmptyOutput
+[       OK ] SummaryPathIntegrationTest.Sample5_FallbackOnEmptyOutput (0 ms)
+[ RUN      ] SummaryPathIntegrationTest.Sample6_SentenceTruncationAtPeriod
+[       OK ] SummaryPathIntegrationTest.Sample6_SentenceTruncationAtPeriod (0 ms)
+[ RUN      ] SummaryPathIntegrationTest.Sample7_MultipleKeywordSets
+[       OK ] SummaryPathIntegrationTest.Sample7_MultipleKeywordSets (0 ms)
+[ RUN      ] SummaryPathIntegrationTest.Sample8_ConcurrentGeneration
+[       OK ] SummaryPathIntegrationTest.Sample8_ConcurrentGeneration (1 ms)
+[ RUN      ] SummaryPathIntegrationTest.Sample9_Hacktest_VeryShortInput
+[       OK ] SummaryPathIntegrationTest.Sample9_Hacktest_VeryShortInput (0 ms)
+[ RUN      ] SummaryPathIntegrationTest.Sample10_Hacktest_SpecialCharKeywords
+[       OK ] SummaryPathIntegrationTest.Sample10_Hacktest_SpecialCharKeywords (1 ms)
+[----------] 10 tests from SummaryPathIntegrationTest (9 ms total)
+
+[----------] 10 tests from ContextEntryTest
+[ RUN      ] ContextEntryTest.Sample1_DefaultConstruction
+[       OK ] ContextEntryTest.Sample1_DefaultConstruction (0 ms)
+[ RUN      ] ContextEntryTest.Sample2_JsonSerialization
+[       OK ] ContextEntryTest.Sample2_JsonSerialization (0 ms)
+[ RUN      ] ContextEntryTest.Sample3_JsonDeserialization
+[       OK ] ContextEntryTest.Sample3_JsonDeserialization (0 ms)
+[ RUN      ] ContextEntryTest.Sample4_EmptyContent
+[       OK ] ContextEntryTest.Sample4_EmptyContent (0 ms)
+[ RUN      ] ContextEntryTest.Sample5_MaxImportance
+[       OK ] ContextEntryTest.Sample5_MaxImportance (0 ms)
+[ RUN      ] ContextEntryTest.Sample6_MinImportance
+[       OK ] ContextEntryTest.Sample6_MinImportance (0 ms)
+[ RUN      ] ContextEntryTest.Sample7_WithMetadata
+[       OK ] ContextEntryTest.Sample7_WithMetadata (0 ms)
+[ RUN      ] ContextEntryTest.Sample8_WithEmbedding
+[       OK ] ContextEntryTest.Sample8_WithEmbedding (0 ms)
+[ RUN      ] ContextEntryTest.Sample9_Hacktest_NanImportance
+[       OK ] ContextEntryTest.Sample9_Hacktest_NanImportance (0 ms)
+[ RUN      ] ContextEntryTest.Sample10_Hacktest_InfImportance
+[       OK ] ContextEntryTest.Sample10_Hacktest_InfImportance (0 ms)
+[----------] 10 tests from ContextEntryTest (0 ms total)
+
+[----------] 7 tests from AdaptiveControllerAdapt
+[ RUN      ] AdaptiveControllerAdapt.Sample1_HighLatencyReducesRnnThresh
+[       OK ] AdaptiveControllerAdapt.Sample1_HighLatencyReducesRnnThresh (0 ms)
+[ RUN      ] AdaptiveControllerAdapt.Sample2_LowLatencyIncreasesRnnThresh
+[       OK ] AdaptiveControllerAdapt.Sample2_LowLatencyIncreasesRnnThresh (0 ms)
+[ RUN      ] AdaptiveControllerAdapt.Sample3_NeutralLatencyNoChange
+[       OK ] AdaptiveControllerAdapt.Sample3_NeutralLatencyNoChange (0 ms)
+[ RUN      ] AdaptiveControllerAdapt.Sample4_RnnThreshClamped
+[       OK ] AdaptiveControllerAdapt.Sample4_RnnThreshClamped (0 ms)
+[ RUN      ] AdaptiveControllerAdapt.Sample5_MaxMessagesClamped
+[       OK ] AdaptiveControllerAdapt.Sample5_MaxMessagesClamped (0 ms)
+[ RUN      ] AdaptiveControllerAdapt.Sample6_CooldownSetOnChange
+[       OK ] AdaptiveControllerAdapt.Sample6_CooldownSetOnChange (0 ms)
+[ RUN      ] AdaptiveControllerAdapt.Sample7_NoCooldownIfNoChange
+[       OK ] AdaptiveControllerAdapt.Sample7_NoCooldownIfNoChange (0 ms)
+[----------] 7 tests from AdaptiveControllerAdapt (0 ms total)
+
+[----------] 4 tests from ResearchStateGuardTest
+[ RUN      ] ResearchStateGuardTest.SerialisesWithPlainLockGuardOnSameMutex
+[       OK ] ResearchStateGuardTest.SerialisesWithPlainLockGuardOnSameMutex (91 ms)
+[ RUN      ] ResearchStateGuardTest.ConcurrentResearchCallbacksNeverOverlap
+[       OK ] ResearchStateGuardTest.ConcurrentResearchCallbacksNeverOverlap (0 ms)
+[ RUN      ] ResearchStateGuardTest.ReleasesLockWhenCallbackThrows
+[       OK ] ResearchStateGuardTest.ReleasesLockWhenCallbackThrows (0 ms)
+[ RUN      ] ResearchStateGuardTest.OwnsLockTracksOwnership
+[       OK ] ResearchStateGuardTest.OwnsLockTracksOwnership (0 ms)
+[----------] 4 tests from ResearchStateGuardTest (92 ms total)
+
+[----------] 1 test from ControllerPersistence
+[ RUN      ] ControllerPersistence.JsonRoundTripPreservesLearnedState
+[       OK ] ControllerPersistence.JsonRoundTripPreservesLearnedState (1 ms)
+[----------] 1 test from ControllerPersistence (1 ms total)
+
+[----------] 2 tests from MathAddonCreation
+[ RUN      ] MathAddonCreation.CreateWithDefaultName
+[       OK ] MathAddonCreation.CreateWithDefaultName (0 ms)
+[ RUN      ] MathAddonCreation.CreateWithCustomName
+[       OK ] MathAddonCreation.CreateWithCustomName (0 ms)
+[----------] 2 tests from MathAddonCreation (0 ms total)
+
+[----------] 25 tests from MathAddonTest
+[ RUN      ] MathAddonTest.BasicAddition
+[       OK ] MathAddonTest.BasicAddition (0 ms)
+[ RUN      ] MathAddonTest.BasicSubtraction
+[       OK ] MathAddonTest.BasicSubtraction (0 ms)
+[ RUN      ] MathAddonTest.BasicMultiplication
+[       OK ] MathAddonTest.BasicMultiplication (0 ms)
+[ RUN      ] MathAddonTest.BasicDivision
+[       OK ] MathAddonTest.BasicDivision (0 ms)
+[ RUN      ] MathAddonTest.DivisionByZero
+[       OK ] MathAddonTest.DivisionByZero (0 ms)
+[ RUN      ] MathAddonTest.PowerOperation
+[       OK ] MathAddonTest.PowerOperation (0 ms)
+[ RUN      ] MathAddonTest.Parentheses
+[       OK ] MathAddonTest.Parentheses (0 ms)
+[ RUN      ] MathAddonTest.UnaryMinus
+[       OK ] MathAddonTest.UnaryMinus (0 ms)
+[ RUN      ] MathAddonTest.DecimalExpression
+[       OK ] MathAddonTest.DecimalExpression (0 ms)
+[ RUN      ] MathAddonTest.FunctionsSin
+[       OK ] MathAddonTest.FunctionsSin (0 ms)
+[ RUN      ] MathAddonTest.FunctionsCos
+[       OK ] MathAddonTest.FunctionsCos (0 ms)
+[ RUN      ] MathAddonTest.FunctionsSqrt
+[       OK ] MathAddonTest.FunctionsSqrt (0 ms)
+[ RUN      ] MathAddonTest.FunctionsPow
+[       OK ] MathAddonTest.FunctionsPow (0 ms)
+[ RUN      ] MathAddonTest.ConstantsPi
+[       OK ] MathAddonTest.ConstantsPi (0 ms)
+[ RUN      ] MathAddonTest.ConstantsE
+[       OK ] MathAddonTest.ConstantsE (0 ms)
+[ RUN      ] MathAddonTest.PrefixCalc
+[       OK ] MathAddonTest.PrefixCalc (0 ms)
+[ RUN      ] MathAddonTest.PrefixMath
+[       OK ] MathAddonTest.PrefixMath (0 ms)
+[ RUN      ] MathAddonTest.NotAnExpression
+[       OK ] MathAddonTest.NotAnExpression (0 ms)
+[ RUN      ] MathAddonTest.UnaryPlusIsValid
+[       OK ] MathAddonTest.UnaryPlusIsValid (0 ms)
+[ RUN      ] MathAddonTest.InvalidExpression
+[       OK ] MathAddonTest.InvalidExpression (0 ms)
+[ RUN      ] MathAddonTest.EmptyInput
+[       OK ] MathAddonTest.EmptyInput (0 ms)
+[ RUN      ] MathAddonTest.WhitespaceInput
+[       OK ] MathAddonTest.WhitespaceInput (0 ms)
+[ RUN      ] MathAddonTest.MetaContainsExpression
+[       OK ] MathAddonTest.MetaContainsExpression (0 ms)
+[ RUN      ] MathAddonTest.ComplexNested
+[       OK ] MathAddonTest.ComplexNested (0 ms)
+[ RUN      ] MathAddonTest.AbsAndMinMax
+[       OK ] MathAddonTest.AbsAndMinMax (0 ms)
+[----------] 25 tests from MathAddonTest (2 ms total)
+
+[----------] 10 tests from AddonManagerAddBuiltin
+[ RUN      ] AddonManagerAddBuiltin.Sample1_MathBuiltin
+[       OK ] AddonManagerAddBuiltin.Sample1_MathBuiltin (0 ms)
+[ RUN      ] AddonManagerAddBuiltin.Sample2_SearchBuiltin
+[       OK ] AddonManagerAddBuiltin.Sample2_SearchBuiltin (0 ms)
+[ RUN      ] AddonManagerAddBuiltin.Sample3_ComputerShellBuiltin
+[       OK ] AddonManagerAddBuiltin.Sample3_ComputerShellBuiltin (0 ms)
+[ RUN      ] AddonManagerAddBuiltin.Sample4_WithoutError
+[       OK ] AddonManagerAddBuiltin.Sample4_WithoutError (0 ms)
+[ RUN      ] AddonManagerAddBuiltin.Sample5_EmptyType
+[       OK ] AddonManagerAddBuiltin.Sample5_EmptyType (0 ms)
+[ RUN      ] AddonManagerAddBuiltin.Sample6_EmptyName
+[       OK ] AddonManagerAddBuiltin.Sample6_EmptyName (0 ms)
+[ RUN      ] AddonManagerAddBuiltin.Sample7_InvalidType
+[       OK ] AddonManagerAddBuiltin.Sample7_InvalidType (0 ms)
+[ RUN      ] AddonManagerAddBuiltin.Sample8_MultipleBuiltins
+[       OK ] AddonManagerAddBuiltin.Sample8_MultipleBuiltins (0 ms)
+[ RUN      ] AddonManagerAddBuiltin.Sample9_Hacktest_DuplicateBuiltin
+[       OK ] AddonManagerAddBuiltin.Sample9_Hacktest_DuplicateBuiltin (0 ms)
+[ RUN      ] AddonManagerAddBuiltin.Sample10_Hacktest_RapidAdditions
+[       OK ] AddonManagerAddBuiltin.Sample10_Hacktest_RapidAdditions (5 ms)
+[----------] 10 tests from AddonManagerAddBuiltin (5 ms total)
+
+[----------] 10 tests from FullSystemIntegration
+[ RUN      ] FullSystemIntegration.Sample1_EmotionContextPluginChain
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_full_chain.db]" thrown in the test body.
+
+[  FAILED  ] FullSystemIntegration.Sample1_EmotionContextPluginChain (680 ms)
+[ RUN      ] FullSystemIntegration.Sample2_PluginModifiesEmotionAndContext
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_full_modify.db]" thrown in the test body.
+
+[  FAILED  ] FullSystemIntegration.Sample2_PluginModifiesEmotionAndContext (689 ms)
+[ RUN      ] FullSystemIntegration.Sample3_EmotionInfluencesContext
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_full_influence.db]" thrown in the test body.
+
+[  FAILED  ] FullSystemIntegration.Sample3_EmotionInfluencesContext (458 ms)
+[ RUN      ] FullSystemIntegration.Sample4_ContextPruningWithEmotion
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_full_prune.db]" thrown in the test body.
+
+[  FAILED  ] FullSystemIntegration.Sample4_ContextPruningWithEmotion (624 ms)
+[ RUN      ] FullSystemIntegration.Sample5_SemanticSearchWithEmotion
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_full_search.db]" thrown in the test body.
+
+[  FAILED  ] FullSystemIntegration.Sample5_SemanticSearchWithEmotion (508 ms)
+[ RUN      ] FullSystemIntegration.Sample6_PluginChainWithAllSystems
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_full_pluginchain.db]" thrown in the test body.
+
+[  FAILED  ] FullSystemIntegration.Sample6_PluginChainWithAllSystems (367 ms)
+[ RUN      ] FullSystemIntegration.Sample7_SystemPersistence
+[       OK ] FullSystemIntegration.Sample7_SystemPersistence (355 ms)
+[ RUN      ] FullSystemIntegration.Sample8_SystemStatistics
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_full_stats.db]" thrown in the test body.
+
+[  FAILED  ] FullSystemIntegration.Sample8_SystemStatistics (360 ms)
+[ RUN      ] FullSystemIntegration.Sample9_Hacktest_SystemFailureRecovery
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_full_recovery.db]" thrown in the test body.
+
+[  FAILED  ] FullSystemIntegration.Sample9_Hacktest_SystemFailureRecovery (474 ms)
+[ RUN      ] FullSystemIntegration.Sample10_Hacktest_RapidSystemSwitching
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_full_switch.db]" thrown in the test body.
+
+[  FAILED  ] FullSystemIntegration.Sample10_Hacktest_RapidSystemSwitching (566 ms)
+[----------] 10 tests from FullSystemIntegration (5086 ms total)
+
+[----------] 10 tests from Database079Open
+[ RUN      ] Database079Open.Sample1_BasicOpen
+[       OK ] Database079Open.Sample1_BasicOpen (351 ms)
+[ RUN      ] Database079Open.Sample2_OpenTwice
+[       OK ] Database079Open.Sample2_OpenTwice (353 ms)
+[ RUN      ] Database079Open.Sample3_OpenWithRedis
+[       OK ] Database079Open.Sample3_OpenWithRedis (392 ms)
+[ RUN      ] Database079Open.Sample4_OpenWithLegacyDir
+[       OK ] Database079Open.Sample4_OpenWithLegacyDir (361 ms)
+[ RUN      ] Database079Open.Sample5_OpenWithDifferentRedisDb
+[       OK ] Database079Open.Sample5_OpenWithDifferentRedisDb (284 ms)
+[ RUN      ] Database079Open.Sample6_OpenWithRedisPrefix
+[       OK ] Database079Open.Sample6_OpenWithRedisPrefix (314 ms)
+[ RUN      ] Database079Open.Sample7_OpenAfterClose
+[       OK ] Database079Open.Sample7_OpenAfterClose (283 ms)
+[ RUN      ] Database079Open.Sample8_MultipleDatabases
+[       OK ] Database079Open.Sample8_MultipleDatabases (690 ms)
+[ RUN      ] Database079Open.Sample9_Hacktest_ReadOnlyPath
+[       OK ] Database079Open.Sample9_Hacktest_ReadOnlyPath (0 ms)
+[ RUN      ] Database079Open.Sample10_Hacktest_VeryLongPath
+[       OK ] Database079Open.Sample10_Hacktest_VeryLongPath (0 ms)
+[----------] 10 tests from Database079Open (3032 ms total)
+
+[----------] 10 tests from Database079Close
+[ RUN      ] Database079Close.Sample1_BasicClose
+[       OK ] Database079Close.Sample1_BasicClose (341 ms)
+[ RUN      ] Database079Close.Sample2_CloseWithoutOpen
+[       OK ] Database079Close.Sample2_CloseWithoutOpen (0 ms)
+[ RUN      ] Database079Close.Sample3_CloseTwice
+[       OK ] Database079Close.Sample3_CloseTwice (424 ms)
+[ RUN      ] Database079Close.Sample4_CloseAfterOperations
+[       OK ] Database079Close.Sample4_CloseAfterOperations (341 ms)
+[ RUN      ] Database079Close.Sample5_CloseWithCache
+[       OK ] Database079Close.Sample5_CloseWithCache (300 ms)
+[ RUN      ] Database079Close.Sample6_MultipleCloseCycles
+[       OK ] Database079Close.Sample6_MultipleCloseCycles (458 ms)
+[ RUN      ] Database079Close.Sample7_CloseWithRedis
+[       OK ] Database079Close.Sample7_CloseWithRedis (558 ms)
+[ RUN      ] Database079Close.Sample8_CloseDuringOperation
+[       OK ] Database079Close.Sample8_CloseDuringOperation (426 ms)
+[ RUN      ] Database079Close.Sample9_Hacktest_RapidClose
+[       OK ] Database079Close.Sample9_Hacktest_RapidClose (489 ms)
+[ RUN      ] Database079Close.Sample10_Hacktest_CloseAfterDestruction
+[       OK ] Database079Close.Sample10_Hacktest_CloseAfterDestruction (416 ms)
+[----------] 10 tests from Database079Close (3757 ms total)
+
+[----------] 10 tests from Database079CreateStore
+[ RUN      ] Database079CreateStore.Sample1_BasicStore
+[       OK ] Database079CreateStore.Sample1_BasicStore (380 ms)
+[ RUN      ] Database079CreateStore.Sample2_MultipleStores
+[       OK ] Database079CreateStore.Sample2_MultipleStores (348 ms)
+[ RUN      ] Database079CreateStore.Sample3_DuplicateStoreName
+[       OK ] Database079CreateStore.Sample3_DuplicateStoreName (397 ms)
+[ RUN      ] Database079CreateStore.Sample4_EmptyStoreName
+[       OK ] Database079CreateStore.Sample4_EmptyStoreName (715 ms)
+[ RUN      ] Database079CreateStore.Sample5_SpecialCharsName
+[       OK ] Database079CreateStore.Sample5_SpecialCharsName (271 ms)
+[ RUN      ] Database079CreateStore.Sample6_UnicodeName
+[       OK ] Database079CreateStore.Sample6_UnicodeName (303 ms)
+[ RUN      ] Database079CreateStore.Sample7_VeryLongName
+[       OK ] Database079CreateStore.Sample7_VeryLongName (507 ms)
+[ RUN      ] Database079CreateStore.Sample8_StoreWithoutOpen
+[       OK ] Database079CreateStore.Sample8_StoreWithoutOpen (783 ms)
+[ RUN      ] Database079CreateStore.Sample9_Hacktest_NullName
+[       OK ] Database079CreateStore.Sample9_Hacktest_NullName (650 ms)
+[ RUN      ] Database079CreateStore.Sample10_Hacktest_RapidCreation
+[       OK ] Database079CreateStore.Sample10_Hacktest_RapidCreation (230 ms)
+[----------] 10 tests from Database079CreateStore (4587 ms total)
+
+[----------] Global test environment tear-down
+[==========] 163 tests from 19 test suites ran. (62179 ms total)
+[  PASSED  ] 154 tests.
+[  FAILED  ] 9 tests, listed below:
+[  FAILED  ] FullSystemIntegration.Sample1_EmotionContextPluginChain
+[  FAILED  ] FullSystemIntegration.Sample2_PluginModifiesEmotionAndContext
+[  FAILED  ] FullSystemIntegration.Sample3_EmotionInfluencesContext
+[  FAILED  ] FullSystemIntegration.Sample4_ContextPruningWithEmotion
+[  FAILED  ] FullSystemIntegration.Sample5_SemanticSearchWithEmotion
+[  FAILED  ] FullSystemIntegration.Sample6_PluginChainWithAllSystems
+[  FAILED  ] FullSystemIntegration.Sample8_SystemStatistics
+[  FAILED  ] FullSystemIntegration.Sample9_Hacktest_SystemFailureRecovery
+[  FAILED  ] FullSystemIntegration.Sample10_Hacktest_RapidSystemSwitching
+
+ 9 FAILED TESTS

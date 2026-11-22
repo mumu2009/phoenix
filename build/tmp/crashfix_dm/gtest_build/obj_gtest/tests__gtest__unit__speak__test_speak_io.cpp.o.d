@@ -1,0 +1,34 @@
+E:/079/v6.0Alixander/phoenix/build/tmp/crashfix_dm/gtest_build/obj_gtest/tests__gtest__unit__speak__test_speak_io.cpp.o: \
+ E:/079/v6.0Alixander/phoenix/tests/gtest/unit/speak/test_speak_io.cpp \
+ E:/079/v6.0Alixander/phoenix/speak_io.hpp \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/jsonc9b144f73fb29b/p/include/json/json.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/jsonc9b144f73fb29b/p/include/json/config.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/jsonc9b144f73fb29b/p/include/json/allocator.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/jsonc9b144f73fb29b/p/include/json/version.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/jsonc9b144f73fb29b/p/include/json/json_features.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/jsonc9b144f73fb29b/p/include/json/forwards.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/jsonc9b144f73fb29b/p/include/json/reader.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/jsonc9b144f73fb29b/p/include/json/value.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/jsonc9b144f73fb29b/p/include/json/writer.h \
+ E:/079/v6.0Alixander/phoenix/tests/gtest/test_hacktest_framework.hpp \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/gtest85ec487a18d6b/p/include/gtest/gtest.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/gtest85ec487a18d6b/p/include/gtest/gtest-assertion-result.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/gtest85ec487a18d6b/p/include/gtest/gtest-message.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/gtest85ec487a18d6b/p/include/gtest/internal/gtest-port.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/gtest85ec487a18d6b/p/include/gtest/internal/custom/gtest-port.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/gtest85ec487a18d6b/p/include/gtest/internal/gtest-port-arch.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/gtest85ec487a18d6b/p/include/gtest/gtest-death-test.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/gtest85ec487a18d6b/p/include/gtest/internal/gtest-death-test-internal.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/gtest85ec487a18d6b/p/include/gtest/gtest-matchers.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/gtest85ec487a18d6b/p/include/gtest/gtest-printers.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/gtest85ec487a18d6b/p/include/gtest/internal/gtest-internal.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/gtest85ec487a18d6b/p/include/gtest/internal/gtest-filepath.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/gtest85ec487a18d6b/p/include/gtest/internal/gtest-string.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/gtest85ec487a18d6b/p/include/gtest/internal/gtest-type-util.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/gtest85ec487a18d6b/p/include/gtest/internal/custom/gtest-printers.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/gtest85ec487a18d6b/p/include/gtest/gtest-param-test.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/gtest85ec487a18d6b/p/include/gtest/internal/gtest-param-util.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/gtest85ec487a18d6b/p/include/gtest/gtest-test-part.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/gtest85ec487a18d6b/p/include/gtest/gtest-typed-test.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/gtest85ec487a18d6b/p/include/gtest/gtest_pred_impl.h \
+ E:/079/v6.0Alixander/phoenix/build/conan_home/p/b/gtest85ec487a18d6b/p/include/gtest/gtest_prod.h

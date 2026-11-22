@@ -1,0 +1,393 @@
+========================================
+Phoenix GTest Suite
+========================================
+Note: Google Test filter = SemanticUnitTest.*:ModuleResourceCrud.*:ModelLifecycleApplyOnlineUpdate.*:TokenCounterRatio.*:AddonManagerRemoveAddon.*:AdversarialLearnerLatest.*:Database079Close.*:BugShooterStateTest.*:ModernContextManagerGetContext.*:ModelLifecycleTest.*:AddonSystemTest.*:SpeakIOLifecycle.*:PluginOnStart.*:PromptSplitTest.*:BuildTextHintTest.*:PluginRegistryTest.*:MissionGenomeEdgeCases.*:MissionPressureEdgeCases.*:MathAddonErrors.*:ComputerShellAddonNoHandler.*
+[==========] Running 162 tests from 20 test suites.
+[----------] Global test environment set-up.
+[----------] 11 tests from ModuleResourceCrud
+[ RUN      ] ModuleResourceCrud.BuiltinsAreRegistered
+[       OK ] ModuleResourceCrud.BuiltinsAreRegistered (0 ms)
+[ RUN      ] ModuleResourceCrud.UnregisteredRejected
+[       OK ] ModuleResourceCrud.UnregisteredRejected (0 ms)
+[ RUN      ] ModuleResourceCrud.InternalSessionMetaRoundTrip
+[       OK ] ModuleResourceCrud.InternalSessionMetaRoundTrip (0 ms)
+[ RUN      ] ModuleResourceCrud.InternalReadDeniedWithoutCapability
+[       OK ] ModuleResourceCrud.InternalReadDeniedWithoutCapability (0 ms)
+[ RUN      ] ModuleResourceCrud.InternalWriteDeniedOnReadOnlyResource
+[       OK ] ModuleResourceCrud.InternalWriteDeniedOnReadOnlyResource (0 ms)
+[ RUN      ] ModuleResourceCrud.ActorAllowListRejects
+[       OK ] ModuleResourceCrud.ActorAllowListRejects (0 ms)
+[ RUN      ] ModuleResourceCrud.ExternalHandlerAuthAndPath
+[       OK ] ModuleResourceCrud.ExternalHandlerAuthAndPath (0 ms)
+[ RUN      ] ModuleResourceCrud.ExternalWriteOnSessionRejected
+[       OK ] ModuleResourceCrud.ExternalWriteOnSessionRejected (0 ms)
+[ RUN      ] ModuleResourceCrud.PluginManagerInternalCrudUsesCaps
+[       OK ] ModuleResourceCrud.PluginManagerInternalCrudUsesCaps (0 ms)
+[ RUN      ] ModuleResourceCrud.PublicConfigAndMountFactoriesReadable
+[       OK ] ModuleResourceCrud.PublicConfigAndMountFactoriesReadable (0 ms)
+[ RUN      ] ModuleResourceCrud.AddonPublishVisibleToCrud
+[       OK ] ModuleResourceCrud.AddonPublishVisibleToCrud (0 ms)
+[----------] 11 tests from ModuleResourceCrud (7 ms total)
+
+[----------] 3 tests from MissionPressureEdgeCases
+[ RUN      ] MissionPressureEdgeCases.ZeroGainKeepsPressureZero
+[       OK ] MissionPressureEdgeCases.ZeroGainKeepsPressureZero (0 ms)
+[ RUN      ] MissionPressureEdgeCases.VeryHighGainSaturatesImmediately
+[       OK ] MissionPressureEdgeCases.VeryHighGainSaturatesImmediately (0 ms)
+[ RUN      ] MissionPressureEdgeCases.CompletedAndFailedStatesAreZero
+[       OK ] MissionPressureEdgeCases.CompletedAndFailedStatesAreZero (0 ms)
+[----------] 3 tests from MissionPressureEdgeCases (0 ms total)
+
+[----------] 3 tests from MissionGenomeEdgeCases
+[ RUN      ] MissionGenomeEdgeCases.HighMutationRateStillWithinBounds
+[       OK ] MissionGenomeEdgeCases.HighMutationRateStillWithinBounds (0 ms)
+[ RUN      ] MissionGenomeEdgeCases.MutationClampsExtremeParent
+[       OK ] MissionGenomeEdgeCases.MutationClampsExtremeParent (0 ms)
+[ RUN      ] MissionGenomeEdgeCases.InstinctMutationsStayWithinBounds
+[       OK ] MissionGenomeEdgeCases.InstinctMutationsStayWithinBounds (0 ms)
+[----------] 3 tests from MissionGenomeEdgeCases (0 ms total)
+
+[----------] 10 tests from SpeakIOLifecycle
+[ RUN      ] SpeakIOLifecycle.Sample1_Construction
+[       OK ] SpeakIOLifecycle.Sample1_Construction (23 ms)
+[ RUN      ] SpeakIOLifecycle.Sample2_AnalyzeSynthesizeCycle
+[       OK ] SpeakIOLifecycle.Sample2_AnalyzeSynthesizeCycle (3 ms)
+[ RUN      ] SpeakIOLifecycle.Sample3_MultipleAnalyses
+[       OK ] SpeakIOLifecycle.Sample3_MultipleAnalyses (0 ms)
+[ RUN      ] SpeakIOLifecycle.Sample4_MultipleSyntheses
+[       OK ] SpeakIOLifecycle.Sample4_MultipleSyntheses (42 ms)
+[ RUN      ] SpeakIOLifecycle.Sample5_ErrorRecovery
+[       OK ] SpeakIOLifecycle.Sample5_ErrorRecovery (0 ms)
+[ RUN      ] SpeakIOLifecycle.Sample6_ConcurrentOperations
+[       OK ] SpeakIOLifecycle.Sample6_ConcurrentOperations (281 ms)
+[ RUN      ] SpeakIOLifecycle.Sample7_ResourceCleanup
+[       OK ] SpeakIOLifecycle.Sample7_ResourceCleanup (0 ms)
+[ RUN      ] SpeakIOLifecycle.Sample8_Hacktest_RapidConstruction
+[       OK ] SpeakIOLifecycle.Sample8_Hacktest_RapidConstruction (0 ms)
+[ RUN      ] SpeakIOLifecycle.Sample9_Hacktest_MixedOperations
+[       OK ] SpeakIOLifecycle.Sample9_Hacktest_MixedOperations (239 ms)
+[ RUN      ] SpeakIOLifecycle.Sample10_Hacktest_LargeDataProcessing
+[       OK ] SpeakIOLifecycle.Sample10_Hacktest_LargeDataProcessing (89440 ms)
+[----------] 10 tests from SpeakIOLifecycle (90031 ms total)
+
+[----------] 10 tests from BugShooterStateTest
+[ RUN      ] BugShooterStateTest.Sample1_DefaultConstructor
+[       OK ] BugShooterStateTest.Sample1_DefaultConstructor (0 ms)
+[ RUN      ] BugShooterStateTest.Sample2_SetEnabled
+[       OK ] BugShooterStateTest.Sample2_SetEnabled (0 ms)
+[ RUN      ] BugShooterStateTest.Sample3_SetRunning
+[       OK ] BugShooterStateTest.Sample3_SetRunning (0 ms)
+[ RUN      ] BugShooterStateTest.Sample4_SetPid
+[       OK ] BugShooterStateTest.Sample4_SetPid (0 ms)
+[ RUN      ] BugShooterStateTest.Sample5_SetStatus
+[       OK ] BugShooterStateTest.Sample5_SetStatus (0 ms)
+[ RUN      ] BugShooterStateTest.Sample6_SetError
+[       OK ] BugShooterStateTest.Sample6_SetError (0 ms)
+[ RUN      ] BugShooterStateTest.Sample7_ExecutableFound
+[       OK ] BugShooterStateTest.Sample7_ExecutableFound (0 ms)
+[ RUN      ] BugShooterStateTest.Sample8_LaunchAttempted
+[       OK ] BugShooterStateTest.Sample8_LaunchAttempted (0 ms)
+[ RUN      ] BugShooterStateTest.Sample9_Hacktest_ZeroPid
+[       OK ] BugShooterStateTest.Sample9_Hacktest_ZeroPid (0 ms)
+[ RUN      ] BugShooterStateTest.Sample10_Hacktest_VeryLargePid
+[       OK ] BugShooterStateTest.Sample10_Hacktest_VeryLargePid (0 ms)
+[----------] 10 tests from BugShooterStateTest (0 ms total)
+
+[----------] 4 tests from PluginRegistryTest
+[ RUN      ] PluginRegistryTest.SingletonInstance
+[       OK ] PluginRegistryTest.SingletonInstance (0 ms)
+[ RUN      ] PluginRegistryTest.RegisterAndCreate
+[       OK ] PluginRegistryTest.RegisterAndCreate (0 ms)
+[ RUN      ] PluginRegistryTest.CreateUnknown
+[       OK ] PluginRegistryTest.CreateUnknown (0 ms)
+[ RUN      ] PluginRegistryTest.GetRegisteredTypes
+[       OK ] PluginRegistryTest.GetRegisteredTypes (0 ms)
+[----------] 4 tests from PluginRegistryTest (0 ms total)
+
+[----------] 9 tests from PluginOnStart
+[ RUN      ] PluginOnStart.Sample1_BasicStart
+[       OK ] PluginOnStart.Sample1_BasicStart (0 ms)
+[ RUN      ] PluginOnStart.Sample3_StartAfterInit
+[       OK ] PluginOnStart.Sample3_StartAfterInit (0 ms)
+[ RUN      ] PluginOnStart.Sample4_StartBeforeInit
+[       OK ] PluginOnStart.Sample4_StartBeforeInit (0 ms)
+[ RUN      ] PluginOnStart.Sample5_StartAfterStop
+[       OK ] PluginOnStart.Sample5_StartAfterStop (0 ms)
+[ RUN      ] PluginOnStart.Sample6_StartAfterUnload
+[       OK ] PluginOnStart.Sample6_StartAfterUnload (0 ms)
+[ RUN      ] PluginOnStart.Sample7_MultipleStarts
+[       OK ] PluginOnStart.Sample7_MultipleStarts (0 ms)
+[ RUN      ] PluginOnStart.Sample8_StartStopCycle
+[       OK ] PluginOnStart.Sample8_StartStopCycle (0 ms)
+[ RUN      ] PluginOnStart.Sample9_Hacktest_RapidStarts
+[       OK ] PluginOnStart.Sample9_Hacktest_RapidStarts (0 ms)
+[ RUN      ] PluginOnStart.Sample10_Hacktest_StartDuringError
+[       OK ] PluginOnStart.Sample10_Hacktest_StartDuringError (0 ms)
+[----------] 9 tests from PluginOnStart (0 ms total)
+
+[----------] 18 tests from SemanticUnitTest
+[ RUN      ] SemanticUnitTest.DefaultConstruction
+[       OK ] SemanticUnitTest.DefaultConstruction (0 ms)
+[ RUN      ] SemanticUnitTest.GenerateSemanticIdUnique
+[       OK ] SemanticUnitTest.GenerateSemanticIdUnique (0 ms)
+[ RUN      ] SemanticUnitTest.ModalityStringConversions
+[       OK ] SemanticUnitTest.ModalityStringConversions (0 ms)
+[ RUN      ] SemanticUnitTest.JsonRoundTrip
+[       OK ] SemanticUnitTest.JsonRoundTrip (0 ms)
+[ RUN      ] SemanticUnitTest.InvalidJsonFallback
+[       OK ] SemanticUnitTest.InvalidJsonFallback (0 ms)
+[ RUN      ] SemanticUnitTest.CosineSimilarityIdentical
+[       OK ] SemanticUnitTest.CosineSimilarityIdentical (0 ms)
+[ RUN      ] SemanticUnitTest.CosineSimilarityOrthogonal
+[       OK ] SemanticUnitTest.CosineSimilarityOrthogonal (0 ms)
+[ RUN      ] SemanticUnitTest.CosineSimilarityDifferentLengths
+[       OK ] SemanticUnitTest.CosineSimilarityDifferentLengths (0 ms)
+[ RUN      ] SemanticUnitTest.NormalizeVector
+[       OK ] SemanticUnitTest.NormalizeVector (0 ms)
+[ RUN      ] SemanticUnitTest.ProjectToDimension
+[       OK ] SemanticUnitTest.ProjectToDimension (0 ms)
+[ RUN      ] SemanticUnitTest.ProjectToDimensionSparse
+[       OK ] SemanticUnitTest.ProjectToDimensionSparse (0 ms)
+[ RUN      ] SemanticUnitTest.ProjectToDimensionSparseOneHotNormLarge
+[       OK ] SemanticUnitTest.ProjectToDimensionSparseOneHotNormLarge (5 ms)
+[ RUN      ] SemanticUnitTest.ProjectToDimensionUsesSparseForLargeProjections
+[       OK ] SemanticUnitTest.ProjectToDimensionUsesSparseForLargeProjections (2 ms)
+[ RUN      ] SemanticUnitTest.ProjectToDimensionSparseDeterminism
+[       OK ] SemanticUnitTest.ProjectToDimensionSparseDeterminism (0 ms)
+[ RUN      ] SemanticUnitTest.FuseAddSemanticUnits
+[       OK ] SemanticUnitTest.FuseAddSemanticUnits (0 ms)
+[ RUN      ] SemanticUnitTest.SemanticMemoryAddAndSearch
+[       OK ] SemanticUnitTest.SemanticMemoryAddAndSearch (0 ms)
+[ RUN      ] SemanticUnitTest.SemanticMemoryFusionSearch
+[       OK ] SemanticUnitTest.SemanticMemoryFusionSearch (0 ms)
+[ RUN      ] SemanticUnitTest.FuseAttentionParallelManyUnits
+[       OK ] SemanticUnitTest.FuseAttentionParallelManyUnits (3 ms)
+[----------] 18 tests from SemanticUnitTest (13 ms total)
+
+[----------] 10 tests from AdversarialLearnerLatest
+[ RUN      ] AdversarialLearnerLatest.Sample1_BeforeAttack
+[       OK ] AdversarialLearnerLatest.Sample1_BeforeAttack (0 ms)
+[ RUN      ] AdversarialLearnerLatest.Sample2_AfterAttack
+[       OK ] AdversarialLearnerLatest.Sample2_AfterAttack (2 ms)
+[ RUN      ] AdversarialLearnerLatest.Sample3_MultipleAttacks
+[       OK ] AdversarialLearnerLatest.Sample3_MultipleAttacks (9 ms)
+[ RUN      ] AdversarialLearnerLatest.Sample4_EmptyHistory
+[       OK ] AdversarialLearnerLatest.Sample4_EmptyHistory (0 ms)
+[ RUN      ] AdversarialLearnerLatest.Sample5_RapidLatestCalls
+[       OK ] AdversarialLearnerLatest.Sample5_RapidLatestCalls (0 ms)
+[ RUN      ] AdversarialLearnerLatest.Sample6_InterleavedAttacks
+[       OK ] AdversarialLearnerLatest.Sample6_InterleavedAttacks (12 ms)
+[ RUN      ] AdversarialLearnerLatest.Sample7_LatestStructure
+[       OK ] AdversarialLearnerLatest.Sample7_LatestStructure (1 ms)
+[ RUN      ] AdversarialLearnerLatest.Sample8_Hacktest_NullLearner
+[       OK ] AdversarialLearnerLatest.Sample8_Hacktest_NullLearner (0 ms)
+[ RUN      ] AdversarialLearnerLatest.Sample9_Hacktest_WithEmptyAttack
+[       OK ] AdversarialLearnerLatest.Sample9_Hacktest_WithEmptyAttack (1 ms)
+[ RUN      ] AdversarialLearnerLatest.Sample10_Hacktest_InvalidSamplesThenLatest
+[       OK ] AdversarialLearnerLatest.Sample10_Hacktest_InvalidSamplesThenLatest (1 ms)
+[----------] 10 tests from AdversarialLearnerLatest (29 ms total)
+
+[----------] 10 tests from ModelLifecycleTest
+[ RUN      ] ModelLifecycleTest.Sample1_GetStatus
+[       OK ] ModelLifecycleTest.Sample1_GetStatus (6 ms)
+[ RUN      ] ModelLifecycleTest.Sample2_CompressPlan
+[       OK ] ModelLifecycleTest.Sample2_CompressPlan (6 ms)
+[ RUN      ] ModelLifecycleTest.Sample3_ExplainOutput
+[       OK ] ModelLifecycleTest.Sample3_ExplainOutput (7 ms)
+[ RUN      ] ModelLifecycleTest.Sample4_EmptyPayload
+[       OK ] ModelLifecycleTest.Sample4_EmptyPayload (6 ms)
+[ RUN      ] ModelLifecycleTest.Sample5_NullPayload
+[       OK ] ModelLifecycleTest.Sample5_NullPayload (7 ms)
+[ RUN      ] ModelLifecycleTest.Sample6_MultipleStatusCalls
+[       OK ] ModelLifecycleTest.Sample6_MultipleStatusCalls (9 ms)
+[ RUN      ] ModelLifecycleTest.Sample7_DeployTarget
+[       OK ] ModelLifecycleTest.Sample7_DeployTarget (7 ms)
+[ RUN      ] ModelLifecycleTest.Sample8_OnlineUpdate
+[       OK ] ModelLifecycleTest.Sample8_OnlineUpdate (6 ms)
+[ RUN      ] ModelLifecycleTest.Sample9_Hacktest_InvalidPayload
+[       OK ] ModelLifecycleTest.Sample9_Hacktest_InvalidPayload (7 ms)
+[ RUN      ] ModelLifecycleTest.Sample10_Hacktest_RapidOperations
+[       OK ] ModelLifecycleTest.Sample10_Hacktest_RapidOperations (365 ms)
+[----------] 10 tests from ModelLifecycleTest (431 ms total)
+
+[----------] 10 tests from ModelLifecycleApplyOnlineUpdate
+[ RUN      ] ModelLifecycleApplyOnlineUpdate.Sample1_BasicUpdate
+[       OK ] ModelLifecycleApplyOnlineUpdate.Sample1_BasicUpdate (13 ms)
+[ RUN      ] ModelLifecycleApplyOnlineUpdate.Sample2_WithChecksum
+[       OK ] ModelLifecycleApplyOnlineUpdate.Sample2_WithChecksum (13 ms)
+[ RUN      ] ModelLifecycleApplyOnlineUpdate.Sample3_WithRollback
+[       OK ] ModelLifecycleApplyOnlineUpdate.Sample3_WithRollback (13 ms)
+[ RUN      ] ModelLifecycleApplyOnlineUpdate.Sample4_WithValidation
+[       OK ] ModelLifecycleApplyOnlineUpdate.Sample4_WithValidation (13 ms)
+[ RUN      ] ModelLifecycleApplyOnlineUpdate.Sample5_EmptyPayload
+[       OK ] ModelLifecycleApplyOnlineUpdate.Sample5_EmptyPayload (12 ms)
+[ RUN      ] ModelLifecycleApplyOnlineUpdate.Sample6_NullPayload
+[       OK ] ModelLifecycleApplyOnlineUpdate.Sample6_NullPayload (13 ms)
+[ RUN      ] ModelLifecycleApplyOnlineUpdate.Sample7_WithInvalidUrl
+[       OK ] ModelLifecycleApplyOnlineUpdate.Sample7_WithInvalidUrl (12 ms)
+[ RUN      ] ModelLifecycleApplyOnlineUpdate.Sample8_WithEmptyVersion
+[       OK ] ModelLifecycleApplyOnlineUpdate.Sample8_WithEmptyVersion (12 ms)
+[ RUN      ] ModelLifecycleApplyOnlineUpdate.Sample9_Hacktest_VeryLargeVersion
+[       OK ] ModelLifecycleApplyOnlineUpdate.Sample9_Hacktest_VeryLargeVersion (12 ms)
+[ RUN      ] ModelLifecycleApplyOnlineUpdate.Sample10_Hacktest_RapidUpdates
+[       OK ] ModelLifecycleApplyOnlineUpdate.Sample10_Hacktest_RapidUpdates (234 ms)
+[----------] 10 tests from ModelLifecycleApplyOnlineUpdate (351 ms total)
+
+[----------] 10 tests from TokenCounterRatio
+[ RUN      ] TokenCounterRatio.Sample1_EnglishText
+[       OK ] TokenCounterRatio.Sample1_EnglishText (0 ms)
+[ RUN      ] TokenCounterRatio.Sample2_CJKText
+[       OK ] TokenCounterRatio.Sample2_CJKText (0 ms)
+[ RUN      ] TokenCounterRatio.Sample3_MixedText
+[       OK ] TokenCounterRatio.Sample3_MixedText (0 ms)
+[ RUN      ] TokenCounterRatio.Sample4_EmptyText
+[       OK ] TokenCounterRatio.Sample4_EmptyText (0 ms)
+[ RUN      ] TokenCounterRatio.Sample5_CodeText
+[       OK ] TokenCounterRatio.Sample5_CodeText (0 ms)
+[ RUN      ] TokenCounterRatio.Sample6_WithNumbers
+[       OK ] TokenCounterRatio.Sample6_WithNumbers (0 ms)
+[ RUN      ] TokenCounterRatio.Sample7_WithPunctuation
+[       OK ] TokenCounterRatio.Sample7_WithPunctuation (0 ms)
+[ RUN      ] TokenCounterRatio.Sample8_WithSpaces
+[       OK ] TokenCounterRatio.Sample8_WithSpaces (0 ms)
+[ RUN      ] TokenCounterRatio.Sample9_Hacktest_UnicodeEmoji
+[       OK ] TokenCounterRatio.Sample9_Hacktest_UnicodeEmoji (0 ms)
+[ RUN      ] TokenCounterRatio.Sample10_Hacktest_SpecialChars
+[       OK ] TokenCounterRatio.Sample10_Hacktest_SpecialChars (0 ms)
+[----------] 10 tests from TokenCounterRatio (0 ms total)
+
+[----------] 5 tests from BuildTextHintTest
+[ RUN      ] BuildTextHintTest.Sample1_BasicOutput
+[       OK ] BuildTextHintTest.Sample1_BasicOutput (0 ms)
+[ RUN      ] BuildTextHintTest.Sample2_TagIsPreserved
+[       OK ] BuildTextHintTest.Sample2_TagIsPreserved (0 ms)
+[ RUN      ] BuildTextHintTest.Sample3_EmptyHiddenFallback
+[       OK ] BuildTextHintTest.Sample3_EmptyHiddenFallback (0 ms)
+[ RUN      ] BuildTextHintTest.Sample4_EmptyVocabFallback
+[       OK ] BuildTextHintTest.Sample4_EmptyVocabFallback (0 ms)
+[ RUN      ] BuildTextHintTest.Sample5_TopKLimits
+[       OK ] BuildTextHintTest.Sample5_TopKLimits (0 ms)
+[----------] 5 tests from BuildTextHintTest (0 ms total)
+
+[----------] 10 tests from ModernContextManagerGetContext
+[ RUN      ] ModernContextManagerGetContext.Sample1_EmptyContext
+[       OK ] ModernContextManagerGetContext.Sample1_EmptyContext (0 ms)
+[ RUN      ] ModernContextManagerGetContext.Sample2_SingleEntry
+[       OK ] ModernContextManagerGetContext.Sample2_SingleEntry (0 ms)
+[ RUN      ] ModernContextManagerGetContext.Sample3_WithMaxTokens
+[       OK ] ModernContextManagerGetContext.Sample3_WithMaxTokens (0 ms)
+[ RUN      ] ModernContextManagerGetContext.Sample4_ZeroMaxTokens
+[       OK ] ModernContextManagerGetContext.Sample4_ZeroMaxTokens (0 ms)
+[ RUN      ] ModernContextManagerGetContext.Sample5_LargeMaxTokens
+[       OK ] ModernContextManagerGetContext.Sample5_LargeMaxTokens (0 ms)
+[ RUN      ] ModernContextManagerGetContext.Sample6_AfterClear
+[       OK ] ModernContextManagerGetContext.Sample6_AfterClear (0 ms)
+[ RUN      ] ModernContextManagerGetContext.Sample7_AfterPrune
+[       OK ] ModernContextManagerGetContext.Sample7_AfterPrune (2 ms)
+[ RUN      ] ModernContextManagerGetContext.Sample8_WithImportance
+[       OK ] ModernContextManagerGetContext.Sample8_WithImportance (0 ms)
+[ RUN      ] ModernContextManagerGetContext.Sample9_Hacktest_NegativeMaxTokens
+[       OK ] ModernContextManagerGetContext.Sample9_Hacktest_NegativeMaxTokens (0 ms)
+[ RUN      ] ModernContextManagerGetContext.Sample10_Hacktest_VeryLargeMaxTokens
+[       OK ] ModernContextManagerGetContext.Sample10_Hacktest_VeryLargeMaxTokens (0 ms)
+[----------] 10 tests from ModernContextManagerGetContext (2 ms total)
+
+[----------] 7 tests from PromptSplitTest
+[ RUN      ] PromptSplitTest.SystemPromptDefault
+[       OK ] PromptSplitTest.SystemPromptDefault (0 ms)
+[ RUN      ] PromptSplitTest.SystemPromptJsonRoundTrip
+[       OK ] PromptSplitTest.SystemPromptJsonRoundTrip (0 ms)
+[ RUN      ] PromptSplitTest.MemoryPromptJsonRoundTrip
+[       OK ] PromptSplitTest.MemoryPromptJsonRoundTrip (0 ms)
+[ RUN      ] PromptSplitTest.ComposeIncludesSystemAndMemory
+[       OK ] PromptSplitTest.ComposeIncludesSystemAndMemory (0 ms)
+[ RUN      ] PromptSplitTest.ComposeCanOmitMemory
+[       OK ] PromptSplitTest.ComposeCanOmitMemory (0 ms)
+[ RUN      ] PromptSplitTest.ComposeMessagesStructure
+[       OK ] PromptSplitTest.ComposeMessagesStructure (0 ms)
+[ RUN      ] PromptSplitTest.FromContextBuildsMemory
+[       OK ] PromptSplitTest.FromContextBuildsMemory (0 ms)
+[----------] 7 tests from PromptSplitTest (0 ms total)
+
+[----------] 1 test from MathAddonErrors
+[ RUN      ] MathAddonErrors.FailCleanly
+[       OK ] MathAddonErrors.FailCleanly (0 ms)
+[----------] 1 test from MathAddonErrors (0 ms total)
+
+[----------] 1 test from ComputerShellAddonNoHandler
+[ RUN      ] ComputerShellAddonNoHandler.HandleWithoutHandler
+[       OK ] ComputerShellAddonNoHandler.HandleWithoutHandler (0 ms)
+[----------] 1 test from ComputerShellAddonNoHandler (0 ms total)
+
+[----------] 10 tests from AddonSystemTest
+[ RUN      ] AddonSystemTest.Sample1_RegisterAddon
+[       OK ] AddonSystemTest.Sample1_RegisterAddon (0 ms)
+[ RUN      ] AddonSystemTest.Sample2_ListAddons
+[       OK ] AddonSystemTest.Sample2_ListAddons (0 ms)
+[ RUN      ] AddonSystemTest.Sample3_RunAddon
+[       OK ] AddonSystemTest.Sample3_RunAddon (0 ms)
+[ RUN      ] AddonSystemTest.Sample4_AddBuiltin
+[       OK ] AddonSystemTest.Sample4_AddBuiltin (0 ms)
+[ RUN      ] AddonSystemTest.Sample5_RemoveAddon
+[       OK ] AddonSystemTest.Sample5_RemoveAddon (0 ms)
+[ RUN      ] AddonSystemTest.Sample6_RunWithoutAddons
+[       OK ] AddonSystemTest.Sample6_RunWithoutAddons (0 ms)
+[ RUN      ] AddonSystemTest.Sample7_MultipleAddons
+[       OK ] AddonSystemTest.Sample7_MultipleAddons (0 ms)
+[ RUN      ] AddonSystemTest.Sample8_RunWithPayload
+[       OK ] AddonSystemTest.Sample8_RunWithPayload (0 ms)
+[ RUN      ] AddonSystemTest.Sample9_Hacktest_InvalidLibrary
+[       OK ] AddonSystemTest.Sample9_Hacktest_InvalidLibrary (0 ms)
+[ RUN      ] AddonSystemTest.Sample10_Hacktest_RapidOperations
+[       OK ] AddonSystemTest.Sample10_Hacktest_RapidOperations (91 ms)
+[----------] 10 tests from AddonSystemTest (92 ms total)
+
+[----------] 10 tests from AddonManagerRemoveAddon
+[ RUN      ] AddonManagerRemoveAddon.Sample1_RemoveExisting
+[       OK ] AddonManagerRemoveAddon.Sample1_RemoveExisting (0 ms)
+[ RUN      ] AddonManagerRemoveAddon.Sample2_RemoveNonExistent
+[       OK ] AddonManagerRemoveAddon.Sample2_RemoveNonExistent (0 ms)
+[ RUN      ] AddonManagerRemoveAddon.Sample3_WithoutError
+[       OK ] AddonManagerRemoveAddon.Sample3_WithoutError (0 ms)
+[ RUN      ] AddonManagerRemoveAddon.Sample4_EmptyName
+[       OK ] AddonManagerRemoveAddon.Sample4_EmptyName (0 ms)
+[ RUN      ] AddonManagerRemoveAddon.Sample5_AfterRemoval
+[       OK ] AddonManagerRemoveAddon.Sample5_AfterRemoval (0 ms)
+[ RUN      ] AddonManagerRemoveAddon.Sample6_MultipleRemovals
+[       OK ] AddonManagerRemoveAddon.Sample6_MultipleRemovals (0 ms)
+[ RUN      ] AddonManagerRemoveAddon.Sample7_SpecialCharsName
+[       OK ] AddonManagerRemoveAddon.Sample7_SpecialCharsName (0 ms)
+[ RUN      ] AddonManagerRemoveAddon.Sample8_UnicodeName
+[       OK ] AddonManagerRemoveAddon.Sample8_UnicodeName (0 ms)
+[ RUN      ] AddonManagerRemoveAddon.Sample9_Hacktest_RapidRemovals
+[       OK ] AddonManagerRemoveAddon.Sample9_Hacktest_RapidRemovals (9 ms)
+[ RUN      ] AddonManagerRemoveAddon.Sample10_Hacktest_RemoveWhileRunning
+[       OK ] AddonManagerRemoveAddon.Sample10_Hacktest_RemoveWhileRunning (0 ms)
+[----------] 10 tests from AddonManagerRemoveAddon (10 ms total)
+
+[----------] 10 tests from Database079Close
+[ RUN      ] Database079Close.Sample1_BasicClose
+[       OK ] Database079Close.Sample1_BasicClose (402 ms)
+[ RUN      ] Database079Close.Sample2_CloseWithoutOpen
+[       OK ] Database079Close.Sample2_CloseWithoutOpen (0 ms)
+[ RUN      ] Database079Close.Sample3_CloseTwice
+[       OK ] Database079Close.Sample3_CloseTwice (368 ms)
+[ RUN      ] Database079Close.Sample4_CloseAfterOperations
+[       OK ] Database079Close.Sample4_CloseAfterOperations (584 ms)
+[ RUN      ] Database079Close.Sample5_CloseWithCache
+[       OK ] Database079Close.Sample5_CloseWithCache (361 ms)
+[ RUN      ] Database079Close.Sample6_MultipleCloseCycles
+[       OK ] Database079Close.Sample6_MultipleCloseCycles (343 ms)
+[ RUN      ] Database079Close.Sample7_CloseWithRedis
+[       OK ] Database079Close.Sample7_CloseWithRedis (286 ms)
+[ RUN      ] Database079Close.Sample8_CloseDuringOperation
+[       OK ] Database079Close.Sample8_CloseDuringOperation (348 ms)
+[ RUN      ] Database079Close.Sample9_Hacktest_RapidClose
+[       OK ] Database079Close.Sample9_Hacktest_RapidClose (377 ms)
+[ RUN      ] Database079Close.Sample10_Hacktest_CloseAfterDestruction
+[       OK ] Database079Close.Sample10_Hacktest_CloseAfterDestruction (310 ms)
+[----------] 10 tests from Database079Close (3409 ms total)
+
+[----------] Global test environment tear-down
+[==========] 162 tests from 20 test suites ran. (94383 ms total)
+[  PASSED  ] 162 tests.

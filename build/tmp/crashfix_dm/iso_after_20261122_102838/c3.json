@@ -1,0 +1,602 @@
+{
+  "tests": 50,
+  "failures": 0,
+  "disabled": 0,
+  "errors": 0,
+  "timestamp": "2026-11-22T10:28:39Z",
+  "time": "56.599s",
+  "name": "AllTests",
+  "testsuites": [
+    {
+      "name": "EmotionSystemTest",
+      "tests": 10,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:28:39Z",
+      "time": "10.221s",
+      "testsuite": [
+        {
+          "name": "Sample1_ProcessMessage",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 40,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:39Z",
+          "time": "1.11s",
+          "classname": "EmotionSystemTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample2_GetEmotionState",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 46,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:40Z",
+          "time": "1.131s",
+          "classname": "EmotionSystemTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample3_GetEmotionContext",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 53,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:41Z",
+          "time": "1.184s",
+          "classname": "EmotionSystemTest"
+        },
+        {
+          "name": "Sample4_EnableDisable",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 60,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:42Z",
+          "time": "0.015s",
+          "classname": "EmotionSystemTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample5_MultipleTurns",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 68,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:43Z",
+          "time": "0.917s",
+          "classname": "EmotionSystemTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample6_MultipleSessions",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 78,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:44Z",
+          "time": "0.965s",
+          "classname": "EmotionSystemTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample7_EmotionDecay",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 92,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:45Z",
+          "time": "0.909s",
+          "classname": "EmotionSystemTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample8_CustomAnalyzer",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 103,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:46Z",
+          "time": "0.766s",
+          "classname": "EmotionSystemTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample9_Hacktest_EmptySessionId",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 129,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:47Z",
+          "time": "1.234s",
+          "classname": "EmotionSystemTest",
+          "hacktest_type": "unknown",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        },
+        {
+          "name": "Sample10_Hacktest_EmptyMessage",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 140,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:48Z",
+          "time": "0.984s",
+          "classname": "EmotionSystemTest",
+          "hacktest_type": "invalid_input",
+          "hacktest_description": "",
+          "hacktest_expected": "",
+          "hacktest": "true"
+        }
+      ]
+    },
+    {
+      "name": "EmotionSystemProcessMessage",
+      "tests": 10,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:28:49Z",
+      "time": "14.812s",
+      "testsuite": [
+        {
+          "name": "Sample1_SimpleMessage",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 152,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:49Z",
+          "time": "1.402s",
+          "classname": "EmotionSystemProcessMessage"
+        },
+        {
+          "name": "Sample2_PositiveMessage",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 169,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:51Z",
+          "time": "1.566s",
+          "classname": "EmotionSystemProcessMessage"
+        },
+        {
+          "name": "Sample3_NegativeMessage",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 188,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:52Z",
+          "time": "1.137s",
+          "classname": "EmotionSystemProcessMessage"
+        },
+        {
+          "name": "Sample4_ZeroTurn",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 207,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:54Z",
+          "time": "1.417s",
+          "classname": "EmotionSystemProcessMessage"
+        },
+        {
+          "name": "Sample5_LargeTurnNumber",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 223,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:55Z",
+          "time": "1.353s",
+          "classname": "EmotionSystemProcessMessage"
+        },
+        {
+          "name": "Sample6_NegativeTurnNumber",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 239,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:57Z",
+          "time": "1.492s",
+          "classname": "EmotionSystemProcessMessage"
+        },
+        {
+          "name": "Sample7_VeryLongMessage",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 255,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:28:58Z",
+          "time": "1.32s",
+          "classname": "EmotionSystemProcessMessage"
+        },
+        {
+          "name": "Sample8_UnicodeMessage",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 272,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:00Z",
+          "time": "1.235s",
+          "classname": "EmotionSystemProcessMessage"
+        },
+        {
+          "name": "Sample9_Hacktest_NullMessage",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 288,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:01Z",
+          "time": "1.2s",
+          "classname": "EmotionSystemProcessMessage"
+        },
+        {
+          "name": "Sample10_Hacktest_SpecialChars",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 305,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:03Z",
+          "time": "1.151s",
+          "classname": "EmotionSystemProcessMessage"
+        }
+      ]
+    },
+    {
+      "name": "EmotionSystemGetState",
+      "tests": 10,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:29:04Z",
+      "time": "11.575s",
+      "testsuite": [
+        {
+          "name": "Sample1_ExistingSession",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 322,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:04Z",
+          "time": "1.363s",
+          "classname": "EmotionSystemGetState"
+        },
+        {
+          "name": "Sample2_NonExistingSession",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 340,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:05Z",
+          "time": "0.969s",
+          "classname": "EmotionSystemGetState"
+        },
+        {
+          "name": "Sample3_EmptySessionId",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 356,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:07Z",
+          "time": "0.909s",
+          "classname": "EmotionSystemGetState"
+        },
+        {
+          "name": "Sample4_AfterMultipleTurns",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 372,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:08Z",
+          "time": "0.948s",
+          "classname": "EmotionSystemGetState"
+        },
+        {
+          "name": "Sample5_DifferentSessions",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 392,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:09Z",
+          "time": "0.715s",
+          "classname": "EmotionSystemGetState"
+        },
+        {
+          "name": "Sample6_LongSessionId",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 414,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:09Z",
+          "time": "1.109s",
+          "classname": "EmotionSystemGetState"
+        },
+        {
+          "name": "Sample7_UnicodeSessionId",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 432,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:11Z",
+          "time": "1.325s",
+          "classname": "EmotionSystemGetState"
+        },
+        {
+          "name": "Sample8_SessionWithSpecialChars",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 449,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:12Z",
+          "time": "1.002s",
+          "classname": "EmotionSystemGetState"
+        },
+        {
+          "name": "Sample9_Hacktest_NullSessionId",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 466,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:13Z",
+          "time": "0.867s",
+          "classname": "EmotionSystemGetState"
+        },
+        {
+          "name": "Sample10_Hacktest_SqlInjection",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 483,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:14Z",
+          "time": "1.097s",
+          "classname": "EmotionSystemGetState"
+        }
+      ]
+    },
+    {
+      "name": "EmotionSystemGetContext",
+      "tests": 10,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:29:16Z",
+      "time": "11.755s",
+      "testsuite": [
+        {
+          "name": "Sample1_SimpleContext",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 501,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:16Z",
+          "time": "1.158s",
+          "classname": "EmotionSystemGetContext"
+        },
+        {
+          "name": "Sample2_NonExistingSession",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 518,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:17Z",
+          "time": "0.91s",
+          "classname": "EmotionSystemGetContext"
+        },
+        {
+          "name": "Sample3_AfterMultipleTurns",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 534,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:18Z",
+          "time": "0.971s",
+          "classname": "EmotionSystemGetContext"
+        },
+        {
+          "name": "Sample4_DisabledSystem",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 553,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:19Z",
+          "time": "0.003s",
+          "classname": "EmotionSystemGetContext"
+        },
+        {
+          "name": "Sample5_WithCustomAnalyzer",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 570,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:19Z",
+          "time": "1.279s",
+          "classname": "EmotionSystemGetContext"
+        },
+        {
+          "name": "Sample6_VeryLongSessionId",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 601,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:21Z",
+          "time": "1.091s",
+          "classname": "EmotionSystemGetContext"
+        },
+        {
+          "name": "Sample7_UnicodeSessionId",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 619,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:22Z",
+          "time": "1.143s",
+          "classname": "EmotionSystemGetContext"
+        },
+        {
+          "name": "Sample8_MultipleSessions",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 636,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:23Z",
+          "time": "1.168s",
+          "classname": "EmotionSystemGetContext"
+        },
+        {
+          "name": "Sample9_Hacktest_EmptySessionId",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 657,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:25Z",
+          "time": "1.274s",
+          "classname": "EmotionSystemGetContext"
+        },
+        {
+          "name": "Sample10_Hacktest_SqlInjection",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 673,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:26Z",
+          "time": "1.152s",
+          "classname": "EmotionSystemGetContext"
+        }
+      ]
+    },
+    {
+      "name": "EmotionSystemLifecycle",
+      "tests": 10,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-11-22T10:29:27Z",
+      "time": "7.833s",
+      "testsuite": [
+        {
+          "name": "Sample1_Configuration",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 690,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:27Z",
+          "time": "0.008s",
+          "classname": "EmotionSystemLifecycle"
+        },
+        {
+          "name": "Sample2_EnableDisable",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 704,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:28Z",
+          "time": "0.008s",
+          "classname": "EmotionSystemLifecycle"
+        },
+        {
+          "name": "Sample3_SessionLifecycle",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 724,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:28Z",
+          "time": "0.737s",
+          "classname": "EmotionSystemLifecycle"
+        },
+        {
+          "name": "Sample4_MultipleSessionsLifecycle",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 748,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:29Z",
+          "time": "2.083s",
+          "classname": "EmotionSystemLifecycle"
+        },
+        {
+          "name": "Sample5_EmotionEvolution",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 768,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:31Z",
+          "time": "1.067s",
+          "classname": "EmotionSystemLifecycle"
+        },
+        {
+          "name": "Sample6_CustomAnalyzerLifecycle",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 794,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:32Z",
+          "time": "0.775s",
+          "classname": "EmotionSystemLifecycle"
+        },
+        {
+          "name": "Sample7_Persistence",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 825,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:33Z",
+          "time": "1.101s",
+          "classname": "EmotionSystemLifecycle"
+        },
+        {
+          "name": "Sample8_ConcurrentSessions",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 852,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:34Z",
+          "time": "0.828s",
+          "classname": "EmotionSystemLifecycle"
+        },
+        {
+          "name": "Sample9_Hacktest_InvalidConfig",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 878,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:35Z",
+          "time": "0.013s",
+          "classname": "EmotionSystemLifecycle"
+        },
+        {
+          "name": "Sample10_Hacktest_EmptyConfig",
+          "file": "E:\/079\/v6.0Alixander\/phoenix\/tests\/gtest\/unit\/emotion_system\/test_emotion_system.cpp",
+          "line": 890,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-11-22T10:29:35Z",
+          "time": "0.005s",
+          "classname": "EmotionSystemLifecycle"
+        }
+      ]
+    }
+  ]
+}

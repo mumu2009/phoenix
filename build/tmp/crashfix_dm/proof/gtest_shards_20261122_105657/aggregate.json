@@ -1,0 +1,1383 @@
+{
+  "mode": "native-env",
+  "shards": 8,
+  "wall_seconds": 198.77,
+  "tests": 163,
+  "passed": 163,
+  "failed": 0,
+  "skipped": 0,
+  "shard_max_exit": 0,
+  "shards_nonzero": 0,
+  "tests_detail": [
+    {
+      "suite": "ProductMonitorDb",
+      "test": "SnapshotAndBackup",
+      "name": "ProductMonitorDb.SnapshotAndBackup",
+      "status": "PASS",
+      "time": "0.004s",
+      "message": ""
+    },
+    {
+      "suite": "SummonSelect",
+      "test": "Sample1_RequiresMatchingRole",
+      "name": "SummonSelect.Sample1_RequiresMatchingRole",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "V51RuntimeProcess",
+      "test": "Sample3_WithArray",
+      "name": "V51RuntimeProcess.Sample3_WithArray",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "PluginConfigManagerTest",
+      "test": "LoadMissingReturnsEmpty",
+      "name": "PluginConfigManagerTest.LoadMissingReturnsEmpty",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "PluginOnRequest",
+      "test": "Sample6_WithRequestId",
+      "name": "PluginOnRequest.Sample6_WithRequestId",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionSystemLifecycle",
+      "test": "Sample4_MultipleSessionsLifecycle",
+      "name": "EmotionSystemLifecycle.Sample4_MultipleSessionsLifecycle",
+      "status": "PASS",
+      "time": "36.631s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionStateStability",
+      "test": "Sample2_MaximumDeviation",
+      "name": "EmotionStateStability.Sample2_MaximumDeviation",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionStateStability",
+      "test": "Sample10_Hacktest_NanBaseline",
+      "name": "EmotionStateStability.Sample10_Hacktest_NanBaseline",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionPluginManagerLifecycle",
+      "test": "Sample8_StatePreservation",
+      "name": "EmotionPluginManagerLifecycle.Sample8_StatePreservation",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionAnalyzerCombineEmotions",
+      "test": "Sample6_AllDimensions",
+      "name": "EmotionAnalyzerCombineEmotions.Sample6_AllDimensions",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "TokenizerTest",
+      "test": "Sample4_EmptyString",
+      "name": "TokenizerTest.Sample4_EmptyString",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "TokenCounterEstimateEntries",
+      "test": "Sample2_SingleEntry",
+      "name": "TokenCounterEstimateEntries.Sample2_SingleEntry",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "TokenCounterEstimateEntries",
+      "test": "Sample10_Hacktest_EmptyContentWithMetadata",
+      "name": "TokenCounterEstimateEntries.Sample10_Hacktest_EmptyContentWithMetadata",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "ContextEntryTest",
+      "test": "Sample8_WithEmbedding",
+      "name": "ContextEntryTest.Sample8_WithEmbedding",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "ImageEncoderVariantTest",
+      "test": "EmptyRequestUsesShippedVariant",
+      "name": "ImageEncoderVariantTest.EmptyRequestUsesShippedVariant",
+      "status": "PASS",
+      "time": "0.002s",
+      "message": ""
+    },
+    {
+      "suite": "MathAddonTest",
+      "test": "BasicMultiplication",
+      "name": "MathAddonTest.BasicMultiplication",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "MathAddonTest",
+      "test": "FunctionsCos",
+      "name": "MathAddonTest.FunctionsCos",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "MathAddonTest",
+      "test": "UnaryPlusIsValid",
+      "name": "MathAddonTest.UnaryPlusIsValid",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "AddonManagerAddBuiltin",
+      "test": "Sample2_SearchBuiltin",
+      "name": "AddonManagerAddBuiltin.Sample2_SearchBuiltin",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "AddonManagerAddBuiltin",
+      "test": "Sample10_Hacktest_RapidAdditions",
+      "name": "AddonManagerAddBuiltin.Sample10_Hacktest_RapidAdditions",
+      "status": "PASS",
+      "time": "0.01s",
+      "message": ""
+    },
+    {
+      "suite": "FullSystemIntegrationTest",
+      "test": "Sample8_MultipleSessions",
+      "name": "FullSystemIntegrationTest.Sample8_MultipleSessions",
+      "status": "PASS",
+      "time": "38.696s",
+      "message": ""
+    },
+    {
+      "suite": "MissionPressureTest",
+      "test": "MonotoneAndSaturated",
+      "name": "MissionPressureTest.MonotoneAndSaturated",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "SummonSelect",
+      "test": "Sample2_ProvenEndpointOutranksUnproven",
+      "name": "SummonSelect.Sample2_ProvenEndpointOutranksUnproven",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "V51RuntimeProcess",
+      "test": "Sample4_WithObject",
+      "name": "V51RuntimeProcess.Sample4_WithObject",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "PluginConfigManagerTest",
+      "test": "SetAndGetPluginConfig",
+      "name": "PluginConfigManagerTest.SetAndGetPluginConfig",
+      "status": "PASS",
+      "time": "0.001s",
+      "message": ""
+    },
+    {
+      "suite": "PluginOnRequest",
+      "test": "Sample7_WithTimestamp",
+      "name": "PluginOnRequest.Sample7_WithTimestamp",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionSystemLifecycle",
+      "test": "Sample5_EmotionEvolution",
+      "name": "EmotionSystemLifecycle.Sample5_EmotionEvolution",
+      "status": "PASS",
+      "time": "36.421s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionStateStability",
+      "test": "Sample3_HalfDeviation",
+      "name": "EmotionStateStability.Sample3_HalfDeviation",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionPluginManagerLifecycle",
+      "test": "Sample1_Creation",
+      "name": "EmotionPluginManagerLifecycle.Sample1_Creation",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionPluginManagerLifecycle",
+      "test": "Sample9_Hacktest_RapidRegistration",
+      "name": "EmotionPluginManagerLifecycle.Sample9_Hacktest_RapidRegistration",
+      "status": "PASS",
+      "time": "0.007s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionAnalyzerCombineEmotions",
+      "test": "Sample7_ZeroTotalWeight",
+      "name": "EmotionAnalyzerCombineEmotions.Sample7_ZeroTotalWeight",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "TokenizerTest",
+      "test": "Sample5_MaxLenTruncation",
+      "name": "TokenizerTest.Sample5_MaxLenTruncation",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "TokenCounterEstimateEntries",
+      "test": "Sample3_MultipleEntries",
+      "name": "TokenCounterEstimateEntries.Sample3_MultipleEntries",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "ContextEntryTest",
+      "test": "Sample1_DefaultConstruction",
+      "name": "ContextEntryTest.Sample1_DefaultConstruction",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "ContextEntryTest",
+      "test": "Sample9_Hacktest_NanImportance",
+      "name": "ContextEntryTest.Sample9_Hacktest_NanImportance",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "ImageEncoderVariantTest",
+      "test": "AdapterEncoderEmits128dConcept",
+      "name": "ImageEncoderVariantTest.AdapterEncoderEmits128dConcept",
+      "status": "PASS",
+      "time": "0.957s",
+      "message": ""
+    },
+    {
+      "suite": "MathAddonTest",
+      "test": "BasicDivision",
+      "name": "MathAddonTest.BasicDivision",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "MathAddonTest",
+      "test": "FunctionsSqrt",
+      "name": "MathAddonTest.FunctionsSqrt",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "MathAddonTest",
+      "test": "InvalidExpression",
+      "name": "MathAddonTest.InvalidExpression",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "AddonManagerAddBuiltin",
+      "test": "Sample3_ComputerShellBuiltin",
+      "name": "AddonManagerAddBuiltin.Sample3_ComputerShellBuiltin",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "FullSystemIntegrationTest",
+      "test": "Sample1_AllSystemsOperational",
+      "name": "FullSystemIntegrationTest.Sample1_AllSystemsOperational",
+      "status": "PASS",
+      "time": "39.33s",
+      "message": ""
+    },
+    {
+      "suite": "FullSystemIntegrationTest",
+      "test": "Sample9_Hacktest_SystemOverload",
+      "name": "FullSystemIntegrationTest.Sample9_Hacktest_SystemOverload",
+      "status": "PASS",
+      "time": "38.184s",
+      "message": ""
+    },
+    {
+      "suite": "MissionPressureTest",
+      "test": "TotalPainIntegralMatchesTheorem",
+      "name": "MissionPressureTest.TotalPainIntegralMatchesTheorem",
+      "status": "PASS",
+      "time": "0.004s",
+      "message": ""
+    },
+    {
+      "suite": "SummonSelect",
+      "test": "Sample3_ConsecutiveFailuresOutweighLoad",
+      "name": "SummonSelect.Sample3_ConsecutiveFailuresOutweighLoad",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "V51RuntimeProcess",
+      "test": "Sample5_WithNumber",
+      "name": "V51RuntimeProcess.Sample5_WithNumber",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "PluginConfigManagerTest",
+      "test": "LoadExistingConfig",
+      "name": "PluginConfigManagerTest.LoadExistingConfig",
+      "status": "PASS",
+      "time": "0.001s",
+      "message": ""
+    },
+    {
+      "suite": "PluginOnRequest",
+      "test": "Sample8_ResponseContext",
+      "name": "PluginOnRequest.Sample8_ResponseContext",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionSystemLifecycle",
+      "test": "Sample6_CustomAnalyzerLifecycle",
+      "name": "EmotionSystemLifecycle.Sample6_CustomAnalyzerLifecycle",
+      "status": "PASS",
+      "time": "36.399s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionStateStability",
+      "test": "Sample4_NegativeDeviation",
+      "name": "EmotionStateStability.Sample4_NegativeDeviation",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionPluginManagerLifecycle",
+      "test": "Sample2_RegistrationCycle",
+      "name": "EmotionPluginManagerLifecycle.Sample2_RegistrationCycle",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionPluginManagerLifecycle",
+      "test": "Sample10_Hacktest_RapidUnregistration",
+      "name": "EmotionPluginManagerLifecycle.Sample10_Hacktest_RapidUnregistration",
+      "status": "PASS",
+      "time": "0.009s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionAnalyzerCombineEmotions",
+      "test": "Sample8_MismatchedSizes",
+      "name": "EmotionAnalyzerCombineEmotions.Sample8_MismatchedSizes",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "TokenizerTest",
+      "test": "Sample6_DecodeEmptyIds",
+      "name": "TokenizerTest.Sample6_DecodeEmptyIds",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "TokenCounterEstimateEntries",
+      "test": "Sample4_WithEstimatedTokens",
+      "name": "TokenCounterEstimateEntries.Sample4_WithEstimatedTokens",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "ContextEntryTest",
+      "test": "Sample2_JsonSerialization",
+      "name": "ContextEntryTest.Sample2_JsonSerialization",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "ContextEntryTest",
+      "test": "Sample10_Hacktest_InfImportance",
+      "name": "ContextEntryTest.Sample10_Hacktest_InfImportance",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "ActiveInferenceProtocol",
+      "test": "SteadyStateLearningCurve",
+      "name": "ActiveInferenceProtocol.SteadyStateLearningCurve",
+      "status": "PASS",
+      "time": "0.293s",
+      "message": ""
+    },
+    {
+      "suite": "MathAddonTest",
+      "test": "DivisionByZero",
+      "name": "MathAddonTest.DivisionByZero",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "MathAddonTest",
+      "test": "FunctionsPow",
+      "name": "MathAddonTest.FunctionsPow",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "MathAddonTest",
+      "test": "EmptyInput",
+      "name": "MathAddonTest.EmptyInput",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "AddonManagerAddBuiltin",
+      "test": "Sample4_WithoutError",
+      "name": "AddonManagerAddBuiltin.Sample4_WithoutError",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "FullSystemIntegrationTest",
+      "test": "Sample2_EmotionContextToPlugin",
+      "name": "FullSystemIntegrationTest.Sample2_EmotionContextToPlugin",
+      "status": "PASS",
+      "time": "39.801s",
+      "message": ""
+    },
+    {
+      "suite": "FullSystemIntegrationTest",
+      "test": "Sample10_Hacktest_ConcurrentAccess",
+      "name": "FullSystemIntegrationTest.Sample10_Hacktest_ConcurrentAccess",
+      "status": "PASS",
+      "time": "36.155s",
+      "message": ""
+    },
+    {
+      "suite": "WorkspaceSandbox",
+      "test": "ResetScopeClearsDeliverable",
+      "name": "WorkspaceSandbox.ResetScopeClearsDeliverable",
+      "status": "PASS",
+      "time": "0.003s",
+      "message": ""
+    },
+    {
+      "suite": "SummonSelect",
+      "test": "Sample4_LoadSpreadsBetweenEqualEndpoints",
+      "name": "SummonSelect.Sample4_LoadSpreadsBetweenEqualEndpoints",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "V51RuntimeProcess",
+      "test": "Sample6_WithBoolean",
+      "name": "V51RuntimeProcess.Sample6_WithBoolean",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "PluginOnRequest",
+      "test": "Sample1_BasicRequest",
+      "name": "PluginOnRequest.Sample1_BasicRequest",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "PluginOnRequest",
+      "test": "Sample9_Hacktest_VeryLongSessionId",
+      "name": "PluginOnRequest.Sample9_Hacktest_VeryLongSessionId",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionSystemLifecycle",
+      "test": "Sample7_Persistence",
+      "name": "EmotionSystemLifecycle.Sample7_Persistence",
+      "status": "PASS",
+      "time": "75.047s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionStateStability",
+      "test": "Sample5_MultiDimension",
+      "name": "EmotionStateStability.Sample5_MultiDimension",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionPluginManagerLifecycle",
+      "test": "Sample3_MultipleRegistrationCycle",
+      "name": "EmotionPluginManagerLifecycle.Sample3_MultipleRegistrationCycle",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionAnalyzerCombineEmotions",
+      "test": "Sample1_EqualWeights",
+      "name": "EmotionAnalyzerCombineEmotions.Sample1_EqualWeights",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionAnalyzerCombineEmotions",
+      "test": "Sample9_Hacktest_EmptyEmotions",
+      "name": "EmotionAnalyzerCombineEmotions.Sample9_Hacktest_EmptyEmotions",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "TokenizerTest",
+      "test": "Sample7_ActiveVocabLimit",
+      "name": "TokenizerTest.Sample7_ActiveVocabLimit",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "TokenCounterEstimateEntries",
+      "test": "Sample5_LongContent",
+      "name": "TokenCounterEstimateEntries.Sample5_LongContent",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "ContextEntryTest",
+      "test": "Sample3_JsonDeserialization",
+      "name": "ContextEntryTest.Sample3_JsonDeserialization",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "ImageEncoderVariantTest",
+      "test": "AdapterVariantIsRegistered",
+      "name": "ImageEncoderVariantTest.AdapterVariantIsRegistered",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "ActiveInferenceProtocol",
+      "test": "NoRunawayConstantReward",
+      "name": "ActiveInferenceProtocol.NoRunawayConstantReward",
+      "status": "PASS",
+      "time": "83.892s",
+      "message": ""
+    },
+    {
+      "suite": "MathAddonTest",
+      "test": "PowerOperation",
+      "name": "MathAddonTest.PowerOperation",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "MathAddonTest",
+      "test": "ConstantsPi",
+      "name": "MathAddonTest.ConstantsPi",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "MathAddonTest",
+      "test": "WhitespaceInput",
+      "name": "MathAddonTest.WhitespaceInput",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "AddonManagerAddBuiltin",
+      "test": "Sample5_EmptyType",
+      "name": "AddonManagerAddBuiltin.Sample5_EmptyType",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "FullSystemIntegrationTest",
+      "test": "Sample3_ContextToEmotionFlow",
+      "name": "FullSystemIntegrationTest.Sample3_ContextToEmotionFlow",
+      "status": "PASS",
+      "time": "37.994s",
+      "message": ""
+    },
+    {
+      "suite": "WorkspaceSandbox",
+      "test": "ReplaceEditsExistingSpan",
+      "name": "WorkspaceSandbox.ReplaceEditsExistingSpan",
+      "status": "PASS",
+      "time": "0.004s",
+      "message": ""
+    },
+    {
+      "suite": "SummonSelect",
+      "test": "Sample5_StickyBonusKeepsTheJustUsedEndpoint",
+      "name": "SummonSelect.Sample5_StickyBonusKeepsTheJustUsedEndpoint",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "V51RuntimeProcess",
+      "test": "Sample7_MultipleFields",
+      "name": "V51RuntimeProcess.Sample7_MultipleFields",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "PluginOnRequest",
+      "test": "Sample2_EmptyContext",
+      "name": "PluginOnRequest.Sample2_EmptyContext",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "PluginOnRequest",
+      "test": "Sample10_Hacktest_UnicodeData",
+      "name": "PluginOnRequest.Sample10_Hacktest_UnicodeData",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionSystemLifecycle",
+      "test": "Sample8_ConcurrentSessions",
+      "name": "EmotionSystemLifecycle.Sample8_ConcurrentSessions",
+      "status": "PASS",
+      "time": "35.619s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionStateStability",
+      "test": "Sample6_SmallDeviation",
+      "name": "EmotionStateStability.Sample6_SmallDeviation",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionPluginManagerLifecycle",
+      "test": "Sample4_NotificationCycle",
+      "name": "EmotionPluginManagerLifecycle.Sample4_NotificationCycle",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionAnalyzerCombineEmotions",
+      "test": "Sample2_UnequalWeights",
+      "name": "EmotionAnalyzerCombineEmotions.Sample2_UnequalWeights",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionAnalyzerCombineEmotions",
+      "test": "Sample10_Hacktest_EmptyWeights",
+      "name": "EmotionAnalyzerCombineEmotions.Sample10_Hacktest_EmptyWeights",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "TokenizerTest",
+      "test": "Sample8_ToJsonFromJson",
+      "name": "TokenizerTest.Sample8_ToJsonFromJson",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "TokenCounterEstimateEntries",
+      "test": "Sample6_UnicodeContent",
+      "name": "TokenCounterEstimateEntries.Sample6_UnicodeContent",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "ContextEntryTest",
+      "test": "Sample4_EmptyContent",
+      "name": "ContextEntryTest.Sample4_EmptyContent",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "ImageEncoderVariantTest",
+      "test": "LegacyVariantKeepsLegacyPreprocessPolicy",
+      "name": "ImageEncoderVariantTest.LegacyVariantKeepsLegacyPreprocessPolicy",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "ActiveInferenceProtocol",
+      "test": "NoRunawayMaliciousReward",
+      "name": "ActiveInferenceProtocol.NoRunawayMaliciousReward",
+      "status": "PASS",
+      "time": "41.81s",
+      "message": ""
+    },
+    {
+      "suite": "MathAddonTest",
+      "test": "Parentheses",
+      "name": "MathAddonTest.Parentheses",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "MathAddonTest",
+      "test": "ConstantsE",
+      "name": "MathAddonTest.ConstantsE",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "MathAddonTest",
+      "test": "MetaContainsExpression",
+      "name": "MathAddonTest.MetaContainsExpression",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "AddonManagerAddBuiltin",
+      "test": "Sample6_EmptyName",
+      "name": "AddonManagerAddBuiltin.Sample6_EmptyName",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "FullSystemIntegrationTest",
+      "test": "Sample4_EmptySession",
+      "name": "FullSystemIntegrationTest.Sample4_EmptySession",
+      "status": "PASS",
+      "time": "36.498s",
+      "message": ""
+    },
+    {
+      "suite": "WorkspaceSandbox",
+      "test": "WriteRefusesToShrinkDeliverable",
+      "name": "WorkspaceSandbox.WriteRefusesToShrinkDeliverable",
+      "status": "PASS",
+      "time": "0.005s",
+      "message": ""
+    },
+    {
+      "suite": "SummonSelect",
+      "test": "Sample6_UnlocatedEndpointIsNeverPicked",
+      "name": "SummonSelect.Sample6_UnlocatedEndpointIsNeverPicked",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "V51RuntimeProcess",
+      "test": "Sample8_LargeInput",
+      "name": "V51RuntimeProcess.Sample8_LargeInput",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "PluginOnRequest",
+      "test": "Sample3_WithHeaders",
+      "name": "PluginOnRequest.Sample3_WithHeaders",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionSystemLifecycle",
+      "test": "Sample1_Configuration",
+      "name": "EmotionSystemLifecycle.Sample1_Configuration",
+      "status": "PASS",
+      "time": "35.908s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionSystemLifecycle",
+      "test": "Sample9_Hacktest_InvalidConfig",
+      "name": "EmotionSystemLifecycle.Sample9_Hacktest_InvalidConfig",
+      "status": "PASS",
+      "time": "38.677s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionStateStability",
+      "test": "Sample7_LargeDeviation",
+      "name": "EmotionStateStability.Sample7_LargeDeviation",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionPluginManagerLifecycle",
+      "test": "Sample5_ContextCollectionCycle",
+      "name": "EmotionPluginManagerLifecycle.Sample5_ContextCollectionCycle",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionAnalyzerCombineEmotions",
+      "test": "Sample3_SingleEmotion",
+      "name": "EmotionAnalyzerCombineEmotions.Sample3_SingleEmotion",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "TokenizerTest",
+      "test": "Sample1_EncodeDecodeRoundtrip",
+      "name": "TokenizerTest.Sample1_EncodeDecodeRoundtrip",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "TokenizerTest",
+      "test": "Sample9_Hacktest_OversizeMaxLen",
+      "name": "TokenizerTest.Sample9_Hacktest_OversizeMaxLen",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "TokenCounterEstimateEntries",
+      "test": "Sample7_MixedRoles",
+      "name": "TokenCounterEstimateEntries.Sample7_MixedRoles",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "ContextEntryTest",
+      "test": "Sample5_MaxImportance",
+      "name": "ContextEntryTest.Sample5_MaxImportance",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "ImageEncoderVariantTest",
+      "test": "UnknownVariantFailsOpenToShippedEncoder",
+      "name": "ImageEncoderVariantTest.UnknownVariantFailsOpenToShippedEncoder",
+      "status": "PASS",
+      "time": "0.001s",
+      "message": ""
+    },
+    {
+      "suite": "ActiveInferenceProtocol",
+      "test": "ExploreExploitSchedule",
+      "name": "ActiveInferenceProtocol.ExploreExploitSchedule",
+      "status": "PASS",
+      "time": "0.013s",
+      "message": ""
+    },
+    {
+      "suite": "MathAddonTest",
+      "test": "UnaryMinus",
+      "name": "MathAddonTest.UnaryMinus",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "MathAddonTest",
+      "test": "PrefixCalc",
+      "name": "MathAddonTest.PrefixCalc",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "MathAddonTest",
+      "test": "ComplexNested",
+      "name": "MathAddonTest.ComplexNested",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "AddonManagerAddBuiltin",
+      "test": "Sample7_InvalidType",
+      "name": "AddonManagerAddBuiltin.Sample7_InvalidType",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "FullSystemIntegrationTest",
+      "test": "Sample5_EmptyContext",
+      "name": "FullSystemIntegrationTest.Sample5_EmptyContext",
+      "status": "PASS",
+      "time": "36.466s",
+      "message": ""
+    },
+    {
+      "suite": "WorkspaceSandbox",
+      "test": "AllowShrinkReplacesDeliverable",
+      "name": "WorkspaceSandbox.AllowShrinkReplacesDeliverable",
+      "status": "PASS",
+      "time": "0.004s",
+      "message": ""
+    },
+    {
+      "suite": "V51RuntimeProcess",
+      "test": "Sample1_SimpleInput",
+      "name": "V51RuntimeProcess.Sample1_SimpleInput",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "V51RuntimeProcess",
+      "test": "Sample9_Hacktest_NullRequest",
+      "name": "V51RuntimeProcess.Sample9_Hacktest_NullRequest",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "PluginOnRequest",
+      "test": "Sample4_WithEndpoint",
+      "name": "PluginOnRequest.Sample4_WithEndpoint",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionSystemLifecycle",
+      "test": "Sample2_EnableDisable",
+      "name": "EmotionSystemLifecycle.Sample2_EnableDisable",
+      "status": "PASS",
+      "time": "35.274s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionSystemLifecycle",
+      "test": "Sample10_Hacktest_EmptyConfig",
+      "name": "EmotionSystemLifecycle.Sample10_Hacktest_EmptyConfig",
+      "status": "PASS",
+      "time": "0.002s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionStateStability",
+      "test": "Sample8_AllDimensionsMax",
+      "name": "EmotionStateStability.Sample8_AllDimensionsMax",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionPluginManagerLifecycle",
+      "test": "Sample6_OverwritePlugin",
+      "name": "EmotionPluginManagerLifecycle.Sample6_OverwritePlugin",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionAnalyzerCombineEmotions",
+      "test": "Sample4_OppositeEmotions",
+      "name": "EmotionAnalyzerCombineEmotions.Sample4_OppositeEmotions",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "TokenizerTest",
+      "test": "Sample2_ObserveAndEncode",
+      "name": "TokenizerTest.Sample2_ObserveAndEncode",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "TokenizerTest",
+      "test": "Sample10_Hacktest_OutOfVocabDecode",
+      "name": "TokenizerTest.Sample10_Hacktest_OutOfVocabDecode",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "TokenCounterEstimateEntries",
+      "test": "Sample8_WithMetadata",
+      "name": "TokenCounterEstimateEntries.Sample8_WithMetadata",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "ContextEntryTest",
+      "test": "Sample6_MinImportance",
+      "name": "ContextEntryTest.Sample6_MinImportance",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "ImageEncoderVariantTest",
+      "test": "RegisteredButMissingOnnxFailsOpen",
+      "name": "ImageEncoderVariantTest.RegisteredButMissingOnnxFailsOpen",
+      "status": "PASS",
+      "time": "0.001s",
+      "message": ""
+    },
+    {
+      "suite": "MathAddonTest",
+      "test": "BasicAddition",
+      "name": "MathAddonTest.BasicAddition",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "MathAddonTest",
+      "test": "DecimalExpression",
+      "name": "MathAddonTest.DecimalExpression",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "MathAddonTest",
+      "test": "PrefixMath",
+      "name": "MathAddonTest.PrefixMath",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "MathAddonTest",
+      "test": "AbsAndMinMax",
+      "name": "MathAddonTest.AbsAndMinMax",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "AddonManagerAddBuiltin",
+      "test": "Sample8_MultipleBuiltins",
+      "name": "AddonManagerAddBuiltin.Sample8_MultipleBuiltins",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "FullSystemIntegrationTest",
+      "test": "Sample6_NoPlugins",
+      "name": "FullSystemIntegrationTest.Sample6_NoPlugins",
+      "status": "PASS",
+      "time": "36.21s",
+      "message": ""
+    },
+    {
+      "suite": "WorkspaceSandbox",
+      "test": "RunRejectsNonPython",
+      "name": "WorkspaceSandbox.RunRejectsNonPython",
+      "status": "PASS",
+      "time": "0.001s",
+      "message": ""
+    },
+    {
+      "suite": "V51RuntimeProcess",
+      "test": "Sample2_WithParameters",
+      "name": "V51RuntimeProcess.Sample2_WithParameters",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "V51RuntimeProcess",
+      "test": "Sample10_Hacktest_UnicodeInput",
+      "name": "V51RuntimeProcess.Sample10_Hacktest_UnicodeInput",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "PluginOnRequest",
+      "test": "Sample5_WithUserId",
+      "name": "PluginOnRequest.Sample5_WithUserId",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionSystemLifecycle",
+      "test": "Sample3_SessionLifecycle",
+      "name": "EmotionSystemLifecycle.Sample3_SessionLifecycle",
+      "status": "PASS",
+      "time": "35.424s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionStateStability",
+      "test": "Sample1_IdenticalStates",
+      "name": "EmotionStateStability.Sample1_IdenticalStates",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionStateStability",
+      "test": "Sample9_Hacktest_NanCurrent",
+      "name": "EmotionStateStability.Sample9_Hacktest_NanCurrent",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionPluginManagerLifecycle",
+      "test": "Sample7_PluginReplacement",
+      "name": "EmotionPluginManagerLifecycle.Sample7_PluginReplacement",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "EmotionAnalyzerCombineEmotions",
+      "test": "Sample5_MultipleEmotions",
+      "name": "EmotionAnalyzerCombineEmotions.Sample5_MultipleEmotions",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "TokenizerTest",
+      "test": "Sample3_AddBosEos",
+      "name": "TokenizerTest.Sample3_AddBosEos",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "TokenCounterEstimateEntries",
+      "test": "Sample1_EmptyEntries",
+      "name": "TokenCounterEstimateEntries.Sample1_EmptyEntries",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "TokenCounterEstimateEntries",
+      "test": "Sample9_Hacktest_VeryLongEntries",
+      "name": "TokenCounterEstimateEntries.Sample9_Hacktest_VeryLongEntries",
+      "status": "PASS",
+      "time": "0.001s",
+      "message": ""
+    },
+    {
+      "suite": "ContextEntryTest",
+      "test": "Sample7_WithMetadata",
+      "name": "ContextEntryTest.Sample7_WithMetadata",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "ImageEncoderVariantTest",
+      "test": "ShippedVariantDoesNotFallBack",
+      "name": "ImageEncoderVariantTest.ShippedVariantDoesNotFallBack",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "MathAddonTest",
+      "test": "BasicSubtraction",
+      "name": "MathAddonTest.BasicSubtraction",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "MathAddonTest",
+      "test": "FunctionsSin",
+      "name": "MathAddonTest.FunctionsSin",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "MathAddonTest",
+      "test": "NotAnExpression",
+      "name": "MathAddonTest.NotAnExpression",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "AddonManagerAddBuiltin",
+      "test": "Sample1_MathBuiltin",
+      "name": "AddonManagerAddBuiltin.Sample1_MathBuiltin",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "AddonManagerAddBuiltin",
+      "test": "Sample9_Hacktest_DuplicateBuiltin",
+      "name": "AddonManagerAddBuiltin.Sample9_Hacktest_DuplicateBuiltin",
+      "status": "PASS",
+      "time": "0s",
+      "message": ""
+    },
+    {
+      "suite": "FullSystemIntegrationTest",
+      "test": "Sample7_MultiTurnConversation",
+      "name": "FullSystemIntegrationTest.Sample7_MultiTurnConversation",
+      "status": "PASS",
+      "time": "36.589s",
+      "message": ""
+    }
+  ],
+  "shards_detail": [
+    {
+      "name": "s00",
+      "wall": 76.65,
+      "exit": 0,
+      "tests": 21,
+      "json": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\crashfix_dm\\proof\\gtest_shards_20261122_105657\\s00.json",
+      "log": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\crashfix_dm\\proof\\gtest_shards_20261122_105657\\s00.log"
+    },
+    {
+      "name": "s01",
+      "wall": 116.28,
+      "exit": 0,
+      "tests": 21,
+      "json": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\crashfix_dm\\proof\\gtest_shards_20261122_105657\\s01.json",
+      "log": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\crashfix_dm\\proof\\gtest_shards_20261122_105657\\s01.log"
+    },
+    {
+      "name": "s02",
+      "wall": 113.98,
+      "exit": 0,
+      "tests": 21,
+      "json": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\crashfix_dm\\proof\\gtest_shards_20261122_105657\\s02.json",
+      "log": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\crashfix_dm\\proof\\gtest_shards_20261122_105657\\s02.log"
+    },
+    {
+      "name": "s03",
+      "wall": 198.45,
+      "exit": 0,
+      "tests": 20,
+      "json": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\crashfix_dm\\proof\\gtest_shards_20261122_105657\\s03.json",
+      "log": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\crashfix_dm\\proof\\gtest_shards_20261122_105657\\s03.log"
+    },
+    {
+      "name": "s04",
+      "wall": 115.35,
+      "exit": 0,
+      "tests": 20,
+      "json": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\crashfix_dm\\proof\\gtest_shards_20261122_105657\\s04.json",
+      "log": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\crashfix_dm\\proof\\gtest_shards_20261122_105657\\s04.log"
+    },
+    {
+      "name": "s05",
+      "wall": 112.43,
+      "exit": 0,
+      "tests": 20,
+      "json": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\crashfix_dm\\proof\\gtest_shards_20261122_105657\\s05.json",
+      "log": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\crashfix_dm\\proof\\gtest_shards_20261122_105657\\s05.log"
+    },
+    {
+      "name": "s06",
+      "wall": 72.88,
+      "exit": 0,
+      "tests": 20,
+      "json": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\crashfix_dm\\proof\\gtest_shards_20261122_105657\\s06.json",
+      "log": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\crashfix_dm\\proof\\gtest_shards_20261122_105657\\s06.log"
+    },
+    {
+      "name": "s07",
+      "wall": 73.47,
+      "exit": 0,
+      "tests": 20,
+      "json": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\crashfix_dm\\proof\\gtest_shards_20261122_105657\\s07.json",
+      "log": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\crashfix_dm\\proof\\gtest_shards_20261122_105657\\s07.log"
+    }
+  ]
+}

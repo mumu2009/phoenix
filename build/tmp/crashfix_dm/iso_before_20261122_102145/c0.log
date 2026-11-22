@@ -1,0 +1,327 @@
+========================================
+Phoenix GTest Suite
+========================================
+Note: Google Test filter = EmotionSystemLifecycle.*:EmotionSystemProcessMessage.*:EmotionSystemGetContext.*:EmotionSystemGetState.*:EmotionSystemTest.*
+[==========] Running 50 tests from 5 test suites.
+[----------] Global test environment set-up.
+[----------] 10 tests from EmotionSystemTest
+[ RUN      ] EmotionSystemTest.Sample1_ProcessMessage
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_emotion_system.db]" thrown in TearDown().
+
+[  FAILED  ] EmotionSystemTest.Sample1_ProcessMessage (39613 ms)
+[ RUN      ] EmotionSystemTest.Sample2_GetEmotionState
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_emotion_system.db]" thrown in TearDown().
+
+[  FAILED  ] EmotionSystemTest.Sample2_GetEmotionState (34955 ms)
+[ RUN      ] EmotionSystemTest.Sample3_GetEmotionContext
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_emotion_system.db]" thrown in SetUp().
+
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_emotion_system.db]" thrown in TearDown().
+
+[  FAILED  ] EmotionSystemTest.Sample3_GetEmotionContext (1 ms)
+[ RUN      ] EmotionSystemTest.Sample4_EnableDisable
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_emotion_system.db]" thrown in SetUp().
+
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_emotion_system.db]" thrown in TearDown().
+
+[  FAILED  ] EmotionSystemTest.Sample4_EnableDisable (1 ms)
+[ RUN      ] EmotionSystemTest.Sample5_MultipleTurns
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_emotion_system.db]" thrown in SetUp().
+
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_emotion_system.db]" thrown in TearDown().
+
+[  FAILED  ] EmotionSystemTest.Sample5_MultipleTurns (1 ms)
+[ RUN      ] EmotionSystemTest.Sample6_MultipleSessions
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_emotion_system.db]" thrown in SetUp().
+
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_emotion_system.db]" thrown in TearDown().
+
+[  FAILED  ] EmotionSystemTest.Sample6_MultipleSessions (1 ms)
+[ RUN      ] EmotionSystemTest.Sample7_EmotionDecay
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_emotion_system.db]" thrown in SetUp().
+
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_emotion_system.db]" thrown in TearDown().
+
+[  FAILED  ] EmotionSystemTest.Sample7_EmotionDecay (5 ms)
+[ RUN      ] EmotionSystemTest.Sample8_CustomAnalyzer
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_emotion_system.db]" thrown in SetUp().
+
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_emotion_system.db]" thrown in TearDown().
+
+[  FAILED  ] EmotionSystemTest.Sample8_CustomAnalyzer (9 ms)
+[ RUN      ] EmotionSystemTest.Sample9_Hacktest_EmptySessionId
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_emotion_system.db]" thrown in SetUp().
+
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_emotion_system.db]" thrown in TearDown().
+
+[  FAILED  ] EmotionSystemTest.Sample9_Hacktest_EmptySessionId (11 ms)
+[ RUN      ] EmotionSystemTest.Sample10_Hacktest_EmptyMessage
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_emotion_system.db]" thrown in SetUp().
+
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_emotion_system.db]" thrown in TearDown().
+
+[  FAILED  ] EmotionSystemTest.Sample10_Hacktest_EmptyMessage (6 ms)
+[----------] 10 tests from EmotionSystemTest (74753 ms total)
+
+[----------] 10 tests from EmotionSystemProcessMessage
+[ RUN      ] EmotionSystemProcessMessage.Sample1_SimpleMessage
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_process_simple.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemProcessMessage.Sample1_SimpleMessage (35207 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample2_PositiveMessage
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_process_positive.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemProcessMessage.Sample2_PositiveMessage (38377 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample3_NegativeMessage
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_process_negative.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemProcessMessage.Sample3_NegativeMessage (35452 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample4_ZeroTurn
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_process_zero.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemProcessMessage.Sample4_ZeroTurn (35443 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample5_LargeTurnNumber
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_process_large.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemProcessMessage.Sample5_LargeTurnNumber (35958 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample6_NegativeTurnNumber
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_process_negative_turn.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemProcessMessage.Sample6_NegativeTurnNumber (35790 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample7_VeryLongMessage
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_process_long.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemProcessMessage.Sample7_VeryLongMessage (36597 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample8_UnicodeMessage
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_process_unicode.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemProcessMessage.Sample8_UnicodeMessage (37136 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample9_Hacktest_NullMessage
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_process_null.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemProcessMessage.Sample9_Hacktest_NullMessage (1 ms)
+[ RUN      ] EmotionSystemProcessMessage.Sample10_Hacktest_SpecialChars
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_process_special.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemProcessMessage.Sample10_Hacktest_SpecialChars (15663 ms)
+[----------] 10 tests from EmotionSystemProcessMessage (305727 ms total)
+
+[----------] 10 tests from EmotionSystemGetState
+[ RUN      ] EmotionSystemGetState.Sample1_ExistingSession
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_get_existing.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemGetState.Sample1_ExistingSession (120 ms)
+[ RUN      ] EmotionSystemGetState.Sample2_NonExistingSession
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_get_nonexisting.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemGetState.Sample2_NonExistingSession (849 ms)
+[ RUN      ] EmotionSystemGetState.Sample3_EmptySessionId
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_get_empty.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemGetState.Sample3_EmptySessionId (107 ms)
+[ RUN      ] EmotionSystemGetState.Sample4_AfterMultipleTurns
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_get_multiple.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemGetState.Sample4_AfterMultipleTurns (79 ms)
+[ RUN      ] EmotionSystemGetState.Sample5_DifferentSessions
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_get_different.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemGetState.Sample5_DifferentSessions (983 ms)
+[ RUN      ] EmotionSystemGetState.Sample6_LongSessionId
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_get_longid.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemGetState.Sample6_LongSessionId (47 ms)
+[ RUN      ] EmotionSystemGetState.Sample7_UnicodeSessionId
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_get_unicodeid.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemGetState.Sample7_UnicodeSessionId (822 ms)
+[ RUN      ] EmotionSystemGetState.Sample8_SessionWithSpecialChars
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_get_specialid.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemGetState.Sample8_SessionWithSpecialChars (66 ms)
+[ RUN      ] EmotionSystemGetState.Sample9_Hacktest_NullSessionId
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_get_nullid.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemGetState.Sample9_Hacktest_NullSessionId (1020 ms)
+[ RUN      ] EmotionSystemGetState.Sample10_Hacktest_SqlInjection
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_get_sqlinjection.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemGetState.Sample10_Hacktest_SqlInjection (1 ms)
+[----------] 10 tests from EmotionSystemGetState (4990 ms total)
+
+[----------] 10 tests from EmotionSystemGetContext
+[ RUN      ] EmotionSystemGetContext.Sample1_SimpleContext
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_context_simple.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemGetContext.Sample1_SimpleContext (715 ms)
+[ RUN      ] EmotionSystemGetContext.Sample2_NonExistingSession
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_context_nonexisting.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemGetContext.Sample2_NonExistingSession (707 ms)
+[ RUN      ] EmotionSystemGetContext.Sample3_AfterMultipleTurns
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_context_multiple.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemGetContext.Sample3_AfterMultipleTurns (851 ms)
+[ RUN      ] EmotionSystemGetContext.Sample4_DisabledSystem
+[       OK ] EmotionSystemGetContext.Sample4_DisabledSystem (4 ms)
+[ RUN      ] EmotionSystemGetContext.Sample5_WithCustomAnalyzer
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_context_custom.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemGetContext.Sample5_WithCustomAnalyzer (838 ms)
+[ RUN      ] EmotionSystemGetContext.Sample6_VeryLongSessionId
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_context_longid.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemGetContext.Sample6_VeryLongSessionId (37 ms)
+[ RUN      ] EmotionSystemGetContext.Sample7_UnicodeSessionId
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_context_unicodeid.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemGetContext.Sample7_UnicodeSessionId (1150 ms)
+[ RUN      ] EmotionSystemGetContext.Sample8_MultipleSessions
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_context_multiple.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemGetContext.Sample8_MultipleSessions (83 ms)
+[ RUN      ] EmotionSystemGetContext.Sample9_Hacktest_EmptySessionId
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_context_emptyid.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemGetContext.Sample9_Hacktest_EmptySessionId (715 ms)
+[ RUN      ] EmotionSystemGetContext.Sample10_Hacktest_SqlInjection
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_context_sqlinjection.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemGetContext.Sample10_Hacktest_SqlInjection (26 ms)
+[----------] 10 tests from EmotionSystemGetContext (6148 ms total)
+
+[----------] 10 tests from EmotionSystemLifecycle
+[ RUN      ] EmotionSystemLifecycle.Sample1_Configuration
+[       OK ] EmotionSystemLifecycle.Sample1_Configuration (44 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample2_EnableDisable
+[       OK ] EmotionSystemLifecycle.Sample2_EnableDisable (2 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample3_SessionLifecycle
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_lifecycle_session.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemLifecycle.Sample3_SessionLifecycle (1329 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample4_MultipleSessionsLifecycle
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_lifecycle_multi.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemLifecycle.Sample4_MultipleSessionsLifecycle (86 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample5_EmotionEvolution
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_lifecycle_evolution.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemLifecycle.Sample5_EmotionEvolution (952 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample6_CustomAnalyzerLifecycle
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_lifecycle_analyzer.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemLifecycle.Sample6_CustomAnalyzerLifecycle (193 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample7_Persistence
+[       OK ] EmotionSystemLifecycle.Sample7_Persistence (987 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample8_ConcurrentSessions
+unknown file: Failure
+C++ exception with description "filesystem error: cannot remove: 另一个程序正在使用此文件，进程无法访问。 [test_lifecycle_concurrent.db]" thrown in the test body.
+
+[  FAILED  ] EmotionSystemLifecycle.Sample8_ConcurrentSessions (44 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample9_Hacktest_InvalidConfig
+[       OK ] EmotionSystemLifecycle.Sample9_Hacktest_InvalidConfig (127 ms)
+[ RUN      ] EmotionSystemLifecycle.Sample10_Hacktest_EmptyConfig
+[       OK ] EmotionSystemLifecycle.Sample10_Hacktest_EmptyConfig (3 ms)
+[----------] 10 tests from EmotionSystemLifecycle (5074 ms total)
+
+[----------] Global test environment tear-down
+[==========] 50 tests from 5 test suites ran. (397373 ms total)
+[  PASSED  ] 6 tests.
+[  FAILED  ] 44 tests, listed below:
+[  FAILED  ] EmotionSystemTest.Sample1_ProcessMessage
+[  FAILED  ] EmotionSystemTest.Sample2_GetEmotionState
+[  FAILED  ] EmotionSystemTest.Sample3_GetEmotionContext
+[  FAILED  ] EmotionSystemTest.Sample4_EnableDisable
+[  FAILED  ] EmotionSystemTest.Sample5_MultipleTurns
+[  FAILED  ] EmotionSystemTest.Sample6_MultipleSessions
+[  FAILED  ] EmotionSystemTest.Sample7_EmotionDecay
+[  FAILED  ] EmotionSystemTest.Sample8_CustomAnalyzer
+[  FAILED  ] EmotionSystemTest.Sample9_Hacktest_EmptySessionId
+[  FAILED  ] EmotionSystemTest.Sample10_Hacktest_EmptyMessage
+[  FAILED  ] EmotionSystemProcessMessage.Sample1_SimpleMessage
+[  FAILED  ] EmotionSystemProcessMessage.Sample2_PositiveMessage
+[  FAILED  ] EmotionSystemProcessMessage.Sample3_NegativeMessage
+[  FAILED  ] EmotionSystemProcessMessage.Sample4_ZeroTurn
+[  FAILED  ] EmotionSystemProcessMessage.Sample5_LargeTurnNumber
+[  FAILED  ] EmotionSystemProcessMessage.Sample6_NegativeTurnNumber
+[  FAILED  ] EmotionSystemProcessMessage.Sample7_VeryLongMessage
+[  FAILED  ] EmotionSystemProcessMessage.Sample8_UnicodeMessage
+[  FAILED  ] EmotionSystemProcessMessage.Sample9_Hacktest_NullMessage
+[  FAILED  ] EmotionSystemProcessMessage.Sample10_Hacktest_SpecialChars
+[  FAILED  ] EmotionSystemGetState.Sample1_ExistingSession
+[  FAILED  ] EmotionSystemGetState.Sample2_NonExistingSession
+[  FAILED  ] EmotionSystemGetState.Sample3_EmptySessionId
+[  FAILED  ] EmotionSystemGetState.Sample4_AfterMultipleTurns
+[  FAILED  ] EmotionSystemGetState.Sample5_DifferentSessions
+[  FAILED  ] EmotionSystemGetState.Sample6_LongSessionId
+[  FAILED  ] EmotionSystemGetState.Sample7_UnicodeSessionId
+[  FAILED  ] EmotionSystemGetState.Sample8_SessionWithSpecialChars
+[  FAILED  ] EmotionSystemGetState.Sample9_Hacktest_NullSessionId
+[  FAILED  ] EmotionSystemGetState.Sample10_Hacktest_SqlInjection
+[  FAILED  ] EmotionSystemGetContext.Sample1_SimpleContext
+[  FAILED  ] EmotionSystemGetContext.Sample2_NonExistingSession
+[  FAILED  ] EmotionSystemGetContext.Sample3_AfterMultipleTurns
+[  FAILED  ] EmotionSystemGetContext.Sample5_WithCustomAnalyzer
+[  FAILED  ] EmotionSystemGetContext.Sample6_VeryLongSessionId
+[  FAILED  ] EmotionSystemGetContext.Sample7_UnicodeSessionId
+[  FAILED  ] EmotionSystemGetContext.Sample8_MultipleSessions
+[  FAILED  ] EmotionSystemGetContext.Sample9_Hacktest_EmptySessionId
+[  FAILED  ] EmotionSystemGetContext.Sample10_Hacktest_SqlInjection
+[  FAILED  ] EmotionSystemLifecycle.Sample3_SessionLifecycle
+[  FAILED  ] EmotionSystemLifecycle.Sample4_MultipleSessionsLifecycle
+[  FAILED  ] EmotionSystemLifecycle.Sample5_EmotionEvolution
+[  FAILED  ] EmotionSystemLifecycle.Sample6_CustomAnalyzerLifecycle
+[  FAILED  ] EmotionSystemLifecycle.Sample8_ConcurrentSessions
+
+44 FAILED TESTS

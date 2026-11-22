@@ -1,0 +1,393 @@
+========================================
+Phoenix GTest Suite
+========================================
+Note: Google Test filter = SecurityPluginTest.*:MemoryScopeIsolationTest.*:ModernContextManagerPrune.*:GgufTensorParserLifecycle.*:LoggerCXXInitialize.*:PlatformManagerPlanCompute.*:GnnGALearnerAdvancedTest.*:V51RuntimeTest.*:ContextCachePut.*:ReinforcementLearnerLifecycle.*:ModelLifecycleLifecycle.*:BugShooterSpecTest.*:GnnGALearnerLifecycle.*:AdaptiveControllerAdapt.*:EmergencyStopTest.*:TokenCounter.*:MatrixTest.*:LinearTest.*:SpeakIOVad.*:MissionEvolutionEdgeCases.*
+[==========] Running 162 tests from 20 test suites.
+[----------] Global test environment set-up.
+[----------] 15 tests from SecurityPluginTest
+[ RUN      ] SecurityPluginTest.GradientMatchesFiniteDifference
+[       OK ] SecurityPluginTest.GradientMatchesFiniteDifference (1 ms)
+[ RUN      ] SecurityPluginTest.StarHubIsMostSignificant
+[       OK ] SecurityPluginTest.StarHubIsMostSignificant (1 ms)
+[ RUN      ] SecurityPluginTest.IdentifyMarksMemeWordMapping
+[       OK ] SecurityPluginTest.IdentifyMarksMemeWordMapping (1 ms)
+[ RUN      ] SecurityPluginTest.PluginOffDoesNotInterceptMaliciousMeme
+[       OK ] SecurityPluginTest.PluginOffDoesNotInterceptMaliciousMeme (1 ms)
+[ RUN      ] SecurityPluginTest.BarrierBlocksHighImpactAnomalousMeme
+[       OK ] SecurityPluginTest.BarrierBlocksHighImpactAnomalousMeme (2 ms)
+[ RUN      ] SecurityPluginTest.ResearchObserveDefaultsOffAndNeedsAllowFlag
+[       OK ] SecurityPluginTest.ResearchObserveDefaultsOffAndNeedsAllowFlag (1 ms)
+[ RUN      ] SecurityPluginTest.UnregisteredAndUnauthorizedCrudRejected
+[       OK ] SecurityPluginTest.UnregisteredAndUnauthorizedCrudRejected (0 ms)
+[ RUN      ] SecurityPluginTest.DefenseUpdateForbiddenWithoutWriteCap
+[       OK ] SecurityPluginTest.DefenseUpdateForbiddenWithoutWriteCap (0 ms)
+[ RUN      ] SecurityPluginTest.AddonNotInDefaultMount
+[       OK ] SecurityPluginTest.AddonNotInDefaultMount (1 ms)
+[ RUN      ] SecurityPluginTest.EnvMountsSecurityAndStartsIntercept
+[       OK ] SecurityPluginTest.EnvMountsSecurityAndStartsIntercept (1 ms)
+[ RUN      ] SecurityPluginTest.DefenseCrudCanStartPlugin
+[       OK ] SecurityPluginTest.DefenseCrudCanStartPlugin (0 ms)
+[ RUN      ] SecurityPluginTest.InertMarkerIsFixedAndNonInstructional
+[       OK ] SecurityPluginTest.InertMarkerIsFixedAndNonInstructional (0 ms)
+[ RUN      ] SecurityPluginTest.InertProbeDefaultsOffLeavesGraphUnchanged
+[       OK ] SecurityPluginTest.InertProbeDefaultsOffLeavesGraphUnchanged (0 ms)
+[ RUN      ] SecurityPluginTest.InertProbeOneHopIsObservableOnNeighborsAndRecall
+[       OK ] SecurityPluginTest.InertProbeOneHopIsObservableOnNeighborsAndRecall (1 ms)
+[ RUN      ] SecurityPluginTest.DefenseIdentifiesInertProbeAndNoWeaponSurfaces
+[       OK ] SecurityPluginTest.DefenseIdentifiesInertProbeAndNoWeaponSurfaces (2 ms)
+[----------] 15 tests from SecurityPluginTest (83 ms total)
+
+[----------] 1 test from MissionEvolutionEdgeCases
+[ RUN      ] MissionEvolutionEdgeCases.DifferentSeedsProduceDifferentTrajectories
+[       OK ] MissionEvolutionEdgeCases.DifferentSeedsProduceDifferentTrajectories (0 ms)
+[----------] 1 test from MissionEvolutionEdgeCases (0 ms total)
+
+[----------] 12 tests from MemoryScopeIsolationTest
+[ RUN      ] MemoryScopeIsolationTest.KeySeparatesSameIdAcrossKinds
+[       OK ] MemoryScopeIsolationTest.KeySeparatesSameIdAcrossKinds (0 ms)
+[ RUN      ] MemoryScopeIsolationTest.ChatPayloadNeverInheritsMissionId
+[       OK ] MemoryScopeIsolationTest.ChatPayloadNeverInheritsMissionId (0 ms)
+[ RUN      ] MemoryScopeIsolationTest.MissionIdWinsOverSessionId
+[       OK ] MemoryScopeIsolationTest.MissionIdWinsOverSessionId (0 ms)
+[ RUN      ] MemoryScopeIsolationTest.ParsePrefixedSessionId
+[       OK ] MemoryScopeIsolationTest.ParsePrefixedSessionId (0 ms)
+[ RUN      ] MemoryScopeIsolationTest.TwoMissionsDoNotShareTrainableWrites
+[       OK ] MemoryScopeIsolationTest.TwoMissionsDoNotShareTrainableWrites (1 ms)
+[ RUN      ] MemoryScopeIsolationTest.ChatDoesNotConsumeMissionIncrements
+[       OK ] MemoryScopeIsolationTest.ChatDoesNotConsumeMissionIncrements (0 ms)
+[ RUN      ] MemoryScopeIsolationTest.CompletedMissionLeavesNewChatClean
+[       OK ] MemoryScopeIsolationTest.CompletedMissionLeavesNewChatClean (0 ms)
+[ RUN      ] MemoryScopeIsolationTest.GraphLinkUsesCurrentScopeOverlay
+[       OK ] MemoryScopeIsolationTest.GraphLinkUsesCurrentScopeOverlay (0 ms)
+[ RUN      ] MemoryScopeIsolationTest.FromIdsNeverPromotesBareChatToMission
+[       OK ] MemoryScopeIsolationTest.FromIdsNeverPromotesBareChatToMission (0 ms)
+[ RUN      ] MemoryScopeIsolationTest.ChatRouteIgnoresStrayMissionId
+[       OK ] MemoryScopeIsolationTest.ChatRouteIgnoresStrayMissionId (0 ms)
+[ RUN      ] MemoryScopeIsolationTest.ChatRouteHonorsExplicitMemoryKind
+[       OK ] MemoryScopeIsolationTest.ChatRouteHonorsExplicitMemoryKind (0 ms)
+[ RUN      ] MemoryScopeIsolationTest.TwoMissionsDoNotShareAgiUpdates
+[       OK ] MemoryScopeIsolationTest.TwoMissionsDoNotShareAgiUpdates (0 ms)
+[----------] 12 tests from MemoryScopeIsolationTest (72 ms total)
+
+[----------] 2 tests from SpeakIOVad
+[ RUN      ] SpeakIOVad.EmptyAudioFails
+[       OK ] SpeakIOVad.EmptyAudioFails (20 ms)
+[ RUN      ] SpeakIOVad.ShortAudioSkippedByConfig
+[       OK ] SpeakIOVad.ShortAudioSkippedByConfig (0 ms)
+[----------] 2 tests from SpeakIOVad (21 ms total)
+
+[----------] 5 tests from EmergencyStopTest
+[ RUN      ] EmergencyStopTest.RegistryRegisterUnregisterStopAll
+[       OK ] EmergencyStopTest.RegistryRegisterUnregisterStopAll (0 ms)
+[ RUN      ] EmergencyStopTest.PressLatchesOnceAndStopsAll
+[       OK ] EmergencyStopTest.PressLatchesOnceAndStopsAll (0 ms)
+[ RUN      ] EmergencyStopTest.PressRunsShutdownHandler
+[       OK ] EmergencyStopTest.PressRunsShutdownHandler (0 ms)
+[ RUN      ] EmergencyStopTest.LatchBlocksIterateAndInterject
+[       OK ] EmergencyStopTest.LatchBlocksIterateAndInterject (3 ms)
+[ RUN      ] EmergencyStopTest.EstopKillsRunningAutonomyLoop
+[       OK ] EmergencyStopTest.EstopKillsRunningAutonomyLoop (2174 ms)
+[----------] 5 tests from EmergencyStopTest (2177 ms total)
+
+[----------] 10 tests from V51RuntimeTest
+[ RUN      ] V51RuntimeTest.Sample1_ProcessBasicRequest
+[       OK ] V51RuntimeTest.Sample1_ProcessBasicRequest (0 ms)
+[ RUN      ] V51RuntimeTest.Sample2_LearnBasicRequest
+[       OK ] V51RuntimeTest.Sample2_LearnBasicRequest (0 ms)
+[ RUN      ] V51RuntimeTest.Sample3_GetStatus
+[       OK ] V51RuntimeTest.Sample3_GetStatus (0 ms)
+[ RUN      ] V51RuntimeTest.Sample4_ProcessEmptyRequest
+[       OK ] V51RuntimeTest.Sample4_ProcessEmptyRequest (0 ms)
+[ RUN      ] V51RuntimeTest.Sample5_LearnEmptyRequest
+[       OK ] V51RuntimeTest.Sample5_LearnEmptyRequest (0 ms)
+[ RUN      ] V51RuntimeTest.Sample6_GetStatusEmptySession
+[       OK ] V51RuntimeTest.Sample6_GetStatusEmptySession (0 ms)
+[ RUN      ] V51RuntimeTest.Sample7_ProcessMultipleRequests
+[       OK ] V51RuntimeTest.Sample7_ProcessMultipleRequests (1 ms)
+[ RUN      ] V51RuntimeTest.Sample8_LearnAfterProcess
+[       OK ] V51RuntimeTest.Sample8_LearnAfterProcess (0 ms)
+[ RUN      ] V51RuntimeTest.Sample9_Hacktest_InvalidRequest
+[       OK ] V51RuntimeTest.Sample9_Hacktest_InvalidRequest (0 ms)
+[ RUN      ] V51RuntimeTest.Sample10_Hacktest_RapidOperations
+[       OK ] V51RuntimeTest.Sample10_Hacktest_RapidOperations (112 ms)
+[----------] 10 tests from V51RuntimeTest (114 ms total)
+
+[----------] 10 tests from BugShooterSpecTest
+[ RUN      ] BugShooterSpecTest.Sample1_DefaultConstructor
+[       OK ] BugShooterSpecTest.Sample1_DefaultConstructor (0 ms)
+[ RUN      ] BugShooterSpecTest.Sample2_Disabled
+[       OK ] BugShooterSpecTest.Sample2_Disabled (0 ms)
+[ RUN      ] BugShooterSpecTest.Sample3_CustomMemoryLimits
+[       OK ] BugShooterSpecTest.Sample3_CustomMemoryLimits (0 ms)
+[ RUN      ] BugShooterSpecTest.Sample4_CustomPollInterval
+[       OK ] BugShooterSpecTest.Sample4_CustomPollInterval (0 ms)
+[ RUN      ] BugShooterSpecTest.Sample5_WithExecutablePath
+[       OK ] BugShooterSpecTest.Sample5_WithExecutablePath (0 ms)
+[ RUN      ] BugShooterSpecTest.Sample6_WithRuntimeDir
+[       OK ] BugShooterSpecTest.Sample6_WithRuntimeDir (0 ms)
+[ RUN      ] BugShooterSpecTest.Sample7_WithTargetPid
+[       OK ] BugShooterSpecTest.Sample7_WithTargetPid (0 ms)
+[ RUN      ] BugShooterSpecTest.Sample8_WithTargetName
+[       OK ] BugShooterSpecTest.Sample8_WithTargetName (0 ms)
+[ RUN      ] BugShooterSpecTest.Sample9_Hacktest_NegativePollInterval
+[       OK ] BugShooterSpecTest.Sample9_Hacktest_NegativePollInterval (0 ms)
+[ RUN      ] BugShooterSpecTest.Sample10_Hacktest_VeryLargePollInterval
+[       OK ] BugShooterSpecTest.Sample10_Hacktest_VeryLargePollInterval (0 ms)
+[----------] 10 tests from BugShooterSpecTest (0 ms total)
+
+[----------] 10 tests from ReinforcementLearnerLifecycle
+[ RUN      ] ReinforcementLearnerLifecycle.Sample1_Construction
+[       OK ] ReinforcementLearnerLifecycle.Sample1_Construction (6 ms)
+[ RUN      ] ReinforcementLearnerLifecycle.Sample2_FullCycle
+[       OK ] ReinforcementLearnerLifecycle.Sample2_FullCycle (121 ms)
+[ RUN      ] ReinforcementLearnerLifecycle.Sample3_MultipleCycles
+[       OK ] ReinforcementLearnerLifecycle.Sample3_MultipleCycles (4126 ms)
+[ RUN      ] ReinforcementLearnerLifecycle.Sample4_ErrorRecovery
+[       OK ] ReinforcementLearnerLifecycle.Sample4_ErrorRecovery (187 ms)
+[ RUN      ] ReinforcementLearnerLifecycle.Sample5_ResourceCleanup
+[       OK ] ReinforcementLearnerLifecycle.Sample5_ResourceCleanup (111 ms)
+[ RUN      ] ReinforcementLearnerLifecycle.Sample6_HistoryManagement
+[       OK ] ReinforcementLearnerLifecycle.Sample6_HistoryManagement (80472 ms)
+[ RUN      ] ReinforcementLearnerLifecycle.Sample7_ConcurrentAccess
+[       OK ] ReinforcementLearnerLifecycle.Sample7_ConcurrentAccess (3644 ms)
+[ RUN      ] ReinforcementLearnerLifecycle.Sample8_Hacktest_RapidConstruction
+[       OK ] ReinforcementLearnerLifecycle.Sample8_Hacktest_RapidConstruction (6 ms)
+[ RUN      ] ReinforcementLearnerLifecycle.Sample9_Hacktest_MixedOperations
+[       OK ] ReinforcementLearnerLifecycle.Sample9_Hacktest_MixedOperations (3720 ms)
+[ RUN      ] ReinforcementLearnerLifecycle.Sample10_Hacktest_LargeScale
+[       OK ] ReinforcementLearnerLifecycle.Sample10_Hacktest_LargeScale (3869 ms)
+[----------] 10 tests from ReinforcementLearnerLifecycle (96266 ms total)
+
+[----------] 10 tests from GnnGALearnerAdvancedTest
+[ RUN      ] GnnGALearnerAdvancedTest.Sample1_Evolve
+[       OK ] GnnGALearnerAdvancedTest.Sample1_Evolve (4 ms)
+[ RUN      ] GnnGALearnerAdvancedTest.Sample2_Latest
+[       OK ] GnnGALearnerAdvancedTest.Sample2_Latest (0 ms)
+[ RUN      ] GnnGALearnerAdvancedTest.Sample3_MultipleEvolutions
+[       OK ] GnnGALearnerAdvancedTest.Sample3_MultipleEvolutions (9 ms)
+[ RUN      ] GnnGALearnerAdvancedTest.Sample4_EmptyDocuments
+[       OK ] GnnGALearnerAdvancedTest.Sample4_EmptyDocuments (0 ms)
+[ RUN      ] GnnGALearnerAdvancedTest.Sample5_SingleDocument
+[       OK ] GnnGALearnerAdvancedTest.Sample5_SingleDocument (3 ms)
+[ RUN      ] GnnGALearnerAdvancedTest.Sample6_ManyDocuments
+[       OK ] GnnGALearnerAdvancedTest.Sample6_ManyDocuments (8 ms)
+[ RUN      ] GnnGALearnerAdvancedTest.Sample7_LargeDocumentSet
+[       OK ] GnnGALearnerAdvancedTest.Sample7_LargeDocumentSet (11 ms)
+[ RUN      ] GnnGALearnerAdvancedTest.Sample8_CustomParameters
+[       OK ] GnnGALearnerAdvancedTest.Sample8_CustomParameters (3 ms)
+[ RUN      ] GnnGALearnerAdvancedTest.Sample9_Hacktest_ZeroGenerations
+[       OK ] GnnGALearnerAdvancedTest.Sample9_Hacktest_ZeroGenerations (2 ms)
+[ RUN      ] GnnGALearnerAdvancedTest.Sample10_Hacktest_RapidEvolutions
+[       OK ] GnnGALearnerAdvancedTest.Sample10_Hacktest_RapidEvolutions (12 ms)
+[----------] 10 tests from GnnGALearnerAdvancedTest (57 ms total)
+
+[----------] 10 tests from GnnGALearnerLifecycle
+[ RUN      ] GnnGALearnerLifecycle.Sample1_Construction
+[       OK ] GnnGALearnerLifecycle.Sample1_Construction (0 ms)
+[ RUN      ] GnnGALearnerLifecycle.Sample2_FullCycle
+[       OK ] GnnGALearnerLifecycle.Sample2_FullCycle (2 ms)
+[ RUN      ] GnnGALearnerLifecycle.Sample3_MultipleCycles
+[       OK ] GnnGALearnerLifecycle.Sample3_MultipleCycles (11 ms)
+[ RUN      ] GnnGALearnerLifecycle.Sample4_ValidAfterEmptyEvolve
+[       OK ] GnnGALearnerLifecycle.Sample4_ValidAfterEmptyEvolve (2 ms)
+[ RUN      ] GnnGALearnerLifecycle.Sample5_ResourceCleanup
+[       OK ] GnnGALearnerLifecycle.Sample5_ResourceCleanup (2 ms)
+[ RUN      ] GnnGALearnerLifecycle.Sample6_ManyEvolutions
+[       OK ] GnnGALearnerLifecycle.Sample6_ManyEvolutions (12 ms)
+[ RUN      ] GnnGALearnerLifecycle.Sample7_InterleavedCalls
+[       OK ] GnnGALearnerLifecycle.Sample7_InterleavedCalls (12 ms)
+[ RUN      ] GnnGALearnerLifecycle.Sample8_Hacktest_RapidConstruction
+[       OK ] GnnGALearnerLifecycle.Sample8_Hacktest_RapidConstruction (0 ms)
+[ RUN      ] GnnGALearnerLifecycle.Sample9_Hacktest_MixedDocSizes
+[       OK ] GnnGALearnerLifecycle.Sample9_Hacktest_MixedDocSizes (5 ms)
+[ RUN      ] GnnGALearnerLifecycle.Sample10_Hacktest_LargeDocSet
+[       OK ] GnnGALearnerLifecycle.Sample10_Hacktest_LargeDocSet (16 ms)
+[----------] 10 tests from GnnGALearnerLifecycle (67 ms total)
+
+[----------] 10 tests from LoggerCXXInitialize
+[ RUN      ] LoggerCXXInitialize.Sample1_DebugMode
+[       OK ] LoggerCXXInitialize.Sample1_DebugMode (1 ms)
+[ RUN      ] LoggerCXXInitialize.Sample2_ReleaseMode
+[       OK ] LoggerCXXInitialize.Sample2_ReleaseMode (0 ms)
+[ RUN      ] LoggerCXXInitialize.Sample3_OffMode
+[       OK ] LoggerCXXInitialize.Sample3_OffMode (0 ms)
+[ RUN      ] LoggerCXXInitialize.Sample4_EmptyDir
+[       OK ] LoggerCXXInitialize.Sample4_EmptyDir (0 ms)
+[ RUN      ] LoggerCXXInitialize.Sample5_NonExistentDir
+[       OK ] LoggerCXXInitialize.Sample5_NonExistentDir (0 ms)
+[ RUN      ] LoggerCXXInitialize.Sample6_MultipleInitialize
+[       OK ] LoggerCXXInitialize.Sample6_MultipleInitialize (0 ms)
+[ RUN      ] LoggerCXXInitialize.Sample7_WithSpecialCharsDir
+[       OK ] LoggerCXXInitialize.Sample7_WithSpecialCharsDir (0 ms)
+[ RUN      ] LoggerCXXInitialize.Sample8_WithUnicodeDir
+[       OK ] LoggerCXXInitialize.Sample8_WithUnicodeDir (0 ms)
+[ RUN      ] LoggerCXXInitialize.Sample9_Hacktest_VeryLongDir
+[       OK ] LoggerCXXInitialize.Sample9_Hacktest_VeryLongDir (0 ms)
+[ RUN      ] LoggerCXXInitialize.Sample10_Hacktest_CaseSensitiveMode
+[       OK ] LoggerCXXInitialize.Sample10_Hacktest_CaseSensitiveMode (0 ms)
+[----------] 10 tests from LoggerCXXInitialize (6 ms total)
+
+[----------] 10 tests from ModelLifecycleLifecycle
+[ RUN      ] ModelLifecycleLifecycle.Sample1_Construction
+[       OK ] ModelLifecycleLifecycle.Sample1_Construction (5 ms)
+[ RUN      ] ModelLifecycleLifecycle.Sample2_StatusAfterConstruction
+[       OK ] ModelLifecycleLifecycle.Sample2_StatusAfterConstruction (5 ms)
+[ RUN      ] ModelLifecycleLifecycle.Sample3_MultipleOperations
+[       OK ] ModelLifecycleLifecycle.Sample3_MultipleOperations (11 ms)
+[ RUN      ] ModelLifecycleLifecycle.Sample4_OperationSequence
+[       OK ] ModelLifecycleLifecycle.Sample4_OperationSequence (10 ms)
+[ RUN      ] ModelLifecycleLifecycle.Sample5_ErrorRecovery
+[       OK ] ModelLifecycleLifecycle.Sample5_ErrorRecovery (8 ms)
+[ RUN      ] ModelLifecycleLifecycle.Sample6_MultipleManagers
+[       OK ] ModelLifecycleLifecycle.Sample6_MultipleManagers (18 ms)
+[ RUN      ] ModelLifecycleLifecycle.Sample7_ResourceCleanup
+[       OK ] ModelLifecycleLifecycle.Sample7_ResourceCleanup (8 ms)
+[ RUN      ] ModelLifecycleLifecycle.Sample8_ConcurrentAccess
+[       OK ] ModelLifecycleLifecycle.Sample8_ConcurrentAccess (343 ms)
+[ RUN      ] ModelLifecycleLifecycle.Sample9_Hacktest_RapidConstruction
+[       OK ] ModelLifecycleLifecycle.Sample9_Hacktest_RapidConstruction (1002 ms)
+[ RUN      ] ModelLifecycleLifecycle.Sample10_Hacktest_MixedOperations
+[       OK ] ModelLifecycleLifecycle.Sample10_Hacktest_MixedOperations (290 ms)
+[----------] 10 tests from ModelLifecycleLifecycle (1704 ms total)
+
+[----------] 10 tests from GgufTensorParserLifecycle
+[ RUN      ] GgufTensorParserLifecycle.Sample1_FullInspectionCycle
+[       OK ] GgufTensorParserLifecycle.Sample1_FullInspectionCycle (0 ms)
+[ RUN      ] GgufTensorParserLifecycle.Sample2_InspectionWithBrainMap
+[       OK ] GgufTensorParserLifecycle.Sample2_InspectionWithBrainMap (0 ms)
+[ RUN      ] GgufTensorParserLifecycle.Sample3_MultipleInspections
+[       OK ] GgufTensorParserLifecycle.Sample3_MultipleInspections (0 ms)
+[ RUN      ] GgufTensorParserLifecycle.Sample4_DifferentProviders
+[       OK ] GgufTensorParserLifecycle.Sample4_DifferentProviders (0 ms)
+[ RUN      ] GgufTensorParserLifecycle.Sample5_ExportWriteCycle
+[       OK ] GgufTensorParserLifecycle.Sample5_ExportWriteCycle (15 ms)
+[ RUN      ] GgufTensorParserLifecycle.Sample6_ErrorRecovery
+[       OK ] GgufTensorParserLifecycle.Sample6_ErrorRecovery (0 ms)
+[ RUN      ] GgufTensorParserLifecycle.Sample7_ConcurrentOperations
+[       OK ] GgufTensorParserLifecycle.Sample7_ConcurrentOperations (31 ms)
+[ RUN      ] GgufTensorParserLifecycle.Sample8_ResourceCleanup
+[       OK ] GgufTensorParserLifecycle.Sample8_ResourceCleanup (11 ms)
+[ RUN      ] GgufTensorParserLifecycle.Sample9_Hacktest_MixedOperations
+[       OK ] GgufTensorParserLifecycle.Sample9_Hacktest_MixedOperations (25 ms)
+[ RUN      ] GgufTensorParserLifecycle.Sample10_Hacktest_LargeScaleOperations
+[       OK ] GgufTensorParserLifecycle.Sample10_Hacktest_LargeScaleOperations (57 ms)
+[----------] 10 tests from GgufTensorParserLifecycle (144 ms total)
+
+[----------] 3 tests from MatrixTest
+[ RUN      ] MatrixTest.Sample1_Construction
+[       OK ] MatrixTest.Sample1_Construction (0 ms)
+[ RUN      ] MatrixTest.Sample2_ElementAccess
+[       OK ] MatrixTest.Sample2_ElementAccess (0 ms)
+[ RUN      ] MatrixTest.Sample3_ZeroInit
+[       OK ] MatrixTest.Sample3_ZeroInit (0 ms)
+[----------] 3 tests from MatrixTest (0 ms total)
+
+[----------] 2 tests from LinearTest
+[ RUN      ] LinearTest.Sample1_ForwardShape
+[       OK ] LinearTest.Sample1_ForwardShape (0 ms)
+[ RUN      ] LinearTest.Sample2_ForwardDeterministic
+[       OK ] LinearTest.Sample2_ForwardDeterministic (0 ms)
+[----------] 2 tests from LinearTest (0 ms total)
+
+[----------] 5 tests from TokenCounter
+[ RUN      ] TokenCounter.EstimateTokensEmpty
+[       OK ] TokenCounter.EstimateTokensEmpty (0 ms)
+[ RUN      ] TokenCounter.EstimateTokensEnglish
+[       OK ] TokenCounter.EstimateTokensEnglish (0 ms)
+[ RUN      ] TokenCounter.EstimateTokensEntries
+[       OK ] TokenCounter.EstimateTokensEntries (0 ms)
+[ RUN      ] TokenCounter.CharToTokenRatioEnglish
+[       OK ] TokenCounter.CharToTokenRatioEnglish (0 ms)
+[ RUN      ] TokenCounter.CharToTokenRatioCJK
+[       OK ] TokenCounter.CharToTokenRatioCJK (0 ms)
+[----------] 5 tests from TokenCounter (0 ms total)
+
+[----------] 10 tests from ContextCachePut
+[ RUN      ] ContextCachePut.Sample1_SingleEntry
+[       OK ] ContextCachePut.Sample1_SingleEntry (0 ms)
+[ RUN      ] ContextCachePut.Sample2_Overwrite
+[       OK ] ContextCachePut.Sample2_Overwrite (0 ms)
+[ RUN      ] ContextCachePut.Sample3_EmptyContext
+[       OK ] ContextCachePut.Sample3_EmptyContext (0 ms)
+[ RUN      ] ContextCachePut.Sample4_LargeContext
+[       OK ] ContextCachePut.Sample4_LargeContext (2 ms)
+[ RUN      ] ContextCachePut.Sample5_UnicodeKey
+[       OK ] ContextCachePut.Sample5_UnicodeKey (0 ms)
+[ RUN      ] ContextCachePut.Sample6_SpecialCharsKey
+[       OK ] ContextCachePut.Sample6_SpecialCharsKey (0 ms)
+[ RUN      ] ContextCachePut.Sample7_MultiplePuts
+[       OK ] ContextCachePut.Sample7_MultiplePuts (0 ms)
+[ RUN      ] ContextCachePut.Sample8_SameKeyMultiplePuts
+[       OK ] ContextCachePut.Sample8_SameKeyMultiplePuts (0 ms)
+[ RUN      ] ContextCachePut.Sample9_Hacktest_NullKey
+[       OK ] ContextCachePut.Sample9_Hacktest_NullKey (0 ms)
+[ RUN      ] ContextCachePut.Sample10_Hacktest_VeryLargeContext
+[       OK ] ContextCachePut.Sample10_Hacktest_VeryLargeContext (23 ms)
+[----------] 10 tests from ContextCachePut (26 ms total)
+
+[----------] 10 tests from ModernContextManagerPrune
+[ RUN      ] ModernContextManagerPrune.Sample1_EmptyContext
+[       OK ] ModernContextManagerPrune.Sample1_EmptyContext (0 ms)
+[ RUN      ] ModernContextManagerPrune.Sample2_SingleEntry
+[       OK ] ModernContextManagerPrune.Sample2_SingleEntry (0 ms)
+[ RUN      ] ModernContextManagerPrune.Sample3_MultipleEntries
+[       OK ] ModernContextManagerPrune.Sample3_MultipleEntries (1 ms)
+[ RUN      ] ModernContextManagerPrune.Sample4_WithImportance
+[       OK ] ModernContextManagerPrune.Sample4_WithImportance (0 ms)
+[ RUN      ] ModernContextManagerPrune.Sample5_AfterPrune
+[       OK ] ModernContextManagerPrune.Sample5_AfterPrune (2 ms)
+[ RUN      ] ModernContextManagerPrune.Sample6_MultiplePrunes
+[       OK ] ModernContextManagerPrune.Sample6_MultiplePrunes (0 ms)
+[ RUN      ] ModernContextManagerPrune.Sample7_PruneAddCycle
+[       OK ] ModernContextManagerPrune.Sample7_PruneAddCycle (0 ms)
+[ RUN      ] ModernContextManagerPrune.Sample8_ZeroThreshold
+[       OK ] ModernContextManagerPrune.Sample8_ZeroThreshold (0 ms)
+[ RUN      ] ModernContextManagerPrune.Sample9_Hacktest_NegativeThreshold
+[       OK ] ModernContextManagerPrune.Sample9_Hacktest_NegativeThreshold (0 ms)
+[ RUN      ] ModernContextManagerPrune.Sample10_Hacktest_GreaterThanOneThreshold
+[       OK ] ModernContextManagerPrune.Sample10_Hacktest_GreaterThanOneThreshold (0 ms)
+[----------] 10 tests from ModernContextManagerPrune (4 ms total)
+
+[----------] 7 tests from AdaptiveControllerAdapt
+[ RUN      ] AdaptiveControllerAdapt.Sample1_HighLatencyReducesRnnThresh
+[       OK ] AdaptiveControllerAdapt.Sample1_HighLatencyReducesRnnThresh (0 ms)
+[ RUN      ] AdaptiveControllerAdapt.Sample2_LowLatencyIncreasesRnnThresh
+[       OK ] AdaptiveControllerAdapt.Sample2_LowLatencyIncreasesRnnThresh (0 ms)
+[ RUN      ] AdaptiveControllerAdapt.Sample3_NeutralLatencyNoChange
+[       OK ] AdaptiveControllerAdapt.Sample3_NeutralLatencyNoChange (0 ms)
+[ RUN      ] AdaptiveControllerAdapt.Sample4_RnnThreshClamped
+[       OK ] AdaptiveControllerAdapt.Sample4_RnnThreshClamped (0 ms)
+[ RUN      ] AdaptiveControllerAdapt.Sample5_MaxMessagesClamped
+[       OK ] AdaptiveControllerAdapt.Sample5_MaxMessagesClamped (0 ms)
+[ RUN      ] AdaptiveControllerAdapt.Sample6_CooldownSetOnChange
+[       OK ] AdaptiveControllerAdapt.Sample6_CooldownSetOnChange (0 ms)
+[ RUN      ] AdaptiveControllerAdapt.Sample7_NoCooldownIfNoChange
+[       OK ] AdaptiveControllerAdapt.Sample7_NoCooldownIfNoChange (0 ms)
+[----------] 7 tests from AdaptiveControllerAdapt (0 ms total)
+
+[----------] 10 tests from PlatformManagerPlanCompute
+[ RUN      ] PlatformManagerPlanCompute.Sample1_EmptyPayload
+[       OK ] PlatformManagerPlanCompute.Sample1_EmptyPayload (0 ms)
+[ RUN      ] PlatformManagerPlanCompute.Sample2_WithOperation
+[       OK ] PlatformManagerPlanCompute.Sample2_WithOperation (0 ms)
+[ RUN      ] PlatformManagerPlanCompute.Sample3_WithData
+[       OK ] PlatformManagerPlanCompute.Sample3_WithData (0 ms)
+[ RUN      ] PlatformManagerPlanCompute.Sample4_WithBackend
+[       OK ] PlatformManagerPlanCompute.Sample4_WithBackend (0 ms)
+[ RUN      ] PlatformManagerPlanCompute.Sample5_WithNPUBackend
+[       OK ] PlatformManagerPlanCompute.Sample5_WithNPUBackend (0 ms)
+[ RUN      ] PlatformManagerPlanCompute.Sample6_WithHybridBackend
+[       OK ] PlatformManagerPlanCompute.Sample6_WithHybridBackend (0 ms)
+[ RUN      ] PlatformManagerPlanCompute.Sample7_MultiplePlans
+[       OK ] PlatformManagerPlanCompute.Sample7_MultiplePlans (3 ms)
+[ RUN      ] PlatformManagerPlanCompute.Sample8_WithLargeData
+[       OK ] PlatformManagerPlanCompute.Sample8_WithLargeData (1 ms)
+[ RUN      ] PlatformManagerPlanCompute.Sample9_Hacktest_InvalidOperation
+[       OK ] PlatformManagerPlanCompute.Sample9_Hacktest_InvalidOperation (0 ms)
+[ RUN      ] PlatformManagerPlanCompute.Sample10_Hacktest_RapidPlans
+[       OK ] PlatformManagerPlanCompute.Sample10_Hacktest_RapidPlans (273 ms)
+[----------] 10 tests from PlatformManagerPlanCompute (280 ms total)
+
+[----------] Global test environment tear-down
+[==========] 162 tests from 20 test suites ran. (101029 ms total)
+[  PASSED  ] 162 tests.

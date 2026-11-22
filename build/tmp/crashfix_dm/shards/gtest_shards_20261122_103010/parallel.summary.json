@@ -1,0 +1,9 @@
+{
+  "mode": "suite-groups",
+  "shards": 16,
+  "wall_seconds": 183.2,
+  "tests": 2598,
+  "failed": 24,
+  "shard_max_exit": 1,
+  "run_dir": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\crashfix_dm\\shards\\gtest_shards_20261122_103010"
+}

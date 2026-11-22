@@ -1,0 +1,52 @@
+[
+  {
+    "label": "before_r1",
+    "port": 18331,
+    "ready": true,
+    "repro_exit": 1,
+    "verdict": "CRASH",
+    "server_exit": 3,
+    "json": "build\\tmp\\token_crash\\determinism\\before_r1_18331.repro.json",
+    "err": "build\\tmp\\token_crash\\determinism\\before_r1_18331.err.log"
+  },
+  {
+    "label": "before_r2",
+    "port": 18332,
+    "ready": true,
+    "repro_exit": 1,
+    "verdict": "CRASH",
+    "server_exit": 3,
+    "json": "build\\tmp\\token_crash\\determinism\\before_r2_18332.repro.json",
+    "err": "build\\tmp\\token_crash\\determinism\\before_r2_18332.err.log"
+  },
+  {
+    "label": "before_r3",
+    "port": 18333,
+    "ready": true,
+    "repro_exit": 1,
+    "verdict": "CRASH",
+    "server_exit": 3,
+    "json": "build\\tmp\\token_crash\\determinism\\before_r3_18333.repro.json",
+    "err": "build\\tmp\\token_crash\\determinism\\before_r3_18333.err.log"
+  },
+  {
+    "label": "after_r1",
+    "port": 18341,
+    "ready": true,
+    "repro_exit": 0,
+    "verdict": "CLEAN",
+    "server_exit": "killed-by-harness",
+    "json": "build\\tmp\\token_crash\\determinism\\after_r1_18341.repro.json",
+    "err": "build\\tmp\\token_crash\\determinism\\after_r1_18341.err.log"
+  },
+  {
+    "label": "after_r2",
+    "port": 18342,
+    "ready": true,
+    "repro_exit": 0,
+    "verdict": "CLEAN",
+    "server_exit": "killed-by-harness",
+    "json": "build\\tmp\\token_crash\\determinism\\after_r2_18342.repro.json",
+    "err": "build\\tmp\\token_crash\\determinism\\after_r2_18342.err.log"
+  }
+]

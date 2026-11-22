@@ -1,0 +1,9 @@
+E:/079/v6.0Alixander/phoenix/transformer_main.cpp: In member function 'bool transformer::{anonymous}::PyBridge::ready()':
+E:/079/v6.0Alixander/phoenix/transformer_main.cpp:94719:27: warning: 'void Py_SetPythonHome(const wchar_t*)' is deprecated [-Wdeprecated-declarations]
+94719 |           Py_SetPythonHome(const_cast<wchar_t*>(pythonHomeW_.c_str()));
+      |           ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from E:/079/v6.0Alixander/phoenix/python314/include/Python.h:134,
+                 from E:/079/v6.0Alixander/phoenix/transformer_main.cpp:19:
+E:/079/v6.0Alixander/phoenix/python314/include/pylifecycle.h:40:38: note: declared here
+   40 | Py_DEPRECATED(3.11) PyAPI_FUNC(void) Py_SetPythonHome(const wchar_t *);
+      |                                      ^~~~~~~~~~~~~~~~
