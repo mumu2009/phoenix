@@ -4463,6 +4463,20 @@ public:
       } catch (...) {
         /* persistence is best-effort during an emergency */
       }
+      /* v10.1 E-stop hard deadline (doc/v10.1/ops_hardening.md §3): the latch
+         above is written FIRST; only then arm the process watchdog.  quit()
+         waits for the event loop to drain, and a worker parked in fsync() /
+         kernel I/O never drains - the deadline terminates with _Exit(130)
+         instead of leaving a latched-but-alive process.  Knob:
+         main.sigintForceExitMs (default 15000 here), env overrides
+         AI_SHUTDOWN_HARD_EXIT_MS then AI_SIGINT_FORCE_EXIT_MS.  The Ctrl-C
+         watchdog keeps its own 12000 ms default. */
+      {
+        int hardExitMs = phoenix::resolveConfig<int>(
+            "main.sigintForceExitMs", 15000, "AI_SHUTDOWN_HARD_EXIT_MS",
+            "AI_SIGINT_FORCE_EXIT_MS");
+        armShutdownHardDeadline(hardExitMs, "estop");
+      }
 #ifdef PHOENIX_COVERAGE
       /* Coverage sidecar only (never defined in production builds): flush
          gcov counters synchronously here, before drogon::app().quit() takes

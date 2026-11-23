@@ -1,0 +1,4 @@
+﻿2026-11-23 22:26:51 probe-only mode every 1s (rehearsal; Manage8B=False ManageCoder=False BootWatchdogSec=120 StallThreshold=3/600 s)
+2026-11-23 22:26:51 gateway wrapper started pid=39808
+2026-11-23 22:26:54 gateway port DOWN pid=0 ageSec=unknown -> boot watch (recycle only after 120s)
+2026-11-23 22:26:55 gateway wrapper started pid=1736

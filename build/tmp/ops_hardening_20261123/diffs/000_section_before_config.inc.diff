@@ -1,0 +1,71 @@
+diff --git a/E:/079/v6.0Alixander/phoenix/build/tmp/ops_hardening_20261123/backup/20261123_222034/main_hub_parts__000_section_before_config.inc b/E:/079/v6.0Alixander/phoenix/main_hub_parts/000_section_before_config.inc
+index 196e6d18..31eb24c0 100644
+--- a/E:/079/v6.0Alixander/phoenix/build/tmp/ops_hardening_20261123/backup/20261123_222034/main_hub_parts__000_section_before_config.inc
++++ b/E:/079/v6.0Alixander/phoenix/main_hub_parts/000_section_before_config.inc
+@@ -599,6 +599,66 @@ static void cleanupFrontendProcess() noexcept {
+ #endif
+ }
+ 
++/* v10.1 E-stop hard deadline (doc/v10.1/ops_hardening.md §3).
++ *
++ * The E-stop shutdown handler persists the latch and then calls
++ * drogon::app().quit().  quit() waits for the event loop / worker threads to
++ * drain, and a worker parked in fsync() / ZwFlushBuffersFile never returns, so
++ * the process could stay latched-but-alive forever (warmup_gate_fix.md §12.2).
++ *
++ * armShutdownHardDeadline() is called from that handler AFTER the state has
++ * been written, so a normal shutdown still persists first.  It starts a
++ * detached watchdog that terminates the process with _Exit(130) after the
++ * deadline: no atexit handlers, no static destructors, no event-loop drain -
++ * exactly what a hard deadline needs.  It is one-shot (CAS) and honours
++ * main.disableWatchdog / --disable-watchdog like the Ctrl-C watchdog.
++ */
++static std::atomic<int> gShutdownHardExitMs{15000};
++static std::atomic<bool> gShutdownHardExitArmed{false};
++
++static void armShutdownHardDeadline(int waitMs, const char *reason) noexcept {
++#ifdef _WIN32
++  if (gDisableWatchdog)
++    return;
++#endif
++  bool expected = false;
++  if (!gShutdownHardExitArmed.compare_exchange_strong(expected, true))
++    return;
++  if (waitMs < 1000)
++    waitMs = 1000;
++  if (waitMs > 600000)
++    waitMs = 600000;
++  gShutdownHardExitMs.store(waitMs, std::memory_order_relaxed);
++  try {
++    appendFatalLog(std::string("shutdown-hard-deadline armed reason=") +
++                   (reason ? reason : "") + " waitMs=" +
++                   std::to_string(waitMs));
++  } catch (...) {
++  }
++  std::thread([waitMs]() {
++    std::this_thread::sleep_for(std::chrono::milliseconds(waitMs));
++    try {
++      appendFatalLog("shutdown-hard-deadline expired -> _Exit(130) "
++                     "(worker parked in fsync/kernel I/O)");
++    } catch (...) {
++    }
++    /* Best-effort pid-file/frontend cleanup; the latch is already on disk. */
++    try {
++      cleanupFrontendProcess();
++    } catch (...) {
++    }
++    try {
++      cleanupPidFile();
++    } catch (...) {
++    }
++    std::_Exit(130);
++#ifdef _WIN32
++    /* _Exit() never returns; belt-and-braces if a CRT ever shims it. */
++    TerminateProcess(GetCurrentProcess(), 130);
++#endif
++  }).detach();
++}
++
+ #ifndef _WIN32
+ static void armForceExitWatchdog() noexcept {
+   bool expected = false;

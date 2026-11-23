@@ -1,0 +1,100 @@
+﻿# Phoenix ops-hardening stack capture
+capturedAt=2026-11-23T22:40:14.7762871+08:00
+targetPid=532
+command=gdb -p 532 -batch -ex "thread apply all bt"
+
+gdbPath=C:\msys64\mingw64\bin\gdb.exe
+[New Thread 532.0x7c4c]
+[New Thread 532.0x8ec0]
+[New Thread 532.0x1418]
+[New Thread 532.0x8978]
+[New Thread 532.0x8f58]
+[New Thread 532.0x9724]
+[New Thread 532.0x86a4]
+[New Thread 532.0x9ea8]
+
+Thread 9 (Thread 532.0x9ea8):
+#0  0x00007ffe8af310d1 in ntdll!DbgBreakPoint () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffe8af5cb3e in ntdll!DbgUiRemoteBreakin () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#2  0x00007ffe8ac77374 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#3  0x00007ffe8aedcc91 in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#4  0x0000000000000000 in ?? ()
+
+Thread 8 (Thread 532.0x86a4):
+#0  0x00007ffe8af2dc24 in ntdll!ZwDelayExecution () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffe888462ce in SleepEx () from C:\WINDOWS\System32\KernelBase.dll
+#2  0x00007ff7c1911523 in std::thread::_State_impl<std::thread::_Invoker<std::tuple<main::{lambda()#1}> > >::_M_run() ()
+#3  0x00007ffe072d0ccf in ?? () from C:\msys64\mingw64\bin\libstdc++-6.dll
+#4  0x00007ffe647a6ced in ?? () from C:\msys64\mingw64\bin\libwinpthread-1.dll
+#5  0x00007ffe8aa4af5a in msvcrt!_beginthreadex () from C:\WINDOWS\System32\msvcrt.dll
+#6  0x00007ffe8aa4b02c in msvcrt!_endthreadex () from C:\WINDOWS\System32\msvcrt.dll
+#7  0x00007ffe8ac77374 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#8  0x00007ffe8aedcc91 in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#9  0x0000000000000000 in ?? ()
+
+Thread 7 (Thread 532.0x9724):
+#0  0x00007ffe8af2dc24 in ntdll!ZwDelayExecution () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffe888462ce in SleepEx () from C:\WINDOWS\System32\KernelBase.dll
+#2  0x00007ff7c1911523 in std::thread::_State_impl<std::thread::_Invoker<std::tuple<main::{lambda()#1}> > >::_M_run() ()
+#3  0x00007ffe072d0ccf in ?? () from C:\msys64\mingw64\bin\libstdc++-6.dll
+#4  0x00007ffe647a6ced in ?? () from C:\msys64\mingw64\bin\libwinpthread-1.dll
+#5  0x00007ffe8aa4af5a in msvcrt!_beginthreadex () from C:\WINDOWS\System32\msvcrt.dll
+#6  0x00007ffe8aa4b02c in msvcrt!_endthreadex () from C:\WINDOWS\System32\msvcrt.dll
+#7  0x00007ffe8ac77374 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#8  0x00007ffe8aedcc91 in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#9  0x0000000000000000 in ?? ()
+
+Thread 6 (Thread 532.0x8f58):
+#0  0x00007ffe8af2dc24 in ntdll!ZwDelayExecution () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffe888462ce in SleepEx () from C:\WINDOWS\System32\KernelBase.dll
+#2  0x00007ff7c1911523 in std::thread::_State_impl<std::thread::_Invoker<std::tuple<main::{lambda()#1}> > >::_M_run() ()
+#3  0x00007ffe072d0ccf in ?? () from C:\msys64\mingw64\bin\libstdc++-6.dll
+#4  0x00007ffe647a6ced in ?? () from C:\msys64\mingw64\bin\libwinpthread-1.dll
+#5  0x00007ffe8aa4af5a in msvcrt!_beginthreadex () from C:\WINDOWS\System32\msvcrt.dll
+#6  0x00007ffe8aa4b02c in msvcrt!_endthreadex () from C:\WINDOWS\System32\msvcrt.dll
+#7  0x00007ffe8ac77374 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#8  0x00007ffe8aedcc91 in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#9  0x0000000000000000 in ?? ()
+
+Thread 5 (Thread 532.0x8978):
+#0  0x00007ffe8af2dc24 in ntdll!ZwDelayExecution () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffe888462ce in SleepEx () from C:\WINDOWS\System32\KernelBase.dll
+#2  0x00007ff7c1911523 in std::thread::_State_impl<std::thread::_Invoker<std::tuple<main::{lambda()#1}> > >::_M_run() ()
+#3  0x00007ffe072d0ccf in ?? () from C:\msys64\mingw64\bin\libstdc++-6.dll
+#4  0x00007ffe647a6ced in ?? () from C:\msys64\mingw64\bin\libwinpthread-1.dll
+#5  0x00007ffe8aa4af5a in msvcrt!_beginthreadex () from C:\WINDOWS\System32\msvcrt.dll
+#6  0x00007ffe8aa4b02c in msvcrt!_endthreadex () from C:\WINDOWS\System32\msvcrt.dll
+#7  0x00007ffe8ac77374 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#8  0x00007ffe8aedcc91 in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#9  0x0000000000000000 in ?? ()
+
+Thread 4 (Thread 532.0x1418):
+#0  0x00007ffe8af31034 in ntdll!ZwWaitForWorkViaWorkerFactory () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffe8aedd407 in ntdll!TpReleaseCleanupGroupMembers () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#2  0x00007ffe8ac77374 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#3  0x00007ffe8aedcc91 in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#4  0x0000000000000000 in ?? ()
+
+Thread 3 (Thread 532.0x8ec0):
+#0  0x00007ffe8af31034 in ntdll!ZwWaitForWorkViaWorkerFactory () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffe8aedd407 in ntdll!TpReleaseCleanupGroupMembers () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#2  0x00007ffe8ac77374 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#3  0x00007ffe8aedcc91 in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#4  0x0000000000000000 in ?? ()
+
+Thread 2 (Thread 532.0x7c4c):
+#0  0x00007ffe8af31034 in ntdll!ZwWaitForWorkViaWorkerFactory () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffe8aedd407 in ntdll!TpReleaseCleanupGroupMembers () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#2  0x00007ffe8ac77374 in KERNEL32!BaseThreadInitThunk () from C:\WINDOWS\System32\kernel32.dll
+#3  0x00007ffe8aedcc91 in ntdll!RtlUserThreadStart () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#4  0x0000000000000000 in ?? ()
+
+Thread 1 (Thread 532.0x373c):
+#0  0x00007ffe8af2d624 in ntdll!ZwWaitForSingleObject () from C:\WINDOWS\SYSTEM32\ntdll.dll
+#1  0x00007ffe87bf8c5c in ?? () from C:\WINDOWS\system32\mswsock.dll
+#2  0x00007ffe87bf144e in ?? () from C:\WINDOWS\system32\mswsock.dll
+#3  0x00007ffe89601453 in WSAAccept () from C:\WINDOWS\System32\ws2_32.dll
+#4  0x00007ffe89601372 in accept () from C:\WINDOWS\System32\ws2_32.dll
+#5  0x00007ff7c19190ca in main ()
+[Inferior 1 (process 532) detached]
+

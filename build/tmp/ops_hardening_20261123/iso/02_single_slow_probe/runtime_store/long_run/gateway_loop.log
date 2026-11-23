@@ -1,0 +1,4 @@
+﻿2026-11-23 22:39:17 wrapper starting (all modules enabled) exe=E:\079\v6.0Alixander\phoenix\build\tmp\ops_hardening_20261123\iso\02_single_slow_probe\fake_gateway.exe bootWatchdogSec=120
+2026-11-23 22:39:18 picked port 5430
+2026-11-23 22:39:21 gateway started pid=32148 port=5430
+2026-11-23 22:39:21 gateway healthy pid=32148 afterSec=0 port=5430

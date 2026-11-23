@@ -1,0 +1,25 @@
+diff --git a/E:/079/v6.0Alixander/phoenix/build/tmp/ops_hardening_20261123/backup/20261123_222034/main_hub_parts__111_class_gatewayserver.inc b/E:/079/v6.0Alixander/phoenix/main_hub_parts/111_class_gatewayserver.inc
+index 300f91a9..f42208cb 100644
+--- a/E:/079/v6.0Alixander/phoenix/build/tmp/ops_hardening_20261123/backup/20261123_222034/main_hub_parts__111_class_gatewayserver.inc
++++ b/E:/079/v6.0Alixander/phoenix/main_hub_parts/111_class_gatewayserver.inc
+@@ -4463,6 +4463,20 @@ public:
+       } catch (...) {
+         /* persistence is best-effort during an emergency */
+       }
++      /* v10.1 E-stop hard deadline (doc/v10.1/ops_hardening.md §3): the latch
++         above is written FIRST; only then arm the process watchdog.  quit()
++         waits for the event loop to drain, and a worker parked in fsync() /
++         kernel I/O never drains - the deadline terminates with _Exit(130)
++         instead of leaving a latched-but-alive process.  Knob:
++         main.sigintForceExitMs (default 15000 here), env overrides
++         AI_SHUTDOWN_HARD_EXIT_MS then AI_SIGINT_FORCE_EXIT_MS.  The Ctrl-C
++         watchdog keeps its own 12000 ms default. */
++      {
++        int hardExitMs = phoenix::resolveConfig<int>(
++            "main.sigintForceExitMs", 15000, "AI_SHUTDOWN_HARD_EXIT_MS",
++            "AI_SIGINT_FORCE_EXIT_MS");
++        armShutdownHardDeadline(hardExitMs, "estop");
++      }
+ #ifdef PHOENIX_COVERAGE
+       /* Coverage sidecar only (never defined in production builds): flush
+          gcov counters synchronously here, before drogon::app().quit() takes

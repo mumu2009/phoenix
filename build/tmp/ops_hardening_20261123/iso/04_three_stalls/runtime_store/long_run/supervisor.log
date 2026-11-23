@@ -1,0 +1,9 @@
+﻿2026-11-23 22:40:01 probe-only mode every 1s (rehearsal; Manage8B=False ManageCoder=False BootWatchdogSec=120 StallThreshold=3/600 s)
+2026-11-23 22:40:02 gateway wrapper started pid=40212
+2026-11-23 22:40:04 gateway port DOWN pid=0 ageSec=unknown -> boot watch (recycle only after 120s)
+2026-11-23 22:40:09 gateway STALL (port listening, request slow) -> no restart (consecutive=1/3 windowSec=0 latencyMs=1140 pid=532)
+2026-11-23 22:40:11 gateway STALL (port listening, request slow) -> no restart (consecutive=2/3 windowSec=3 latencyMs=1003 pid=532)
+2026-11-23 22:40:14 gateway STALL (port listening, request slow) -> no restart (consecutive=3/3 windowSec=5 latencyMs=1005 pid=532)
+2026-11-23 22:40:16 [recycle-request] reason=stall-action targetPid=532 port=5450 detail=3 consecutive STALL probes in 5s latencyMs=1005
+2026-11-23 22:40:16 [stall-action] 3 consecutive STALL probes -> wrapper recycle pid=532 (stack=E:\079\v6.0Alixander\phoenix\build\tmp\ops_hardening_20261123\iso\04_three_stalls\runtime_store\long_run\stacks\stall_20261123_224014_pid532.txt)
+2026-11-23 22:40:17 gateway port DOWN pid=532 ageSec=0 -> boot watch (recycle only after 120s)

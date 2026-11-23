@@ -1,0 +1,9 @@
+﻿2026-11-23 22:38:52 probe-only mode every 1s (rehearsal; Manage8B=False ManageCoder=False BootWatchdogSec=120 StallThreshold=3/600 s)
+2026-11-23 22:38:53 gateway wrapper started pid=33868
+2026-11-23 22:38:55 gateway port DOWN pid=0 ageSec=unknown -> boot watch (recycle only after 120s)
+2026-11-23 22:39:00 gateway healthy pid=22088 port=5420 probeMs=146
+2026-11-23 22:39:02 gateway healthy pid=22088 port=5420 probeMs=3
+2026-11-23 22:39:03 gateway healthy pid=22088 port=5420 probeMs=2
+2026-11-23 22:39:05 gateway healthy pid=22088 port=5420 probeMs=2
+2026-11-23 22:39:07 gateway healthy pid=22088 port=5420 probeMs=2
+2026-11-23 22:39:08 gateway healthy pid=22088 port=5420 probeMs=2

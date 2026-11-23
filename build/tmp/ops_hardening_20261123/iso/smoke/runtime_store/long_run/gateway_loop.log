@@ -1,0 +1,5 @@
+﻿2026-11-23 22:26:52 wrapper starting (all modules enabled) exe=E:\079\v6.0Alixander\phoenix\build\tmp\ops_hardening_20261123\iso\smoke\fake_gateway.exe bootWatchdogSec=120
+2026-11-23 22:26:54 picked port 5480
+2026-11-23 22:26:56 gateway started pid=22412 port=5480
+2026-11-23 22:26:56 gateway healthy pid=22412 afterSec=0 port=5480
+2026-11-23 22:26:57 another gateway wrapper for this repo is already running; exiting

@@ -1,0 +1,7 @@
+﻿2026-11-23 22:40:03 wrapper starting (all modules enabled) exe=E:\079\v6.0Alixander\phoenix\build\tmp\ops_hardening_20261123\iso\04_three_stalls\fake_gateway.exe bootWatchdogSec=120
+2026-11-23 22:40:04 picked port 5450
+2026-11-23 22:40:06 gateway started pid=532 port=5450
+2026-11-23 22:40:17 recycle.request accepted reason=stall-action targetPid=532 requestedBy=supervisor:15468 detail=3 consecutive STALL probes in 5s latencyMs=1005
+2026-11-23 22:40:17 recycle (supervisor:stall-action): stopping OWN child pid=532 (never by image name)
+2026-11-23 22:40:17 own child pid=532 terminated
+2026-11-23 22:40:17 gateway pid=532 exited exitCode=-1 afterSec=10 port=5450 reason=supervisor:stall-action

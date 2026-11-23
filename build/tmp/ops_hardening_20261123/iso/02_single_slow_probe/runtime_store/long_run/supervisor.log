@@ -1,0 +1,8 @@
+﻿2026-11-23 22:39:15 probe-only mode every 1s (rehearsal; Manage8B=False ManageCoder=False BootWatchdogSec=120 StallThreshold=3/600 s)
+2026-11-23 22:39:15 gateway wrapper started pid=14476
+2026-11-23 22:39:18 gateway port DOWN pid=0 ageSec=unknown -> boot watch (recycle only after 120s)
+2026-11-23 22:39:22 gateway healthy pid=32148 port=5430 probeMs=180
+2026-11-23 22:39:24 gateway STALL (port listening, request slow) -> no restart (consecutive=1/3 windowSec=0 latencyMs=1019 pid=32148)
+2026-11-23 22:39:26 gateway recovered after 1 consecutive STALL probe(s) (no restart)
+2026-11-23 22:39:26 gateway healthy pid=32148 port=5430 probeMs=2
+2026-11-23 22:39:28 gateway healthy pid=32148 port=5430 probeMs=1

@@ -1,0 +1,328 @@
+diff --git a/E:/079/v6.0Alixander/phoenix/build/tmp/ops_hardening_20261123/backup/20261123_222034/build__tmp__gateway_loop.ps1 b/E:/079/v6.0Alixander/phoenix/build/tmp/gateway_loop.ps1
+index d131f183..9f6c0119 100644
+--- a/E:/079/v6.0Alixander/phoenix/build/tmp/ops_hardening_20261123/backup/20261123_222034/build__tmp__gateway_loop.ps1
++++ b/E:/079/v6.0Alixander/phoenix/build/tmp/gateway_loop.ps1
+@@ -1,43 +1,181 @@
+-# v10.1 gateway respawn wrapper + startup watchdog.
++# v10.1 gateway respawn wrapper + boot watchdog + supervisor recycle channel.
+ # The supervisor starts this ONE process; it owns the gateway child, reaps it
+ # on every exit, and respawns it in a loop.  All modules stay ENABLED
+ # (robots autoload/retrain + GNN), so startup can be slow; the watchdog only
+ # intervenes if the gateway neither answers nor exits for a long time.
++#
++# Ops hardening (doc/v10.1/ops_hardening.md):
++#   - The 60-minute "never healthy" grace is now a 300 s boot watchdog
++#     (AI_WRAPPER_BOOT_WATCHDOG_SEC) matching the supervisor's window.
++#   - Every child exit logs the real exit code (and recycle reason).
++#   - The port is re-picked on EVERY respawn, so a terminating process that
++#     leaks its listening socket cannot block the next child.
++#   - The wrapper accepts runtime_store/long_run/recycle.request written by
++#     the supervisor and recycles ITS OWN child pid.  It NEVER kills by image
++#     name: `Get-Process phoenix_main` also matches iso/cov instances.
+ $ErrorActionPreference = 'Continue'
+-Set-Location (Join-Path $PSScriptRoot '..\..')
+-$repo = (Get-Location).Path
++$repo = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
+ $runDir = Join-Path $repo 'runtime_store\long_run'
+ New-Item -ItemType Directory -Force $runDir | Out-Null
+ $log = Join-Path $runDir 'gateway_loop.log'
+-$port = 0
+-$startupGraceMin = 60
+ $portFile = Join-Path $runDir 'port.txt'
++$childFile = Join-Path $runDir 'gateway_child.json'
++$recycleFile = Join-Path $runDir 'recycle.request'
++
++$bootWatchdogSec = 300
++if ($env:AI_WRAPPER_BOOT_WATCHDOG_SEC) { $bootWatchdogSec = [int]$env:AI_WRAPPER_BOOT_WATCHDOG_SEC }
++$portBase = 5096
++if ($env:AI_WRAPPER_PORT_BASE) { $portBase = [int]$env:AI_WRAPPER_PORT_BASE }
++$portMax = 5300
++if ($env:AI_WRAPPER_PORT_MAX) { $portMax = [int]$env:AI_WRAPPER_PORT_MAX }
++$pollSec = 2
++if ($env:AI_WRAPPER_POLL_SEC) { $pollSec = [int]$env:AI_WRAPPER_POLL_SEC }
++$postHealthyFailStreakMax = 5
++$exitBackoffSec = 5
++
++function L($m) { Add-Content -Path $log -Value ((Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + ' ' + $m) -Encoding utf8 }
++
++# Single wrapper per repo: the supervisor may race a manual start.  The mutex
++# name is derived from the repo path, so an isolated copy (rehearsal) never
++# collides with the LIVE wrapper.
++try {
++    $sha = [System.Security.Cryptography.SHA1]::Create()
++    $repoKey = [System.BitConverter]::ToString($sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($repo.ToLowerInvariant()))).Replace('-', '').Substring(0, 12)
++    $sha.Dispose()
++    $mutex = New-Object System.Threading.Mutex($false, ('Global\PhoenixGatewayLoop_' + $repoKey))
++    if (-not $mutex.WaitOne(0)) {
++        L 'another gateway wrapper for this repo is already running; exiting'
++        exit 0
++    }
++} catch {
++    L "wrapper mutex setup failed (continuing): $($_.Exception.Message)"
++}
++
++# Publish the wrapper pid: the supervisor uses it to recognise a just-started
++# wrapper before CIM enumeration catches up (no duplicate wrappers), and ops
++# can see which process owns the gateway child.
++Set-Content -Path (Join-Path $runDir 'gateway_wrapper.pid') -Value $PID -Encoding ascii
++
++# Exit-code helper.  PowerShell 5.1's Start-Process -RedirectStandard* returns
++# a Process object WITHOUT a usable ExitCode (verified: null for both natural
++# and killed exits), but the child's own file redirection is what keeps it safe
++# when this wrapper dies (no undrained pipe).  So: keep Start-Process, and hold
++# our OWN process handle opened by pid; GetExitCodeProcess on that handle gives
++# the real code after exit.
++$script:exitCodeHelper = $false
++try {
++    Add-Type -TypeDefinition @'
++using System;
++using System.Runtime.InteropServices;
++public static class PhoenixProcHandle {
++  [DllImport("kernel32.dll", SetLastError = true)]
++  public static extern IntPtr OpenProcess(uint dwDesiredAccess, bool bInheritHandle, uint dwProcessId);
++  [DllImport("kernel32.dll", SetLastError = true)]
++  public static extern bool GetExitCodeProcess(IntPtr hProcess, out int lpExitCode);
++  [DllImport("kernel32.dll", SetLastError = true)]
++  public static extern bool CloseHandle(IntPtr hObject);
++}
++'@
++    $script:exitCodeHelper = $true
++} catch {
++    L "exit-code helper unavailable: $($_.Exception.Message) (exit codes will be 'unavailable')"
++}
++function Get-ChildExitCode {
++    param($Proc, [IntPtr]$Handle)
++    if ($null -ne $Handle -and $Handle -ne [IntPtr]::Zero -and $script:exitCodeHelper) {
++        $code = 0
++        try {
++            if ([PhoenixProcHandle]::GetExitCodeProcess($Handle, [ref]$code)) { return [int]$code }
++        } catch {}
++    }
++    try { if ($null -ne $Proc.ExitCode) { return [int]$Proc.ExitCode } } catch {}
++    return 'unavailable'
++}
++
+ function PickPort {
+-    for ($p = 5096; $p -lt 5300; $p++) {
++    for ($p = $portBase; $p -lt $portMax; $p++) {
+         $busy = Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue
+         if (-not $busy) { return $p }
+     }
+-    return 5096
+-}   # robots retrain + GNN pretrain can take a while
+-
+-function L($m) { Add-Content -Path $log -Value ((Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + ' ' + $m) -Encoding utf8 }
++    return $portBase
++}
+ function Healthy {
+     try { Invoke-RestMethod "http://127.0.0.1:$port/api/mission/status" -Headers @{Authorization='Bearer local-verify'} -TimeoutSec 10 | Out-Null; return $true } catch { return $false }
+ }
++function Wait-Recycle {
++    # Watch the supervisor's recycle channel while sleeping.  Returns $true if
++    # a request appeared; the caller re-checks it at the top of its loop.
++    param([int]$Seconds)
++    $deadline = (Get-Date).AddSeconds($Seconds)
++    while ((Get-Date) -lt $deadline) {
++        if (Test-Path $recycleFile) { return $true }
++        Start-Sleep -Milliseconds 500
++    }
++    return $false
++}
++function Get-RecycleRequest {
++    try {
++        return (Get-Content -LiteralPath $recycleFile -Raw -ErrorAction Stop | ConvertFrom-Json)
++    } catch {
++        return $null
++    }
++}
++function Write-ChildState {
++    param([int]$ChildPid, [datetime]$Born)
++    $state = [pscustomobject]@{
++        pid              = $ChildPid
++        bornUtc          = $Born.ToUniversalTime().ToString('o')
++        port             = $port
++        wrapperPid       = $PID
++        exe              = $exePath
++        bootWatchdogSec  = $bootWatchdogSec
++    }
++    $tmp = $childFile + '.tmp'
++    $state | ConvertTo-Json -Compress | Set-Content -LiteralPath $tmp -Encoding utf8
++    Move-Item -LiteralPath $tmp -Destination $childFile -Force
++}
++function Stop-OwnChild {
++    param($Proc, [string]$Why)
++    if (-not $Proc) { return }
++    try {
++        if ($Proc.HasExited) { L "recycle ($Why): own child pid=$($Proc.Id) already exited"; return }
++        L "recycle ($Why): stopping OWN child pid=$($Proc.Id) (never by image name)"
++        $Proc.Kill()
++        $exited = $Proc.WaitForExit(5000)
++        if (-not $exited) {
++            L "TERMINATION-HUNG pid=$($Proc.Id) still alive 5s after kill (kernel I/O; port rotates on respawn)"
++        } else {
++            L "own child pid=$($Proc.Id) terminated"
++        }
++    } catch {
++        L "recycle ($Why) kill failed pid=$($Proc.Id): $($_.Exception.Message)"
++    }
++}
++
++# Gateway executable (production: phoenix_main.exe).  The env override lets an
++# isolated rehearsal run a fake child without ever touching the production
++# image; args are inherited from AI_GATEWAY_ARGS (the fake reads the rotated
++# port from CONTROLLER_PORT, like the real gateway does).
++$exePath = Join-Path $repo 'phoenix_main.exe'
++if ($env:AI_GATEWAY_EXE) {
++    $exePath = $env:AI_GATEWAY_EXE
++    if (-not [System.IO.Path]::IsPathRooted($exePath)) { $exePath = Join-Path $repo $exePath }
++}
++$exeArgs = @()
++if ($env:AI_GATEWAY_ARGS) {
++    $exeArgs = @($env:AI_GATEWAY_ARGS -split '\s+' | Where-Object { $_ -ne '' })
++}
+ 
+-$port = PickPort
+-Set-Content -Path $portFile -Value $port -Encoding utf8
+-L "picked port $port"
+-$env:CONTROLLER_PORT = "$port"
+ $env:AI_HTTP_LOG = 'true'
+ $env:AI_RESEARCH_PROFILE = 'full_components'
++L "wrapper starting (all modules enabled) exe=$exePath bootWatchdogSec=$bootWatchdogSec"
+ 
+-L 'wrapper starting (all modules enabled)'
++$port = $portBase
+ while ($true) {
+     try {
+-        Get-Process phoenix_main -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+-        # A 0-thread zombie keeps the pid file alive and blocks the next start
+-        # ('startup blocked: pid file exists and process is running'). Clear it.
++        # ZOMBIE PID FILE: a 0-thread terminating process keeps the pid file
++        # alive and blocks the next start ('startup blocked: pid file exists and
++        # process is running').  Clear only THAT recorded pid's file.
+         $pidFile = Join-Path $repo 'runtime_store\phoenix_main.pid'
+         if (Test-Path $pidFile) {
+             $oldPid = (Get-Content $pidFile -Raw -ErrorAction SilentlyContinue).Trim()
+@@ -49,43 +187,97 @@ while ($true) {
+                 }
+             }
+         }
+-        Start-Sleep 2
+-        $p = Start-Process -FilePath (Join-Path $repo 'phoenix_main.exe') -WindowStyle Hidden -PassThru `
++        # Rotate on every respawn: a leaked/terminating listener must not block
++        # the next child on the same port.
++        $port = PickPort
++        Set-Content -Path $portFile -Value $port -Encoding utf8
++        $env:CONTROLLER_PORT = "$port"
++        L "picked port $port"
++        Start-Sleep -Seconds 2
++        $p = Start-Process -FilePath $exePath -ArgumentList $exeArgs -WindowStyle Hidden -PassThru `
+             -RedirectStandardOutput (Join-Path $runDir 'gateway.log') -RedirectStandardError (Join-Path $runDir 'gateway.err.log')
+         $born = Get-Date
+-        L "gateway started pid=$($p.Id)"
++        L "gateway started pid=$($p.Id) port=$port"
++        Write-ChildState -ChildPid $p.Id -Born $born
++        $childHandle = [IntPtr]::Zero
++        if ($script:exitCodeHelper) {
++            try { $childHandle = [PhoenixProcHandle]::OpenProcess(0x1000, $false, [uint32]$p.Id) } catch {}
++        }
+         $healthySeen = $false
+         $failStreak = 0
++        $bootDeadline = $born.AddSeconds($bootWatchdogSec)
++        $recycleReason = ''
+         while (-not $p.HasExited) {
+-            Start-Sleep 60
+-            if (Healthy) {
+-                $healthySeen = $true
+-                $failStreak = 0
+-            } else {
+-                $failStreak++
+-                if ($healthySeen -and $failStreak -ge 5) {
+-                    # Was healthy, then went unresponsive (e.g. every drogon
+-                    # worker stuck on a request to a dead llama-server).
+-                    L "gateway unresponsive 5 min after being healthy -> kill+restart"
+-                    try { $p.Kill() } catch {}
+-                    break
++            if (Test-Path $recycleFile) {
++                $req = Get-RecycleRequest
++                if ($req) {
++                    $target = 0
++                    if ($req.targetPid) { $target = [int]$req.targetPid }
++                    if ($target -eq 0 -or $target -eq $p.Id) {
++                        $recycleReason = 'supervisor:' + $req.reason
++                        L "recycle.request accepted reason=$($req.reason) targetPid=$target requestedBy=$($req.requestedBy) detail=$($req.detail)"
++                        Stop-OwnChild $p $recycleReason
++                        break
++                    } else {
++                        L "ignoring stale recycle.request targetPid=$target (own child pid=$($p.Id))"
++                        Remove-Item -LiteralPath $recycleFile -Force -ErrorAction SilentlyContinue
++                    }
++                } else {
++                    L 'recycle.request unparsable -> removed'
++                    Remove-Item -LiteralPath $recycleFile -Force -ErrorAction SilentlyContinue
+                 }
+             }
+-            if (-not $healthySeen -and ((Get-Date) - $born).TotalMinutes -gt $startupGraceMin) {
+-                L "gateway never healthy after $startupGraceMin min -> kill+restart"
+-                try { $p.Kill() } catch {}
+-                break
++            if (-not $healthySeen) {
++                if (Healthy) {
++                    $healthySeen = $true
++                    $failStreak = 0
++                    $afterSec = [int](((Get-Date) - $born).TotalSeconds)
++                    L "gateway healthy pid=$($p.Id) afterSec=$afterSec port=$port"
++                } elseif ((Get-Date) -gt $bootDeadline) {
++                    $recycleReason = 'boot-watchdog'
++                    L "gateway never healthy after ${bootWatchdogSec}s -> kill own pid=$($p.Id) (boot watchdog)"
++                    Stop-OwnChild $p $recycleReason
++                    break
++                } else {
++                    [void](Wait-Recycle 5)
++                }
++            } else {
++                # Post-boot liveness: 5 consecutive failed probes (one per
++                # minute) = unresponsive.  A single slow probe never restarts.
++                if (Wait-Recycle 60) { continue }
++                if ($p.HasExited) { break }
++                if (Healthy) {
++                    if ($failStreak -gt 0) {
++                        $afterSec = [int](((Get-Date) - $born).TotalSeconds)
++                        L "gateway healthy again pid=$($p.Id) after $failStreak failed probe(s) afterSec=$afterSec"
++                    }
++                    $failStreak = 0
++                } else {
++                    $failStreak++
++                    L "gateway probe failed pid=$($p.Id) streak=$failStreak/$postHealthyFailStreakMax"
++                    if ($failStreak -ge $postHealthyFailStreakMax) {
++                        $recycleReason = 'unresponsive'
++                        L "gateway unresponsive $postHealthyFailStreakMax probes after being healthy -> kill own pid=$($p.Id)"
++                        Stop-OwnChild $p $recycleReason
++                        break
++                    }
++                }
+             }
+         }
+         try { $p.WaitForExit(5000) | Out-Null } catch {}
+-        L "gateway pid=$($p.Id) exited"
+-        $p.Dispose()
++        $exitCode = Get-ChildExitCode -Proc $p -Handle $childHandle
++        if ($script:exitCodeHelper -and $childHandle -ne [IntPtr]::Zero) {
++            try { [PhoenixProcHandle]::CloseHandle($childHandle) | Out-Null } catch {}
++        }
++        $afterSec = [int](((Get-Date) - $born).TotalSeconds)
++        $why = 'self-exit'
++        if ($recycleReason) { $why = $recycleReason }
++        L "gateway pid=$($p.Id) exited exitCode=$exitCode afterSec=$afterSec port=$port reason=$why"
++        try { $p.Dispose() } catch {}
++        if (Test-Path $recycleFile) { Remove-Item -LiteralPath $recycleFile -Force -ErrorAction SilentlyContinue }
++        if (Test-Path $childFile) { Remove-Item -LiteralPath $childFile -Force -ErrorAction SilentlyContinue }
+     } catch {
+         L "wrapper exception: $($_.Exception.Message)"
+     }
+-    Start-Sleep 5
++    Start-Sleep -Seconds $exitBackoffSec
+ }
+-
+-
+-
+-

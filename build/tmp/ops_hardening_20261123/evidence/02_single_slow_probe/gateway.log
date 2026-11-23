@@ -1,0 +1,2 @@
+[fake-gateway] 2026-11-23 22:39:21 pid=32148 mode=slowflag port=5430 listening
+[fake-gateway] 2026-11-23 22:39:23 pid=32148 mode=slowflag port=5430 slow request (flag consumed) -> delay 3000ms
