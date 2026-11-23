@@ -2,10 +2,15 @@
 
 #include "DATABASE_079.hpp"
 #include "loggerCXXH.hpp"
+#include "phoenix_config.hpp"
 
+#include <algorithm>
+#include <atomic>
 #include <chrono>
+#include <cstdlib>
 #include <fstream>
 #include <mutex>
+#include <thread>
 #include <unordered_map>
 
 #ifdef HAVE_SQLITE
@@ -32,6 +37,91 @@ struct DbHandle
 #endif
     std::mutex mu;
 };
+
+/* ---------------------------------------------------------------------------
+   WAL maintenance registry (v10.2 warmup/wedge fix).
+
+   Kept OUTSIDE the Database079 object on purpose: adding a std::thread member
+   would change the class layout and force every TU that includes
+   DATABASE_079.hpp to be rebuilt consistently (ODR/ABI hazard).  The registry
+   keyed by the Database079 pointer holds the shared DbHandle plus the worker,
+   and close() stops+joins it before sqlite3_close().
+
+   The worker issues PASSIVE checkpoints only: PASSIVE copies whatever frames it
+   can without blocking writers or waiting for readers, so a checkpoint backlog
+   can never park a request or a boot.  Before this change sqlite's automatic
+   hook ran the checkpoint INSIDE the writer's sqlite3_step() and fsynced the
+   whole backlog there (production stack: ingestDocument -> KVMStore::link ->
+   sqlite3_step -> sqlite3WalDefaultHook -> sqlite3Checkpoint -> winSync ->
+   FlushFileBuffers), which is what wedged the gateway.  sqlite3 is built in
+   serialized threading mode, so driving the shared connection from this one
+   extra thread is safe.
+   --------------------------------------------------------------------------- */
+namespace {
+struct WalKeeper
+{
+    Database079 *owner{nullptr};
+    std::shared_ptr<DbHandle> handle;
+    std::thread worker;
+    std::atomic<bool> stop{false};
+};
+
+std::mutex g_walKeeperMu;
+std::unordered_map<const Database079 *, std::shared_ptr<WalKeeper>> g_walKeepers;
+
+void walKeeperStop(const Database079 *owner)
+{
+    std::shared_ptr<WalKeeper> keeper;
+    {
+        std::lock_guard<std::mutex> lock(g_walKeeperMu);
+        auto it = g_walKeepers.find(owner);
+        if (it == g_walKeepers.end())
+            return;
+        keeper = it->second;
+        g_walKeepers.erase(it);
+    }
+    keeper->stop.store(true, std::memory_order_relaxed);
+    if (keeper->worker.joinable())
+    {
+        try { keeper->worker.join(); } catch (...) {}
+    }
+}
+
+void walKeeperStart(Database079 *owner, std::shared_ptr<DbHandle> handle)
+{
+    std::shared_ptr<WalKeeper> keeper;
+    {
+        std::lock_guard<std::mutex> lock(g_walKeeperMu);
+        if (g_walKeepers.count(owner))
+            return; /* already running */
+        keeper = std::make_shared<WalKeeper>();
+        keeper->owner = owner;
+        keeper->handle = std::move(handle);
+        g_walKeepers[owner] = keeper;
+    }
+    keeper->worker = std::thread([keeper]() {
+        /* 2 s cadence: cheap next to model traffic, frequent enough that a large
+           backlog never re-forms. Never touches a connection after stop. */
+        while (!keeper->stop.load(std::memory_order_relaxed))
+        {
+            for (int i = 0; i < 20 && !keeper->stop.load(std::memory_order_relaxed); i++)
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
+            if (keeper->stop.load(std::memory_order_relaxed))
+                break;
+            if (!keeper->handle || !keeper->handle->db)
+                break;
+            try
+            {
+                int logFrames = 0, ckptFrames = 0;
+                sqlite3_wal_checkpoint_v2(keeper->handle->db, "main",
+                                          SQLITE_CHECKPOINT_PASSIVE,
+                                          &logFrames, &ckptFrames);
+            }
+            catch (...) {}
+        }
+    });
+}
+} // namespace
 
 // 返回当前 Unix 毫秒时间戳。
 // 调用方式：用于写入 updatedAt 或缓存时间相关字段。
@@ -487,6 +577,32 @@ bool Database079::open()
     }
     execSql(handle_->db, "PRAGMA journal_mode=WAL;");
     execSql(handle_->db, "PRAGMA synchronous=NORMAL;");
+    /* v10.2 warmup/wedge fix (doc/v10.1/warmup_gate_fix.md).
+       Symptom: a gateway boot parked after "Robots autoload enabled. Warming up
+       robots..." with no listener for 5-20+ minutes, no crash and no fatal log;
+       every ~10 min a healthy gateway would also stop answering requests.
+       Captured production stack (identical on both):
+         main -> ControllerPool::ingestDocumentToGroup -> RuntimeState::ingestDocument
+              -> KVMStore::link -> SqliteKeyValueStore::put -> sqlite3_step
+              -> sqlite3WalDefaultHook -> sqlite3Checkpoint -> walCheckpoint
+              -> winSync -> FlushFileBuffers   (kernel, uninterruptible)
+       i.e. sqlite's automatic checkpoint runs INSIDE the writer thread and
+       copies the whole outstanding WAL backlog (1.4 GB on the production
+       store) back into the database, fsyncing page batches as it goes.  The
+       writer holds the runtime state lock while parked, so the boot never
+       reaches the listener and live requests stall the same way.
+       Fix: keep sqlite's hook off the write path and checkpoint PASSIVELY from
+       a low-priority thread; cap the file with journal_size_limit; never wait
+       forever for a lock (busy_timeout).  durability is unchanged - the WAL is
+       still synced on commit (synchronous=NORMAL); only WHEN the copy-back
+       happens moves off the request/boot thread.
+       Escape hatch: main.db.walAutoCheckpointPages > 0 restores sqlite's hook. */
+    const int busyMs    = phoenix::resolveConfig<int>("main.db.busyTimeoutMs", 5000, "AI_DB_BUSY_TIMEOUT_MS");
+    const int autoPages = phoenix::resolveConfig<int>("main.db.walAutoCheckpointPages", 0, "AI_DB_WAL_AUTOCHECKPOINT_PAGES");
+    const int jsizeMb   = phoenix::resolveConfig<int>("main.db.journalSizeLimitMb", 64, "AI_DB_JOURNAL_SIZE_LIMIT_MB");
+    execSql(handle_->db, std::string("PRAGMA busy_timeout=") + std::to_string(std::max(0, busyMs)) + ";");
+    execSql(handle_->db, std::string("PRAGMA wal_autocheckpoint=") + std::to_string(std::max(0, autoPages)) + ";");
+    execSql(handle_->db, std::string("PRAGMA journal_size_limit=") + std::to_string((long long) std::max(0, jsizeMb) * 1024LL * 1024LL) + ";");
     execSql(handle_->db,
             "CREATE TABLE IF NOT EXISTS kv_store("
             "namespace TEXT NOT NULL,"
@@ -514,6 +630,11 @@ bool Database079::open()
             ");");
     hot_ = std::make_shared<HotCache>(redisUrl_, redisDb_, redisPrefix_ + ":");
     opened_ = true;
+    /* Writer-path checkpoint is off by default -> run the maintenance thread.
+       ABI note: the thread state is a static-registry value (below), so adding
+       this feature did not change the Database079 object layout. */
+    if (autoPages == 0)
+        walKeeperStart(this, handle_);
     if (dbLogger().enabled())
         dbLogger().log(LoggerCXX::Type::LOG, std::string("db opened path=") + dbPath_.string());
     return true;
@@ -532,6 +653,8 @@ bool Database079::open()
 void Database079::close()
 {
 #ifdef HAVE_SQLITE
+    /* Stop the WAL maintenance thread BEFORE closing the connection. */
+    walKeeperStop(this);
     if (handle_ && handle_->db)
     {
         sqlite3_close(handle_->db);
@@ -541,6 +664,37 @@ void Database079::close()
     opened_ = false;
     if (dbLogger().enabled())
         dbLogger().log(LoggerCXX::Type::LOG, "db closed");
+#else
+    walKeeperStop(this);
+#endif
+}
+
+/* One PASSIVE WAL checkpoint. PASSIVE never blocks a writer and never waits for
+   readers: it copies whatever frames it can and returns. That is exactly why it
+   is safe to run from a background thread - the cost lands here instead of on
+   the boot/request path (see the open() comment). */
+void Database079::checkpointNow(bool logProgress)
+{
+#ifdef HAVE_SQLITE
+    if (!handle_ || !handle_->db)
+        return;
+    int logFrames = 0;
+    int ckptFrames = 0;
+    int rc = sqlite3_wal_checkpoint_v2(handle_->db, "main", SQLITE_CHECKPOINT_PASSIVE,
+                                       &logFrames, &ckptFrames);
+    static std::atomic<long long> s_ckptRuns{0};
+    const long long run = s_ckptRuns.fetch_add(1, std::memory_order_relaxed) + 1;
+    if (logProgress && (rc != SQLITE_OK || run % 30 == 0))
+    {
+        if (dbLogger().enabled())
+            dbLogger().log(LoggerCXX::Type::LOG,
+                           std::string("db wal-checkpoint rc=") + std::to_string(rc) +
+                               " frames=" + std::to_string(logFrames) +
+                               " copied=" + std::to_string(ckptFrames) +
+                               " runs=" + std::to_string(run));
+    }
+#else
+    (void) logProgress;
 #endif
 }
 

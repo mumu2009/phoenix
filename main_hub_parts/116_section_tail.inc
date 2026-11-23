@@ -9665,14 +9665,52 @@ int main(int argc, char **argv) {
   } catch (...) {
   }
 
-  if (config.robotsAutoload && config.robotsWarmupLimit > 0 &&
-      !restoredFromSnapshot) {
-    std::cout << "Robots autoload enabled. Warming up robots..." << std::endl;
+  /* v10.2 warmup fix (doc/v10.1/warmup_gate_fix.md).
+     
+     The robots warmup is per-document ingest work (SQLite / meme-graph writes,
+     256 docs by default).  It used to run INLINE here - before any HTTP
+     listener binds - so the listener waited for every document to be written.
+     Measured on this box: 88 s on a fresh isolated store, 114 s on a copy of
+     the production store, and unbounded in production itself, where each doc's
+     write could land in sqlite's automatic WAL checkpoint and fsync the whole
+     backlog (captured stack: ingestDocument -> KVMStore::link -> sqlite3_step
+     -> sqlite3WalDefaultHook -> sqlite3Checkpoint -> winSync ->
+     FlushFileBuffers).  :5096 then never listened inside the 300 s arm budget
+     and the boot looked like a silent hang (no crash, no WER, no fatal log).
+     The warmup issues NO model calls, so the units server's /phx gate is not
+     involved (verified: the units-server log shows only /health during the gap;
+     DATABASE_079.cpp now keeps the checkpoint off the writer path).
+     
+     Run it on a detached worker, the same pattern testsAutoload below already
+     uses, so the listener binds first.  Ingest is serialised per runtime by
+     the runtime's own state mutex, so an early request only waits for that
+     and every document is individually guarded: a slow or failing ingest
+     degrades to a logged partial warmup instead of hanging the process.
+     Escapes:
+       main.robots.warmupAsync=false / AI_ROBOTS_WARMUP_ASYNC=0 -> old order. */
+  const bool robotsWarmupAsync = phoenix::resolveConfig<bool>(
+      "main.robots.warmupAsync", true, "AI_ROBOTS_WARMUP_ASYNC");
+  auto runRobotsWarmup = [pool, warmupLimit = config.robotsWarmupLimit,
+                          warmupShuffle = config.robotsWarmupShuffle]() {
+    const auto warmStart = std::chrono::steady_clock::now();
+    auto elapsedMs = [&warmStart]() -> long long {
+      return (long long)std::chrono::duration_cast<std::chrono::milliseconds>(
+                 std::chrono::steady_clock::now() - warmStart)
+          .count();
+    };
+    std::size_t ingested = 0;
+    std::size_t total = 0;
     try {
       auto docs = pool->getActive()->runtime()->collectRobotsDocuments(
-          json{{"limit", config.robotsWarmupLimit},
-               {"shuffle", config.robotsWarmupShuffle}});
+          json{{"limit", warmupLimit}, {"shuffle", warmupShuffle}});
       auto groups = pool->listGroupIds();
+      total = docs.size();
+      {
+        std::ostringstream oss;
+        oss << "[boot] robots-warmup collected docs=" << total
+            << " groups=" << groups.size() << " collectMs=" << elapsedMs();
+        std::cout << oss.str() << std::endl;
+      }
       for (auto &doc : docs) {
         std::string key =
             (doc.source.empty() ? (doc.file.empty() ? doc.id : doc.file)
@@ -9689,14 +9727,48 @@ int main(int argc, char **argv) {
             doc.source.empty()
                 ? (doc.file.empty() ? "robots:unknown" : ("robots:" + doc.file))
                 : doc.source;
-        pool->ingestDocumentToGroup(target, json{{"text", doc.text},
-                                                 {"tokens", doc.tokens},
-                                                 {"source", source},
-                                                 {"file", doc.file},
-                                                 {"id", doc.id}});
+        try {
+          pool->ingestDocumentToGroup(target, json{{"text", doc.text},
+                                                   {"tokens", doc.tokens},
+                                                   {"source", source},
+                                                   {"file", doc.file},
+                                                   {"id", doc.id}});
+          ingested++;
+        } catch (const std::exception &e) {
+          std::ostringstream oss;
+          oss << "[boot] robots-warmup doc failed id=" << doc.id
+              << " what=" << e.what();
+          std::cout << oss.str() << std::endl;
+        } catch (...) {
+          std::cout << "[boot] robots-warmup doc failed id=" << doc.id
+                    << " (unknown)" << std::endl;
+        }
+        /* progress telemetry: one line per 32 docs, so a slow warmup is
+           visible in the boot log instead of looking like a hang. */
+        if ((ingested % 32) == 0 && ingested > 0) {
+          std::ostringstream oss;
+          oss << "[boot] robots-warmup progress " << ingested << "/" << total
+              << " elapsedMs=" << elapsedMs();
+          std::cout << oss.str() << std::endl;
+        }
       }
     } catch (...) {
     }
+    {
+      std::ostringstream oss;
+      oss << "[boot] robots-warmup done ingested=" << ingested
+          << "/" << total << " elapsedMs=" << elapsedMs();
+      std::cout << oss.str() << std::endl;
+    }
+  };
+  if (config.robotsAutoload && config.robotsWarmupLimit > 0 &&
+      !restoredFromSnapshot) {
+    std::cout << "Robots autoload enabled. Warming up robots..."
+              << (robotsWarmupAsync ? " (async)" : " (inline)") << std::endl;
+    if (robotsWarmupAsync)
+      std::thread(runRobotsWarmup).detach();
+    else
+      runRobotsWarmup();
   }
   std::cout << "Snapshot restoration complete. Starting gateway server..."
             << std::endl;

@@ -61,6 +61,18 @@ public:
 
     static bool isSqliteStore(const std::shared_ptr<KeyValueStore> &store); /* Check if store is SQLite-backed */
 
+    /* v10.2 WAL maintenance (warmup/wedge fix):
+       sqlite's default auto-checkpoint runs inside the WRITER's sqlite3_step()
+       and copies the entire outstanding WAL backlog back into the database,
+       fsyncing as it goes.  With a large WAL that parked a gateway boot inside
+       FlushFileBuffers for minutes while it held the runtime state lock.
+       The writer path now keeps sqlite's hook disabled and a low-priority
+       thread checkpoints PASSIVELY, so no request or boot path ever waits for
+       a checkpoint.  main.db.walAutoCheckpointPages > 0 restores sqlite's own
+       behaviour.  (The thread state lives in DATABASE_079.cpp behind a static
+       registry, so this class keeps its ABI for every other TU.) */
+    void checkpointNow(bool logProgress = true); /* One PASSIVE WAL checkpoint */
+
 private:
     std::filesystem::path dbPath_;        /* Database file path */
     std::filesystem::path legacyDir_;     /* Legacy data directory */
