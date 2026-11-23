@@ -51,14 +51,19 @@ inline uint64_t fnv1a64(const std::string &s, uint64_t seed = 146959810393466560
 
 /* The conversation/context-window hash.  Includes the window text verbatim;
    callers prepend the session id so two sessions with identical text never
-   share an entry. */
+   share an entry.
+
+   Domain separation (v10.1 audit fix): a raw FNV chain over session+window is
+   ambiguous at the boundary - fnv("aa", "") == fnv("a", "a") because hashing
+   "a" twice from the basis is the same byte stream.  A 0x1f separator between
+   the fields removes the ambiguity without changing the cache contract. */
 inline uint64_t hashConversation(const std::string &sessionId,
                                  const std::string &conversationWindow,
                                  const std::string &mode = {})
 {
     const uint64_t s = fnv1a64(sessionId);
-    const uint64_t c = fnv1a64(conversationWindow, s);
-    return mode.empty() ? c : fnv1a64(mode, c);
+    const uint64_t c = fnv1a64(std::string("\x1f") + conversationWindow, s);
+    return mode.empty() ? c : fnv1a64(std::string("\x1f") + mode, c);
 }
 
 inline int64_t nowMs()

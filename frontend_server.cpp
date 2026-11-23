@@ -4622,7 +4622,7 @@ namespace
                     // -3 = empty content, -4 = bad JSON.
                     auto promise = std::make_shared<std::promise<std::pair<int, std::string>>>();
                     auto fut = promise->get_future();
-                    client->sendRequest(req, [client, promise, url](drogon::ReqResult result, const drogon::HttpResponsePtr &resp) {
+                    client->sendRequest(req, [client, promise, url, this](drogon::ReqResult result, const drogon::HttpResponsePtr &resp) {
                         auto finish = [&](int status, std::string value) {
                             try {
                                 promise->set_value({status, std::move(value)});

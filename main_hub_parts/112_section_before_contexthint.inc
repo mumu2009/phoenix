@@ -418,6 +418,25 @@
       json rt = phoenix::v7::llamaTextChat(
           config_.llamaCppBaseUrl, timeoutMs, config_.llamaCppModel, text,
           graphContext, maxTokens, inferenceOptions);
+      /* v10.1 signal-trace fix: row-bearing requests (media matrix rows, A4
+         meme rows, GNN rows) used to be dropped here with NO log and NO
+         counter - the trace showed unitOptionsHaveRows()=true,
+         poolPayloadUnitRows()=0 and zero [io-matrix] lines, i.e. the signal
+         was produced and then silently discarded before the model.  The text
+         endpoint has no row field, so routing must be made explicit: keep the
+         legacy text path (flag-safe), but count the loss and mark the reply so
+         a caller/audit can see that rows never left the gateway.  Enable
+         main.inference.splitWhenUnits / AI_SPLIT_WHEN_UNITS=1 to route them. */
+      if (unitsPresent) {
+        static std::atomic<std::uint64_t> rowsNotRouted{0};
+        const std::uint64_t seq = rowsNotRouted.fetch_add(1) + 1;
+        std::cerr << "[io-matrix] rows-not-routed=1 split_backend="
+                  << (splitBackend ? 1 : 0) << " split_when_units="
+                  << (splitWhenUnits ? 1 : 0)
+                  << " action=drop-do-not-send count=" << seq << std::endl;
+        rt["rowsNotRouted"] = true;
+        rt["rowsDropReason"] = "split-backend-off";
+      }
       if (config_.httpLog)
         std::cout << "[chat] llamacpp(text) ok=" << rt.value("ok", false)
                   << " replyLen=" << rt.value("reply", std::string()).size()

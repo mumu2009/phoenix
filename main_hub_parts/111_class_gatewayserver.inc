@@ -5,6 +5,14 @@
 #include "peer_hot_update.hpp"
 #include "mission_attachments.hpp"
 
+#ifdef PHOENIX_COVERAGE
+/* Coverage sidecar only: libgcov's exit-time flush did not run on the
+   drogon quit path under MSYS2 GCC 16, so the e-stop shutdown handler dumps
+   explicitly.  Declared at namespace scope (a linkage specification is not
+   allowed inside a lambda body). */
+extern "C" void __gcov_dump(void);
+#endif
+
 class GatewayServer : public IGatewayServer {
 public:
   /* Forward decl only - definition is out-of-line after GatewayServer closes
@@ -4455,6 +4463,16 @@ public:
       } catch (...) {
         /* persistence is best-effort during an emergency */
       }
+#ifdef PHOENIX_COVERAGE
+      /* Coverage sidecar only (never defined in production builds): flush
+         gcov counters synchronously here, before drogon::app().quit() takes
+         the process down - the MSYS2 GCC 16 runtime did not write .gcda on
+         the quit/return path, so an explicit dump is the only reliable exit. */
+      {
+        __gcov_dump();
+        std::cerr << "[cov] gcda dumped at estop" << std::endl;
+      }
+#endif
       drogon::app().quit();
     });
     /* v7.0 cli-json bridge: whitelist of external CLI tools ("any software

@@ -285,3 +285,27 @@ frontend_syntax.log, main_syntax.log, llama_client_syntax.log, *.out.log}`.
   bounded size are config knobs.
 * Fix 2's harness token counts are estimates; the live client uses the server's
   `/tokenize`, and the slot arithmetic is exact and unit-checked.
+
+---
+
+## Unit tests added (2026-11-23 completion audit)
+
+The three fixes shipped with harnesses/evidence but **no unit tests**; the 2026-11-22/23 crash left
+that gap. It is now closed for fixes 1–3:
+
+| fix | test | cases | what it pins |
+|---|---|---:|---|
+| 1 hint cache | `tests/gtest/unit/frontend/test_hint_cache_unit.cpp` | 10 | byte-identical hit, TTL/expiry, `ttl<=0` disable, empty-hint non-caching, LRU bound, per-session invalidation, counters, backwards clock, concurrent lookup/store |
+| 2 slot budget | `tests/gtest/unit/context_system/test_context_window_pack_unit.cpp` | 13 | `promptPositions + gen + overhead <= slot`; 682-token live slot (old planner returned 8192 = 938 %); ngram factor on text tokens; `causalTokenOverride`; pinned RAG streams do not consume causal budget; JSON clamps |
+| 3 GPU guard | `phoenix-rsi/tests/test_rsi_gpu_guard.ps1` | 30 | strict `util < max`, `free >= max(min_free, request+1024)`, request does not lower the floor, `nvidia-smi` absent ⇒ allow, vram-request precedence, historical TDR fixture (nvlddmkm 153 + Display 4101) |
+
+Result: **33/33 gtest cases pass** (`build/tmp/completion_audit/header_unit_tests.exe`) and
+**30/30 guard cases pass** (`pwsh -File phoenix-rsi/tests/test_rsi_gpu_guard.ps1`).
+
+**Defect found by the hint-cache test and fixed:** `hashConversation()` chained the session id and the
+window with no separator, so `("aa","")` and `("a","a")` hashed identically. `hint_cache.hpp` now
+inserts `0x1f` between fields; the test asserts `("s","a") != ("sa","")`. No cache semantics or config
+change; the A/A harness is unaffected.
+
+Not covered by design: fix 3's live sampling loop (it needs a real card; the pure decision is tested
+instead) and the DB-level emotion/PAD rows (integration-only). See `completion_audit.md` §4.
