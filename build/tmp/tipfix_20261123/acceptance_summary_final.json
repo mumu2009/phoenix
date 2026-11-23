@@ -1,0 +1,152 @@
+{
+ "accept20_final": {
+  "n": 20,
+  "ok": 20,
+  "nonempty": 20,
+  "used_gt0": 20,
+  "empty_text_errors": 0,
+  "retries": [
+   "tip-cue"
+  ],
+  "cue": 20,
+  "reply_sha": [
+   "ef94c82947d1614d"
+  ]
+ },
+ "repro_guard_off_final": {
+  "n": 5,
+  "ok": 0,
+  "nonempty": 0,
+  "used_gt0": 0,
+  "empty_text_errors": 5,
+  "retries": [
+   ""
+  ],
+  "cue": 0,
+  "reply_sha": []
+ },
+ "id_final_on": {
+  "n": 3,
+  "ok": 3,
+  "nonempty": 3,
+  "used_gt0": 0,
+  "empty_text_errors": 0,
+  "retries": [
+   ""
+  ],
+  "cue": 0,
+  "reply_sha": [
+   "ee1bb6b8356bda61"
+  ]
+ },
+ "id_final_off": {
+  "n": 3,
+  "ok": 3,
+  "nonempty": 3,
+  "used_gt0": 0,
+  "empty_text_errors": 0,
+  "retries": [
+   ""
+  ],
+  "cue": 0,
+  "reply_sha": [
+   "ee1bb6b8356bda61"
+  ]
+ },
+ "id_final_head": {
+  "n": 3,
+  "ok": 3,
+  "nonempty": 3,
+  "used_gt0": 0,
+  "empty_text_errors": 0,
+  "retries": [
+   ""
+  ],
+  "cue": 0,
+  "reply_sha": [
+   "ee1bb6b8356bda61"
+  ]
+ },
+ "accept20_first_build": {
+  "n": 20,
+  "ok": 20,
+  "nonempty": 20,
+  "used_gt0": 20,
+  "empty_text_errors": 0,
+  "retries": [
+   "tip-cue"
+  ],
+  "cue": 20,
+  "reply_sha": [
+   "ef94c82947d1614d"
+  ]
+ },
+ "repro_guard_off_first": {
+  "n": 5,
+  "ok": 0,
+  "nonempty": 0,
+  "used_gt0": 0,
+  "empty_text_errors": 5,
+  "retries": [
+   ""
+  ],
+  "cue": 0,
+  "reply_sha": []
+ },
+ "old_head_first": {
+  "n": 3,
+  "ok": 0,
+  "nonempty": 0,
+  "used_gt0": 0,
+  "empty_text_errors": 3,
+  "retries": [
+   ""
+  ],
+  "cue": 0,
+  "reply_sha": []
+ },
+ "retry_only_first": {
+  "n": 3,
+  "ok": 3,
+  "nonempty": 3,
+  "used_gt0": 3,
+  "empty_text_errors": 0,
+  "retries": [
+   "cue"
+  ],
+  "cue": 0,
+  "reply_sha": [
+   "ef94c82947d1614d"
+  ]
+ },
+ "cue_only_first": {
+  "n": 3,
+  "ok": 3,
+  "nonempty": 3,
+  "used_gt0": 3,
+  "empty_text_errors": 0,
+  "retries": [
+   "tip-cue"
+  ],
+  "cue": 3,
+  "reply_sha": [
+   "ef94c82947d1614d"
+  ]
+ },
+ "t429_first": {
+  "n": 5,
+  "ok": 5,
+  "nonempty": 5,
+  "used_gt0": 5,
+  "empty_text_errors": 0,
+  "retries": [
+   "tip-cue"
+  ],
+  "cue": 5,
+  "reply_sha": [
+   "3cc9964a98f4b298",
+   "630332ead8a52b45",
+   "6a82faf48991d756"
+  ]
+ }
+}

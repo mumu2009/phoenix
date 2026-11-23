@@ -1,0 +1,607 @@
+{
+ "content": "Write a 1200-word structured guide to the nitrogen cycle, with sections and examples.\n\n\nWRITE PLAIN PROSE ONLY. Continue the document with new sentences. Do not emit JSON, tool calls, plans, markdown headings, or code fences.\nThe nitrogen cycle is a vital process that sustains life on Earth. It's a complex process that involves the conversion of nitrogen from the atmosphere into a form that can be used by living organisms. The process involves several steps and microorganisms that convert nitrogen gas (N2) into a usable form, ammonia (NH3). This process is called nitrogen fixation.\n\nNitrogen fixation is an essential process that allows plants to use nitrogen from the atmosphere to grow and develop.",
+ "n_units_16": 2,
+ "arms": {
+  "00_text_only": {
+   "used": 0,
+   "skipped": 0,
+   "ntok": 48,
+   "tokens": [
+    17586,
+    47503,
+    84862,
+    11,
+    11012,
+    1053,
+    539,
+    387
+   ],
+   "text": " Without nitrogen fixation, plants would not be able to obtain the nitrogen they need to grow. Nitrogen fixation is a critical process that supports the growth of plants and the food chain.\n\nThe nitrogen cycle is a continuous process that involves the conversion of",
+   "sha16": "2d139cfdc37e80bd",
+   "placement": "instruction_head",
+   "tip_repeated": 0,
+   "packed_groups": 0,
+   "jacobi_rounds": 0,
+   "spec_draft": 0,
+   "spec_accepted": 0,
+   "sec": 28.84
+  },
+  "01_tip_no_units": {
+   "used": 0,
+   "skipped": 0,
+   "ntok": 48,
+   "tokens": [
+    17586,
+    47503,
+    84862,
+    11,
+    11012,
+    1053,
+    539,
+    387
+   ],
+   "text": " Without nitrogen fixation, plants would not be able to obtain the nitrogen they need to grow. Nitrogen fixation is a critical process that supports the growth of plants and the food chain.\n\nThe nitrogen cycle is a continuous process that involves the conversion of",
+   "sha16": "2d139cfdc37e80bd",
+   "placement": "instruction_head",
+   "tip_repeated": 0,
+   "packed_groups": 0,
+   "jacobi_rounds": 0,
+   "spec_draft": 0,
+   "spec_accepted": 0,
+   "sec": 26.78
+  },
+  "02_prepend16_cold": {
+   "used": 16,
+   "skipped": 0,
+   "ntok": 48,
+   "tokens": [
+    17586,
+    47503,
+    84862,
+    11,
+    11012,
+    1053,
+    539,
+    387
+   ],
+   "text": " Without nitrogen fixation, plants would not be able to obtain the nitrogen they need to grow and thrive. Nitrogen fixation is a critical process that supports plant growth and development.\n\nThe nitrogen cycle is a continuous process that involves the conversion of nitrogen gas",
+   "sha16": "9d08e2b2c8588d42",
+   "placement": "instruction_head",
+   "tip_repeated": 0,
+   "packed_groups": 0,
+   "jacobi_rounds": 0,
+   "spec_draft": 0,
+   "spec_accepted": 0,
+   "sec": 29.26
+  },
+  "03_tip16_cold": {
+   "used": 16,
+   "skipped": 0,
+   "ntok": 0,
+   "tokens": [],
+   "text": "",
+   "sha16": "e3b0c44298fc1c14",
+   "placement": "tip",
+   "tip_repeated": 1,
+   "packed_groups": 0,
+   "jacobi_rounds": 0,
+   "spec_draft": 0,
+   "spec_accepted": 0,
+   "sec": 11.74
+  },
+  "04_tip16_packoff": {
+   "used": 16,
+   "skipped": 0,
+   "ntok": 0,
+   "tokens": [],
+   "text": "",
+   "sha16": "e3b0c44298fc1c14",
+   "placement": "tip",
+   "tip_repeated": 1,
+   "packed_groups": 0,
+   "jacobi_rounds": 0,
+   "spec_draft": 0,
+   "spec_accepted": 0,
+   "sec": 12.77
+  },
+  "05_tip16_prod_packoff": {
+   "used": 16,
+   "skipped": 0,
+   "ntok": 0,
+   "tokens": [],
+   "text": "",
+   "sha16": "e3b0c44298fc1c14",
+   "placement": "tip",
+   "tip_repeated": 1,
+   "packed_groups": 0,
+   "jacobi_rounds": 0,
+   "spec_draft": 1,
+   "spec_accepted": 1,
+   "sec": 13.08
+  },
+  "06_tip16_nopack_jacobi": {
+   "used": 16,
+   "skipped": 0,
+   "ntok": 0,
+   "tokens": [],
+   "text": "",
+   "sha16": "e3b0c44298fc1c14",
+   "placement": "tip",
+   "tip_repeated": 1,
+   "packed_groups": 0,
+   "jacobi_rounds": 0,
+   "spec_draft": 1,
+   "spec_accepted": 1,
+   "sec": 10.93
+  },
+  "07_tip16_pack_npar1": {
+   "used": 16,
+   "skipped": 0,
+   "ntok": 0,
+   "tokens": [],
+   "text": "",
+   "sha16": "e3b0c44298fc1c14",
+   "placement": "tip",
+   "tip_repeated": 1,
+   "packed_groups": 72,
+   "jacobi_rounds": 0,
+   "spec_draft": 0,
+   "spec_accepted": 0,
+   "sec": 10.94
+  },
+  "08_tip16_packonly": {
+   "used": 16,
+   "skipped": 0,
+   "ntok": 0,
+   "tokens": [],
+   "text": "",
+   "sha16": "e3b0c44298fc1c14",
+   "placement": "tip",
+   "tip_repeated": 1,
+   "packed_groups": 72,
+   "jacobi_rounds": 0,
+   "spec_draft": 0,
+   "spec_accepted": 0,
+   "sec": 10.51
+  },
+  "09_tip16_prod_temp0": {
+   "used": 16,
+   "skipped": 0,
+   "ntok": 0,
+   "tokens": [],
+   "text": "",
+   "sha16": "e3b0c44298fc1c14",
+   "placement": "tip",
+   "tip_repeated": 1,
+   "packed_groups": 72,
+   "jacobi_rounds": 0,
+   "spec_draft": 1,
+   "spec_accepted": 1,
+   "sec": 10.86
+  },
+  "10_tip16_prod_temp043": {
+   "used": 16,
+   "skipped": 0,
+   "ntok": 48,
+   "tokens": [
+    50616,
+    26252,
+    84862,
+    374,
+    264,
+    1920,
+    430,
+    18065
+   ],
+   "text": " Nitrogen fixation is a process that involves the conversion of nitrogen gas (N2) into ammonia (NH3). This process is essential for plant growth and development, as plants use nitrogen to synthesize amino acids, nucleotides, and",
+   "sha16": "611f68d0b9913a54",
+   "placement": "tip",
+   "tip_repeated": 1,
+   "packed_groups": 72,
+   "jacobi_rounds": 12,
+   "spec_draft": 48,
+   "spec_accepted": 46,
+   "sec": 32.43
+  },
+  "11_tip8_prod": {
+   "used": 8,
+   "skipped": 0,
+   "ntok": 0,
+   "tokens": [],
+   "text": "",
+   "sha16": "e3b0c44298fc1c14",
+   "placement": "tip",
+   "tip_repeated": 1,
+   "packed_groups": 68,
+   "jacobi_rounds": 0,
+   "spec_draft": 1,
+   "spec_accepted": 1,
+   "sec": 10.37
+  },
+  "12_tip2_prod": {
+   "used": 2,
+   "skipped": 0,
+   "ntok": 36,
+   "tokens": [
+    50616,
+    26252,
+    84862,
+    374,
+    264,
+    1920,
+    430,
+    18065
+   ],
+   "text": " Nitrogen fixation is a process that involves the conversion of nitrogen gas (N2) into ammonia (NH3). This process is essential for plant growth and development. Nitrogen fixation",
+   "sha16": "fadd8a7dfcd8847e",
+   "placement": "tip",
+   "tip_repeated": 1,
+   "packed_groups": 65,
+   "jacobi_rounds": 9,
+   "spec_draft": 37,
+   "spec_accepted": 37,
+   "sec": 24.16
+  },
+  "13_prepend16_prod": {
+   "used": 16,
+   "skipped": 0,
+   "ntok": 48,
+   "tokens": [
+    17586,
+    47503,
+    84862,
+    11,
+    11012,
+    1053,
+    539,
+    387
+   ],
+   "text": " Without nitrogen fixation, plants would not be able to obtain the nitrogen they need to grow and thrive. Nitrogen fixation is a critical process that supports plant growth and development.\n\nThe nitrogen cycle is a complex process that involves several steps and microorganisms",
+   "sha16": "fcfd750737e154c7",
+   "placement": "instruction_head",
+   "tip_repeated": 0,
+   "packed_groups": 71,
+   "jacobi_rounds": 12,
+   "spec_draft": 48,
+   "spec_accepted": 48,
+   "sec": 33.53
+  },
+  "14_tip16_prod_cue_nl": {
+   "used": 16,
+   "skipped": 0,
+   "ntok": 48,
+   "tokens": [
+    791,
+    47503,
+    11008,
+    374,
+    264,
+    16595,
+    1920,
+    430
+   ],
+   "text": "The nitrogen cycle is a vital process that sustains life on Earth. It's a complex process that involves the conversion of nitrogen from the atmosphere into a form that can be used by living organisms. The process involves several steps and microorganisms that",
+   "sha16": "c6da1d7143efb11c",
+   "placement": "tip",
+   "tip_repeated": 1,
+   "packed_groups": 72,
+   "jacobi_rounds": 12,
+   "spec_draft": 48,
+   "spec_accepted": 48,
+   "sec": 33.25
+  },
+  "15_tip16_prod_cue_space": {
+   "used": 16,
+   "skipped": 0,
+   "ntok": 48,
+   "tokens": [
+    16,
+    13,
+    29438,
+    311,
+    279,
+    50616,
+    26252,
+    42392
+   ],
+   "text": "1. Introduction to the Nitrogen Cycle\nThe nitrogen cycle is a vital process that sustains life on Earth. It's a complex process that involves the conversion of nitrogen from the atmosphere into a form that can be used by living organisms.",
+   "sha16": "c0923dc48bfafbe7",
+   "placement": "tip",
+   "tip_repeated": 1,
+   "packed_groups": 72,
+   "jacobi_rounds": 12,
+   "spec_draft": 48,
+   "spec_accepted": 48,
+   "sec": 33.2
+  },
+  "16_tip16_prod_cue_sent": {
+   "used": 16,
+   "skipped": 0,
+   "ntok": 48,
+   "tokens": [
+    17586,
+    47503,
+    84862,
+    11,
+    11012,
+    1053,
+    539,
+    387
+   ],
+   "text": " Without nitrogen fixation, plants would not be able to grow and thrive, and the food chain would collapse. The nitrogen cycle is a continuous process that involves the conversion of nitrogen from the atmosphere into a usable form, and the conversion of ammonia (",
+   "sha16": "0678717a598a4864",
+   "placement": "tip",
+   "tip_repeated": 1,
+   "packed_groups": 73,
+   "jacobi_rounds": 12,
+   "spec_draft": 48,
+   "spec_accepted": 48,
+   "sec": 31.36
+  },
+  "17_tip16_prod_noperiod": {
+   "used": 16,
+   "skipped": 0,
+   "ntok": 48,
+   "tokens": [
+    872,
+    11141,
+    11,
+    44814,
+    11,
+    323,
+    20282,
+    13
+   ],
+   "text": " their leaves, stems, and roots. Without nitrogen fixation, plants would not be able to grow and thrive. The process of nitrogen fixation is carried out by certain microorganisms such as Rhizobia, Frankia, and Azotobacter",
+   "sha16": "be59c852cff9e461",
+   "placement": "tip",
+   "tip_repeated": 1,
+   "packed_groups": 71,
+   "jacobi_rounds": 12,
+   "spec_draft": 48,
+   "spec_accepted": 48,
+   "sec": 33.35
+  },
+  "18_tip16_prod_comma": {
+   "used": 16,
+   "skipped": 0,
+   "ntok": 48,
+   "tokens": [
+    323,
+    433,
+    596,
+    264,
+    16996,
+    1920,
+    369,
+    279
+   ],
+   "text": " and it's a crucial process for the survival of most living organisms.The nitrogen cycle is a vital process that sustains life on Earth. It's a complex process that involves the conversion of nitrogen from the atmosphere into a form that can be",
+   "sha16": "e6a01314e1b049d0",
+   "placement": "tip",
+   "tip_repeated": 1,
+   "packed_groups": 72,
+   "jacobi_rounds": 12,
+   "spec_draft": 48,
+   "spec_accepted": 48,
+   "sec": 29.46
+  },
+  "19_prod_temp043_rep0": {
+   "used": 16,
+   "skipped": 0,
+   "ntok": 0,
+   "tokens": [],
+   "text": "",
+   "sha16": "e3b0c44298fc1c14",
+   "placement": "tip",
+   "tip_repeated": 1,
+   "packed_groups": 72,
+   "jacobi_rounds": 0,
+   "spec_draft": 1,
+   "spec_accepted": 1,
+   "sec": 10.71
+  },
+  "19_prod_temp043_rep1": {
+   "used": 16,
+   "skipped": 0,
+   "ntok": 0,
+   "tokens": [],
+   "text": "",
+   "sha16": "e3b0c44298fc1c14",
+   "placement": "tip",
+   "tip_repeated": 1,
+   "packed_groups": 72,
+   "jacobi_rounds": 0,
+   "spec_draft": 1,
+   "spec_accepted": 1,
+   "sec": 11.78
+  },
+  "19_prod_temp043_rep2": {
+   "used": 16,
+   "skipped": 0,
+   "ntok": 0,
+   "tokens": [],
+   "text": "",
+   "sha16": "e3b0c44298fc1c14",
+   "placement": "tip",
+   "tip_repeated": 1,
+   "packed_groups": 72,
+   "jacobi_rounds": 0,
+   "spec_draft": 1,
+   "spec_accepted": 1,
+   "sec": 12.46
+  }
+ },
+ "logits": {
+  "tip16_prod": {
+   "argmax": 128009,
+   "argmax_piece": "<|eot_id|>",
+   "top5": [
+    [
+     128009,
+     13.625
+    ],
+    [
+     578,
+     12.734
+    ],
+    [
+     78191,
+     11.603
+    ],
+    [
+     50616,
+     11.364
+    ],
+    [
+     1115,
+     11.251
+    ]
+   ],
+   "eos_logit": 13.625,
+   "eos_rank": 0,
+   "detok": "<|eot_id|> Theassistant Nit This",
+   "gen_ntok": 0,
+   "gen_spec_draft": 0,
+   "gen_text": "",
+   "gen_used": 16,
+   "n_prompt": 159
+  },
+  "tip16_cue_nl": {
+   "argmax": 791,
+   "argmax_piece": "The",
+   "top5": [
+    [
+     791,
+     13.667
+    ],
+    [
+     720,
+     11.535
+    ],
+    [
+     8586,
+     10.003
+    ],
+    [
+     567,
+     9.887
+    ],
+    [
+     98547,
+     9.883
+    ]
+   ],
+   "eos_logit": 4.075,
+   "eos_rank": 979,
+   "detok": "The \nHere##Nit",
+   "gen_ntok": 1,
+   "gen_spec_draft": 0,
+   "gen_text": "The",
+   "gen_used": 16,
+   "n_prompt": 159
+  },
+  "tip16_noperiod": {
+   "argmax": 323,
+   "argmax_piece": " and",
+   "top5": [
+    [
+     323,
+     10.648
+    ],
+    [
+     279,
+     10.177
+    ],
+    [
+     13,
+     10.08
+    ],
+    [
+     304,
+     9.874
+    ],
+    [
+     264,
+     9.736
+    ]
+   ],
+   "eos_logit": 8.431,
+   "eos_rank": 18,
+   "detok": " and the. in a",
+   "gen_ntok": 1,
+   "gen_spec_draft": 0,
+   "gen_text": " their",
+   "gen_used": 16,
+   "n_prompt": 158
+  },
+  "prepend16": {
+   "argmax": 578,
+   "argmax_piece": " The",
+   "top5": [
+    [
+     578,
+     18.158
+    ],
+    [
+     17586,
+     17.851
+    ],
+    [
+     50298,
+     17.507
+    ],
+    [
+     50616,
+     17.278
+    ],
+    [
+     1102,
+     17.017
+    ]
+   ],
+   "eos_logit": 5.101,
+   "eos_rank": 3645,
+   "detok": " The Without Plants Nit It",
+   "gen_ntok": 1,
+   "gen_spec_draft": 0,
+   "gen_text": " Without",
+   "gen_used": 16,
+   "n_prompt": 159
+  },
+  "text_only": {
+   "argmax": 578,
+   "argmax_piece": " The",
+   "top5": [
+    [
+     578,
+     17.834
+    ],
+    [
+     17586,
+     17.826
+    ],
+    [
+     50616,
+     17.346
+    ],
+    [
+     50298,
+     17.309
+    ],
+    [
+     1102,
+     17.12
+    ]
+   ],
+   "eos_logit": 5.164,
+   "eos_rank": 3022,
+   "detok": " The Without Nit Plants It",
+   "gen_ntok": 1,
+   "gen_spec_draft": 0,
+   "gen_text": " Without",
+   "gen_used": 0,
+   "n_prompt": 143
+  }
+ }
+}

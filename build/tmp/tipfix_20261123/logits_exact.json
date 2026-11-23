@@ -1,0 +1,188 @@
+[
+ {
+  "name": "w5pool_tip16",
+  "n_prompt": 160,
+  "argmax": 128009,
+  "argmax_piece": "<|eot_id|>",
+  "top5": [
+   [
+    128009,
+    16.849
+   ],
+   [
+    50616,
+    13.828
+   ],
+   [
+    578,
+    13.426
+   ],
+   [
+    78191,
+    11.869
+   ],
+   [
+    1102,
+    11.346
+   ]
+  ],
+  "eos_logit": 16.849,
+  "eos_rank": 0,
+  "detok": "<|eot_id|> Nit Theassistant It"
+ },
+ {
+  "name": "raw16_tip",
+  "n_prompt": 160,
+  "argmax": 128009,
+  "argmax_piece": "<|eot_id|>",
+  "top5": [
+   [
+    128009,
+    15.797
+   ],
+   [
+    50616,
+    14.398
+   ],
+   [
+    578,
+    13.808
+   ],
+   [
+    17586,
+    12.543
+   ],
+   [
+    78191,
+    12.391
+   ]
+  ],
+  "eos_logit": 15.797,
+  "eos_rank": 0,
+  "detok": "<|eot_id|> Nit The Withoutassistant"
+ },
+ {
+  "name": "raw16_tip_cue_nl",
+  "n_prompt": 160,
+  "argmax": 791,
+  "argmax_piece": "The",
+  "top5": [
+   [
+    791,
+    15.746
+   ],
+   [
+    98547,
+    15.136
+   ],
+   [
+    4054,
+    13.386
+   ],
+   [
+    45168,
+    12.68
+   ],
+   [
+    334,
+    12.635
+   ]
+  ],
+  "eos_logit": 1.186,
+  "eos_rank": 17549,
+  "detok": "TheNitOnenit**"
+ },
+ {
+  "name": "raw16_noperiod",
+  "n_prompt": 159,
+  "argmax": 872,
+  "argmax_piece": " their",
+  "top5": [
+   [
+    872,
+    15.587
+   ],
+   [
+    13,
+    15.298
+   ],
+   [
+    323,
+    15.039
+   ],
+   [
+    20282,
+    13.931
+   ],
+   [
+    502,
+    13.639
+   ]
+  ],
+  "eos_logit": 12.656,
+  "eos_rank": 8,
+  "detok": " their. and roots new"
+ },
+ {
+  "name": "raw16_prepend",
+  "n_prompt": 159,
+  "argmax": 17586,
+  "argmax_piece": " Without",
+  "top5": [
+   [
+    17586,
+    20.858
+   ],
+   [
+    1102,
+    19.737
+   ],
+   [
+    50298,
+    19.479
+   ],
+   [
+    50616,
+    19.077
+   ],
+   [
+    578,
+    18.982
+   ]
+  ],
+  "eos_logit": 4.024,
+  "eos_rank": 4665,
+  "detok": " Without It Plants Nit The"
+ },
+ {
+  "name": "text_only",
+  "n_prompt": 143,
+  "argmax": 17586,
+  "argmax_piece": " Without",
+  "top5": [
+   [
+    17586,
+    21.186
+   ],
+   [
+    1102,
+    20.012
+   ],
+   [
+    50298,
+    19.894
+   ],
+   [
+    50616,
+    19.29
+   ],
+   [
+    1115,
+    18.807
+   ]
+  ],
+  "eos_logit": 3.833,
+  "eos_rank": 4064,
+  "detok": " Without It Plants Nit This"
+ }
+]

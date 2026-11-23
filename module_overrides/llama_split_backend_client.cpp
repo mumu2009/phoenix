@@ -1019,8 +1019,9 @@ static int estimateUnitSoftPositions(const json &opts) {
    `budget > 0` guard treated 0 as "unlimited" and pushed over-budget payloads
    to the server, which answered HTTP 500 and the request silently fell back to
    /completion.  Returns the number of positions actually emitted. */
-static int poolPayloadUnitRows(json &payload, int promptChars,
-                               int maxTokens) {
+static int poolPayloadUnitRows(json &payload, int promptChars, int maxTokens,
+                               const std::string &placementOverride =
+                                   std::string()) {
   const int nEmbd = unitSoftCfgInt("main.inference.llamaEmbDim", 4096,
                                    "AI_LLAMA_EMB_DIM");
   const int kNembd = unitSoftCfgInt("io.matrix.softPositions", 8,
@@ -1049,10 +1050,14 @@ static int poolPayloadUnitRows(json &payload, int promptChars,
   /* "append_before_tip" is the descriptive alias; anything that is not "tip"
      keeps the legacy prepend default, so the payload only ever carries one of
      the two server-known values. */
+  /* A caller may force a placement for one attempt (units-empty guard retry).
+     Empty = honour io.matrix.unitPosition as before. */
   const std::string placement =
-      (placementRaw == "tip" || placementRaw == "append_before_tip")
-          ? std::string("tip")
-          : std::string("instruction_head");
+      !placementOverride.empty()
+          ? placementOverride
+          : ((placementRaw == "tip" || placementRaw == "append_before_tip")
+                 ? std::string("tip")
+                 : std::string("instruction_head"));
   const int promptEstimate = std::max(1, promptChars / 3);
   /* "tip" costs one extra server position (the repeated text tip), so reserve
      it here too; otherwise a request that exactly fits the slot is rejected by
@@ -1214,12 +1219,72 @@ json unitIterationPipeline(const std::string &host, int port,
         topP = inferenceOptions["top_p"].get<double>();
     }
 
+    /* units-empty guard (window-5 defect): with io.matrix.unitPosition=tip the
+       vendored /phx/generate merges [text, rows, repeated_text_tip]; for real
+       media rows the 8B's first-token argmax is <|eot_id|>, so the call returns
+       ok=true with empty text and the caller falls back to /completion (the
+       units are silently lost and context_units_used is never logged).  Retry
+       the same request with a short text cue appended: the repeated tip then
+       repeats the cue token instead of the document tail, which restores a
+       normal continuation.  The final attempt falls back to the legacy
+       instruction_head merge (always non-empty in the isolated bisect). */
+    /* Env-only flags on purpose: the guard must not add new config dot paths
+       (production config/phoenix.json is untouched and the dot-path validator
+       stays clean).  Defaults are safe: retry on, newline cue, 2 cue attempts,
+       then the legacy instruction_head merge. */
+    auto envFlag = [](const char *name, bool fallback) {
+      const char *v = std::getenv(name);
+      if (!v || !*v) return fallback;
+      const std::string s(v);
+      if (s == "0" || s == "false" || s == "no" || s == "off") return false;
+      if (s == "1" || s == "true" || s == "yes" || s == "on") return true;
+      return fallback;
+    };
+    const bool emptyRetry = envFlag("AI_UNITS_EMPTY_RETRY", true);
+    const char *cueEnv = std::getenv("AI_UNITS_EMPTY_CUE");
+    const std::string emptyCue =
+        (cueEnv && *cueEnv) ? std::string(cueEnv) : std::string("\n");
+    int emptyRetryMax = 2;
+    if (const char *mx = std::getenv("AI_UNITS_EMPTY_RETRY_MAX"); mx && *mx) {
+      try {
+        emptyRetryMax = std::stoi(mx);
+      } catch (...) {
+        emptyRetryMax = 2;
+      }
+    }
+    if (emptyRetryMax < 0) emptyRetryMax = 0;
+    if (emptyRetryMax > 4) emptyRetryMax = 4;
+    const bool emptyPrependFallback =
+        envFlag("AI_UNITS_EMPTY_PREPEND_FALLBACK", true);
+    /* Root cause (isolated bisect, build/tmp/tipfix_20261123/bisect2.json):
+       "tip" repeats the LAST prompt hidden row as the generation tip.  The
+       production prompt ends with a terminal "." (raw_0003), so after the unit
+       rows the model sees that sentence-final hidden state again and its first
+       sampled token is <|eot_id|> (server stop list contains only EOS; the
+       response has context_units_used>0 but text="").  The gateway treats that
+       as failure and falls back to /completion.  Appending ONE short cue token
+       to the prompt (a newline by default) changes the repeated tip row from
+       sentence-final to a continuation state, so the first token is text again.
+       This is applied to the FIRST attempt for unit-bearing tip requests (the
+       failure is deterministic, so a failed probe call only wastes prefill);
+       the retry/prepend guard below remains as the fallback.  No cue is ever
+       added when positionsSent==0 or placement!=tip, so text-only and prepend
+       payloads are byte-identical to baseline. */
+    const bool tipCue = envFlag("AI_UNITS_TIP_CUE", true);
+    const char *tipCueEnv = std::getenv("AI_UNITS_TIP_CUE_TEXT");
+    const std::string tipCueText =
+        (tipCueEnv && *tipCueEnv) ? std::string(tipCueEnv) : emptyCue;
+
     /* A1 delivery gate state: how many soft positions the prepared payload
-       actually carried.  Kept across the dec_enc retry (last build wins). */
+       actually carried.  Kept across retries (last build wins). */
     int positionsSent = 0;
     std::string placementRequested = "instruction_head";
-    auto buildPayload = [&](const std::string &feedbackMode) {
-      json payload = {{"content", formattedPrompt},
+    auto buildPayload = [&](const std::string &feedbackMode,
+                            const std::string &promptExtra = std::string(),
+                            const std::string &placementOverride =
+                                std::string(),
+                            bool logCfg = true) {
+      json payload = {{"content", formattedPrompt + promptExtra},
                       {"max_tokens",
                        std::max(minPredictTokens(), effectiveMaxTokens)},
                       {"temperature", temperature},
@@ -1232,7 +1297,7 @@ json unitIterationPipeline(const std::string &host, int port,
       applyGenerateInferenceOptions(payload, host, port, timeoutMs,
                                     inferenceOptions);
       payload["loop_mode"] = "unit";
-      {
+      if (logCfg) {
         const int ngramSent = payload.value("ngram_merge", 1);
         const bool pack = payload.value("pack_prompt", false);
         const int groupN = payload.value("group_n", ngramSent);
@@ -1249,7 +1314,7 @@ json unitIterationPipeline(const std::string &host, int port,
                   << phoenix::inference::causalBudgetNgram(pack, ngramSent)
                   << " ngram_merge=" << ngramSent
                   << " loop_mode=" << payload.value("loop_mode", std::string("unit"))
-                  << " causal_chars=" << formattedPrompt.size()
+                  << " causal_chars=" << formattedPrompt.size() + promptExtra.size()
                   << " self_kernel="
                   << (formattedPrompt.find("[self-kernel]") == std::string::npos ? 0 : 1)
                   << std::endl;
@@ -1269,25 +1334,85 @@ json unitIterationPipeline(const std::string &host, int port,
          server) before the payload leaves the process. */
       if (jsonUnitsPresent(payload)) {
         const int unitPos = poolPayloadUnitRows(
-            payload, (int)formattedPrompt.size(),
-            (int)payload.value("max_tokens", effectiveMaxTokens));
+            payload, (int)(formattedPrompt.size() + promptExtra.size()),
+            (int)payload.value("max_tokens", effectiveMaxTokens),
+            placementOverride);
         positionsSent = unitPos;
         placementRequested =
             payload.value("unit_position", std::string("instruction_head"));
         std::cerr << "[io-decomp] unit_soft_positions=" << unitPos
                   << " placement=" << placementRequested
-                  << " prompt_chars=" << formattedPrompt.size() << std::endl;
+                  << " prompt_chars="
+                  << formattedPrompt.size() + promptExtra.size() << std::endl;
       } else {
         positionsSent = 0;
       }
       return payload;
     };
 
-    json attempt =
-        runPhxGenerate(host, port, buildPayload(pipeCfg.feedbackMode),
-                       timeoutMs, error);
-    if (!attempt.value("ok", false) && pipeCfg.autoFeedbackFallback &&
-        pipeCfg.feedbackMode != "dec_enc") {
+    auto isEmptyText = [](const json &a) {
+      return !a.value("ok", false) &&
+             a.value("error", std::string()).find("empty text") !=
+                 std::string::npos;
+    };
+    std::string unitsRetry;
+    bool tipCueApplied = false;
+    json attempt;
+    {
+      /* Build once without the cue to learn the effective placement without
+         touching the request that is actually sent (the probe payload is
+         discarded; only its pooling result is inspected). */
+      json firstPayload = buildPayload(pipeCfg.feedbackMode, std::string(),
+                                       std::string(), false);
+      if (tipCue && !tipCueText.empty() && positionsSent > 0 &&
+          placementRequested == "tip") {
+        attempt = runPhxGenerate(
+            host, port, buildPayload(pipeCfg.feedbackMode, tipCueText),
+            timeoutMs, error);
+        tipCueApplied = true;
+        unitsRetry = "tip-cue";
+        std::cerr << "[io-matrix] units-tip-cue chars=" << tipCueText.size()
+                  << " sent=" << positionsSent << " placement=tip ok="
+                  << (attempt.value("ok", false) ? "true" : "false")
+                  << std::endl;
+      } else {
+        attempt = runPhxGenerate(host, port, firstPayload, timeoutMs, error);
+      }
+    }
+    if (isEmptyText(attempt) && emptyRetry && positionsSent > 0 &&
+        placementRequested == "tip") {
+      for (int r = 1; r <= emptyRetryMax && isEmptyText(attempt); ++r) {
+        attempt = runPhxGenerate(
+            host, port, buildPayload(pipeCfg.feedbackMode, emptyCue),
+            timeoutMs, error);
+        unitsRetry = tipCueApplied ? "tip-cue-retry" : "cue";
+        std::cerr << "[io-matrix] units-empty-retry attempt=" << r
+                  << "/" << emptyRetryMax << " cue_chars=" << emptyCue.size()
+                  << " sent=" << positionsSent << " placement="
+                  << placementRequested << " ok="
+                  << (attempt.value("ok", false) ? "true" : "false")
+                  << std::endl;
+      }
+      if (isEmptyText(attempt) && emptyPrependFallback) {
+        attempt = runPhxGenerate(
+            host, port,
+            buildPayload(pipeCfg.feedbackMode, std::string(),
+                         "instruction_head"),
+            timeoutMs, error);
+        unitsRetry = "prepend";
+        std::cerr << "[io-matrix] units-empty-retry attempt=prepend sent="
+                  << positionsSent << " placement=" << placementRequested
+                  << " ok="
+                  << (attempt.value("ok", false) ? "true" : "false")
+                  << std::endl;
+      }
+      std::cerr << "[io-matrix] units-empty-guard used=" << unitsRetry
+                << " final_ok="
+                << (attempt.value("ok", false) ? "true" : "false")
+                << " final_placement=" << placementRequested << std::endl;
+    }
+    if (!attempt.value("ok", false) && !isEmptyText(attempt) &&
+        pipeCfg.autoFeedbackFallback && pipeCfg.feedbackMode != "dec_enc") {
       attempt = runPhxGenerate(host, port, buildPayload("dec_enc"), timeoutMs,
                                error);
       if (attempt.value("ok", false))
@@ -1296,10 +1421,14 @@ json unitIterationPipeline(const std::string &host, int port,
     if (!attempt.value("ok", false)) {
       out["ok"] = false;
       out["error"] = attempt.value("error", error);
+      if (!unitsRetry.empty()) out["unitsRetry"] = unitsRetry;
+      if (tipCueApplied) out["unitsTipCue"] = true;
       return out;
     }
     out["ok"] = true;
     out["reply"] = attempt.value("reply", std::string());
+    if (!unitsRetry.empty()) out["unitsRetry"] = unitsRetry;
+    if (tipCueApplied) out["unitsTipCue"] = true;
     if (attempt.contains("feedbackFallback"))
       out["feedbackFallback"] = attempt["feedbackFallback"];
     /* v10.2: server-side proof that unit rows were consumed as positions.
