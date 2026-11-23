@@ -1,0 +1,362 @@
+{
+  "main.cpp": {
+    "functions": 4893,
+    "executed": 2085,
+    "zero": 2808
+  },
+  "transformer_main.cpp": {
+    "functions": 1254,
+    "executed": 10,
+    "zero": 1244
+  },
+  "transformer_ollama_fine_tuning.cpp": {
+    "functions": 277,
+    "executed": 0,
+    "zero": 277
+  },
+  "addon.cpp": {
+    "functions": 227,
+    "executed": 8,
+    "zero": 219
+  },
+  "peer_hot_update.cpp": {
+    "functions": 166,
+    "executed": 0,
+    "zero": 166
+  },
+  "addons/builtin_registry.cpp": {
+    "functions": 109,
+    "executed": 4,
+    "zero": 105
+  },
+  "addons/code_edit_addon.cpp": {
+    "functions": 178,
+    "executed": 0,
+    "zero": 178
+  },
+  "addons/math_addon.cpp": {
+    "functions": 339,
+    "executed": 25,
+    "zero": 314
+  },
+  "addons/search_addon.cpp": {
+    "functions": 392,
+    "executed": 4,
+    "zero": 388
+  },
+  "addons/computer_shell_addon.cpp": {
+    "functions": 485,
+    "executed": 4,
+    "zero": 481
+  },
+  "addons/cli_json_addon.cpp": {
+    "functions": 512,
+    "executed": 7,
+    "zero": 505
+  },
+  "addons/ThePlugInForSecurity/security_core.cpp": {
+    "functions": 586,
+    "executed": 40,
+    "zero": 546
+  },
+  "addons/ThePlugInForSecurity/meme_tensor.cpp": {
+    "functions": 13,
+    "executed": 0,
+    "zero": 13
+  },
+  "addons/ThePlugInForSecurity/meme_semantic_slicer.cpp": {
+    "functions": 4,
+    "executed": 0,
+    "zero": 4
+  },
+  "addons/ThePlugInForSecurity/meme_annealer.cpp": {
+    "functions": 22,
+    "executed": 0,
+    "zero": 22
+  },
+  "addons/ThePlugInForSecurity/security_addon.cpp": {
+    "functions": 230,
+    "executed": 4,
+    "zero": 226
+  },
+  "loggerCXX.cpp": {
+    "functions": 177,
+    "executed": 28,
+    "zero": 149
+  },
+  "DATABASE_079.cpp": {
+    "functions": 468,
+    "executed": 22,
+    "zero": 446
+  },
+  "frontend_server.cpp": {
+    "functions": 13731,
+    "executed": 145,
+    "zero": 13586
+  },
+  "speak_io.cpp": {
+    "functions": 3118,
+    "executed": 0,
+    "zero": 3118
+  },
+  "model_lifecycle.cpp": {
+    "functions": 633,
+    "executed": 8,
+    "zero": 625
+  },
+  "autonomy_stack.cpp": {
+    "functions": 1426,
+    "executed": 88,
+    "zero": 1338
+  },
+  "v51_runtime.cpp": {
+    "functions": 192,
+    "executed": 0,
+    "zero": 192
+  },
+  "external_runtime.cpp": {
+    "functions": 565,
+    "executed": 0,
+    "zero": 565
+  },
+  "edge_platform.cpp": {
+    "functions": 931,
+    "executed": 0,
+    "zero": 931
+  },
+  "gguf_tensor_parser.cpp": {
+    "functions": 634,
+    "executed": 0,
+    "zero": 634
+  },
+  "physics_world_runtime.cpp": {
+    "functions": 227,
+    "executed": 0,
+    "zero": 227
+  },
+  "emotion_system.cpp": {
+    "functions": 655,
+    "executed": 49,
+    "zero": 606
+  },
+  "llamacpp_emotion_adjuster.cpp": {
+    "functions": 35,
+    "executed": 5,
+    "zero": 30
+  },
+  "plugin_system.cpp": {
+    "functions": 641,
+    "executed": 5,
+    "zero": 636
+  },
+  "modern_context_system.cpp": {
+    "functions": 690,
+    "executed": 8,
+    "zero": 682
+  },
+  "semantic_unit.cpp": {
+    "functions": 891,
+    "executed": 35,
+    "zero": 856
+  },
+  "concept_matrix.cpp": {
+    "functions": 22,
+    "executed": 1,
+    "zero": 21
+  },
+  "primal_sensation.cpp": {
+    "functions": 237,
+    "executed": 11,
+    "zero": 226
+  },
+  "instinct.cpp": {
+    "functions": 270,
+    "executed": 13,
+    "zero": 257
+  },
+  "prompt_split.cpp": {
+    "functions": 300,
+    "executed": 3,
+    "zero": 297
+  },
+  "external_mixed_modal_io.cpp": {
+    "functions": 772,
+    "executed": 35,
+    "zero": 737
+  },
+  "multimodal_world_model.cpp": {
+    "functions": 511,
+    "executed": 0,
+    "zero": 511
+  },
+  "local_onnx.cpp": {
+    "functions": 378,
+    "executed": 0,
+    "zero": 378
+  },
+  "video_model.cpp": {
+    "functions": 749,
+    "executed": 0,
+    "zero": 749
+  },
+  "audio_model.cpp": {
+    "functions": 634,
+    "executed": 0,
+    "zero": 634
+  },
+  "graph_diffusion_summarizer.cpp": {
+    "functions": 211,
+    "executed": 1,
+    "zero": 210
+  },
+  "memetic_existence.cpp": {
+    "functions": 102,
+    "executed": 10,
+    "zero": 92
+  },
+  "memetic_frame.cpp": {
+    "functions": 22,
+    "executed": 0,
+    "zero": 22
+  },
+  "meme_producer.cpp": {
+    "functions": 335,
+    "executed": 7,
+    "zero": 328
+  },
+  "hierarchical_memory.cpp": {
+    "functions": 229,
+    "executed": 3,
+    "zero": 226
+  },
+  "model_deployment.cpp": {
+    "functions": 564,
+    "executed": 8,
+    "zero": 556
+  },
+  "rdk_x5_bpu.cpp": {
+    "functions": 209,
+    "executed": 0,
+    "zero": 209
+  },
+  "active_inference.cpp": {
+    "functions": 393,
+    "executed": 20,
+    "zero": 373
+  },
+  "subconscious_profile.cpp": {
+    "functions": 187,
+    "executed": 9,
+    "zero": 178
+  },
+  "self_mind.cpp": {
+    "functions": 705,
+    "executed": 27,
+    "zero": 678
+  },
+  "study_unit_learn.cpp": {
+    "functions": 434,
+    "executed": 23,
+    "zero": 411
+  },
+  "population_layer.cpp": {
+    "functions": 406,
+    "executed": 13,
+    "zero": 393
+  },
+  "tiny_expert.cpp": {
+    "functions": 653,
+    "executed": 6,
+    "zero": 647
+  },
+  "sparse_block_matmul.cpp": {
+    "functions": 3,
+    "executed": 0,
+    "zero": 3
+  },
+  "agi_action_registry.cpp": {
+    "functions": 203,
+    "executed": 6,
+    "zero": 197
+  },
+  "web_search_engine.cpp": {
+    "functions": 491,
+    "executed": 0,
+    "zero": 491
+  },
+  "mcp_client.cpp": {
+    "functions": 612,
+    "executed": 2,
+    "zero": 610
+  },
+  "subprocess.cpp": {
+    "functions": 16,
+    "executed": 0,
+    "zero": 16
+  },
+  "mission_lifecycle.cpp": {
+    "functions": 655,
+    "executed": 1,
+    "zero": 654
+  },
+  "instance_registry.cpp": {
+    "functions": 183,
+    "executed": 6,
+    "zero": 177
+  },
+  "emergency_stop.cpp": {
+    "functions": 196,
+    "executed": 4,
+    "zero": 192
+  },
+  "emutls_once_compat.cpp": {
+    "functions": 1,
+    "executed": 0,
+    "zero": 1
+  },
+  "module_overrides/adversarial_learner_advanced.cpp": {
+    "functions": 346,
+    "executed": 3,
+    "zero": 343
+  },
+  "module_overrides/ahead_module.cpp": {
+    "functions": 198,
+    "executed": 8,
+    "zero": 190
+  },
+  "module_overrides/async_task_system.cpp": {
+    "functions": 210,
+    "executed": 9,
+    "zero": 201
+  },
+  "module_overrides/emotion_influence.cpp": {
+    "functions": 281,
+    "executed": 6,
+    "zero": 275
+  },
+  "module_overrides/gnn_ga_learner_advanced.cpp": {
+    "functions": 454,
+    "executed": 3,
+    "zero": 451
+  },
+  "module_overrides/llama_split_backend_client.cpp": {
+    "functions": 755,
+    "executed": 17,
+    "zero": 738
+  },
+  "module_overrides/memory_module.cpp": {
+    "functions": 455,
+    "executed": 13,
+    "zero": 442
+  },
+  "module_overrides/reinforcement_learner_advanced.cpp": {
+    "functions": 572,
+    "executed": 3,
+    "zero": 569
+  },
+  "audio_env_decomposer.cpp": {
+    "functions": 580,
+    "executed": 0,
+    "zero": 580
+  }
+}
