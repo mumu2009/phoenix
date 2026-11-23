@@ -1,5 +1,5 @@
 diff --git a/examples/server/server.cpp b/examples/server/server.cpp
-index 809bfe0e..549bf841 100644
+index 809bfe0e..3266f36f 100644
 --- a/examples/server/server.cpp
 +++ b/examples/server/server.cpp
 @@ -18,12 +18,15 @@
@@ -18,7 +18,7 @@ index 809bfe0e..549bf841 100644
  #include <memory>
  #include <mutex>
  #include <signal.h>
-@@ -1801,6 +1804,16 @@ struct server_context {
+@@ -1801,6 +1804,63 @@ struct server_context {
  
      server_metrics metrics;
  
@@ -32,10 +32,93 @@ index 809bfe0e..549bf841 100644
 +    // when exercising these endpoints alongside normal completions.
 +    std::mutex phx_mutex;
 +
++    /* PHOENIX_EXCLUSIVE_GATE (v10.2, process_token crash fix)
++       ------------------------------------------------------------------
++       phx_mutex above only serialises the /phx handlers among THEMSELVES; it
++       does not stop update_slots()/process_token() from decoding on the same
++       llama_context at the same time.  Two decoders on one context corrupt the
++       logits/output buffers: Windows minidumps showed 0xC0000005 inside
++       llama-server.exe and (most often) an abort from a llama.cpp assertion,
++       reported by WER as 0xC0000409 / faulting module ucrtbase.dll / offset
++       0x7286e (ucrtbase's fail-fast path - it is NOT a process_token symbol).
++
++       The gate below gives the /phx request exclusive ownership of `ctx`:
++         * the slot loop parks at the top of every update_slots() pass while
++           phx_exclusive is set (it never decodes or clears the KV cache then);
++         * a /phx handler waits until the loop is outside a pass and no slot is
++           processing (bounded), then sets phx_exclusive for the WHOLE request
++           (the per-step phx_mutex alone was the original bug - a second request
++           could interleave between two llama_phx_* calls and clear the KV cache
++           the first one was still using). */
++    std::mutex phx_gate_mutex;
++    std::condition_variable phx_gate_cv;
++    bool phx_exclusive = false;          // guarded by phx_gate_mutex
++    bool phx_slot_loop_in_pass = false;  // guarded by phx_gate_mutex
++    int  phx_active_slots = 0;           // guarded by phx_gate_mutex
++
++    /* Take exclusive ownership of `ctx` for one /phx request.  Waits (bounded)
++       for the slot loop to be idle.  Returns false when the deadline expires:
++       the caller answers 503 / ERROR_TYPE_UNAVAILABLE instead of racing. */
++    bool phx_acquire_exclusive(int timeout_ms) {
++        std::unique_lock<std::mutex> gate(phx_gate_mutex);
++        const auto deadline = std::chrono::steady_clock::now() +
++                              std::chrono::milliseconds(timeout_ms);
++        while (phx_exclusive || phx_slot_loop_in_pass || phx_active_slots > 0) {
++            if (std::chrono::steady_clock::now() >= deadline) return false;
++            phx_gate_cv.wait_for(gate, std::chrono::milliseconds(10));
++        }
++        phx_exclusive = true;
++        return true;
++    }
++
++    void phx_release_exclusive() {
++        {
++            std::lock_guard<std::mutex> gate(phx_gate_mutex);
++            phx_exclusive = false;
++        }
++        phx_gate_cv.notify_all();
++    }
++
      // Necessary similarity of prompt for slot selection
      float slot_prompt_similarity = 0.0f;
  
-@@ -4121,6 +4134,769 @@ int main(int argc, char ** argv) {
+@@ -2762,6 +2822,35 @@ struct server_context {
+     }
+ 
+     void update_slots() {
++        /* PHOENIX_EXCLUSIVE_GATE: park the slot loop while a /phx request owns
++           the shared llama_context, and publish whether this pass is running /
++           how many slots are still processing so a /phx handler can wait for a
++           safe moment.  The RAII scope covers every return path of this
++           function, including the all-idle early return that clears the KV
++           cache. */
++        struct SlotPassGate {
++            server_context * self;
++            explicit SlotPassGate(server_context * s) : self(s) {
++                std::unique_lock<std::mutex> gate(self->phx_gate_mutex);
++                while (self->phx_exclusive) {
++                    self->phx_gate_cv.wait_for(gate, std::chrono::milliseconds(20));
++                }
++                self->phx_slot_loop_in_pass = true;
++            }
++            ~SlotPassGate() {
++                int active = 0;
++                for (const auto & slot : self->slots) {
++                    if (slot.is_processing()) ++active;
++                }
++                {
++                    std::lock_guard<std::mutex> gate(self->phx_gate_mutex);
++                    self->phx_slot_loop_in_pass = false;
++                    self->phx_active_slots = active;
++                }
++                self->phx_gate_cv.notify_all();
++            }
++        } slot_pass_gate(this);
++
+         // check if all slots are idle
+         {
+             bool all_idle = true;
+@@ -4121,6 +4210,817 @@ int main(int argc, char ** argv) {
          res_ok(res, data);
      };
  
@@ -58,6 +141,18 @@ index 809bfe0e..549bf841 100644
 +    // ------------------------------------------------------------------
 +
 +    const auto handle_phx_enc = [&ctx_server, &res_error, &res_ok](const httplib::Request & req, httplib::Response & res) {
++        /* PHOENIX_EXCLUSIVE_GATE: the whole request owns `ctx`; the slot loop is
++           parked and concurrent completions wait (then 503 on the deadline). */
++        if (!ctx_server.phx_acquire_exclusive(30000)) {
++            res_error(res, format_error_response(
++                "phx endpoint busy: llama completion slots are processing; retry later",
++                ERROR_TYPE_UNAVAILABLE));
++            return;
++        }
++        struct PhxExclusiveRelease {
++            server_context & s;
++            ~PhxExclusiveRelease() { s.phx_release_exclusive(); }
++        } phx_exclusive_release{ctx_server};
 +        const json body = json::parse(req.body);
 +
 +        llama_tokens tokens;
@@ -104,6 +199,17 @@ index 809bfe0e..549bf841 100644
 +    };
 +
 +    const auto handle_phx_infer = [&ctx_server, &res_error, &res_ok](const httplib::Request & req, httplib::Response & res) {
++        /* PHOENIX_EXCLUSIVE_GATE: see handle_phx_enc. */
++        if (!ctx_server.phx_acquire_exclusive(30000)) {
++            res_error(res, format_error_response(
++                "phx endpoint busy: llama completion slots are processing; retry later",
++                ERROR_TYPE_UNAVAILABLE));
++            return;
++        }
++        struct PhxExclusiveRelease {
++            server_context & s;
++            ~PhxExclusiveRelease() { s.phx_release_exclusive(); }
++        } phx_exclusive_release{ctx_server};
 +        const json body = json::parse(req.body);
 +
 +        if (!body.contains("hidden") || !body.at("hidden").is_array() || body.at("hidden").empty()) {
@@ -162,6 +268,17 @@ index 809bfe0e..549bf841 100644
 +    };
 +
 +    const auto handle_phx_dec = [&ctx_server, &res_error, &res_ok](const httplib::Request & req, httplib::Response & res) {
++        /* PHOENIX_EXCLUSIVE_GATE: see handle_phx_enc. */
++        if (!ctx_server.phx_acquire_exclusive(30000)) {
++            res_error(res, format_error_response(
++                "phx endpoint busy: llama completion slots are processing; retry later",
++                ERROR_TYPE_UNAVAILABLE));
++            return;
++        }
++        struct PhxExclusiveRelease {
++            server_context & s;
++            ~PhxExclusiveRelease() { s.phx_release_exclusive(); }
++        } phx_exclusive_release{ctx_server};
 +        const json body = json::parse(req.body);
 +
 +        if (!body.contains("hidden") || !body.at("hidden").is_array() || body.at("hidden").empty()) {
@@ -243,6 +360,20 @@ index 809bfe0e..549bf841 100644
 +    // ------------------------------------------------------------------
 +
 +    const auto handle_phx_generate = [&ctx_server, &res_error, &res_ok](const httplib::Request & req, httplib::Response & res) {
++        /* PHOENIX_EXCLUSIVE_GATE: a /phx/generate call can run for minutes; it
++           owns `ctx` for the whole loop so the slot loop cannot decode, and no
++           other /phx request can clear the KV cache it is using.  Requests that
++           cannot obtain ownership within 30 s receive 503. */
++        if (!ctx_server.phx_acquire_exclusive(30000)) {
++            res_error(res, format_error_response(
++                "phx endpoint busy: llama completion slots are processing; retry later",
++                ERROR_TYPE_UNAVAILABLE));
++            return;
++        }
++        struct PhxExclusiveRelease {
++            server_context & s;
++            ~PhxExclusiveRelease() { s.phx_release_exclusive(); }
++        } phx_exclusive_release{ctx_server};
 +        const json body = json::parse(req.body);
 +
 +        const int32_t n_embd = llama_model_n_embd(ctx_server.model);
@@ -805,7 +936,7 @@ index 809bfe0e..549bf841 100644
      const auto handle_embeddings_impl = [&ctx_server, &res_error, &res_ok](const httplib::Request & req, httplib::Response & res, oaicompat_type oaicompat) {
          const json body = json::parse(req.body);
  
-@@ -4394,6 +5170,10 @@ int main(int argc, char ** argv) {
+@@ -4394,6 +5294,10 @@ int main(int argc, char ** argv) {
      svr->Post("/embeddings",          handle_embeddings);
      svr->Post("/v1/embeddings",       handle_embeddings_oai);
      svr->Post("/rerank",              handle_rerank);

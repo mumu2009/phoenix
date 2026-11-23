@@ -6,12 +6,12 @@
   "baseDescription": "llama.cpp upstream merge commit 733dd8df (Merge branch ggml-org:master into master)",
   "eol": "worktree files checked out with core.autocrlf=true (CRLF); sha256 values are raw worktree bytes",
   "canonicalPatch": "llama_server_mods/phoenix_vendor_733dd8df.patch",
-  "capturedAt": "2026-11-22T00:02:41.8495171+08:00",
+  "capturedAt": "2026-11-22T10:31:06.070933+08:00",
   "files": [
     {
       "path": "examples/server/server.cpp",
-      "sha256": "ecf4c911dfe7bf81c44b29c2ee4de06afcef9a7b233722e834f329cf6c2a5ab2",
-      "bytes": 222373
+      "sha256": "47cebf64148f4343575d82c79fe5853afa07b4fb29a136eab4ee430654672020",
+      "bytes": 228736
     },
     {
       "path": "ggml/src/ggml-cpu/ggml-cpu.c",
@@ -58,5 +58,6 @@
       "sha256": "6a57cb51a7dbae1da64fdbfb1d2442cf51b773a0bd47c153273359a2643e2637",
       "bytes": 33960
     }
-  ]
+  ],
+  "note": "2026-11-22: server.cpp includes PHOENIX_EXCLUSIVE_GATE (phx vs update_slots/process_token mutual exclusion) for the 0xC0000409/0xC0000005 split-endpoint crash; see doc/v10.1/crash_and_test_fixes.md."
 }
