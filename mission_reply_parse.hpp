@@ -589,6 +589,42 @@ inline std::string stripOverlappingContinuation(const std::string &prev,
   return trimCopy(add.substr(best));
 }
 
+/** True when `chunk` continues a decimal number split across a tick
+    boundary: "TLS 1" + ".3 is faster" or "TLS 1." + "3 is faster".
+    The rows A/B hit the first shape on every rab-05 tick: the 8B stopped
+    at "TLS 1" and the next tick resumed with ".2 due ...", and
+    joinDeliverableText put a blank line between them ("TLS 1\\n\\n.2"),
+    which reads as a new numbered item instead of the version number.
+    A prose continuation ("done." + "Next sentence.") is not this. */
+inline bool isDecimalContinuation(const std::string &prev,
+                                  const std::string &add) {
+  std::string p = prev;
+  while (!p.empty() && std::isspace(static_cast<unsigned char>(p.back())))
+    p.pop_back();
+  std::string a = add;
+  const auto b = a.find_first_not_of(" \t\r\n");
+  if (b == std::string::npos) return false;
+  a.erase(0, b);
+  if (p.empty() || a.empty()) return false;
+  const unsigned char last = static_cast<unsigned char>(p.back());
+  /* Shape 1: "1" + ".3"  (dot was part of the next tick). */
+  if (std::isdigit(last) && a.size() >= 2 && a[0] == '.' &&
+      std::isdigit(static_cast<unsigned char>(a[1])))
+    return true;
+  /* Shape 2: "1." + "3"  (dot ended the previous tick). */
+  if (last == '.' && p.size() >= 2 &&
+      std::isdigit(static_cast<unsigned char>(p[p.size() - 2])) &&
+      std::isdigit(static_cast<unsigned char>(a.front())))
+    return true;
+  /* Shape 3: "1." + ".3"  (both ticks carry the dot). */
+  if (last == '.' && p.size() >= 2 &&
+      std::isdigit(static_cast<unsigned char>(p[p.size() - 2])) &&
+      a.size() >= 2 && a[0] == '.' &&
+      std::isdigit(static_cast<unsigned char>(a[1])))
+    return true;
+  return false;
+}
+
 /** Join ticks with a blank line so 64-token cuts do not smash words. */
 inline std::string joinDeliverableText(const std::string &prev,
                                        const std::string &add) {
@@ -600,13 +636,15 @@ inline std::string joinDeliverableText(const std::string &prev,
   const unsigned char first = static_cast<unsigned char>(chunk.front());
   /* "2." + "5 billion" must stay one number. A blank line here is what
      locked 727316: resume ended in "2." and every later tick was 15 chars. */
-  if (last == '.' && out.size() >= 2 &&
-      std::isdigit(static_cast<unsigned char>(out[out.size() - 2])) &&
-      std::isdigit(first)) {
-    /* "2." + "5 billion" stays one number. "1." + "1." is fence-spin. */
+  if (isDecimalContinuation(prev, chunk)) {
+    /* "2." + "5 billion" and "1" + ".2 due" stay one number. Quote
+       strings leak template tokens? then the old ones-junk guard stays. */
     if (looksLikeOnesJunk(prev) || looksLikeOnesJunk(chunk))
       return prev;
-    out += chunk;
+    /* "1." + ".3" must not become "1..3": the dot is already there. */
+    const std::string tail =
+        (out.back() == '.' && chunk.front() == '.') ? chunk.substr(1) : chunk;
+    out += tail;
     return out;
   }
   if (!std::isspace(last) && !std::isspace(first)) out += "\n\n";

@@ -972,3 +972,57 @@ TEST(MissionReplyParse, ClipGoalKeepsLaterChapters) {
   EXPECT_NE(clipped.find("Appendix"), std::string::npos);
   EXPECT_NE(clipped.find("Hard Constraints"), std::string::npos);
 }
+
+/* Golden tests for the rows-A/B `1.` / `1.3` truncation (rab-05):
+   "STATUS: TLS 1.3 is faster than TLS 1" was written, the model resumed
+   with ".2 due ..." and joinDeliverableText put a blank line between the
+   two halves, so the version number was destroyed.  A decimal split across
+   a tick boundary must stay one number; numbering must not truncate. */
+TEST(MissionReplyParse, JoinSplitDecimalAcrossTickBoundary) {
+  EXPECT_TRUE(isDecimalContinuation("TLS 1", ".3 is faster."));
+  EXPECT_TRUE(isDecimalContinuation("TLS 1.", "3 is faster."));
+  EXPECT_TRUE(isDecimalContinuation("TLS 1.", ".3 is faster."));
+  EXPECT_EQ(joinDeliverableText("TLS 1", ".3 is faster."), "TLS 1.3 is faster.");
+  EXPECT_EQ(joinDeliverableText("TLS 1.", "3 is faster."), "TLS 1.3 is faster.");
+  EXPECT_EQ(joinDeliverableText("TLS 1.", ".3 is faster."),
+            "TLS 1.3 is faster.");
+  EXPECT_EQ(joinDeliverableText(
+                "STATUS: TLS 1.3 is faster than TLS 1",
+                ".2 due to reduced handshake overhead."),
+            "STATUS: TLS 1.3 is faster than TLS 1.2 due to reduced handshake "
+            "overhead.");
+  /* Non-number joins keep their old behaviour. */
+  EXPECT_FALSE(isDecimalContinuation("A complete sentence.",
+                                     "Another new sentence."));
+  EXPECT_FALSE(isDecimalContinuation("2 replicas", ".5x cost."));
+  EXPECT_EQ(joinDeliverableText("A complete sentence.",
+                                "Another new sentence."),
+            "A complete sentence.\n\nAnother new sentence.");
+}
+
+TEST(MissionReplyParse, NumberedAnswerIsNotOnesJunkOrTruncated) {
+  EXPECT_FALSE(looksLikeOnesJunk("STATUS: TLS 1.3 is faster than TLS 1.2."));
+  EXPECT_FALSE(looksLikeOnesJunk(
+      "1. **Resource waste**: a fixed-interval restart discards warm caches."));
+  EXPECT_TRUE(looksLikeOnesJunk("1. 1. 1. 1. 1. 1. 1. 1."));
+  const std::string numbered =
+      "1. **Handshake**: TLS 1.3 completes in one round trip.\n"
+      "2. **Security**: legacy ciphers are removed.";
+  const std::string plain =
+      "**Handshake**: TLS 1.3 completes in one round trip.\n"
+      "**Security**: legacy ciphers are removed.";
+  EXPECT_EQ(keepCompleteParagraphIo(numbered), numbered);
+  /* Numbering is structure, not information: same letters, only the two
+     markers differ. */
+  EXPECT_EQ(deliverableInformationChars(keepCompleteParagraphIo(numbered)),
+            deliverableInformationChars(keepCompleteParagraphIo(plain)));
+}
+
+TEST(MissionReplyParse, ShortDecimalContinuationIsNewNotRestate) {
+  const std::string prev = "STATUS: TLS 1.3 is faster than TLS 1";
+  const std::string chunk = ".2 due to reduced overhead.";
+  EXPECT_TRUE(isDecimalContinuation(prev, chunk));
+  EXPECT_FALSE(continuationRestatesDraft(chunk, prev));
+  /* The generic short-chunk floor still applies to ordinary prose. */
+  EXPECT_FALSE(continuationRestatesDraft("Short.", prev));
+}

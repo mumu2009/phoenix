@@ -4204,9 +4204,14 @@ public:
                 } else if (!currentFile.empty() &&
                            (phoenix::mission::continuationRestatesDraft(
                                 chunk, currentFile) ||
-                            phoenix::mission::deliverableInformationChars(
-                                phoenix::mission::stripRequirementBoilerplate(
-                                    chunk)) < 40)) {
+                            (phoenix::mission::deliverableInformationChars(
+                                 phoenix::mission::stripRequirementBoilerplate(
+                                     chunk)) < 40 &&
+                             /* A ".2 due ..." continuation after a tick that
+                                stopped at "TLS 1" is new information (the 8B
+                                split the version number), not a restate. */
+                             !phoenix::mission::isDecimalContinuation(
+                                 currentFile, chunk)))) {
                   if (config_.httpLog)
                     std::cout << "[mission-deliberate] drop restate len="
                               << chunk.size() << std::endl;

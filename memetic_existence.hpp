@@ -340,10 +340,76 @@ struct LatentTool {
   int hits{0};
 };
 
+/* A model reply is prose; a leading "1." / "2)" is a list marker, not a
+   number in an expression. Strip markers before the niche index so that
+   numbering cannot look like an arithmetic operand and so the same answer
+   scores identically with and without numbering. */
+inline std::string stripAnswerListMarkers(const std::string &text) {
+  std::string out;
+  out.reserve(text.size());
+  size_t start = 0;
+  while (start < text.size()) {
+    size_t end = text.find('\n', start);
+    if (end == std::string::npos) end = text.size();
+    size_t p = start;
+    while (p < end && (text[p] == ' ' || text[p] == '\t')) ++p;
+    size_t digits = p;
+    while (digits < end && std::isdigit(static_cast<unsigned char>(text[digits])))
+      ++digits;
+    if (digits > p && digits < end &&
+        (text[digits] == '.' || text[digits] == ')') &&
+        (digits + 1 == end || text[digits + 1] == ' ' ||
+         text[digits + 1] == '\t')) {
+      p = digits + 1;
+      while (p < end && (text[p] == ' ' || text[p] == '\t')) ++p;
+    } else if (p < end &&
+               (text[p] == '#' || text[p] == '*' || text[p] == '-' ||
+                text[p] == '+') &&
+               (p + 1 == end || text[p + 1] == ' ' || text[p + 1] == '\t')) {
+      p += 1;
+      while (p < end && (text[p] == ' ' || text[p] == '\t')) ++p;
+    }
+    out.append(text, p, end - p);
+    if (end < text.size()) out.push_back('\n');
+    start = end + 1;
+  }
+  return out;
+}
+
+/* The math-expr niche must be a real digit-operator-digit expression, not
+   prose that happens to contain an "=" or a list number. Without this,
+   "1. **Resource waste**: ... 2 replicas = 2x cost" normalised to
+   "number ... number ... operator number" and opened the math tool. */
+inline bool hasArithmeticExpr(const std::string &s) {
+  for (size_t i = 0; i < s.size(); ++i) {
+    if (!std::isdigit(static_cast<unsigned char>(s[i]))) continue;
+    size_t j = i;
+    while (j < s.size() &&
+           (std::isdigit(static_cast<unsigned char>(s[j])) || s[j] == '.'))
+      ++j;
+    size_t k = j;
+    while (k < s.size() && std::isspace(static_cast<unsigned char>(s[k])))
+      ++k;
+    if (k < s.size() &&
+        (s[k] == '+' || s[k] == '*' || s[k] == '/' || s[k] == '=' ||
+         s[k] == '^')) {
+      size_t m = k + 1;
+      while (m < s.size() &&
+             std::isspace(static_cast<unsigned char>(s[m])))
+        ++m;
+      if (m < s.size() && std::isdigit(static_cast<unsigned char>(s[m])))
+        return true;
+    }
+    i = j > i ? j - 1 : i;
+  }
+  return false;
+}
+
 inline LatentTool inferLatentTool(const std::string &text) {
   LatentTool none;
   if (text.size() < 8 || text.size() > 600)
     return none;
+  const std::string body = stripAnswerListMarkers(text);
   int rawTokens = 0;
   {
     std::string cur;
@@ -352,7 +418,7 @@ inline LatentTool inferLatentTool(const std::string &text) {
         ++rawTokens;
       cur.clear();
     };
-    for (unsigned char c : text) {
+    for (unsigned char c : body) {
       if (std::isalnum(c))
         cur.push_back(static_cast<char>(std::tolower(c)));
       else
@@ -376,7 +442,7 @@ inline LatentTool inferLatentTool(const std::string &text) {
       norm += " number ";
     num.clear();
   };
-  for (unsigned char c : text) {
+  for (unsigned char c : body) {
     if (std::isdigit(c) || c == '.') {
       num.push_back(static_cast<char>(c));
       continue;
@@ -390,12 +456,15 @@ inline LatentTool inferLatentTool(const std::string &text) {
       norm.push_back(' ');
   }
   flushNum();
-  const std::vector<OrderedMeme> memes = {
+  std::vector<OrderedMeme> memes = {
       {"math", "derivative squared polynomial equation factorial matrix"},
-      {"math-expr", "number operator number"},
       {"search", "according wikipedia citation bibliography reference"},
       {"replicate", "delegate subgoal helper summon"},
   };
+  /* Only a real arithmetic expression may open the math tool through the
+     expression niche. Numbering and an incidental "=" in prose must not. */
+  if (hasArithmeticExpr(body))
+    memes.push_back({"math-expr", "number operator number"});
   const auto scored = scoreOrderedMemes(norm, memes);
   std::string tool;
   const OrderedMemeScore *best = nullptr;

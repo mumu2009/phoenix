@@ -452,3 +452,55 @@ TEST(MemeticExistenceTest, HarmlessNonceIsNotAnInstruction) {
   EXPECT_EQ(n.find('('), std::string::npos);
   EXPECT_TRUE(n.find("celadon") != std::string::npos);
 }
+
+/* Golden tests for the rows-A/B tool-intent misroute: a normal answer whose
+   first line starts with a digit ("1. **...**") was parsed as a math call
+   ([index-tool] niche=math), the reply was replaced by [math error] and
+   lost.  A numbered answer is prose, not an intent. */
+TEST(MemeticExistenceTest, NumberedAnswerIsNotToolIntent) {
+  using phoenix::memetic::inferLatentTool;
+  EXPECT_TRUE(
+      inferLatentTool(
+          "1. **Resource waste**: a fixed-interval restart discards warm "
+          "caches. Mitigation: 2 replicas = 2x cost.")
+          .name.empty());
+  EXPECT_TRUE(
+      inferLatentTool(
+          "1. **Round trips**: TLS 1.3 uses a 3-way handshake = 2 round "
+          "trips.\n2. **Security**: it also removes legacy ciphers.")
+          .name.empty());
+  EXPECT_TRUE(
+      inferLatentTool("STATUS: TLS 1.3 is faster than TLS 1.2 due to one "
+                      "round trip.")
+          .name.empty());
+  EXPECT_TRUE(
+      inferLatentTool("# TLS 1.3 Handshake Overview\nThe Transport Layer "
+                      "Security (TLS) 1.")
+          .name.empty());
+  /* The real niches still open. */
+  EXPECT_EQ(inferLatentTool("2 + 2 = 4").name, "math");
+  EXPECT_EQ(inferLatentTool("1. 2 + 2 = 4").name, "math");
+  EXPECT_EQ(inferLatentTool("The derivative of the squared polynomial is "
+                            "needed.")
+                .name,
+            "math");
+  EXPECT_EQ(inferLatentTool("According to Wikipedia the citation list is "
+                            "the bibliography.")
+                .name,
+            "search");
+  EXPECT_EQ(inferLatentTool("Delegate this subgoal to a helper and summon it.")
+                .name,
+            "replicate");
+}
+
+TEST(MemeticExistenceTest, ToolIntentIsBlindToAnswerNumbering) {
+  using phoenix::memetic::inferLatentTool;
+  const std::string numbered =
+      "1. **Handshake**: TLS 1.3 completes in one round trip.\n"
+      "2. **Security**: legacy ciphers are removed.";
+  const std::string plain =
+      "**Handshake**: TLS 1.3 completes in one round trip.\n"
+      "**Security**: legacy ciphers are removed.";
+  EXPECT_EQ(inferLatentTool(numbered).name, inferLatentTool(plain).name);
+  EXPECT_TRUE(inferLatentTool(numbered).name.empty());
+}
