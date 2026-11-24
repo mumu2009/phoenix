@@ -1,0 +1,19 @@
+ERR:7: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=71
+ERR:12: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=72
+ERR:17: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=95
+ERR:38: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=68
+ERR:43: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=62
+ERR:48: [io-matrix] units-tip-cue chars=1 sent=16 placement=tip ok=true
+ERR:49: [io-decomp] context_units_used=16 skipped=0
+ERR:50: [io-matrix] delivery sent=16 used=16 skipped=0 require_delivery=true placement=tip effective=tip tip_repeated=1
+ERR:53: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=398
+ERR:74: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=113
+ERR:77: [io-matrix] units-tip-cue chars=1 sent=16 placement=tip ok=true
+ERR:78: [io-decomp] context_units_used=16 skipped=0
+ERR:79: [io-matrix] delivery sent=16 used=16 skipped=0 require_delivery=true placement=tip effective=tip tip_repeated=1
+ERR:84: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=639
+ERR:105: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=111
+ERR:110: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=75
+ERR:111: [io-matrix] units-tip-cue chars=1 sent=16 placement=tip ok=true
+ERR:112: [io-decomp] context_units_used=16 skipped=0
+ERR:113: [io-matrix] delivery sent=16 used=16 skipped=0 require_delivery=true placement=tip effective=tip tip_repeated=1

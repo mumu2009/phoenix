@@ -1,0 +1,60 @@
+=== POST-STATE 2026-11-24T14:34:19.4507744+08:00 ===
+pid=8444 name=phoenix_main.exe ppid=10748 exe=E:\079\v6.0Alixander\phoenix\phoenix_main.exe sha=10D60071EFEB0A4EB5B76E28F0B97D61ED094CE26B8DA1663F1C822BDDF64FAA
+pid=32568 name=phoenix_main.exe ppid=8444 exe=E:\079\v6.0Alixander\phoenix\phoenix_main.exe sha=10D60071EFEB0A4EB5B76E28F0B97D61ED094CE26B8DA1663F1C822BDDF64FAA
+pid=10748 name=powershell.exe ppid=38000 exe=C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe sha=9785001B0DCF755EDDB8AF294A373C0B87B2498660F724E76C4D53F9C217C7A3
+pid=38000 name=powershell.exe ppid=2128 exe=C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe sha=9785001B0DCF755EDDB8AF294A373C0B87B2498660F724E76C4D53F9C217C7A3
+pid=38344 name=llama-server.exe ppid=38424 exe=E:\079\v6.0Alixander\phoenix\outsides\llamacpp\build-cuda\bin\Release\llama-server.exe sha=D3FFC28929CF550B6FE232DA7BF57E36D57B134D1D4E0EE7F285F6E7CB3CEACF
+pid=30268 name=llama-server.exe ppid=2004 exe=E:\079\v6.0Alixander\phoenix\outsides\llamacpp\build-cuda\bin\Release\llama-server.exe sha=D3FFC28929CF550B6FE232DA7BF57E36D57B134D1D4E0EE7F285F6E7CB3CEACF
+pid=24812 name=llama-server.exe ppid=8516 exe=E:\079\v6.0Alixander\phoenix\outsides\llamacpp\build-gcc\bin\llama-server.exe sha=BDE5EDA473A7F985AD4FD446A7F6C067CC0070630C2F45369100F39291E271D3
+
+phoenix_main.exe size=48044406 sha256=10D60071EFEB0A4EB5B76E28F0B97D61ED094CE26B8DA1663F1C822BDDF64FAA
+config\phoenix.json size=32503 sha256=E4679066975E3732C4537A6E0BA693D0101B795B13CF6B1E5E5DB6C3D4D76703
+config\research\w5_production_armed.json size=32503 sha256=E4679066975E3732C4537A6E0BA693D0101B795B13CF6B1E5E5DB6C3D4D76703
+build\tmp\gateway_loop.ps1 size=14422 sha256=54144DF39A644672D6CB82C405AF3EDD323FBEAEE20096782C888CD280DE6041
+build\tmp\supervisor.ps1 size=33393 sha256=CA3F0CD17474873402A47AEA961B315A91FF421A876C8E179519DABF428DFF94
+outsides\llamacpp\build-cuda\bin\Release\llama-server.exe size=3099136 sha256=D3FFC28929CF550B6FE232DA7BF57E36D57B134D1D4E0EE7F285F6E7CB3CEACF
+outsides\llamacpp\build-cuda\bin\Release\llama-server.precuda-6E2E86F8.exe size=4466688 sha256=6E2E86F834D23E8D95990E559DC81709FF398A3572A3BBDD0262EC19C36D9595
+outsides\llamacpp\build-cuda-units\bin\Release\llama-server.exe size=3099136 sha256=D3FFC28929CF550B6FE232DA7BF57E36D57B134D1D4E0EE7F285F6E7CB3CEACF
+
+http://127.0.0.1:5096/api/health -> HTTP 200
+http://127.0.0.1:5081/ -> HTTP 200
+http://127.0.0.1:8082/health -> HTTP 200
+http://127.0.0.1:8093/health -> HTTP 200
+http://127.0.0.1:8100/health -> HTTP 200
+
+8082 props n_ctx=682 total_slots=3
+
+--- scheduled tasks ---
+PhoenixSupervisor state=Running
+PhoenixLongRun state=Ready
+PhoenixRsiSupervisor state=Running
+
+--- listeners ---
+port=8100 pid=24812
+port=8093 pid=30268
+port=8082 pid=38344
+port=5096 pid=8444
+port=5081 pid=32568
+
+--- acceptance missions ---
+mission-9900001 state=1 deliverableLen=57
+mission-9900002 state=1 deliverableLen=543
+
+--- gateway_loop.log tail 8 ---
+2026-11-23 23:19:04 gateway started pid=35620 port=5096
+2026-11-23 23:19:05 boot watchdog armed pid=35620 port=5096 watchdogSec=300 deadline=23:24:04 (kills own child only if not healthy by deadline)
+2026-11-23 23:19:06 gateway healthy pid=35620 afterSec=1 port=5096
+2026-11-24 14:29:20 wrapper starting (all modules enabled) exe=E:\079\v6.0Alixander\phoenix\phoenix_main.exe bootWatchdogSec=300
+2026-11-24 14:29:22 picked port 5096
+2026-11-24 14:29:24 gateway started pid=8444 port=5096
+2026-11-24 14:29:24 boot watchdog armed pid=8444 port=5096 watchdogSec=300 deadline=14:34:24 (kills own child only if not healthy by deadline)
+2026-11-24 14:29:31 gateway healthy pid=8444 afterSec=7 port=5096
+--- supervisor.log tail 8 ---
+2026-11-24 14:03:45 train phase complete (60 items)
+2026-11-24 14:04:42 mmlu baseline mmlu subset: 19/40 = 0.4750
+2026-11-24 14:19:21 train phase complete (60 items)
+2026-11-24 14:20:14 mmlu baseline mmlu subset: 20/40 = 0.5000
+2026-11-24 14:29:18 quantity-based supervisor starting
+2026-11-24 14:29:19 gateway wrapper started pid=10748
+2026-11-24 14:29:22 gateway port DOWN pid=35620 ageSec=54617 -> boot watch (recycle only after 300s)
+2026-11-24 14:31:02 boot watchdog armed pid=8444 port=5096 bootWatchdogSec=300 (recycles only if no listener by deadline)

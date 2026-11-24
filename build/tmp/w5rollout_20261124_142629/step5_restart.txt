@@ -1,0 +1,92 @@
+=== STEP5 RESTART 2026-11-24T14:29:12.0434123+08:00 ===
+config\phoenix.json sha256=E4679066975E3732C4537A6E0BA693D0101B795B13CF6B1E5E5DB6C3D4D76703
+config\research\w5_production_armed.json sha256=E4679066975E3732C4537A6E0BA693D0101B795B13CF6B1E5E5DB6C3D4D76703
+build\tmp\gateway_loop.ps1 sha256=54144DF39A644672D6CB82C405AF3EDD323FBEAEE20096782C888CD280DE6041
+phoenix_main.exe sha256=10D60071EFEB0A4EB5B76E28F0B97D61ED094CE26B8DA1663F1C822BDDF64FAA
+recorded pids: {"wrapper":39720,"gateway":35620,"supervisor":14044,"frontend":39456}
+Stop-ScheduledTask PhoenixSupervisor
+supervisor pid=14044 already exited
+stopping wrapper pid=39720 (recorded, by pid)
+stopping gateway pid=35620 (recorded, by pid)
+stopping frontend pid=39456 (recorded, by pid)
+supervisor pid=14044 aliveAfterStop=False
+wrapper pid=39720 aliveAfterStop=False
+gateway pid=35620 aliveAfterStop=False
+frontend pid=39456 aliveAfterStop=False
+port 5096 listeners after stop=
+port 5081 listeners after stop=
+8082 pid38344 alive=True health={"status":"ok"}
+8093 pid30268 alive=True health={"status":"ok"}
+8100 pid24812 alive=True health={"status":"ok"}
+Start-ScheduledTask PhoenixSupervisor
+task state=Running
+  wait 0s :5096 health not yet ok
+gateway :5096 health ok=True waitedSec~4
+--- new process chain (phoenix/supervisor) ---
+pid=30268 ppid=2004 name=llama-server.exe cmd="E:\079\v6.0Alixander\phoenix\outsides\llamacpp\build-cuda\bin\Release\llama-server.exe" -m E:\079\v6.0Alixander\phoenix\GGUF_models\qwen2.5-coder-1.5b-instruct-q4_k_m.gguf --host 127.0.0.1 --port 8093 --ctx-size 2048 --parallel 3 --threads 8 --n-gpu-layers 0 -dev none 
+pid=24812 ppid=8516 name=llama-server.exe cmd="E:\079\v6.0Alixander\phoenix\outsides\llamacpp\build-gcc\bin\llama-server.exe" -m "E:\079\v6.0Alixander\phoenix\GGUF_models\granite-3.1-1b-a400m-instruct-Q4_K_M.gguf" --host 127.0.0.1 --port 8100 --ctx-size 4096 --parallel 1 --threads 6 --n-gpu-layers 0 -dev none --batch-size 4096 --ubatch-size 512
+pid=33472 ppid=40116 name=phoenix_main.exe cmd="E:\079\v6.0Alixander\cov_run\phoenix_main.exe" --port=5101 --gateway-host=127.0.0.1 --frontend-enabled=false --frontend-http-log=false --http-log=true --using-ollama=false --transformer-mode=llamacpp --llamacpp-base-url=http://127.0.0.1:8082 --gguf-models-dir=GGUF_models --concept-matrix-enabled=false --external-auto-launch=false
+pid=40316 ppid=39284 name=phoenix_main.exe cmd="E:\079\v6.0Alixander\cov_run\phoenix_main.exe" --port=5111 --gateway-host=127.0.0.1 --frontend-enabled=false --frontend-http-log=false --http-log=true --using-ollama=false --transformer-mode=llamacpp --llamacpp-base-url=http://127.0.0.1:8082 --gguf-models-dir=GGUF_models --concept-matrix-enabled=false --external-auto-launch=false
+pid=38668 ppid=34484 name=phoenix_main.exe cmd="E:\079\v6.0Alixander\cov_run\phoenix_main.exe" --port=5131 --gateway-host=127.0.0.1 --frontend-enabled=false --frontend-http-log=false --http-log=true --using-ollama=false --transformer-mode=llamacpp --llamacpp-base-url=http://127.0.0.1:8082 --gguf-models-dir=GGUF_models --concept-matrix-enabled=false --external-auto-launch=false
+pid=38344 ppid=38424 name=llama-server.exe cmd="E:\079\v6.0Alixander\phoenix\outsides\llamacpp\build-cuda\bin\Release\llama-server.exe" -m E:\079\v6.0Alixander\phoenix\GGUF_models\blobs\sha256-667b0c1932bc6ffc593ed1d03f895bf2dc8dc6df21db3042284a6f4416b06a29 --host 127.0.0.1 --port 8082 --ctx-size 2048 --parallel 3 --threads 8 --n-gpu-layers 99
+pid=38000 ppid=2128 name=powershell.exe cmd="powershell.exe" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "E:\079\v6.0Alixander\phoenix\build\tmp\supervisor.ps1"
+pid=10748 ppid=38000 name=powershell.exe cmd="C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "E:\079\v6.0Alixander\phoenix\build\tmp\gateway_loop.ps1" 
+pid=8444 ppid=10748 name=phoenix_main.exe cmd="E:\079\v6.0Alixander\phoenix\phoenix_main.exe"
+pid=32568 ppid=8444 name=phoenix_main.exe cmd="E:\079\v6.0Alixander\phoenix\phoenix_main.exe" --frontend-only=1
+gateway_child.json={"pid":8444,"bornUtc":"2026-11-24T06:29:24.4230206Z","port":5096,"wrapperPid":10748,"exe":"E:\\079\\v6.0Alixander\\phoenix\\phoenix_main.exe","bootWatchdogSec":300}
+
+port.txt=5096
+
+health={"ok":true,"service":"phoenix-gateway","timestamp":1795501769068}
+frontend :5081 HTTP=200
+8082 health={"status":"ok"}
+8093 health={"status":"ok"}
+8100 health={"status":"ok"}
+--- listeners ---
+port=8100 pid=24812 addr=127.0.0.1
+port=8093 pid=30268 addr=127.0.0.1
+port=8082 pid=38344 addr=127.0.0.1
+port=5096 pid=8444 addr=127.0.0.1
+port=5081 pid=32568 addr=0.0.0.0
+--- startup evidence from gateway.err.log (tail 80) ---
+[summon] moe name=granite_moe_e0 port=8100 k=1 pinnedExpert=0 env=LLAMA_FORCE_MOE_EXPERT=0 ggufPresent=1 autoStart=1 launch=0 pid=0 reason=log handle failed upsert={"ok":true,"started":false,"updated":true}
+[summary] tinyllama.summaryTimeoutMs=5000 ms is too short for a real completion; using 60000 ms
+[auth] WARNING: auth.jwtSecret is empty -> stateless JWT tokens are FORGEABLE with this key. preferLocalToken=false (STATELESS JWT, UNSAFE until a strong secret is set). Set auth.jwtSecret (env JWT_SECRET) to a strong non-empty value.
+--- gateway_loop.log tail 20 ---
+2026-11-23 23:02:09 picked port 5096
+2026-11-23 23:02:09 wrapper starting (all modules enabled)
+2026-11-23 23:02:11 gateway started pid=25496
+2026-11-23 23:16:54 wrapper starting (all modules enabled) exe=E:\079\v6.0Alixander\phoenix\phoenix_main.exe bootWatchdogSec=300
+2026-11-23 23:16:56 picked port 5096
+2026-11-23 23:16:58 gateway started pid=36584 port=5096
+2026-11-23 23:16:58 boot watchdog armed pid=36584 port=5096 watchdogSec=300 deadline=23:21:58 (kills own child only if not healthy by deadline)
+2026-11-23 23:17:14 gateway healthy pid=36584 afterSec=17 port=5096
+2026-11-23 23:17:27 picked port 5096
+2026-11-23 23:17:27 wrapper starting (all modules enabled)
+2026-11-23 23:17:29 gateway started pid=41160
+2026-11-23 23:19:01 wrapper starting (all modules enabled) exe=E:\079\v6.0Alixander\phoenix\phoenix_main.exe bootWatchdogSec=300
+2026-11-23 23:19:02 picked port 5096
+2026-11-23 23:19:04 gateway started pid=35620 port=5096
+2026-11-23 23:19:05 boot watchdog armed pid=35620 port=5096 watchdogSec=300 deadline=23:24:04 (kills own child only if not healthy by deadline)
+2026-11-23 23:19:06 gateway healthy pid=35620 afterSec=1 port=5096
+2026-11-24 14:29:20 wrapper starting (all modules enabled) exe=E:\079\v6.0Alixander\phoenix\phoenix_main.exe bootWatchdogSec=300
+2026-11-24 14:29:22 picked port 5096
+2026-11-24 14:29:24 gateway started pid=8444 port=5096
+2026-11-24 14:29:24 boot watchdog armed pid=8444 port=5096 watchdogSec=300 deadline=14:34:24 (kills own child only if not healthy by deadline)
+--- supervisor.log tail 15 ---
+2026-11-24 13:05:50 train phase complete (60 items)
+2026-11-24 13:06:45 mmlu baseline mmlu subset: 20/40 = 0.5000
+2026-11-24 13:19:58 train phase complete (60 items)
+2026-11-24 13:21:10 mmlu baseline mmlu subset: 18/40 = 0.4500
+2026-11-24 13:34:43 train phase complete (60 items)
+2026-11-24 13:35:37 mmlu baseline mmlu subset: 20/40 = 0.5000
+2026-11-24 13:48:56 train phase complete (60 items)
+2026-11-24 13:49:54 mmlu baseline mmlu subset: 20/40 = 0.5000
+2026-11-24 14:03:45 train phase complete (60 items)
+2026-11-24 14:04:42 mmlu baseline mmlu subset: 19/40 = 0.4750
+2026-11-24 14:19:21 train phase complete (60 items)
+2026-11-24 14:20:14 mmlu baseline mmlu subset: 20/40 = 0.5000
+2026-11-24 14:29:18 quantity-based supervisor starting
+2026-11-24 14:29:19 gateway wrapper started pid=10748
+2026-11-24 14:29:22 gateway port DOWN pid=35620 ageSec=54617 -> boot watch (recycle only after 300s)
+STEP5 OK

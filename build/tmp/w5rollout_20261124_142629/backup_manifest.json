@@ -1,0 +1,50 @@
+[
+  {
+    "src": "phoenix_main.exe",
+    "backup": "phoenix_main.exe",
+    "size": 48044406,
+    "sha256": "10D60071EFEB0A4EB5B76E28F0B97D61ED094CE26B8DA1663F1C822BDDF64FAA"
+  },
+  {
+    "src": "config\\phoenix.json",
+    "backup": "phoenix.json",
+    "size": 32470,
+    "sha256": "F3278E0F9AC99083BC8C107F5EB092F981664533EA10972A855221F3EF25499A"
+  },
+  {
+    "src": "build\\tmp\\gateway_loop.ps1",
+    "backup": "gateway_loop.ps1",
+    "size": 13868,
+    "sha256": "8EB7A5218F4CCE7978AA6A2B9AB18CE68C3DD17C46DE53F67586FFD0CF36E6C0"
+  },
+  {
+    "src": "build\\tmp\\supervisor.ps1",
+    "backup": "supervisor.ps1",
+    "size": 33393,
+    "sha256": "CA3F0CD17474873402A47AEA961B315A91FF421A876C8E179519DABF428DFF94"
+  },
+  {
+    "src": "config\\research\\full_components.json",
+    "backup": "research_full_components.json",
+    "size": 872,
+    "sha256": "F2A353D0E895F7C3DC81AFBA8E80C6C4A4FF1AE5D3294776DE14FA8DF9544CF0"
+  },
+  {
+    "src": "config\\research\\m1_fullchain_units.json",
+    "backup": "research_m1_fullchain_units.json",
+    "size": 32426,
+    "sha256": "83E02379404329E5B347A5166263460783ED53116CFD0126989C80DEA4F4205E"
+  },
+  {
+    "src": "outsides\\llamacpp\\build-cuda\\bin\\Release\\llama-server.exe",
+    "backup": "llama-server-8082-before.exe",
+    "size": 4466688,
+    "sha256": "6E2E86F834D23E8D95990E559DC81709FF398A3572A3BBDD0262EC19C36D9595"
+  },
+  {
+    "src": "outsides\\llamacpp\\build-cuda-units\\bin\\Release\\llama-server.exe",
+    "backup": "llama-server-cuda-units.exe",
+    "size": 3099136,
+    "sha256": "D3FFC28929CF550B6FE232DA7BF57E36D57B134D1D4E0EE7F285F6E7CB3CEACF"
+  }
+]

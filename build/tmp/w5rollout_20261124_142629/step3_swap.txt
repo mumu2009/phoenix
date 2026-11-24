@@ -1,0 +1,36 @@
+=== STEP3 SWAP 2026-11-24T14:27:27.9313866+08:00 ===
+recorded pid=13148 alive; listener owner(s)=13148
+stopping recorded pid=13148 (not by image name)
+pid 13148 after stop alive=False
+port 8082 free=True
+--- nvidia-smi after stop ---
+920 MiB, 5047 MiB
+old path sha before overwrite=6E2E86F834D23E8D95990E559DC81709FF398A3572A3BBDD0262EC19C36D9595
+new source sha=D3FFC28929CF550B6FE232DA7BF57E36D57B134D1D4E0EE7F285F6E7CB3CEACF
+--- RETRY COPY (shared-image lock) 2026-11-24T14:27:48.8127751+08:00 ---
+pid 30268 (:8093) alive=True
+8082 listeners now=
+renamed running image aside -> E:\079\v6.0Alixander\phoenix\outsides\llamacpp\build-cuda\bin\Release\llama-server.precuda-6E2E86F8.exe
+installed sha=D3FFC28929CF550B6FE232DA7BF57E36D57B134D1D4E0EE7F285F6E7CB3CEACF size=3099136
+pid 30268 (:8093) still alive after rename/install=True
+8093 health={"status":"ok"}
+--- START 8082 2026-11-24T14:27:56.1759470+08:00 ---
+args: -m E:\079\v6.0Alixander\phoenix\GGUF_models\blobs\sha256-667b0c1932bc6ffc593ed1d03f895bf2dc8dc6df21db3042284a6f4416b06a29 --host 127.0.0.1 --port 8082 --ctx-size 2048 --parallel 3 --threads 8 --n-gpu-layers 99
+started pid=38344
+healthy=True waitedSec~4
+props n_ctx=682 total_slots=3 model=E:\079\v6.0Alixander\phoenix\GGUF_models\blobs\sha256-667b0c1932bc6ffc593ed1d03f895bf2dc8dc6df21db3042284a6f4416b06a29
+health={"status":"ok"}
+pid=38344 exe=E:\079\v6.0Alixander\phoenix\outsides\llamacpp\build-cuda\bin\Release\llama-server.exe
+image sha=D3FFC28929CF550B6FE232DA7BF57E36D57B134D1D4E0EE7F285F6E7CB3CEACF
+strings context_units_used=True /phx/generate=True unit_position=True tip_repeated=True units-tip-cue=False
+--- nvidia-smi ---
+5827 MiB, 140 MiB
+--- listeners ---
+port=8100 pid=24812
+port=8093 pid=30268
+port=8082 pid=38344
+port=5096 pid=35620
+port=5081 pid=39456
+8093 still pid30268 healthy={"status":"ok"}
+8100 healthy={"status":"ok"}
+STEP3 START OK

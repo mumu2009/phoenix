@@ -1,0 +1,252 @@
+STAMP 20261124_142629
+NOW   2026-11-24T14:26:29.2100818+08:00
+REPO  E:\079\v6.0Alixander\phoenix
+
+=== RECORDED PIDS (production set) ===
+pid=35620 name=phoenix_main.exe ppid=39720 start=2026-11-23T23:19:04.8551187+08:00
+  exe=E:\079\v6.0Alixander\phoenix\phoenix_main.exe
+  sha256=10D60071EFEB0A4EB5B76E28F0B97D61ED094CE26B8DA1663F1C822BDDF64FAA
+  cmdline="E:\079\v6.0Alixander\phoenix\phoenix_main.exe"
+pid=39456 name=phoenix_main.exe ppid=35620 start=2026-11-23T23:19:05.7219365+08:00
+  exe=E:\079\v6.0Alixander\phoenix\phoenix_main.exe
+  sha256=10D60071EFEB0A4EB5B76E28F0B97D61ED094CE26B8DA1663F1C822BDDF64FAA
+  cmdline="E:\079\v6.0Alixander\phoenix\phoenix_main.exe" --frontend-only=1
+pid=13148 name=llama-server.exe ppid=31856 start=2026-11-23T20:54:52.7041235+08:00
+  exe=E:\079\v6.0Alixander\phoenix\outsides\llamacpp\build-cuda\bin\Release\llama-server.exe
+  sha256=6E2E86F834D23E8D95990E559DC81709FF398A3572A3BBDD0262EC19C36D9595
+  cmdline="E:\079\v6.0Alixander\phoenix\outsides\llamacpp\build-cuda\bin\Release\llama-server.exe" -m E:\079\v6.0Alixander\phoenix\GGUF_models\blobs\sha256-667b0c1932bc6ffc593ed1d03f895bf2dc8dc6df21db3042284a6f4416b06a29 --host 127.0.0.1 --port 8082 --ctx-size 2048 --parallel 3 --threads 8 --n-gpu-layers 99
+pid=30268 name=llama-server.exe ppid=2004 start=2026-11-23T18:57:49.8626537+08:00
+  exe=E:\079\v6.0Alixander\phoenix\outsides\llamacpp\build-cuda\bin\Release\llama-server.exe
+  sha256=6E2E86F834D23E8D95990E559DC81709FF398A3572A3BBDD0262EC19C36D9595
+  cmdline="E:\079\v6.0Alixander\phoenix\outsides\llamacpp\build-cuda\bin\Release\llama-server.exe" -m E:\079\v6.0Alixander\phoenix\GGUF_models\qwen2.5-coder-1.5b-instruct-q4_k_m.gguf --host 127.0.0.1 --port 8093 --ctx-size 2048 --parallel 3 --threads 8 --n-gpu-layers 0 -dev none 
+pid=24812 name=llama-server.exe ppid=8516 start=2026-11-23T19:01:16.3254990+08:00
+  exe=E:\079\v6.0Alixander\phoenix\outsides\llamacpp\build-gcc\bin\llama-server.exe
+  sha256=BDE5EDA473A7F985AD4FD446A7F6C067CC0070630C2F45369100F39291E271D3
+  cmdline="E:\079\v6.0Alixander\phoenix\outsides\llamacpp\build-gcc\bin\llama-server.exe" -m "E:\079\v6.0Alixander\phoenix\GGUF_models\granite-3.1-1b-a400m-instruct-Q4_K_M.gguf" --host 127.0.0.1 --port 8100 --ctx-size 4096 --parallel 1 --threads 6 --n-gpu-layers 0 -dev none --batch-size 4096 --ubatch-size 512
+pid=39720 name=powershell.exe ppid=14044 start=2026-11-23T23:19:00.3966190+08:00
+  exe=C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe
+  sha256=9785001B0DCF755EDDB8AF294A373C0B87B2498660F724E76C4D53F9C217C7A3
+  cmdline="C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "E:\079\v6.0Alixander\phoenix\build\tmp\gateway_loop.ps1" 
+pid=14044 name=powershell.exe ppid=2128 start=2026-11-23T23:18:58.2379717+08:00
+  exe=C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe
+  sha256=9785001B0DCF755EDDB8AF294A373C0B87B2498660F724E76C4D53F9C217C7A3
+  cmdline="powershell.exe" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "E:\079\v6.0Alixander\phoenix\build\tmp\supervisor.ps1"
+
+=== ALL phoenix/llama processes at pre-state (for no-image-name rule) ===
+pid=30268 ppid=2004 name=llama-server.exe sha=6E2E86F834D23E8D95990E559DC81709FF398A3572A3BBDD0262EC19C36D9595
+  cmd="E:\079\v6.0Alixander\phoenix\outsides\llamacpp\build-cuda\bin\Release\llama-server.exe" -m E:\079\v6.0Alixander\phoenix\GGUF_models\qwen2.5-coder-1.5b-instruct-q4_k_m.gguf --host 127.0.0.1 --port 8093 --ctx-size 2048 --parallel 3 --threads 8 --n-gpu-layers 0 -dev none 
+pid=24812 ppid=8516 name=llama-server.exe sha=BDE5EDA473A7F985AD4FD446A7F6C067CC0070630C2F45369100F39291E271D3
+  cmd="E:\079\v6.0Alixander\phoenix\outsides\llamacpp\build-gcc\bin\llama-server.exe" -m "E:\079\v6.0Alixander\phoenix\GGUF_models\granite-3.1-1b-a400m-instruct-Q4_K_M.gguf" --host 127.0.0.1 --port 8100 --ctx-size 4096 --parallel 1 --threads 6 --n-gpu-layers 0 -dev none --batch-size 4096 --ubatch-size 512
+pid=33472 ppid=40116 name=phoenix_main.exe sha=7275E1D15F04B0503F0FA4808903DD398A3EBC20EE40E39304A32AFCD7421419
+  cmd="E:\079\v6.0Alixander\cov_run\phoenix_main.exe" --port=5101 --gateway-host=127.0.0.1 --frontend-enabled=false --frontend-http-log=false --http-log=true --using-ollama=false --transformer-mode=llamacpp --llamacpp-base-url=http://127.0.0.1:8082 --gguf-models-dir=GGUF_models --concept-matrix-enabled=false --external-auto-launch=false
+pid=40316 ppid=39284 name=phoenix_main.exe sha=7275E1D15F04B0503F0FA4808903DD398A3EBC20EE40E39304A32AFCD7421419
+  cmd="E:\079\v6.0Alixander\cov_run\phoenix_main.exe" --port=5111 --gateway-host=127.0.0.1 --frontend-enabled=false --frontend-http-log=false --http-log=true --using-ollama=false --transformer-mode=llamacpp --llamacpp-base-url=http://127.0.0.1:8082 --gguf-models-dir=GGUF_models --concept-matrix-enabled=false --external-auto-launch=false
+pid=38668 ppid=34484 name=phoenix_main.exe sha=7275E1D15F04B0503F0FA4808903DD398A3EBC20EE40E39304A32AFCD7421419
+  cmd="E:\079\v6.0Alixander\cov_run\phoenix_main.exe" --port=5131 --gateway-host=127.0.0.1 --frontend-enabled=false --frontend-http-log=false --http-log=true --using-ollama=false --transformer-mode=llamacpp --llamacpp-base-url=http://127.0.0.1:8082 --gguf-models-dir=GGUF_models --concept-matrix-enabled=false --external-auto-launch=false
+pid=13148 ppid=31856 name=llama-server.exe sha=6E2E86F834D23E8D95990E559DC81709FF398A3572A3BBDD0262EC19C36D9595
+  cmd="E:\079\v6.0Alixander\phoenix\outsides\llamacpp\build-cuda\bin\Release\llama-server.exe" -m E:\079\v6.0Alixander\phoenix\GGUF_models\blobs\sha256-667b0c1932bc6ffc593ed1d03f895bf2dc8dc6df21db3042284a6f4416b06a29 --host 127.0.0.1 --port 8082 --ctx-size 2048 --parallel 3 --threads 8 --n-gpu-layers 99
+pid=35620 ppid=39720 name=phoenix_main.exe sha=10D60071EFEB0A4EB5B76E28F0B97D61ED094CE26B8DA1663F1C822BDDF64FAA
+  cmd="E:\079\v6.0Alixander\phoenix\phoenix_main.exe"
+pid=39456 ppid=35620 name=phoenix_main.exe sha=10D60071EFEB0A4EB5B76E28F0B97D61ED094CE26B8DA1663F1C822BDDF64FAA
+  cmd="E:\079\v6.0Alixander\phoenix\phoenix_main.exe" --frontend-only=1
+
+=== FILE SHAS ===
+phoenix_main.exe size=48044406 mtime=2026-11-23T21:40:51.8080605+08:00 sha256=10D60071EFEB0A4EB5B76E28F0B97D61ED094CE26B8DA1663F1C822BDDF64FAA
+config\phoenix.json size=32470 mtime=2026-11-23T19:54:19.4381115+08:00 sha256=F3278E0F9AC99083BC8C107F5EB092F981664533EA10972A855221F3EF25499A
+build\tmp\gateway_loop.ps1 size=13868 mtime=2026-11-23T23:06:29.6905422+08:00 sha256=8EB7A5218F4CCE7978AA6A2B9AB18CE68C3DD17C46DE53F67586FFD0CF36E6C0
+build\tmp\supervisor.ps1 size=33393 mtime=2026-11-23T23:06:30.2376622+08:00 sha256=CA3F0CD17474873402A47AEA961B315A91FF421A876C8E179519DABF428DFF94
+config\research\full_components.json size=872 mtime=2026-11-16T00:19:20.9584294+08:00 sha256=F2A353D0E895F7C3DC81AFBA8E80C6C4A4FF1AE5D3294776DE14FA8DF9544CF0
+config\research\m1_fullchain_units.json size=32426 mtime=2026-11-24T13:55:51.7298636+08:00 sha256=83E02379404329E5B347A5166263460783ED53116CFD0126989C80DEA4F4205E
+outsides\llamacpp\build-cuda\bin\Release\llama-server.exe size=4466688 mtime=2026-11-15T00:09:54.8902261+08:00 sha256=6E2E86F834D23E8D95990E559DC81709FF398A3572A3BBDD0262EC19C36D9595
+outsides\llamacpp\build-cuda-units\bin\Release\llama-server.exe size=3099136 mtime=2026-11-22T13:09:15.8616470+08:00 sha256=D3FFC28929CF550B6FE232DA7BF57E36D57B134D1D4E0EE7F285F6E7CB3CEACF
+
+=== HEALTH (HTTP) ===
+http://127.0.0.1:5096/api/health -> HTTP 200 in 143ms
+  body={"ok":true,"service":"phoenix-gateway","timestamp":1795501597213}
+http://127.0.0.1:5081/ -> HTTP 200 in 6ms
+  body=<!doctype html><html lang="en"><head><meta charset="utf-8"/><link rel="icon" href="/favicon.ico"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#000000"/><meta name="description" content="Web site created using create-react-app"/><link rel="apple-touch-icon" href="/logo192.png"/><link rel="manifest" href="/manifest.json"/><title>React App</title><script defer="defer" src="/static/js/main.47aa52b5.js"></script><link href="/static/css/main.483878a4.css" rel="stylesheet"></head><body><noscript>You need to enable JavaScript to run this app.</...
+http://127.0.0.1:8082/health -> HTTP 200 in 2ms
+  body={"status":"ok"}
+http://127.0.0.1:8082/props -> HTTP 200 in 3ms
+  body={"default_generation_settings":{"id":0,"id_task":-1,"n_ctx":682,"speculative":false,"is_processing":false,"non_causal":false,"params":{"n_predict":-1,"seed":4294967295,"temperature":0.800000011920929,"dynatemp_range":0.0,"dynatemp_exponent":1.0,"top_k":40,"top_p":0.949999988079071,"min_p":0.05000000074505806,"xtc_probability":0.0,"xtc_threshold":0.10000000149011612,"typical_p":1.0,"repeat_last_n":64,"repeat_penalty":1.0,"presence_penalty":0.0,"frequency_penalty":0.0,"dry_multiplier":0.0,"dry_base":1.75,"dry_allowed_length":2,"dry_penalty_last_n":2048,"dry_sequence_breakers":["\n",":","\"","*"]...
+http://127.0.0.1:8093/health -> HTTP 200 in 2ms
+  body={"status":"ok"}
+http://127.0.0.1:8100/health -> HTTP 200 in 2ms
+  body={"status":"ok"}
+
+=== GPU (nvidia-smi) ===
+NVIDIA GeForce GTX 1660 SUPER, 6144 MiB, 5893 MiB, 74 MiB, 2 %
+--- compute apps ---
+1408, C:\Windows\System32\dwm.exe, [N/A]
+12836, C:\Windows\explorer.exe, [N/A]
+14556, C:\Windows\SystemApps\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\StartMenuExperienceHost.exe, [N/A]
+15212, C:\Windows\SystemApps\Microsoft.Windows.Search_cw5n1h2txyewy\SearchApp.exe, [N/A]
+13828, C:\Windows\SystemApps\Microsoft.Windows.Search_cw5n1h2txyewy\SearchApp.exe, [N/A]
+17588, C:\Windows\SystemApps\ShellExperienceHost_cw5n1h2txyewy\ShellExperienceHost.exe, [N/A]
+14216, C:\Windows\SystemApps\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\TextInputHost.exe, [N/A]
+18888, C:\Program Files\LGHUB\system_tray\lghub_system_tray.exe, [N/A]
+17512, C:\Program Files\Oray\SunLogin\SunloginClient\flutter\AweSun.exe, [N/A]
+21060, C:\Program Files\Tencent\QQNT\QQ.exe, [N/A]
+22452, C:\Users\Administrator\AppData\Local\Google\Chrome\Application\chrome.exe, [N/A]
+3492, C:\Users\Administrator\AppData\Roaming\baidu\BaiduNetdisk\module\BrowserEngine\BaiduNetdiskUnite.exe, [N/A]
+26528, C:\Program Files\cursor\Cursor.exe, [N/A]
+16552, C:\Windows\ImmersiveControlPanel\SystemSettings.exe, [N/A]
+39516, C:\Program Files\Oray\SunLogin\SunloginClient\agent\AweSun.exe, [N/A]
+40752, C:\Program Files\Oray\SunLogin\SunloginClient\agent\AweSun.exe, [N/A]
+13148, E:\079\v6.0Alixander\phoenix\outsides\llamacpp\build-cuda\bin\Release\llama-server.exe, [N/A]
+3584, E:\TeamViewer\TeamViewer.exe, [N/A]
+3608, C:\Program Files (x86)\Microsoft\EdgeWebView\Application\158.0.4370.33\msedgewebview2.exe, [N/A]
+41980, C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe, [N/A]
+13976, D:\Program Files\Tencent\Weixin\Weixin.exe, [N/A]
+16724, D:\Program Files\TencentDocs\TencentDocs.exe, [N/A]
+12616, C:\Users\Administrator\AppData\Roaming\Tencent\xwechat\xplugin\Plugins\RadiumWMPF\WeChatAppEx.exe, [N/A]
+36540, D:\Program Files\Tencent\Weixin\Weixin.exe, [N/A]
+
+=== LISTENERS 5081/5096/8082/8093/8100 ===
+port=8100 pid=24812 name=llama-server addr=127.0.0.1
+port=8093 pid=30268 name=llama-server addr=127.0.0.1
+port=8082 pid=13148 name=llama-server addr=127.0.0.1
+port=5096 pid=35620 name=phoenix_main addr=127.0.0.1
+port=5081 pid=39456 name=phoenix_main addr=0.0.0.0
+
+=== SCHEDULED TASKS ===
+PhoenixSupervisor state=Running lastRun=11/23/2026 23:18:18 lastResult=267009 nextRun=
+PhoenixLongRun state=Ready lastRun=11/23/2026 18:56:56 lastResult=0 nextRun=
+PhoenixRsiSupervisor state=Running lastRun=11/23/2026 19:49:49 lastResult=267009 nextRun=
+PhoenixRsiWatchdog state=Ready lastRun=11/24/2026 14:26:26 lastResult=0 nextRun=11/24/2026 14:31:31
+
+=== runtime_store\long_run files ===
+8b.err.log size=16017 mtime=2026-11-23T21:04:26.4055167+08:00
+8b.log size=0 mtime=2026-11-23T20:54:52.6706737+08:00
+bootstrap.log size=399 mtime=2026-11-21T22:19:10.2281437+08:00
+coder.err.log size=100567 mtime=2026-11-23T20:33:58.3938983+08:00
+coder.log size=0 mtime=2026-11-23T18:57:49.8594845+08:00
+gateway_child.json size=170 mtime=2026-11-23T23:19:05.0572543+08:00
+gateway_loop.log size=73950 mtime=2026-11-23T23:19:06.2681569+08:00
+gateway_pre_security.log size=384208 mtime=2026-11-15T23:55:05.8828383+08:00
+gateway_wrapper.pid size=7 mtime=2026-11-23T23:19:01.3223605+08:00
+gateway.err.log size=91454 mtime=2026-11-24T13:05:32.5068574+08:00
+gateway.log size=6675012 mtime=2026-11-24T14:26:01.3560287+08:00
+mmlu_history.jsonl size=197671 mtime=2026-11-24T14:20:14.0140285+08:00
+monitor_1h.log size=2312 mtime=2026-11-15T01:20:36.3412381+08:00
+monitor_2h.log size=8275 mtime=2026-11-11T03:04:46.2476917+08:00
+port.txt size=9 mtime=2026-11-23T23:19:02.8226968+08:00
+soak_prev.log size=39470 mtime=2026-11-16T04:07:12.0087473+08:00
+soak_v102.log size=18840 mtime=2026-11-16T23:35:59.4009268+08:00
+supervisor.log size=449779 mtime=2026-11-24T14:20:14.0160331+08:00
+training.log size=5707178 mtime=2026-11-24T14:25:58.5399206+08:00
+--- port.txt ---
+5096
+
+--- gateway_child.json ---
+{"pid":35620,"bornUtc":"2026-11-23T15:19:04.9553531Z","port":5096,"wrapperPid":39720,"exe":"E:\\079\\v6.0Alixander\\phoenix\\phoenix_main.exe","bootWatchdogSec":300}
+
+--- gateway_wrapper.pid ---
+39720
+
+--- gateway_loop.log tail 40 ---
+2026-11-23 23:00:32 picked port 5096
+2026-11-23 23:00:34 wrapper exception: 无法对参数“ArgumentList”执行参数验证。该参数为 Null、为空或参数集合的某个元素包含 Null 值。请提供一个不包含任何 Null 值的集合，然后重试此命令。
+2026-11-23 23:00:40 picked port 5096
+2026-11-23 23:00:42 wrapper exception: 无法对参数“ArgumentList”执行参数验证。该参数为 Null、为空或参数集合的某个元素包含 Null 值。请提供一个不包含任何 Null 值的集合，然后重试此命令。
+2026-11-23 23:00:47 picked port 5096
+2026-11-23 23:00:49 wrapper exception: 无法对参数“ArgumentList”执行参数验证。该参数为 Null、为空或参数集合的某个元素包含 Null 值。请提供一个不包含任何 Null 值的集合，然后重试此命令。
+2026-11-23 23:00:55 picked port 5096
+2026-11-23 23:00:57 wrapper exception: 无法对参数“ArgumentList”执行参数验证。该参数为 Null、为空或参数集合的某个元素包含 Null 值。请提供一个不包含任何 Null 值的集合，然后重试此命令。
+2026-11-23 23:01:02 picked port 5096
+2026-11-23 23:01:04 wrapper exception: 无法对参数“ArgumentList”执行参数验证。该参数为 Null、为空或参数集合的某个元素包含 Null 值。请提供一个不包含任何 Null 值的集合，然后重试此命令。
+2026-11-23 23:01:10 picked port 5096
+2026-11-23 23:01:12 wrapper exception: 无法对参数“ArgumentList”执行参数验证。该参数为 Null、为空或参数集合的某个元素包含 Null 值。请提供一个不包含任何 Null 值的集合，然后重试此命令。
+2026-11-23 23:01:17 picked port 5096
+2026-11-23 23:01:19 wrapper exception: 无法对参数“ArgumentList”执行参数验证。该参数为 Null、为空或参数集合的某个元素包含 Null 值。请提供一个不包含任何 Null 值的集合，然后重试此命令。
+2026-11-23 23:01:25 picked port 5096
+2026-11-23 23:01:27 wrapper exception: 无法对参数“ArgumentList”执行参数验证。该参数为 Null、为空或参数集合的某个元素包含 Null 值。请提供一个不包含任何 Null 值的集合，然后重试此命令。
+2026-11-23 23:01:33 picked port 5096
+2026-11-23 23:01:35 wrapper exception: 无法对参数“ArgumentList”执行参数验证。该参数为 Null、为空或参数集合的某个元素包含 Null 值。请提供一个不包含任何 Null 值的集合，然后重试此命令。
+2026-11-23 23:01:40 picked port 5096
+2026-11-23 23:01:42 wrapper exception: 无法对参数“ArgumentList”执行参数验证。该参数为 Null、为空或参数集合的某个元素包含 Null 值。请提供一个不包含任何 Null 值的集合，然后重试此命令。
+2026-11-23 23:01:48 picked port 5096
+2026-11-23 23:01:50 wrapper exception: 无法对参数“ArgumentList”执行参数验证。该参数为 Null、为空或参数集合的某个元素包含 Null 值。请提供一个不包含任何 Null 值的集合，然后重试此命令。
+2026-11-23 23:01:55 picked port 5096
+2026-11-23 23:01:57 wrapper exception: 无法对参数“ArgumentList”执行参数验证。该参数为 Null、为空或参数集合的某个元素包含 Null 值。请提供一个不包含任何 Null 值的集合，然后重试此命令。
+2026-11-23 23:02:09 picked port 5096
+2026-11-23 23:02:09 wrapper starting (all modules enabled)
+2026-11-23 23:02:11 gateway started pid=25496
+2026-11-23 23:16:54 wrapper starting (all modules enabled) exe=E:\079\v6.0Alixander\phoenix\phoenix_main.exe bootWatchdogSec=300
+2026-11-23 23:16:56 picked port 5096
+2026-11-23 23:16:58 gateway started pid=36584 port=5096
+2026-11-23 23:16:58 boot watchdog armed pid=36584 port=5096 watchdogSec=300 deadline=23:21:58 (kills own child only if not healthy by deadline)
+2026-11-23 23:17:14 gateway healthy pid=36584 afterSec=17 port=5096
+2026-11-23 23:17:27 picked port 5096
+2026-11-23 23:17:27 wrapper starting (all modules enabled)
+2026-11-23 23:17:29 gateway started pid=41160
+2026-11-23 23:19:01 wrapper starting (all modules enabled) exe=E:\079\v6.0Alixander\phoenix\phoenix_main.exe bootWatchdogSec=300
+2026-11-23 23:19:02 picked port 5096
+2026-11-23 23:19:04 gateway started pid=35620 port=5096
+2026-11-23 23:19:05 boot watchdog armed pid=35620 port=5096 watchdogSec=300 deadline=23:24:04 (kills own child only if not healthy by deadline)
+2026-11-23 23:19:06 gateway healthy pid=35620 afterSec=1 port=5096
+--- supervisor.log tail 30 ---
+2026-11-24 10:56:07 train phase complete (60 items)
+2026-11-24 10:57:31 mmlu baseline mmlu subset: 19/40 = 0.4750
+2026-11-24 11:11:24 train phase complete (60 items)
+2026-11-24 11:12:27 mmlu baseline mmlu subset: 19/40 = 0.4750
+2026-11-24 11:24:42 train phase complete (60 items)
+2026-11-24 11:25:48 mmlu baseline mmlu subset: 18/40 = 0.4500
+2026-11-24 11:39:11 train phase complete (60 items)
+2026-11-24 11:40:24 mmlu baseline mmlu subset: 19/40 = 0.4750
+2026-11-24 11:54:22 train phase complete (60 items)
+2026-11-24 11:55:31 mmlu baseline mmlu subset: 19/40 = 0.4750
+2026-11-24 12:08:23 train phase complete (60 items)
+2026-11-24 12:09:36 mmlu baseline mmlu subset: 18/40 = 0.4500
+2026-11-24 12:23:27 train phase complete (60 items)
+2026-11-24 12:24:20 mmlu baseline mmlu subset: 18/40 = 0.4500
+2026-11-24 12:37:18 train phase complete (60 items)
+2026-11-24 12:38:15 mmlu baseline mmlu subset: 20/40 = 0.5000
+2026-11-24 12:51:23 train phase complete (60 items)
+2026-11-24 12:52:19 mmlu baseline mmlu subset: 18/40 = 0.4500
+2026-11-24 13:05:50 train phase complete (60 items)
+2026-11-24 13:06:45 mmlu baseline mmlu subset: 20/40 = 0.5000
+2026-11-24 13:19:58 train phase complete (60 items)
+2026-11-24 13:21:10 mmlu baseline mmlu subset: 18/40 = 0.4500
+2026-11-24 13:34:43 train phase complete (60 items)
+2026-11-24 13:35:37 mmlu baseline mmlu subset: 20/40 = 0.5000
+2026-11-24 13:48:56 train phase complete (60 items)
+2026-11-24 13:49:54 mmlu baseline mmlu subset: 20/40 = 0.5000
+2026-11-24 14:03:45 train phase complete (60 items)
+2026-11-24 14:04:42 mmlu baseline mmlu subset: 19/40 = 0.4750
+2026-11-24 14:19:21 train phase complete (60 items)
+2026-11-24 14:20:14 mmlu baseline mmlu subset: 20/40 = 0.5000
+--- gateway.err.log tail 20 ---
+[llama] text_path=completion prompt_chars=205 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=223 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=211 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=217 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=256 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=223 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=217 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=215 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=253 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=211 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=231 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=215 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=[llama] text_path=completion prompt_chars=217 n_predict=256 timeout_ms=5400000
+223 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=205 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=256 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=231 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=223 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=253 n_predict=256 timeout_ms=5400000
+[llama] text_path=completion prompt_chars=217 n_predict=256 timeout_ms=5400000
+
+=== TASK STATE (process chain) ===
+supervisor task action: powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "E:\079\v6.0Alixander\phoenix\build\tmp\supervisor.ps1"
+
+=== BACKUP MANIFEST ===
+phoenix_main.exe -> backup\phoenix_main.exe size=48044406 sha256=10D60071EFEB0A4EB5B76E28F0B97D61ED094CE26B8DA1663F1C822BDDF64FAA
+config\phoenix.json -> backup\phoenix.json size=32470 sha256=F3278E0F9AC99083BC8C107F5EB092F981664533EA10972A855221F3EF25499A
+build\tmp\gateway_loop.ps1 -> backup\gateway_loop.ps1 size=13868 sha256=8EB7A5218F4CCE7978AA6A2B9AB18CE68C3DD17C46DE53F67586FFD0CF36E6C0
+build\tmp\supervisor.ps1 -> backup\supervisor.ps1 size=33393 sha256=CA3F0CD17474873402A47AEA961B315A91FF421A876C8E179519DABF428DFF94
+config\research\full_components.json -> backup\research_full_components.json size=872 sha256=F2A353D0E895F7C3DC81AFBA8E80C6C4A4FF1AE5D3294776DE14FA8DF9544CF0
+config\research\m1_fullchain_units.json -> backup\research_m1_fullchain_units.json size=32426 sha256=83E02379404329E5B347A5166263460783ED53116CFD0126989C80DEA4F4205E
+outsides\llamacpp\build-cuda\bin\Release\llama-server.exe -> backup\llama-server-8082-before.exe size=4466688 sha256=6E2E86F834D23E8D95990E559DC81709FF398A3572A3BBDD0262EC19C36D9595
+outsides\llamacpp\build-cuda-units\bin\Release\llama-server.exe -> backup\llama-server-cuda-units.exe size=3099136 sha256=D3FFC28929CF550B6FE232DA7BF57E36D57B134D1D4E0EE7F285F6E7CB3CEACF

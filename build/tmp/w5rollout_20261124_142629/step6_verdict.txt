@@ -1,0 +1,91 @@
+=== STEP6 VERDICT (post-restart logs, truncated at 14:29:24) ===
+cue=3 used=3 delivery=3
+empty=0 fallback=0
+server unit_position=tip units=16 tip_repeated=1 = 3
+server POST /phx/generate 200 = 13
+server POST /phx/generate all = 13
+server POST /completion 200 = 4
+gateway unit-soft sent=16 = 6
+gateway budget-none = 0
+gateway delivery-gate miss = 0
+
+acceptance_lines.txt lines=19
+ERR:7: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=71
+ERR:12: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=72
+ERR:17: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=95
+ERR:38: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=68
+ERR:43: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=62
+ERR:48: [io-matrix] units-tip-cue chars=1 sent=16 placement=tip ok=true
+ERR:49: [io-decomp] context_units_used=16 skipped=0
+ERR:50: [io-matrix] delivery sent=16 used=16 skipped=0 require_delivery=true placement=tip effective=tip tip_repeated=1
+ERR:53: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=398
+ERR:74: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=113
+ERR:77: [io-matrix] units-tip-cue chars=1 sent=16 placement=tip ok=true
+ERR:78: [io-decomp] context_units_used=16 skipped=0
+ERR:79: [io-matrix] delivery sent=16 used=16 skipped=0 require_delivery=true placement=tip effective=tip tip_repeated=1
+ERR:84: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=639
+ERR:105: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=111
+ERR:110: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=75
+ERR:111: [io-matrix] units-tip-cue chars=1 sent=16 placement=tip ok=true
+ERR:112: [io-decomp] context_units_used=16 skipped=0
+ERR:113: [io-matrix] delivery sent=16 used=16 skipped=0 require_delivery=true placement=tip effective=tip tip_repeated=1
+...
+ERR:43: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=62
+ERR:48: [io-matrix] units-tip-cue chars=1 sent=16 placement=tip ok=true
+ERR:49: [io-decomp] context_units_used=16 skipped=0
+ERR:50: [io-matrix] delivery sent=16 used=16 skipped=0 require_delivery=true placement=tip effective=tip tip_repeated=1
+ERR:53: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=398
+ERR:74: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=113
+ERR:77: [io-matrix] units-tip-cue chars=1 sent=16 placement=tip ok=true
+ERR:78: [io-decomp] context_units_used=16 skipped=0
+ERR:79: [io-matrix] delivery sent=16 used=16 skipped=0 require_delivery=true placement=tip effective=tip tip_repeated=1
+ERR:84: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=639
+ERR:105: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=111
+ERR:110: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=75
+ERR:111: [io-matrix] units-tip-cue chars=1 sent=16 placement=tip ok=true
+ERR:112: [io-decomp] context_units_used=16 skipped=0
+ERR:113: [io-matrix] delivery sent=16 used=16 skipped=0 require_delivery=true placement=tip effective=tip tip_repeated=1
+
+TEXT-ONLY CONTROL: prompt_chars=95 line NOT FOUND
+
+SERVER [phx] lines:
+  [phx] unit_position=instruction_head units=0 tip_repeated=0
+  [phx] pack_prompt=1 group_n=2 packed_groups=3 pack_l2=0.058127 protect=16 parallel_mode=jacobi n_parallel=4 speculative=1 jacobi=1 jacobi_rounds=9 jacobi_accepted=33 jacobi_rejected=2 speculative_draft=35 speculative_accepted=32 speculative_rejected=3
+  [phx] unit_position=instruction_head units=0 tip_repeated=0
+  [phx] pack_prompt=1 group_n=2 packed_groups=3 pack_l2=0.058127 protect=16 parallel_mode=jacobi n_parallel=4 speculative=1 jacobi=1 jacobi_rounds=1 jacobi_accepted=4 jacobi_rejected=1 speculative_draft=5 speculative_accepted=5 speculative_rejected=0
+  [phx] unit_position=instruction_head units=0 tip_repeated=0
+  [phx] pack_prompt=1 group_n=2 packed_groups=2 pack_l2=0.058123 protect=16 parallel_mode=jacobi n_parallel=4 speculative=1 jacobi=1 jacobi_rounds=20 jacobi_accepted=77 jacobi_rejected=2 speculative_draft=79 speculative_accepted=73 speculative_rejected=6
+  [phx] unit_position=instruction_head units=0 tip_repeated=0
+  [phx] pack_prompt=1 group_n=2 packed_groups=2 pack_l2=0.058127 protect=16 parallel_mode=jacobi n_parallel=4 speculative=1 jacobi=1 jacobi_rounds=9 jacobi_accepted=36 jacobi_rejected=1 speculative_draft=37 speculative_accepted=34 speculative_rejected=3
+  [phx] unit_position=instruction_head units=0 tip_repeated=0
+  [phx] pack_prompt=1 group_n=2 packed_groups=3 pack_l2=0.058127 protect=16 parallel_mode=jacobi n_parallel=4 speculative=1 jacobi=1 jacobi_rounds=18 jacobi_accepted=66 jacobi_rejected=3 speculative_draft=69 speculative_accepted=61 speculative_rejected=8
+  [phx] unit_position=tip units=16 tip_repeated=1
+  [phx] pack_prompt=1 group_n=2 packed_groups=15 pack_l2=0.056152 protect=16 parallel_mode=jacobi n_parallel=4 speculative=1 jacobi=1 jacobi_rounds=21 jacobi_accepted=84 jacobi_rejected=1 speculative_draft=85 speculative_accepted=85 speculative_rejected=0
+  [phx] unit_position=instruction_head units=0 tip_repeated=0
+  [phx] pack_prompt=1 group_n=2 packed_groups=30 pack_l2=0.058123 protect=16 parallel_mode=jacobi n_parallel=4 speculative=1 jacobi=1 jacobi_rounds=13 jacobi_accepted=52 jacobi_rejected=1 speculative_draft=53 speculative_accepted=52 speculative_rejected=1
+  [phx] unit_position=tip units=16 tip_repeated=1
+  [phx] pack_prompt=1 group_n=2 packed_groups=21 pack_l2=0.056152 protect=16 parallel_mode=jacobi n_parallel=4 speculative=1 jacobi=1 jacobi_rounds=15 jacobi_accepted=58 jacobi_rejected=3 speculative_draft=61 speculative_accepted=57 speculative_rejected=4
+  [phx] unit_position=instruction_head units=0 tip_repeated=0
+  [phx] pack_prompt=1 group_n=2 packed_groups=6 pack_l2=0.058127 protect=16 parallel_mode=jacobi n_parallel=4 speculative=1 jacobi=1 jacobi_rounds=28 jacobi_accepted=110 jacobi_rejected=2 speculative_draft=112 speculative_accepted=109 speculative_rejected=3
+  [phx] unit_position=instruction_head units=0 tip_repeated=0
+  [phx] pack_prompt=1 group_n=2 packed_groups=56 pack_l2=0.058123 protect=16 parallel_mode=jacobi n_parallel=4 speculative=1 jacobi=1 jacobi_rounds=13 jacobi_accepted=50 jacobi_rejected=2 speculative_draft=52 speculative_accepted=49 speculative_rejected=3
+  [phx] unit_position=tip units=16 tip_repeated=1
+  [phx] pack_prompt=1 group_n=2 packed_groups=21 pack_l2=0.056152 protect=16 parallel_mode=jacobi n_parallel=4 speculative=1 jacobi=1 jacobi_rounds=24 jacobi_accepted=94 jacobi_rejected=2 speculative_draft=96 speculative_accepted=87 speculative_rejected=9
+  [phx] unit_position=instruction_head units=0 tip_repeated=0
+  [phx] pack_prompt=1 group_n=2 packed_groups=6 pack_l2=0.058127 protect=16 parallel_mode=jacobi n_parallel=4 speculative=1 jacobi=1 jacobi_rounds=15 jacobi_accepted=57 jacobi_rejected=2 speculative_draft=59 speculative_accepted=53 speculative_rejected=6
+  [phx] unit_position=instruction_head units=0 tip_repeated=0
+  [phx] pack_prompt=1 group_n=2 packed_groups=2 pack_l2=0.058127 protect=16 parallel_mode=jacobi n_parallel=4 speculative=1 jacobi=1 jacobi_rounds=13 jacobi_accepted=51 jacobi_rejected=2 speculative_draft=53 speculative_accepted=47 speculative_rejected=6
+
+VERDICT=FAIL
+=== WINDOW-5 PRODUCTION ACCEPTANCE VERDICT 2026-11-24T14:34:06.6271416+08:00 ===
+cue=4  used=4  delivery=4
+empty_text=0  completion_fallback=0
+server unit_position=tip units=16 tip_repeated=1 = 4
+server POST /phx/generate 200 = 16  all = 16
+gateway delivery-gate miss = 0  budget-none = 0
+TEXT-ONLY send: ERR:17: [io-decomp] unit_soft_positions=0 placement=instruction_head prompt_chars=95
+TEXT-ONLY delivery: ERR:40: [io-matrix] delivery sent=0 used=0 skipped=0 require_delivery=true placement=instruction_head effective=instruction_head tip_repeated=0
+MISSION mission-9900001 state=1 deliverableLen=57 excerpt=Failure modes of a fixed-interval service restart policy:
+MISSION mission-9900002 state=1 deliverableLen=543 excerpt=Idempotent retries are safer than blind retries for a payment API because they ensure that the payment is only processed
+non-empty [chat] llamacpp(split) replies observed=16 maxReplyLen=605
+VERDICT=PASS

@@ -1,0 +1,27 @@
+[
+  {
+    "Key": "io.decomp.enabled",
+    "Before": "<absent>",
+    "After": true
+  },
+  {
+    "Key": "io.matrix.enabled",
+    "Before": "<absent>",
+    "After": true
+  },
+  {
+    "Key": "io.matrix.requireDelivery",
+    "Before": false,
+    "After": true
+  },
+  {
+    "Key": "io.matrix.unitPosition",
+    "Before": "instruction_head",
+    "After": "tip"
+  },
+  {
+    "Key": "main.inference.splitWhenUnits",
+    "Before": false,
+    "After": true
+  }
+]
