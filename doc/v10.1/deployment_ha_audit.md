@@ -8,6 +8,15 @@ produced by running the product.
 Date: 2026-11-24. Scope: `E:\079\v6.0Alixander\phoenix` (the project docs live under
 `phoenix/doc/`; the repository-root `doc/` contains only `external_dataset_index.json`).
 
+> **2026-11-24 P0 update (test-only):** G1/G3/G6 below are now addressed by
+> `doc/v10.1/deployment_matrix_oracle_fix.md`. Headline: the honest oracle drops
+> from the legacy 541/649 to **325/649**; **216** false-ready configs now fail
+> (648 model statuses across aarch64 `bpu` and hybrid `gpu` cells), and the data
+> path is a hash-seeded 12-class sample + the 3 smoke configs. The full matrix
+> suite is bounded at **~97 s** (timeout 300 s) but stays out of the green gate
+> until the product fixes the backend selection/readiness probe (324 expected
+> failures).
+
 ## 0. Verdict
 
 1. **The "thousands of combinations" figure is real, but it is test-case volume,

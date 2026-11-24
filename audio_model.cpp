@@ -7,6 +7,7 @@
 #include "phoenix_config.hpp"
 #include "rdk_x5_bpu.hpp"
 #include "semantic_unit.hpp"
+#include "subprocess.hpp"
 
 #include <cstdio>
 
@@ -397,7 +398,10 @@ class AudioHbdnnModel : public AudioModel {
     bool bpuReady = rdk_x5_bpu::available();
     std::string backend = kind_.empty() ? std::string("horizon-hbdnn") : kind_;
     if (!bpuReady || !modelReady) backend += "-unavailable";
+    const bool artifactReady = kind_ == "audio-decoder" ? decoderReady : modelReady;
     return nlohmann::json{{"id", cfg_.id}, {"arch", cfg_.arch}, {"backend", backend},
+                          {"selectedBackend", "bpu"}, {"executionMode", "hbdnn"},
+                          {"artifactReady", artifactReady}, {"runtimeReady", bpuReady},
                           {"sampleRate", cfg_.sampleRate}, {"windowSamples", cfg_.windowSamples},
                           {"strideSamples", cfg_.strideSamples}, {"targetDim", targetDim_},
                           {"samples", samples_}, {"modelPath", modelPath_},
@@ -778,6 +782,10 @@ class AudioFallbackModel : public AudioModel {
     j["id"] = cfg_.id;
     j["arch"] = cfg_.arch;
     j["backend"] = kind_.empty() ? std::string("fallback") : kind_;
+    j["selectedBackend"] = "cpu";
+    j["executionMode"] = "fallback";
+    j["artifactReady"] = false;
+    j["runtimeReady"] = true;
     j["sampleRate"] = cfg_.sampleRate;
     j["windowSamples"] = cfg_.windowSamples;
     j["strideSamples"] = cfg_.strideSamples;
@@ -1001,10 +1009,13 @@ class AudioRemoteModel : public AudioModel {
   }
 
   nlohmann::json status() const override {
+    const bool configured = !endpoint_.url.empty();
     return nlohmann::json{{"id", cfg_.id}, {"arch", cfg_.arch}, {"backend", kind_.empty() ? std::string("remote") : kind_},
+                          {"selectedBackend", "remote"}, {"executionMode", "http-json"},
+                          {"artifactReady", configured}, {"runtimeReady", configured},
                           {"url", endpoint_.url}, {"method", endpoint_.method},
                           {"targetDim", targetDim_}, {"samples", samples_},
-                          {"ready", !endpoint_.url.empty()},
+                          {"ready", configured},
                           {"error", lastError_}};
   }
 
@@ -1062,6 +1073,8 @@ class AudioServerClientModel : public AudioModel {
   }
   nlohmann::json status() const override {
     return nlohmann::json{{"id", cfg_.id}, {"arch", cfg_.arch}, {"backend", kind_.empty() ? std::string("server-client") : kind_},
+                          {"selectedBackend", "server-client"}, {"executionMode", "client-side"},
+                          {"artifactReady", false}, {"runtimeReady", false},
                           {"targetDim", targetDim_}, {"ready", false},
                           {"error", "server-client: expects client concept vectors"}};
   }
@@ -1088,6 +1101,8 @@ class AudioUnavailableModel : public AudioModel {
   std::vector<uint8_t> decode(const std::vector<float> &, const std::string &, size_t) override { return {}; }
   nlohmann::json status() const override {
     return nlohmann::json{{"id", cfg_.id}, {"arch", cfg_.arch}, {"backend", kind_.empty() ? std::string("unavailable") : kind_},
+                          {"selectedBackend", "unavailable"}, {"executionMode", "unavailable"},
+                          {"artifactReady", false}, {"runtimeReady", false},
                           {"targetDim", targetDim_}, {"ready", false}, {"error", reason_}};
   }
   const AudioModelConfig &config() const override { return cfg_; }
@@ -1242,8 +1257,18 @@ class AudioLocalOnnxModel : public AudioModel {
     std::error_code ec;
     bool modelReady = !modelPath_.empty() && std::filesystem::is_regular_file(modelPath_, ec);
     bool decoderReady = !decoderPath_.empty() && std::filesystem::is_regular_file(decoderPath_, ec);
-    std::string backend = kind_.empty() ? (gpu_ ? std::string("local-gpu") : std::string("local-onnx")) : kind_;
+    const bool wantsGpu = gpu_;
+    const bool gpuAvailable = wantsGpu && onnxGpuProviderAvailable();
+    const std::string selected = gpuAvailable ? "gpu" : "cpu";
+    const bool artifactReady = kind_ == "audio-decoder" ? decoderReady : modelReady;
+    std::string backend = kind_.empty() ? (gpuAvailable ? std::string("local-gpu") : std::string("local-onnx")) : kind_;
     return nlohmann::json{{"id", cfg_.id}, {"arch", cfg_.arch}, {"backend", backend},
+                          {"selectedBackend", selected},
+                          {"executionMode", "onnx-runner"},
+                          {"gpuRequested", wantsGpu},
+                          {"gpuProviderAvailable", gpuAvailable},
+                          {"artifactReady", artifactReady},
+                          {"runtimeReady", onnxRunnerRuntimeAvailable()},
                           {"sampleRate", cfg_.sampleRate}, {"targetDim", targetDim_},
                           {"conceptDim", conceptDim_}, {"samples", samples_},
                           {"modelPath", modelPath_}, {"decoderPath", decoderPath_},
@@ -1408,18 +1433,51 @@ static bool bpuModelAvailable(const std::string &variantId) {
 /* The ONNX model's runner needs the onnxruntime module in the spawned
    python; a stale .onnx alone is not a usable model.  Probe once so the
    factory falls to the deterministic CPU fallback instead of an ONNX
-   encode that fails at runtime. */
+   encode that fails at runtime.
+
+   v10.2 FIX (DeploymentMatrix shard hang, 2026-11-22): the probe used to be
+   `_popen("<python> -c \"import onnxruntime\" 2>NUL")` followed by a blocking
+   `fgets()`, executed for EVERY model instance created.  That read has no
+   timeout: if the spawned python stalls (observed: the child `python.exe
+   -c "import onnxruntime"` stayed alive while the gtest parent sat in
+   msvcrt!fgets -> ReadFile), the test process hangs until the shard runner's
+   2 h timeout kills it (gtest shards s05/s07, build/tmp/w_buildspeed/
+   gtest_shards_20261122_001919).  The probe now:
+     * runs through phoenix::subprocess::run, which has a hard deadline and
+       TerminateProcess()s the child on timeout (fail closed: no onnxruntime);
+     * runs ONCE per process (magic static) instead of once per config - the
+       649-config deployment matrix spawned ~2,600 python processes before;
+     * no longer leaks the embedded interpreter's PYTHONHOME/PYTHONPATH into
+       the child (subprocess::run strips them), the same hygiene local_onnx.cpp
+       does with `set PYTHONHOME=`.
+
+   Note: the return value keeps the historical "did the probe print a line"
+   semantics (always false for a silent successful import) so this fix does
+   not silently switch the never-exercised local-ONNX path on.  Switching to
+   `exitCode == 0` is tracked separately (see doc/v10.1/crash_and_test_fixes.md);
+   it would activate real ONNX inference and must be evaluated on its own. */
 static bool onnxRuntimeAvailable() {
 #ifdef _WIN32
-  std::string py = pythonExecutable();
-  if (py.empty() || py.find_first_of(" \t") != std::string::npos) return false;
-  std::string probe = py + " -c \"import onnxruntime\" 2>NUL";
-  FILE *p = _popen(probe.c_str(), "r");
-  if (!p) return false;
-  char buf[64];
-  bool ok = (fgets(buf, sizeof(buf), p) != nullptr);
-  _pclose(p);
-  return ok;
+  static const bool available = []() {
+    const std::string py = pythonExecutable();
+    if (py.empty() || py.find_first_of(" \t") != std::string::npos) return false;
+    phoenix::subprocess::RunRequest req;
+    req.command = py;
+    req.args = {"-c", "import onnxruntime"};
+    req.timeoutMs = 5000;  // hard bound: one stalled probe must never hang a test
+    req.maxOutputBytes = 4096;
+    const phoenix::subprocess::RunResult r = phoenix::subprocess::run(req);
+    if (!r.started || r.timedOut) {
+      std::fprintf(stderr,
+                   "[audio] onnxruntime probe %s after %d ms (%s); "
+                   "falling back to the deterministic CPU model\n",
+                   r.timedOut ? "timed out" : "failed to start",
+                   req.timeoutMs, r.error.c_str());
+      return false;
+    }
+    return !r.stdoutText.empty();  // preserved historical semantics
+  }();
+  return available;
 #else
   return true;
 #endif

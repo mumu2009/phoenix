@@ -157,11 +157,18 @@ def build_matrix_entry(current: str, gateway: str, arch: str, conn: str,
         "llm": build_record(llm, current, conn, True, arch, llm_model, 120000),
         "vision": build_record(vision, current, conn, False, arch, timeout=30000),
         "speech": build_record(speech, current, conn, False, arch, timeout=30000),
+        # v10.2 G6 fix: the axis attribution is written into every dumped
+        # config (the product loader ignores unknown top-level keys).  It is
+        # also mirrored to config/deployment_matrix_metadata_index.json so a
+        # status-report row can be traced back to the exact axis values.
         "_metadata": {
             "current": current,
             "gateway": gateway,
             "arch": arch,
             "connection": conn,
+            "llm_placement": llm,
+            "vision_placement": vision,
+            "speech_placement": speech,
         },
     }
 
@@ -178,6 +185,9 @@ def default_all_auto() -> dict:
             "gateway": "host",
             "arch": "x86_64",
             "connection": "http-json",
+            "llm_placement": "auto",
+            "vision_placement": "auto",
+            "speech_placement": "auto",
             "note": "default all-auto deployment",
         },
     }
@@ -193,10 +203,28 @@ def enumerate_all_configs(llm_model: str = "llama3.1:8b"):
         current, gateway, arch, conn, llm, vision, speech = combo
         cfg = build_matrix_entry(current, gateway, arch, conn, llm, vision,
                                  speech, llm_model)
-        cfg.pop("_metadata", None)  # keep output clean for runtime
+        # G6: keep _metadata so each file is attributable to its axes.
         yield cfg
 
     yield default_all_auto()
+
+
+def write_metadata_index(out_dir: Path, entries: dict) -> Path:
+    """Write the 0001 -> axes index beside (not inside) the config directory.
+
+    The index lives one level up so `findConfigs()` (which globs *.json under
+    config/deployment_matrix/) never mistakes it for a deployment config.
+    """
+    index = {
+        "schema": "phoenix.deployment_matrix.axes.v1",
+        "generated_by": "tools/generate_model_deployment_matrix.py --dump-all",
+        "count": len(entries),
+        "configs": entries,
+    }
+    path = out_dir.parent / "deployment_matrix_metadata_index.json"
+    with path.open("w", encoding="utf-8") as f:
+        json.dump(index, f, indent=2, ensure_ascii=False)
+    return path
 
 
 def main() -> int:
@@ -241,13 +269,22 @@ def main() -> int:
     if args.dump_all:
         out_dir = ROOT / "config" / "deployment_matrix"
         out_dir.mkdir(parents=True, exist_ok=True)
+        # Remove stale model_deployment_*.json so the directory is exactly the
+        # current 649-entry corpus (no orphaned config from an older formula).
+        for stale in out_dir.glob("model_deployment_*.json"):
+            stale.unlink()
         count = 0
+        index_entries = {}
         for cfg in enumerate_all_configs(args.llm_model):
             count += 1
-            path = out_dir / f"model_deployment_{count:04d}.json"
+            name = f"model_deployment_{count:04d}.json"
+            path = out_dir / name
             with path.open("w", encoding="utf-8") as f:
                 json.dump(cfg, f, indent=2, ensure_ascii=False)
+            index_entries[name] = cfg.get("_metadata", {})
+        index_path = write_metadata_index(out_dir, index_entries)
         print(f"Wrote {count} configs to {out_dir}")
+        print(f"Wrote axis index to {index_path}")
         return 0
 
     cfg = build_matrix_entry(
@@ -255,7 +292,8 @@ def main() -> int:
         args.llm_placement, args.vision_placement, args.speech_placement,
         args.llm_model,
     )
-    cfg.pop("_metadata", None)
+    # G6: keep _metadata in the single-config output too (the product loader
+    # ignores unknown top-level keys; the diagnostics are worth keeping).
 
     out_path = ROOT / args.output
     out_path.parent.mkdir(parents=True, exist_ok=True)

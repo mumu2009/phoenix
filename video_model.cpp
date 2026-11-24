@@ -275,6 +275,8 @@ class VideoFallbackModel : public VideoModel {
 
   nlohmann::json status() const override {
     return nlohmann::json{{"id", cfg_.id}, {"arch", cfg_.arch}, {"backend", kind_.empty() ? std::string("fallback") : kind_},
+                          {"selectedBackend", "cpu"}, {"executionMode", "fallback"},
+                          {"artifactReady", false}, {"runtimeReady", true},
                           {"resolution", cfg_.resolution}, {"targetDim", targetDim_},
                           {"samples", samples_}, {"ready", false}, {"error", lastError_}};
   }
@@ -302,6 +304,8 @@ class VideoUnavailableModel : public VideoModel {
 
   nlohmann::json status() const override {
     return nlohmann::json{{"id", cfg_.id}, {"arch", cfg_.arch}, {"backend", kind_.empty() ? std::string("unavailable") : kind_},
+                          {"selectedBackend", "unavailable"}, {"executionMode", "unavailable"},
+                          {"artifactReady", false}, {"runtimeReady", false},
                           {"resolution", cfg_.resolution}, {"targetDim", targetDim_},
                           {"samples", samples_}, {"ready", false}, {"error", reason_}};
   }
@@ -337,6 +341,8 @@ class VideoServerClientModel : public VideoModel {
   }
   nlohmann::json status() const override {
     return nlohmann::json{{"id", cfg_.id}, {"arch", cfg_.arch}, {"backend", kind_.empty() ? std::string("server-client") : kind_},
+                          {"selectedBackend", "server-client"}, {"executionMode", "client-side"},
+                          {"artifactReady", false}, {"runtimeReady", false},
                           {"resolution", cfg_.resolution}, {"targetDim", targetDim_},
                           {"samples", samples_}, {"ready", false},
                           {"error", "server-client: expects client concept vectors"}};
@@ -431,10 +437,13 @@ class VideoRemoteModel : public VideoModel {
   }
 
   nlohmann::json status() const override {
+    const bool configured = !endpoint_.url.empty();
     return nlohmann::json{{"id", cfg_.id}, {"arch", cfg_.arch}, {"backend", kind_.empty() ? std::string("remote") : kind_},
+                          {"selectedBackend", "remote"}, {"executionMode", "http-json"},
+                          {"artifactReady", configured}, {"runtimeReady", configured},
                           {"url", endpoint_.url}, {"method", endpoint_.method},
                           {"resolution", cfg_.resolution}, {"targetDim", targetDim_},
-                          {"samples", samples_}, {"ready", !endpoint_.url.empty()}, {"error", lastError_}};
+                          {"samples", samples_}, {"ready", configured}, {"error", lastError_}};
   }
 
   const VideoModelConfig &config() const override { return cfg_; }
@@ -712,8 +721,23 @@ class VideoLocalOnnxModel : public VideoModel {
     std::error_code ec;
     bool modelReady = !modelPath_.empty() && std::filesystem::is_regular_file(modelPath_, ec);
     bool decoderReady = !decoderPath_.empty() && std::filesystem::is_regular_file(decoderPath_, ec);
-    std::string backend = kind_.empty() ? (gpu_ ? std::string("local-gpu") : std::string("local-onnx")) : kind_;
+    const bool wantsGpu = gpu_;
+    const bool gpuAvailable = wantsGpu && onnxGpuProviderAvailable();
+    const bool runnerReady = onnxRunnerRuntimeAvailable();
+    // G1: backend identity must describe what was selected, not the model id.
+    // A gpu request on a CPU-only onnxruntime is reported as cpu (with the
+    // gpu flag + provider state preserved for diagnosis), so the matrix can
+    // fail the cell instead of calling it "gpu ready".
+    const std::string selected = gpuAvailable ? "gpu" : "cpu";
+    const bool artifactReady = kind_ == "video-decoder" ? decoderReady : modelReady;
+    std::string backend = kind_.empty() ? (gpuAvailable ? std::string("local-gpu") : std::string("local-onnx")) : kind_;
     return nlohmann::json{{"id", cfg_.id}, {"arch", cfg_.arch}, {"backend", backend},
+                          {"selectedBackend", selected},
+                          {"executionMode", "onnx-runner"},
+                          {"gpuRequested", wantsGpu},
+                          {"gpuProviderAvailable", gpuAvailable},
+                          {"artifactReady", artifactReady},
+                          {"runtimeReady", runnerReady},
                           {"resolution", cfg_.resolution}, {"targetDim", targetDim_},
                           {"conceptDim", conceptDim_}, {"samples", samples_},
                           {"modelPath", modelPath_}, {"decoderPath", decoderPath_},
@@ -1020,7 +1044,10 @@ class VideoHbdnnModel : public VideoModel {
     bool bpuReady = rdk_x5_bpu::available();
     std::string backend = kind_.empty() ? std::string("horizon-hbdnn") : kind_;
     if (!bpuReady || !modelReady) backend += "-unavailable";
+    const bool artifactReady = kind_ == "video-decoder" ? decoderReady : modelReady;
     return nlohmann::json{{"id", cfg_.id}, {"arch", cfg_.arch}, {"backend", backend},
+                          {"selectedBackend", "bpu"}, {"executionMode", "hbdnn"},
+                          {"artifactReady", artifactReady}, {"runtimeReady", bpuReady},
                           {"resolution", cfg_.resolution}, {"targetDim", targetDim_},
                           {"samples", samples_}, {"modelPath", modelPath_},
                           {"decoderPath", decoderPath_},

@@ -3,13 +3,52 @@
 #include "model_deployment.hpp"
 #include "video_model.hpp"
 #include "audio_model.hpp"
+#include "test_watchdog.hpp"
 #include <gtest/gtest.h>
+#include <nlohmann/json.hpp>
 #include <filesystem>
 #include <fstream>
 #include <algorithm>
 #include <cstdlib>
+#include <set>
 
 namespace fs = std::filesystem;
+namespace dep = phoenix::deployment;
+
+namespace {
+
+/* G1 honest oracle helpers (kept local to this TU; the end-to-end matrix test
+   has the reporting version with per-model verdict JSON). */
+std::string expectedBackend(const dep::ModelDeploymentRecord &rec) {
+  if (rec.placement == dep::ModelPlacement::Remote) return "remote";
+  if (rec.placement == dep::ModelPlacement::ServerClient) return "server-client";
+  if (rec.placement == dep::ModelPlacement::Auto) return "auto";
+  return dep::localBackendTypeToString(rec.localBackend);
+}
+
+bool honestStatus(const nlohmann::json &s, const dep::ModelDeploymentRecord &rec) {
+  if (!s.is_object() || s.is_discarded()) return false;
+  const std::string expected = expectedBackend(rec);
+  const std::string selected = s.value("selectedBackend", std::string());
+  const std::string execution = s.value("executionMode", std::string());
+  if (selected.empty() || !s.value("ready", false)) return false;
+  const bool backendOk = expected == "auto"
+                             ? (selected == "cpu" || selected == "gpu" || selected == "bpu")
+                             : (selected == expected);
+  const bool cpuFallback = selected == "cpu" && execution == "fallback";
+  const bool artifactOk = s.value("artifactReady", false) || cpuFallback;
+  return backendOk && artifactOk && s.value("runtimeReady", false);
+}
+
+nlohmann::json readRawConfig(const fs::path &p) {
+  std::ifstream in(p, std::ios::binary);
+  if (!in) return nlohmann::json::object();
+  auto j = nlohmann::json::parse(in, nullptr, false);
+  if (j.is_discarded() || !j.is_object()) return nlohmann::json::object();
+  return j;
+}
+
+}  // namespace
 
 void forceLocalForFeasibility(phoenix::deployment::ModelDeploymentConfig &cfg) {
   auto j = cfg.toJson();
@@ -86,9 +125,20 @@ TEST_F(DeploymentMatrixLoadAll, AllGeneratedConfigsAreRunnable) {
   auto configs = findConfigs();
   ASSERT_FALSE(configs.empty()) << "config/deployment_matrix is empty";
 
+  /* Anti-hang: this test hung shard s07 for the full 2 h batch timeout on
+     2026-11-22 inside AudioLocalOnnxModel::status() -> onnxRuntimeAvailable()
+     -> _popen(python -c "import onnxruntime") + fgets (no timeout).  The source
+     defect is fixed in audio_model.cpp; the watchdog guarantees a bounded,
+     attributed failure if any other unbounded wait is reintroduced. */
+  phoenix_test::DeadlineWatchdog watchdog(
+      "DeploymentMatrixLoadAll.AllGeneratedConfigsAreRunnable", 300);
+
   size_t runnable = 0;
   size_t endToEndRan = 0;
+  size_t legacyReady = 0;
+  size_t honestReady = 0;
   for (const auto &p : configs) {
+    watchdog.setStage(p.filename().string());
     auto &cfg = phoenix::deployment::ModelDeploymentConfig::instance();
     cfg.reset();
     cfg.load({}, projectRoot().string(), p.string());
@@ -98,33 +148,40 @@ TEST_F(DeploymentMatrixLoadAll, AllGeneratedConfigsAreRunnable) {
     ASSERT_TRUE(videoEnc) << "video-encoder is null for " << p;
     auto videoEncStatus = videoEnc->status();
     EXPECT_FALSE(videoEncStatus.is_discarded());
-    EXPECT_FALSE(videoEncStatus.value("backend", std::string()).empty())
-        << "video-encoder backend is empty for " << p;
+    EXPECT_FALSE(videoEncStatus.value("selectedBackend", std::string()).empty())
+        << "video-encoder selectedBackend is empty for " << p;
 
     auto videoDec = phoenix::io::createVideoDecoder("video-encoder", 16);
     ASSERT_TRUE(videoDec) << "video-decoder is null for " << p;
     auto videoDecStatus = videoDec->status();
     EXPECT_FALSE(videoDecStatus.is_discarded());
-    EXPECT_FALSE(videoDecStatus.value("backend", std::string()).empty())
-        << "video-decoder backend is empty for " << p;
+    EXPECT_FALSE(videoDecStatus.value("selectedBackend", std::string()).empty())
+        << "video-decoder selectedBackend is empty for " << p;
 
     auto audioEnc = phoenix::io::createAudioEncoder("audio-encoder", 8);
     ASSERT_TRUE(audioEnc) << "audio-encoder is null for " << p;
     auto audioEncStatus = audioEnc->status();
     EXPECT_FALSE(audioEncStatus.is_discarded());
-    EXPECT_FALSE(audioEncStatus.value("backend", std::string()).empty())
-        << "audio-encoder backend is empty for " << p;
+    EXPECT_FALSE(audioEncStatus.value("selectedBackend", std::string()).empty())
+        << "audio-encoder selectedBackend is empty for " << p;
 
     auto audioDec = phoenix::io::createAudioDecoder("audio-encoder", 8);
     ASSERT_TRUE(audioDec) << "audio-decoder is null for " << p;
     auto audioDecStatus = audioDec->status();
     EXPECT_FALSE(audioDecStatus.is_discarded());
-    EXPECT_FALSE(audioDecStatus.value("backend", std::string()).empty())
-        << "audio-decoder backend is empty for " << p;
+    EXPECT_FALSE(audioDecStatus.value("selectedBackend", std::string()).empty())
+        << "audio-decoder selectedBackend is empty for " << p;
 
     const bool canRunLocal =
         (videoEncStatus.value("ready", false) && videoDecStatus.value("ready", false) &&
          audioEncStatus.value("ready", false) && audioDecStatus.value("ready", false));
+    const bool honest =
+        honestStatus(videoEncStatus, cfg.vision()) &&
+        honestStatus(videoDecStatus, cfg.vision()) &&
+        honestStatus(audioEncStatus, cfg.speech()) &&
+        honestStatus(audioDecStatus, cfg.speech());
+    if (canRunLocal) ++legacyReady;
+    if (honest) ++honestReady;
 
     if (canRunLocal) {
       // One full encoder/decoder round-trip per run; for CI speed only one
@@ -156,4 +213,64 @@ TEST_F(DeploymentMatrixLoadAll, AllGeneratedConfigsAreRunnable) {
     ++runnable;
   }
   EXPECT_EQ(runnable, 649u) << "Expected 649 runnable deployment configs";
+  EXPECT_LE(honestReady, legacyReady)
+      << "Honest oracle cannot exceed the legacy readiness oracle";
+  std::cout << "[load-all] legacy ready=" << legacyReady
+            << " honest ready=" << honestReady
+            << " false-ready=" << (legacyReady - honestReady) << "\n";
+}
+
+TEST_F(DeploymentMatrixLoadAll, AllGeneratedConfigsCarryAxisMetadata) {
+  ensureDumped();
+  auto configs = findConfigs();
+  ASSERT_EQ(configs.size(), 649u) << "Expected 649 deployment configs";
+
+  size_t withMetadata = 0;
+  std::set<std::string> classes;
+  for (const auto &p : configs) {
+    const auto j = readRawConfig(p);
+    ASSERT_TRUE(j.contains("_metadata")) << "Missing _metadata in " << p;
+    const auto &m = j["_metadata"];
+    EXPECT_TRUE(m.is_object()) << "_metadata is not an object in " << p;
+    for (const char *key : {"current", "gateway", "arch", "connection",
+                            "llm_placement", "vision_placement",
+                            "speech_placement"}) {
+      EXPECT_FALSE(m.value(key, std::string()).empty())
+          << "Missing _metadata." << key << " in " << p;
+    }
+    classes.insert(m.value("llm_placement", std::string("?")) + "/" +
+                   m.value("vision_placement", std::string("?")) + "/" +
+                   m.value("speech_placement", std::string("?")) + "|" +
+                   m.value("arch", std::string("?")) + "|" +
+                   m.value("connection", std::string("?")));
+    ++withMetadata;
+  }
+  EXPECT_EQ(withMetadata, 649u);
+  EXPECT_GE(classes.size(), 12u)
+      << "The matrix should span at least 12 behavioural classes";
+
+  // Sidecar index maps every dump file back to its axes.
+  fs::path indexPath = projectRoot() / "config" /
+                       "deployment_matrix_metadata_index.json";
+  ASSERT_TRUE(fs::is_regular_file(indexPath)) << "Missing " << indexPath;
+  const auto idx = readRawConfig(indexPath);
+  EXPECT_EQ(idx.value("count", 0), 649);
+  ASSERT_TRUE(idx.contains("configs") && idx["configs"].is_object());
+  EXPECT_EQ(idx["configs"].size(), 649u);
+  for (const auto &p : configs) {
+    const auto j = readRawConfig(p);
+    const std::string name = p.filename().string();
+    ASSERT_TRUE(idx["configs"].contains(name)) << "Index missing " << name;
+    EXPECT_EQ(idx["configs"][name], j["_metadata"]) << "Index mismatch " << name;
+  }
+  // Spot-check the documented mapping: config 0001 is all-local x86_64
+  // host/http-json; 0649 is the all-auto default.
+  const auto first = readRawConfig(configs.front());
+  EXPECT_EQ(first["_metadata"].value("current", std::string()), "host");
+  EXPECT_EQ(first["_metadata"].value("arch", std::string()), "x86_64");
+  EXPECT_EQ(first["_metadata"].value("connection", std::string()), "http-json");
+  const auto last = readRawConfig(configs.back());
+  EXPECT_EQ(last["_metadata"].value("llm_placement", std::string()), "auto");
+  EXPECT_EQ(last["_metadata"].value("vision_placement", std::string()), "auto");
+  EXPECT_EQ(last["_metadata"].value("speech_placement", std::string()), "auto");
 }

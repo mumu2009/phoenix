@@ -1,0 +1,5849 @@
+{
+  "schema": "phoenix.deployment_matrix.axes.v1",
+  "generated_by": "tools/generate_model_deployment_matrix.py --dump-all",
+  "count": 649,
+  "configs": {
+    "model_deployment_0001.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0002.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0003.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0004.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0005.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0006.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0007.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0008.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0009.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0010.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0011.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0012.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0013.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0014.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0015.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0016.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0017.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0018.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0019.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0020.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0021.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0022.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0023.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0024.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0025.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0026.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0027.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0028.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0029.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0030.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0031.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0032.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0033.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0034.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0035.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0036.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0037.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0038.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0039.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0040.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0041.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0042.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0043.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0044.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0045.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0046.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0047.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0048.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0049.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0050.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0051.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0052.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0053.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0054.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0055.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0056.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0057.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0058.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0059.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0060.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0061.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0062.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0063.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0064.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0065.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0066.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0067.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0068.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0069.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0070.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0071.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0072.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0073.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0074.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0075.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0076.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0077.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0078.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0079.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0080.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0081.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0082.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0083.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0084.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0085.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0086.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0087.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0088.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0089.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0090.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0091.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0092.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0093.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0094.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0095.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0096.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0097.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0098.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0099.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0100.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0101.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0102.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0103.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0104.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0105.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0106.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0107.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0108.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0109.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0110.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0111.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0112.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0113.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0114.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0115.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0116.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0117.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0118.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0119.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0120.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0121.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0122.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0123.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0124.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0125.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0126.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0127.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0128.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0129.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0130.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0131.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0132.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0133.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0134.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0135.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0136.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0137.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0138.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0139.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0140.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0141.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0142.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0143.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0144.json": {
+      "current": "host",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0145.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0146.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0147.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0148.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0149.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0150.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0151.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0152.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0153.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0154.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0155.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0156.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0157.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0158.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0159.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0160.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0161.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0162.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0163.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0164.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0165.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0166.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0167.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0168.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0169.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0170.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0171.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0172.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0173.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0174.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0175.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0176.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0177.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0178.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0179.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0180.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0181.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0182.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0183.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0184.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0185.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0186.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0187.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0188.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0189.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0190.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0191.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0192.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0193.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0194.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0195.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0196.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0197.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0198.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0199.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0200.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0201.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0202.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0203.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0204.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0205.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0206.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0207.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0208.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0209.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0210.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0211.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0212.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0213.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0214.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0215.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0216.json": {
+      "current": "host",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0217.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0218.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0219.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0220.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0221.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0222.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0223.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0224.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0225.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0226.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0227.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0228.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0229.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0230.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0231.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0232.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0233.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0234.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0235.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0236.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0237.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0238.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0239.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0240.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0241.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0242.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0243.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0244.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0245.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0246.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0247.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0248.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0249.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0250.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0251.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0252.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0253.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0254.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0255.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0256.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0257.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0258.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0259.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0260.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0261.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0262.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0263.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0264.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0265.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0266.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0267.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0268.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0269.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0270.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0271.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0272.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0273.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0274.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0275.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0276.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0277.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0278.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0279.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0280.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0281.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0282.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0283.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0284.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0285.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0286.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0287.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0288.json": {
+      "current": "edge",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0289.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0290.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0291.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0292.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0293.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0294.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0295.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0296.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0297.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0298.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0299.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0300.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0301.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0302.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0303.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0304.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0305.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0306.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0307.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0308.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0309.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0310.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0311.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0312.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0313.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0314.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0315.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0316.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0317.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0318.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0319.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0320.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0321.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0322.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0323.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0324.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0325.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0326.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0327.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0328.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0329.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0330.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0331.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0332.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0333.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0334.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0335.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0336.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0337.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0338.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0339.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0340.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0341.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0342.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0343.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0344.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0345.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0346.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0347.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0348.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0349.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0350.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0351.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0352.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0353.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0354.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0355.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0356.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0357.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0358.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0359.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0360.json": {
+      "current": "edge",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0361.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0362.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0363.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0364.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0365.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0366.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0367.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0368.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0369.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0370.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0371.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0372.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0373.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0374.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0375.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0376.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0377.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0378.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0379.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0380.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0381.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0382.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0383.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0384.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0385.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0386.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0387.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0388.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0389.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0390.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0391.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0392.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0393.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0394.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0395.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0396.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0397.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0398.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0399.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0400.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0401.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0402.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0403.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0404.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0405.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0406.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0407.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0408.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0409.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0410.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0411.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0412.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0413.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0414.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0415.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0416.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0417.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0418.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0419.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0420.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0421.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0422.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0423.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0424.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0425.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0426.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0427.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0428.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0429.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0430.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0431.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0432.json": {
+      "current": "edge",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0433.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0434.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0435.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0436.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0437.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0438.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0439.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0440.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0441.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0442.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0443.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0444.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0445.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0446.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0447.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0448.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0449.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0450.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0451.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0452.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0453.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0454.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0455.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0456.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0457.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0458.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0459.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0460.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0461.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0462.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0463.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0464.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0465.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0466.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0467.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0468.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0469.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0470.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0471.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0472.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0473.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0474.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0475.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0476.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0477.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0478.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0479.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0480.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0481.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0482.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0483.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0484.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0485.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0486.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0487.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0488.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0489.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0490.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0491.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0492.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0493.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0494.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0495.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0496.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0497.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0498.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0499.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0500.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0501.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0502.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0503.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0504.json": {
+      "current": "x5",
+      "gateway": "host",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0505.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0506.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0507.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0508.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0509.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0510.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0511.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0512.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0513.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0514.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0515.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0516.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0517.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0518.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0519.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0520.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0521.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0522.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0523.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0524.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0525.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0526.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0527.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0528.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0529.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0530.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0531.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0532.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0533.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0534.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0535.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0536.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0537.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0538.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0539.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0540.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0541.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0542.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0543.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0544.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0545.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0546.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0547.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0548.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0549.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0550.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0551.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0552.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0553.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0554.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0555.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0556.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0557.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0558.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0559.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0560.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0561.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0562.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0563.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0564.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0565.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0566.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0567.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0568.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0569.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0570.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0571.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0572.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0573.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0574.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0575.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0576.json": {
+      "current": "x5",
+      "gateway": "edge",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0577.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0578.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0579.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0580.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0581.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0582.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0583.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0584.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0585.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0586.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0587.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0588.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0589.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0590.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0591.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0592.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0593.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0594.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0595.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0596.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0597.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0598.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0599.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0600.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "x86_64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0601.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0602.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0603.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0604.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0605.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0606.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0607.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0608.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0609.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0610.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0611.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0612.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0613.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0614.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0615.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0616.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0617.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0618.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0619.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0620.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0621.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0622.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0623.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0624.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "aarch64",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0625.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0626.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0627.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0628.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0629.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0630.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0631.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0632.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "http-json",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0633.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0634.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0635.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0636.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0637.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0638.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0639.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0640.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "grpc",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0641.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0642.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0643.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0644.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "local",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0645.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "local"
+    },
+    "model_deployment_0646.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "local",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0647.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "local"
+    },
+    "model_deployment_0648.json": {
+      "current": "x5",
+      "gateway": "x5",
+      "arch": "hybrid",
+      "connection": "websocket",
+      "llm_placement": "remote",
+      "vision_placement": "remote",
+      "speech_placement": "remote"
+    },
+    "model_deployment_0649.json": {
+      "current": "host",
+      "gateway": "host",
+      "arch": "x86_64",
+      "connection": "http-json",
+      "llm_placement": "auto",
+      "vision_placement": "auto",
+      "speech_placement": "auto",
+      "note": "default all-auto deployment"
+    }
+  }
+}

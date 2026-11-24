@@ -1,6 +1,7 @@
 /* local_onnx.cpp - Shared C++->Python one-shot ONNX runner helpers */
 
 #include "local_onnx.hpp"
+#include "subprocess.hpp"
 
 #include <atomic>
 #include <cstdio>
@@ -55,6 +56,50 @@ std::string pythonExecutable() {
     }
   }
   return "python3";
+}
+
+namespace {
+
+/* Run one bounded, side-effect-free python probe.  Never throws; a missing
+   interpreter or a stalled child is reported as "not available". */
+bool probePython(const std::vector<std::string> &args, std::string *stdoutText) {
+  const std::string py = pythonExecutable();
+  if (py.empty() || py.find_first_of(" \t") != std::string::npos) return false;
+  phoenix::subprocess::RunRequest req;
+  req.command = py;
+  req.args = args;
+  req.timeoutMs = 5000;  // hard bound: a probe must never hang a status() call
+  req.maxOutputBytes = 8192;
+  const phoenix::subprocess::RunResult r = phoenix::subprocess::run(req);
+  if (!r.started || r.timedOut || r.exitCode != 0) return false;
+  if (stdoutText) *stdoutText = r.stdoutText;
+  return true;
+}
+
+}  // namespace
+
+bool onnxRunnerRuntimeAvailable() {
+  static const bool available = [] {
+    return probePython({"-c", "import onnxruntime"}, nullptr);
+  }();
+  return available;
+}
+
+bool onnxGpuProviderAvailable() {
+  static const bool available = [] {
+    std::string out;
+    if (!probePython({"-c",
+                      "import onnxruntime;"
+                      "print(','.join(onnxruntime.get_available_providers()))"},
+                     &out)) {
+      return false;
+    }
+    return out.find("CUDA") != std::string::npos ||
+           out.find("TensorRT") != std::string::npos ||
+           out.find("ROCM") != std::string::npos ||
+           out.find("Dml") != std::string::npos;
+  }();
+  return available;
 }
 
 std::string toShapeString(const std::vector<int> &shape) {

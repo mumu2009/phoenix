@@ -7,12 +7,26 @@
  * so each of the ~649 deployment matrix entries becomes an independent gtest
  * case, giving the suite meaningful test volume without hand-coding tables.
  *
- * Reports are written to build/deployment_matrix_*_report.json.
+ * v10.2 G1/G3/G6 fixes (2026-11-24, test-only):
+ *  - the pass oracle now asserts the SELECTED backend (`selectedBackend` in
+ *    status()) against the deployment record and requires `ready` to imply a
+ *    real artifact/runtime; the old "backend is non-empty" check was vacuous
+ *    because `backend` is the constant model id ("video-encoder").
+ *  - the dumped corpus carries `_metadata` (current/gateway/arch/connection/
+ *    placements), so every report row is attributable to its axes.
+ *  - the data path runs a hash-seeded stratified sample over behavioural
+ *    classes (placement x backend x arch x connection) instead of the first
+ *    three alphabetical configs; the original three remain a smoke subset.
+ *
+ * Reports are written to a unique build/deployment_matrix_runs/<pid>_<stamp>/
+ * directory per process.
  */
 
 #include "model_deployment.hpp"
 #include "video_model.hpp"
 #include "audio_model.hpp"
+#include "test_tmp_dir.hpp"
+#include "test_watchdog.hpp"
 
 #include <gtest/gtest.h>
 #include <nlohmann/json.hpp>
@@ -20,12 +34,16 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <limits>
+#include <map>
 #include <memory>
 #include <numeric>
+#include <set>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -33,11 +51,30 @@
 #include <opencv2/imgproc.hpp>
 
 namespace fs = std::filesystem;
+namespace dep = phoenix::deployment;
 
 namespace {
 
 fs::path projectRoot() {
   return fs::path(__FILE__).parent_path().parent_path().parent_path().parent_path().parent_path();
+}
+
+/* v10.2 test isolation: reports used to be written to the FIXED paths
+   build/deployment_matrix_*_report.json.  Every shard process (and every other
+   agent running the binary) wrote the same files, and the run directory must be
+   unique per process so a slow/aborted shard cannot interleave two reports.
+   The directory is kept (not deleted) so the artifact is still inspectable. */
+fs::path uniqueReportDir() {
+  static const fs::path dir = [] {
+    const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
+    fs::path d = projectRoot() / "build" / "deployment_matrix_runs" /
+                 (std::to_string(phoenix_test::testProcessId()) + "_" +
+                  std::to_string(stamp));
+    std::error_code ec;
+    fs::create_directories(d, ec);
+    return d;
+  }();
+  return dir;
 }
 
 std::vector<fs::path> findConfigs() {
@@ -188,7 +225,7 @@ void setForceLocal(bool on) {
   }
 }
 
-void forceLocalForFeasibility(phoenix::deployment::ModelDeploymentConfig &cfg,
+void forceLocalForFeasibility(dep::ModelDeploymentConfig &cfg,
                               nlohmann::json *entry = nullptr) {
   if (!std::getenv("PHOENIX_TEST_FORCE_LOCAL")) return;
   auto j = cfg.toJson();
@@ -222,6 +259,157 @@ class ForceLocalGuard {
   std::string previous_;
 };
 
+// ---------------------------------------------------------------------------
+// G6: axis attribution.  The product loader ignores `_metadata`, so tests read
+// the raw dumped file to recover which axis produced which config.
+// ---------------------------------------------------------------------------
+nlohmann::json readConfigMetadata(const fs::path &p) {
+  std::ifstream in(p, std::ios::binary);
+  if (!in) return nlohmann::json::object();
+  auto j = nlohmann::json::parse(in, nullptr, false);
+  if (j.is_discarded() || !j.is_object() || !j.contains("_metadata") ||
+      !j["_metadata"].is_object()) {
+    return nlohmann::json::object();
+  }
+  return j["_metadata"];
+}
+
+std::string metaStr(const nlohmann::json &m, const char *key) {
+  if (!m.is_object()) return "?";
+  return m.value(key, std::string("?"));
+}
+
+/* Behavioural class for sampling: the axes that actually shape the selected
+   cell.  `gateway` is intentionally omitted (the generator never passes it to
+   build_record(), so it is inert).  Connection is part of the class even
+   though the transport is currently always http-json, because the audit's
+   class definition is placement x backend x arch x connection. */
+std::string behaviouralClass(const nlohmann::json &m) {
+  return "place=" + metaStr(m, "llm_placement") + "/" +
+         metaStr(m, "vision_placement") + "/" +
+         metaStr(m, "speech_placement") + "|arch=" + metaStr(m, "arch") +
+         "|conn=" + metaStr(m, "connection");
+}
+
+uint64_t fnv1a64(const std::string &s, uint64_t seed) {
+  uint64_t h = 1469598103934665603ULL ^ seed;
+  for (unsigned char c : s) {
+    h ^= static_cast<uint64_t>(c);
+    h *= 1099511628211ULL;
+  }
+  return h;
+}
+
+uint64_t sampleSeed() {
+  static const uint64_t seed = [] {
+    const char *env = std::getenv("PHOENIX_MATRIX_SAMPLE_SEED");
+    if (env && *env) {
+      try {
+        return static_cast<uint64_t>(std::stoull(env, nullptr, 0));
+      } catch (...) {
+      }
+    }
+    return 0x9E3779B97F4A7C15ULL;
+  }();
+  return seed;
+}
+
+// ---------------------------------------------------------------------------
+// G1: honest oracle.  `status()["backend"]` is the model id (constant
+// "video-encoder"/"audio-encoder"); the selected execution backend is reported
+// separately as "selectedBackend" plus executionMode/artifactReady/runtimeReady.
+// ---------------------------------------------------------------------------
+std::string expectedBackend(const dep::ModelDeploymentRecord &rec) {
+  if (rec.placement == dep::ModelPlacement::Remote) return "remote";
+  if (rec.placement == dep::ModelPlacement::ServerClient) return "server-client";
+  if (rec.placement == dep::ModelPlacement::Auto) return "auto";
+  return dep::localBackendTypeToString(rec.localBackend);
+}
+
+struct HonestVerdict {
+  bool pass = false;
+  bool ready = false;
+  bool backend_ok = false;
+  bool artifact_ok = false;
+  bool runtime_ok = false;
+  std::string expected;
+  std::string selected;
+  std::string execution;
+  std::string reason;
+};
+
+HonestVerdict evaluateHonest(const nlohmann::json &s,
+                             const dep::ModelDeploymentRecord &rec) {
+  HonestVerdict v;
+  v.expected = expectedBackend(rec);
+  if (!s.is_object() || s.is_discarded()) {
+    v.reason = "status-not-object";
+    return v;
+  }
+  v.ready = s.value("ready", false);
+  v.selected = s.value("selectedBackend", std::string());
+  v.execution = s.value("executionMode", std::string());
+  const bool artifact = s.value("artifactReady", false);
+  const bool runtime = s.value("runtimeReady", false);
+
+  if (v.selected.empty()) {
+    v.reason = "selectedBackend-missing";
+    return v;
+  }
+  /* A deterministic CPU fallback is a real CPU runtime (the product contract
+     keeps the bridge working without an accelerator), but it is NOT an ONNX
+     artifact.  It only counts for an explicit/auto CPU request. */
+  const bool cpuFallback = (v.selected == "cpu" && v.execution == "fallback");
+  v.artifact_ok = artifact || cpuFallback;
+  v.runtime_ok = runtime;
+
+  if (v.expected == "auto") {
+    v.backend_ok = (v.selected == "cpu" || v.selected == "gpu" ||
+                    v.selected == "bpu");
+  } else {
+    v.backend_ok = (v.selected == v.expected);
+  }
+
+  if (!v.ready) {
+    v.reason = "not-ready";
+    return v;
+  }
+  if (!v.backend_ok) {
+    v.reason = "selected=" + v.selected + " expected=" + v.expected;
+    return v;
+  }
+  if (!v.artifact_ok) {
+    v.reason = "artifact-missing execution=" + v.execution;
+    return v;
+  }
+  if (!v.runtime_ok) {
+    v.reason = "runtime-missing execution=" + v.execution;
+    return v;
+  }
+  v.pass = true;
+  return v;
+}
+
+nlohmann::json verdictJson(const HonestVerdict &v) {
+  return nlohmann::json{{"expected", v.expected},
+                        {"selected", v.selected},
+                        {"execution", v.execution},
+                        {"ready", v.ready},
+                        {"backend_ok", v.backend_ok},
+                        {"artifact_ok", v.artifact_ok},
+                        {"runtime_ok", v.runtime_ok},
+                        {"pass", v.pass},
+                        {"reason", v.reason}};
+}
+
+void addStatus(const char *key, auto *model, nlohmann::json &entry) {
+  if (!model) {
+    entry[key] = nlohmann::json{{"ok", false}, {"error", "model factory returned null"}};
+    return;
+  }
+  entry[key] = model->status();
+}
+
 }  // namespace
 
 // ---------------------------------------------------------------------------
@@ -234,7 +422,7 @@ TEST(DeploymentMatrixEndToEnd, AllConfigsLoadAndHaveExpectedCount) {
 
   size_t total = 0;
   for (const auto &p : configs) {
-    auto &cfg = phoenix::deployment::ModelDeploymentConfig::instance();
+    auto &cfg = dep::ModelDeploymentConfig::instance();
     cfg.reset();
     cfg.load({}, projectRoot().string(), p.string());
     auto j = cfg.toJson();
@@ -250,8 +438,9 @@ TEST(DeploymentMatrixEndToEnd, AllConfigsLoadAndHaveExpectedCount) {
 
 // ---------------------------------------------------------------------------
 // 2. Status test: for every config, instantiate the selected models and record
-//    their status() reports.  This is the part of the end-to-end that actually
-//    exercises the deployment matrix's hardware/backend selection.
+//    their status() reports.  The report now distinguishes the legacy oracle
+//    (all four `ready` flags) from the honest oracle (selected backend matches
+//    the effective deployment and ready implies artifact/runtime).
 // ---------------------------------------------------------------------------
 TEST(DeploymentMatrixEndToEnd, AllConfigsProduceStatusReport) {
   ForceLocalGuard forceLocal(true);
@@ -260,17 +449,32 @@ TEST(DeploymentMatrixEndToEnd, AllConfigsProduceStatusReport) {
   auto configs = findConfigs();
   ASSERT_FALSE(configs.empty()) << "config/deployment_matrix is empty";
 
+  /* Anti-hang: this test hung shard s05 for the full 2 h batch timeout on
+     2026-11-22 because AudioLocalOnnxModel::status() did an unbounded
+     _popen+fgets python probe per config (fixed in audio_model.cpp).  The
+     watchdog turns any future unbounded wait into a fast, attributed failure. */
+  phoenix_test::DeadlineWatchdog watchdog(
+      "DeploymentMatrixEndToEnd.AllConfigsProduceStatusReport", 300);
+
   nlohmann::json report = nlohmann::json::array();
   size_t total = 0;
-  size_t localReady = 0;
+  size_t legacyReady = 0;
+  size_t honestReady = 0;
+  size_t falseReady = 0;
+  std::map<std::string, size_t> falseReadyByClass;
+  std::map<std::string, size_t> honestByClass;
 
   for (const auto &p : configs) {
-    auto &cfg = phoenix::deployment::ModelDeploymentConfig::instance();
+    watchdog.setStage(p.filename().string());
+    const nlohmann::json meta = readConfigMetadata(p);
+    auto &cfg = dep::ModelDeploymentConfig::instance();
     cfg.reset();
     cfg.load({}, projectRoot().string(), p.string());
 
     nlohmann::json entry;
     entry["config"] = p.filename().string();
+    entry["metadata"] = meta;
+    entry["behavioural_class"] = behaviouralClass(meta);
     entry["original_deployment"] = cfg.toJson();
 
     // Force all configs to local when requested.
@@ -285,34 +489,55 @@ TEST(DeploymentMatrixEndToEnd, AllConfigsProduceStatusReport) {
     auto audioEnc = phoenix::io::createAudioEncoder("audio-encoder", 128);
     auto audioDec = phoenix::io::createAudioDecoder("audio-encoder", 128);
 
-    auto addStatus = [&](const char *key, auto *model) {
-      if (!model) {
-        entry[key] = nlohmann::json{{"ok", false}, {"error", "model factory returned null"}};
-        return;
-      }
-      entry[key] = model->status();
-    };
+    addStatus("video_encoder", videoEnc.get(), entry);
+    addStatus("video_decoder", videoDec.get(), entry);
+    addStatus("audio_encoder", audioEnc.get(), entry);
+    addStatus("audio_decoder", audioDec.get(), entry);
 
-    addStatus("video_encoder", videoEnc.get());
-    addStatus("video_decoder", videoDec.get());
-    addStatus("audio_encoder", audioEnc.get());
-    addStatus("audio_decoder", audioDec.get());
-
-    bool canRun =
+    const bool legacy =
         videoEnc && videoDec && audioEnc && audioDec &&
-        videoEnc->status().value("ready", false) &&
-        videoDec->status().value("ready", false) &&
-        audioEnc->status().value("ready", false) &&
-        audioDec->status().value("ready", false);
+        entry["video_encoder"].value("ready", false) &&
+        entry["video_decoder"].value("ready", false) &&
+        entry["audio_encoder"].value("ready", false) &&
+        entry["audio_decoder"].value("ready", false);
 
-    entry["ready_for_end_to_end"] = canRun;
-    if (canRun) ++localReady;
+    const auto hv = evaluateHonest(entry["video_encoder"], cfg.vision());
+    const auto hd = evaluateHonest(entry["video_decoder"], cfg.vision());
+    const auto ha = evaluateHonest(entry["audio_encoder"], cfg.speech());
+    const auto hb = evaluateHonest(entry["audio_decoder"], cfg.speech());
+    const bool honest = hv.pass && hd.pass && ha.pass && hb.pass;
+
+    nlohmann::json verdicts;
+    verdicts["video_encoder"] = verdictJson(hv);
+    verdicts["video_decoder"] = verdictJson(hd);
+    verdicts["audio_encoder"] = verdictJson(ha);
+    verdicts["audio_decoder"] = verdictJson(hb);
+    entry["honest_verdicts"] = verdicts;
+
+    entry["ready_for_end_to_end"] = legacy;
+    entry["honest_ready_for_end_to_end"] = honest;
+    if (legacy) ++legacyReady;
+    if (honest) ++honestReady;
+    if (legacy && !honest) {
+      ++falseReady;
+      ++falseReadyByClass[behaviouralClass(meta)];
+      nlohmann::json failures = nlohmann::json::array();
+      for (const char *k : {"video_encoder", "video_decoder", "audio_encoder",
+                            "audio_decoder"}) {
+        if (!verdicts[k].value("pass", false)) {
+          failures.push_back(nlohmann::json{{"model", k},
+                                            {"verdict", verdicts[k]}});
+        }
+      }
+      entry["honest_failures"] = failures;
+    }
+    if (honest) ++honestByClass[behaviouralClass(meta)];
 
     report.push_back(entry);
     ++total;
   }
 
-  fs::path outDir = projectRoot() / "build";
+  fs::path outDir = uniqueReportDir();
   std::filesystem::create_directories(outDir);
   fs::path outPath = outDir / "deployment_matrix_status_report.json";
   {
@@ -320,27 +545,249 @@ TEST(DeploymentMatrixEndToEnd, AllConfigsProduceStatusReport) {
     f << report.dump(2);
   }
 
+  nlohmann::json byClass = nlohmann::json::object();
+  std::set<std::string> classes;
+  for (const auto &kv : honestByClass) classes.insert(kv.first);
+  for (const auto &kv : falseReadyByClass) classes.insert(kv.first);
+  for (const auto &c : classes) {
+    byClass[c] = nlohmann::json{{"honest_ready", honestByClass[c]},
+                                {"false_ready", falseReadyByClass[c]}};
+  }
+
   nlohmann::json summary;
   summary["total_configs"] = total;
-  summary["local_ready_configs"] = localReady;
+  summary["legacy_ready_configs"] = legacyReady;
+  summary["honest_ready_configs"] = honestReady;
+  summary["false_ready_configs"] = falseReady;
+  summary["honest_not_ready_configs"] = total - honestReady;
+  summary["sample_seed"] = sampleSeed();
+  summary["false_ready_by_class"] = byClass;
   summary["report_path"] = outPath.string();
 
   std::ofstream sf(outDir / "deployment_matrix_status_summary.json");
   sf << summary.dump(2);
 
   EXPECT_EQ(total, 649u) << "Expected 649 deployment configs";
+  EXPECT_LE(honestReady, legacyReady)
+      << "Honest oracle cannot exceed the legacy readiness oracle";
+  EXPECT_TRUE(falseReady == legacyReady - honestReady)
+      << "false-ready accounting mismatch";
   std::cout << "\n=== Deployment matrix status summary ===\n"
-            << "total configs: " << total << "\n"
-            << "local ready:   " << localReady << "\n"
-            << "report:        " << outPath.string() << "\n";
+            << "total configs:       " << total << "\n"
+            << "legacy ready:        " << legacyReady << "\n"
+            << "honest ready:        " << honestReady << "\n"
+            << "legacy-ready but not honest (false-ready): " << falseReady << "\n"
+            << "report:              " << outPath.string() << "\n";
 }
 
 // ---------------------------------------------------------------------------
-// Helper: run a round-trip and produce a JSON report.  Capped to a small
-// number of ready configs so the suite stays fast; the goal is to prove that
-// the hardware path works, not to re-run all 649 configs exhaustively.
+// Helper: build the hash-seeded stratified sample used by the data-path tests.
+// One config per behavioural class, greedy coverage over placement/arch/
+// connection/backend, deterministic given PHOENIX_MATRIX_SAMPLE_SEED.
 // ---------------------------------------------------------------------------
-nlohmann::json runRoundTripReport(size_t maxRuns,
+struct SampleCell {
+  std::string config;
+  std::string behavioural_class;
+  nlohmann::json metadata;
+  nlohmann::json selected;   // selected backend/execution per model
+  bool smoke = false;
+};
+
+std::vector<SampleCell> buildStratifiedSample(
+    const nlohmann::json &entries,
+    const std::map<std::string, size_t> &classToBestIndex,
+    size_t maxSamples) {
+  const uint64_t seed = sampleSeed();
+
+  // Candidate classes sorted by hash(class ^ seed) for deterministic order.
+  std::vector<std::string> classes;
+  classes.reserve(classToBestIndex.size());
+  for (const auto &kv : classToBestIndex) classes.push_back(kv.first);
+  std::sort(classes.begin(), classes.end(), [&](const std::string &a,
+                                                const std::string &b) {
+    return fnv1a64(a, seed) < fnv1a64(b, seed);
+  });
+
+  auto classCoverageTokens = [&](const std::string &cls) {
+    std::vector<std::string> tokens;
+    // tokens already encoded in the class key; split on '|' and '='.
+    std::string cur;
+    for (char c : cls) {
+      if (c == '|' || c == '=') {
+        if (!cur.empty()) tokens.push_back(cur);
+        cur.clear();
+      } else {
+        cur.push_back(c);
+      }
+    }
+    if (!cur.empty()) tokens.push_back(cur);
+    return tokens;
+  };
+
+  std::vector<std::string> chosen;
+  std::set<std::string> covered;
+  // Greedy set cover over the tokens (placement values, arch, connection,
+  // backend).  This guarantees the 12+ classes span every axis value.
+  while (!classes.empty()) {
+    size_t best = classes.size();
+    size_t bestGain = 0;
+    for (size_t i = 0; i < classes.size(); ++i) {
+      size_t gain = 0;
+      for (const auto &t : classCoverageTokens(classes[i])) {
+        if (!covered.count(t)) ++gain;
+      }
+      if (gain > bestGain) {
+        bestGain = gain;
+        best = i;
+      }
+    }
+    if (best == classes.size() || bestGain == 0) break;
+    chosen.push_back(classes[best]);
+    for (const auto &t : classCoverageTokens(classes[best])) covered.insert(t);
+    classes.erase(classes.begin() + static_cast<std::ptrdiff_t>(best));
+    if (chosen.size() >= maxSamples) break;
+  }
+  // Fill up to maxSamples with the remaining hash-ordered classes.
+  for (const auto &c : classes) {
+    if (chosen.size() >= maxSamples) break;
+    chosen.push_back(c);
+  }
+  std::sort(chosen.begin(), chosen.end(), [&](const std::string &a,
+                                              const std::string &b) {
+    return fnv1a64(a, seed) < fnv1a64(b, seed);
+  });
+
+  std::set<std::string> seen;
+  std::vector<SampleCell> out;
+  auto addCell = [&](size_t idx, bool smoke) {
+    const auto &e = entries[idx];
+    std::string cls = e.value("behavioural_class", std::string("?"));
+    if (!smoke && seen.count(cls)) return;
+    seen.insert(cls);
+    SampleCell cell;
+    cell.config = e.value("config", std::string());
+    cell.behavioural_class = cls;
+    cell.metadata = e.value("metadata", nlohmann::json::object());
+    cell.selected = nlohmann::json::object();
+    for (const char *k : {"video_encoder", "video_decoder", "audio_encoder",
+                          "audio_decoder"}) {
+      cell.selected[k] = nlohmann::json{
+          {"selectedBackend", e[k].value("selectedBackend", std::string())},
+          {"executionMode", e[k].value("executionMode", std::string())},
+          {"ready", e[k].value("ready", false)},
+          {"artifactReady", e[k].value("artifactReady", false)},
+          {"runtimeReady", e[k].value("runtimeReady", false)}};
+    }
+    cell.smoke = smoke;
+    out.push_back(cell);
+  };
+
+  // Keep the historical first three as an explicit smoke subset.
+  for (size_t i = 0; i < entries.size() && i < 3; ++i) {
+    if (entries[i].value("ready_for_end_to_end", false)) addCell(i, true);
+  }
+  for (const auto &cls : chosen) {
+    if (out.size() >= maxSamples + 3) break;
+    auto it = classToBestIndex.find(cls);
+    if (it != classToBestIndex.end()) addCell(it->second, false);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Helper: run the data path once for a sampled cell and record the result.
+// ---------------------------------------------------------------------------
+std::string declaredBackendForArch(const nlohmann::json &meta,
+                                   const char *placementKey) {
+  const std::string placement = metaStr(meta, placementKey);
+  if (placement != "local") return "auto";
+  const std::string arch = metaStr(meta, "arch");
+  if (arch == "aarch64") return "bpu";
+  if (arch == "hybrid") return "gpu";
+  return "cpu";
+}
+
+nlohmann::json runSampleRoundTrip(const SampleCell &cell, bool runImage,
+                                  bool runAudio, bool validateContent) {
+  nlohmann::json s;
+  s["config"] = cell.config;
+  s["behavioural_class"] = cell.behavioural_class;
+  s["metadata"] = cell.metadata;
+  s["smoke_subset"] = cell.smoke;
+  s["declared_backend"] = nlohmann::json{
+      {"vision", declaredBackendForArch(cell.metadata, "vision_placement")},
+      {"speech", declaredBackendForArch(cell.metadata, "speech_placement")}};
+  s["selected"] = cell.selected;
+
+  auto &cfg = dep::ModelDeploymentConfig::instance();
+  cfg.reset();
+  cfg.load({}, projectRoot().string(),
+           (projectRoot() / "config" / "deployment_matrix" / cell.config).string());
+  forceLocalForFeasibility(cfg, nullptr);
+
+  auto videoEnc = phoenix::io::createVideoEncoder("video-encoder", 128);
+  auto videoDec = phoenix::io::createVideoDecoder("video-encoder", 128);
+  auto audioEnc = phoenix::io::createAudioEncoder("audio-encoder", 128);
+  auto audioDec = phoenix::io::createAudioDecoder("audio-encoder", 128);
+
+  bool ok = true;
+  if (runImage) {
+    std::vector<uint8_t> imageBytes = makeGradientImage(224);
+    std::vector<float> imageConcept = videoEnc->encode(imageBytes, 224, 224, "image/raw");
+    s["video_encoder"] = nlohmann::json{{"concept_size", imageConcept.size()},
+                                        {"finite", allFinite(imageConcept)},
+                                        {"nonzero", notAllZero(imageConcept)},
+                                        {"variance", varianceFloat(imageConcept)}};
+    if (imageConcept.size() != 128u || !allFinite(imageConcept) ||
+        !notAllZero(imageConcept) || varianceFloat(imageConcept) < 1e-6f) {
+      ok = false;
+      s["video_encoder"]["runtime_error"] =
+          videoEnc->status().value("error", std::string());
+    }
+    if (ok) {
+      std::vector<uint8_t> imageOut = videoDec->decode(imageConcept, "image/png");
+      const bool looksLikeImage =
+          validateContent ? looksLikeImageOutput(imageOut) : !imageOut.empty();
+      s["video_decoder"] = nlohmann::json{{"output_size", imageOut.size()},
+                                          {"looks_like_image", looksLikeImage}};
+      if (imageOut.empty() || !looksLikeImage) {
+        ok = false;
+        s["video_decoder"]["runtime_error"] =
+            videoDec->status().value("error", std::string());
+      }
+    }
+  }
+  if (runAudio) {
+    std::vector<uint8_t> audioBytes = makeAudioPcm(16000, 1);
+    std::vector<float> audioConcept = audioEnc->encode(audioBytes, 16000, "audio/pcm");
+    s["audio_encoder"] = nlohmann::json{{"concept_size", audioConcept.size()},
+                                        {"finite", allFinite(audioConcept)},
+                                        {"nonzero", notAllZero(audioConcept)},
+                                        {"variance", varianceFloat(audioConcept)}};
+    if (audioConcept.size() != 128u || !allFinite(audioConcept) ||
+        !notAllZero(audioConcept) || varianceFloat(audioConcept) < 1e-6f) {
+      ok = false;
+      s["audio_encoder"]["runtime_error"] =
+          audioEnc->status().value("error", std::string());
+    }
+    if (ok) {
+      std::vector<uint8_t> audioOut = audioDec->decode(audioConcept, "audio/pcm", 16000);
+      const bool looksLikePcm =
+          validateContent ? looksLikePcmOutput(audioOut, 16000) : !audioOut.empty();
+      s["audio_decoder"] = nlohmann::json{{"output_size", audioOut.size()},
+                                          {"looks_like_pcm", looksLikePcm}};
+      if (audioOut.empty() || !looksLikePcm) {
+        ok = false;
+        s["audio_decoder"]["runtime_error"] =
+            audioDec->status().value("error", std::string());
+      }
+    }
+  }
+  s["end_to_end_ok"] = ok;
+  return s;
+}
+
+nlohmann::json runRoundTripReport(size_t maxSamples,
                                   bool runImage,
                                   bool runAudio,
                                   bool validateContent) {
@@ -350,132 +797,113 @@ nlohmann::json runRoundTripReport(size_t maxRuns,
   auto configs = findConfigs();
   if (configs.empty()) return nlohmann::json{{"total", 0}};
 
+  const auto start = std::chrono::steady_clock::now();
+  const auto budget = std::chrono::seconds(240);
+
   nlohmann::json report = nlohmann::json::array();
   size_t total = 0;
-  size_t endToEndOk = 0;
-  size_t runs = 0;
+  size_t legacyReady = 0;
+  size_t honestReady = 0;
 
-  auto start = std::chrono::steady_clock::now();
-  const auto budget = std::chrono::seconds(120);
-
-  bool canRunRoundTrip = true;
-
+  // First pass: status for every config (cheap, bounded) and the candidate map
+  // class -> best deterministic config index.  This preserves the 649-row
+  // report and gives the sampler an attributable class per row.
+  std::map<std::string, size_t> classToBest;
+  std::map<std::string, uint64_t> classToBestHash;
   for (const auto &p : configs) {
-    auto &cfg = phoenix::deployment::ModelDeploymentConfig::instance();
+    const nlohmann::json meta = readConfigMetadata(p);
+    auto &cfg = dep::ModelDeploymentConfig::instance();
     cfg.reset();
     cfg.load({}, projectRoot().string(), p.string());
 
     nlohmann::json entry;
     entry["config"] = p.filename().string();
+    entry["metadata"] = meta;
+    entry["behavioural_class"] = behaviouralClass(meta);
     forceLocalForFeasibility(cfg, &entry);
 
     auto videoEnc = phoenix::io::createVideoEncoder("video-encoder", 128);
     auto videoDec = phoenix::io::createVideoDecoder("video-encoder", 128);
     auto audioEnc = phoenix::io::createAudioEncoder("audio-encoder", 128);
     auto audioDec = phoenix::io::createAudioDecoder("audio-encoder", 128);
+    addStatus("video_encoder", videoEnc.get(), entry);
+    addStatus("video_decoder", videoDec.get(), entry);
+    addStatus("audio_encoder", audioEnc.get(), entry);
+    addStatus("audio_decoder", audioDec.get(), entry);
 
-    auto addStatus = [&](const char *key, auto *model) {
-      if (!model) {
-        entry[key] = nlohmann::json{{"ok", false}, {"error", "model factory returned null"}};
-        return;
-      }
-      entry[key] = model->status();
-    };
-
-    addStatus("video_encoder", videoEnc.get());
-    addStatus("video_decoder", videoDec.get());
-    addStatus("audio_encoder", audioEnc.get());
-    addStatus("audio_decoder", audioDec.get());
-
-    bool canRun =
+    const bool legacy =
         videoEnc && videoDec && audioEnc && audioDec &&
-        videoEnc->status().value("ready", false) &&
-        videoDec->status().value("ready", false) &&
-        audioEnc->status().value("ready", false) &&
-        audioDec->status().value("ready", false);
+        entry["video_encoder"].value("ready", false) &&
+        entry["video_decoder"].value("ready", false) &&
+        entry["audio_encoder"].value("ready", false) &&
+        entry["audio_decoder"].value("ready", false);
+    const bool honest =
+        evaluateHonest(entry["video_encoder"], cfg.vision()).pass &&
+        evaluateHonest(entry["video_decoder"], cfg.vision()).pass &&
+        evaluateHonest(entry["audio_encoder"], cfg.speech()).pass &&
+        evaluateHonest(entry["audio_decoder"], cfg.speech()).pass;
+    entry["ready_for_end_to_end"] = legacy;
+    entry["honest_ready_for_end_to_end"] = honest;
+    if (legacy) ++legacyReady;
+    if (honest) ++honestReady;
 
-    entry["ready_for_end_to_end"] = canRun;
-
-    if (canRun && canRunRoundTrip) {
-      if ((std::chrono::steady_clock::now() - start) > budget) {
-        canRunRoundTrip = false;
-      } else {
-        bool ok = true;
-
-        if (runImage) {
-          std::vector<uint8_t> imageBytes = makeGradientImage(224);
-          std::vector<float> imageConcept = videoEnc->encode(imageBytes, 224, 224, "image/raw");
-          entry["video_encoder"]["concept_size"] = imageConcept.size();
-          entry["video_encoder"]["finite"] = allFinite(imageConcept);
-          entry["video_encoder"]["nonzero"] = notAllZero(imageConcept);
-          entry["video_encoder"]["variance"] = varianceFloat(imageConcept);
-          if (imageConcept.size() != 128u || !allFinite(imageConcept) ||
-              !notAllZero(imageConcept) || varianceFloat(imageConcept) < 1e-6f) {
-            ok = false;
-            entry["video_encoder"]["runtime_error"] = videoEnc->status().value("error", std::string());
-          }
-
-          if (ok) {
-            std::vector<uint8_t> imageOut = videoDec->decode(imageConcept, "image/png");
-            entry["video_decoder"]["output_size"] = imageOut.size();
-            bool looksLikeImage = validateContent ? looksLikeImageOutput(imageOut) : !imageOut.empty();
-            entry["video_decoder"]["looks_like_image"] = looksLikeImage;
-            if (imageOut.empty() || !looksLikeImage) {
-              ok = false;
-              entry["video_decoder"]["first_bytes"] = firstBytesAsText(imageOut);
-              entry["video_decoder"]["runtime_error"] = videoDec->status().value("error", std::string());
-            }
-          }
-        }
-
-        if (ok && runAudio) {
-          std::vector<uint8_t> audioBytes = makeAudioPcm(16000, 1);
-          std::vector<float> audioConcept = audioEnc->encode(audioBytes, 16000, "audio/pcm");
-          entry["audio_encoder"]["concept_size"] = audioConcept.size();
-          entry["audio_encoder"]["finite"] = allFinite(audioConcept);
-          entry["audio_encoder"]["nonzero"] = notAllZero(audioConcept);
-          entry["audio_encoder"]["variance"] = varianceFloat(audioConcept);
-          if (audioConcept.size() != 128u || !allFinite(audioConcept) ||
-              !notAllZero(audioConcept) || varianceFloat(audioConcept) < 1e-6f) {
-            ok = false;
-            entry["audio_encoder"]["runtime_error"] = audioEnc->status().value("error", std::string());
-          }
-
-          if (ok) {
-            std::vector<uint8_t> audioOut = audioDec->decode(audioConcept, "audio/pcm", 16000);
-            entry["audio_decoder"]["output_size"] = audioOut.size();
-            bool looksLikePcm = validateContent ? looksLikePcmOutput(audioOut, 16000) : !audioOut.empty();
-            entry["audio_decoder"]["looks_like_pcm"] = looksLikePcm;
-            if (audioOut.empty() || !looksLikePcm) {
-              ok = false;
-              entry["audio_decoder"]["first_bytes"] = firstBytesAsText(audioOut);
-              entry["audio_decoder"]["runtime_error"] = audioDec->status().value("error", std::string());
-            }
-          }
-        }
-
-        entry["end_to_end_ok"] = ok;
-        if (ok) ++endToEndOk;
-        ++runs;
-        if (runs >= maxRuns) canRunRoundTrip = false;
+    if (legacy) {
+      const std::string cls = entry["behavioural_class"].get<std::string>();
+      const uint64_t h = fnv1a64(p.filename().string(), sampleSeed());
+      auto it = classToBestHash.find(cls);
+      if (it == classToBestHash.end() || h < it->second) {
+        classToBestHash[cls] = h;
+        classToBest[cls] = report.size();
       }
     }
 
     report.push_back(entry);
+    ++total;
   }
 
-  total = configs.size();
+  const auto sample = buildStratifiedSample(report, classToBest, maxSamples);
+
+  nlohmann::json samples = nlohmann::json::array();
+  size_t ran = 0;
+  size_t failed = 0;
+  std::set<std::string> sampledClasses;
+  for (const auto &cell : sample) {
+    if ((std::chrono::steady_clock::now() - start) > budget) {
+      std::cout << "[matrix-sample] budget exhausted after " << ran
+                << " round-trips\n";
+      break;
+    }
+    nlohmann::json s = runSampleRoundTrip(cell, runImage, runAudio, validateContent);
+    if (!s.value("end_to_end_ok", false)) ++failed;
+    ++ran;
+    sampledClasses.insert(cell.behavioural_class);
+    samples.push_back(s);
+  }
 
   nlohmann::json summary;
   summary["total"] = total;
-  summary["end_to_end_ok"] = endToEndOk;
+  summary["legacy_ready_configs"] = legacyReady;
+  summary["honest_ready_configs"] = honestReady;
+  summary["sample_seed"] = sampleSeed();
+  summary["sample_count"] = samples.size();
+  summary["sample_distinct_classes"] = sampledClasses.size();
+  summary["sample_ran_round_trips"] = ran;
+  summary["sample_failed"] = failed;
+  summary["samples"] = samples;
   summary["report"] = report;
-  summary["ran_round_trips"] = runs;
+
+  std::cout << "\n=== Deployment matrix stratified sample ===\n"
+            << "total rows:          " << total << "\n"
+            << "legacy ready:        " << legacyReady << "\n"
+            << "honest ready:        " << honestReady << "\n"
+            << "sampled round-trips: " << ran << "\n"
+            << "sample classes:      " << sampledClasses.size() << "\n"
+            << "sample failures:     " << failed << "\n";
   return summary;
 }
 
 void writeRoundTripReport(const nlohmann::json &summary, const std::string &name) {
-  fs::path outDir = projectRoot() / "build";
+  fs::path outDir = uniqueReportDir();
   std::filesystem::create_directories(outDir);
   fs::path outPath = outDir / ("deployment_matrix_" + name + "_report.json");
   {
@@ -484,44 +912,59 @@ void writeRoundTripReport(const nlohmann::json &summary, const std::string &name
   }
   nlohmann::json s;
   s["total"] = summary.value("total", 0u);
-  s["end_to_end_ok"] = summary.value("end_to_end_ok", 0u);
-  s["ran_round_trips"] = summary.value("ran_round_trips", 0u);
+  s["legacy_ready_configs"] = summary.value("legacy_ready_configs", 0u);
+  s["honest_ready_configs"] = summary.value("honest_ready_configs", 0u);
+  s["sample_seed"] = summary.value("sample_seed", 0ull);
+  s["sample_count"] = summary.value("sample_count", 0u);
+  s["sample_distinct_classes"] = summary.value("sample_distinct_classes", 0u);
+  s["sample_ran_round_trips"] = summary.value("sample_ran_round_trips", 0u);
+  s["sample_failed"] = summary.value("sample_failed", 0u);
   s["report_path"] = outPath.string();
   std::ofstream sf(outDir / ("deployment_matrix_" + name + "_summary.json"));
   sf << s.dump(2);
+  std::ofstream cf(outDir / ("deployment_matrix_" + name + "_samples.json"));
+  cf << summary["samples"].dump(2);
 }
 
 // ---------------------------------------------------------------------------
-// 3-5. Round-trip tests, split by modality and combined.
+// 3-5. Round-trip tests, split by modality and combined, on the stratified
+// sample.  The sample is deterministic (hash-seeded) and capped (<= 12
+// classes + the 3 smoke configs) so the suite stays bounded.
 // ---------------------------------------------------------------------------
-TEST(DeploymentMatrixEndToEnd, ImageRoundTripForAllReadyConfigs) {
-  auto summary = runRoundTripReport(3, true, false, true);
+TEST(DeploymentMatrixEndToEnd, ImageRoundTripForStratifiedSample) {
+  phoenix_test::DeadlineWatchdog watchdog(
+      "DeploymentMatrixEndToEnd.ImageRoundTripForStratifiedSample", 300);
+  auto summary = runRoundTripReport(12, true, false, true);
   writeRoundTripReport(summary, "image_roundtrip");
-  std::cout << "\n=== Deployment matrix image round-trip summary ===\n"
-            << "total:         " << summary.value("total", 0u) << "\n"
-            << "end-to-end OK: " << summary.value("end_to_end_ok", 0u) << "\n"
-            << "ran:           " << summary.value("ran_round_trips", 0u) << "\n";
   EXPECT_EQ(summary.value("total", 0u), 649u) << "Expected 649 deployment configs";
+  EXPECT_GE(summary.value("sample_distinct_classes", 0u), 12u)
+      << "Expected >= 12 behavioural classes in the image data-path sample";
+  EXPECT_EQ(summary.value("sample_failed", 0u), 0u)
+      << "Every sampled image round-trip must pass";
 }
 
-TEST(DeploymentMatrixEndToEnd, AudioRoundTripForAllReadyConfigs) {
-  auto summary = runRoundTripReport(3, false, true, true);
+TEST(DeploymentMatrixEndToEnd, AudioRoundTripForStratifiedSample) {
+  phoenix_test::DeadlineWatchdog watchdog(
+      "DeploymentMatrixEndToEnd.AudioRoundTripForStratifiedSample", 300);
+  auto summary = runRoundTripReport(12, false, true, true);
   writeRoundTripReport(summary, "audio_roundtrip");
-  std::cout << "\n=== Deployment matrix audio round-trip summary ===\n"
-            << "total:         " << summary.value("total", 0u) << "\n"
-            << "end-to-end OK: " << summary.value("end_to_end_ok", 0u) << "\n"
-            << "ran:           " << summary.value("ran_round_trips", 0u) << "\n";
   EXPECT_EQ(summary.value("total", 0u), 649u) << "Expected 649 deployment configs";
+  EXPECT_GE(summary.value("sample_distinct_classes", 0u), 12u)
+      << "Expected >= 12 behavioural classes in the audio data-path sample";
+  EXPECT_EQ(summary.value("sample_failed", 0u), 0u)
+      << "Every sampled audio round-trip must pass";
 }
 
-TEST(DeploymentMatrixEndToEnd, FullRoundTripForAllReadyConfigs) {
-  auto summary = runRoundTripReport(3, true, true, true);
+TEST(DeploymentMatrixEndToEnd, FullRoundTripForStratifiedSample) {
+  phoenix_test::DeadlineWatchdog watchdog(
+      "DeploymentMatrixEndToEnd.FullRoundTripForStratifiedSample", 300);
+  auto summary = runRoundTripReport(12, true, true, true);
   writeRoundTripReport(summary, "endtoend");
-  std::cout << "\n=== Deployment matrix full round-trip summary ===\n"
-            << "total:         " << summary.value("total", 0u) << "\n"
-            << "end-to-end OK: " << summary.value("end_to_end_ok", 0u) << "\n"
-            << "ran:           " << summary.value("ran_round_trips", 0u) << "\n";
   EXPECT_EQ(summary.value("total", 0u), 649u) << "Expected 649 deployment configs";
+  EXPECT_GE(summary.value("sample_distinct_classes", 0u), 12u)
+      << "Expected >= 12 behavioural classes in the combined data-path sample";
+  EXPECT_EQ(summary.value("sample_failed", 0u), 0u)
+      << "Every sampled combined round-trip must pass";
 }
 
 // ---------------------------------------------------------------------------
@@ -542,7 +985,7 @@ TEST(DeploymentMatrixEndToEnd, RemotePlacementWithoutServerIsNotReady) {
 
   bool foundRemote = false;
   for (const auto &p : configs) {
-    auto &cfg = phoenix::deployment::ModelDeploymentConfig::instance();
+    auto &cfg = dep::ModelDeploymentConfig::instance();
     cfg.reset();
     cfg.load({}, projectRoot().string(), p.string());
 
@@ -641,7 +1084,7 @@ class DeploymentMatrixConfigSmoke : public ::testing::TestWithParam<ConfigCase> 
 
 TEST_P(DeploymentMatrixConfigSmoke, LoadsAndHasValidStructure) {
   const auto &c = GetParam();
-  auto &cfg = phoenix::deployment::ModelDeploymentConfig::instance();
+  auto &cfg = dep::ModelDeploymentConfig::instance();
   cfg.reset();
   cfg.load({}, projectRoot().string(), c.path);
 
@@ -664,9 +1107,9 @@ INSTANTIATE_TEST_SUITE_P(DeploymentMatrix,
 // ---------------------------------------------------------------------------
 // Per-config parameterized instantiation tests.  For every deployment matrix
 // entry we instantiate the selected video/audio encoder and decoder and verify
-// that status() returns a valid JSON object with a backend field.  This gives
-// another ~649 independent tests and exercises the hardware-specific model
-// factories for every config.
+// the SELECTED BACKEND (cpu/gpu/bpu/remote) matches the effective deployment
+// record, and that `ready` implies a present artifact/runtime.  The old
+// constant-string check (`backend` non-empty) accepted all 649 configs.
 // ---------------------------------------------------------------------------
 class DeploymentMatrixConfigStatus : public ::testing::TestWithParam<ConfigCase> {
  protected:
@@ -676,9 +1119,9 @@ class DeploymentMatrixConfigStatus : public ::testing::TestWithParam<ConfigCase>
   }
 };
 
-TEST_P(DeploymentMatrixConfigStatus, ProducesModelStatus) {
+TEST_P(DeploymentMatrixConfigStatus, ProducesHonestModelStatus) {
   const auto &c = GetParam();
-  auto &cfg = phoenix::deployment::ModelDeploymentConfig::instance();
+  auto &cfg = dep::ModelDeploymentConfig::instance();
   cfg.reset();
   cfg.load({}, projectRoot().string(), c.path);
   forceLocalForFeasibility(cfg, nullptr);
@@ -698,19 +1141,43 @@ TEST_P(DeploymentMatrixConfigStatus, ProducesModelStatus) {
   auto aes = audioEnc->status();
   auto ads = audioDec->status();
 
-  EXPECT_FALSE(ves.is_discarded()) << "video-encoder status discarded for " << c.path;
-  EXPECT_FALSE(vds.is_discarded()) << "video-decoder status discarded for " << c.path;
-  EXPECT_FALSE(aes.is_discarded()) << "audio-encoder status discarded for " << c.path;
-  EXPECT_FALSE(ads.is_discarded()) << "audio-decoder status discarded for " << c.path;
+  for (const auto &kv : std::vector<std::pair<const char *, nlohmann::json *>>{
+           {"video-encoder", &ves}, {"video-decoder", &vds},
+           {"audio-encoder", &aes}, {"audio-decoder", &ads}}) {
+    EXPECT_FALSE(kv.second->is_discarded())
+        << kv.first << " status discarded for " << c.path;
+    EXPECT_TRUE(kv.second->contains("selectedBackend"))
+        << kv.first << " has no selectedBackend for " << c.path;
+    EXPECT_FALSE(kv.second->value("selectedBackend", std::string()).empty())
+        << kv.first << " selectedBackend is empty for " << c.path;
+    // `ready` must never claim a backend whose artifact/runtime is absent.
+    if (kv.second->value("ready", false)) {
+      const bool fallback = kv.second->value("executionMode", std::string()) == "fallback";
+      EXPECT_TRUE(kv.second->value("artifactReady", false) || fallback)
+          << kv.first << " ready=true but no artifact (and not a fallback) for "
+          << c.path;
+      EXPECT_TRUE(kv.second->value("runtimeReady", false))
+          << kv.first << " ready=true but runtime missing for " << c.path;
+    }
+  }
 
-  EXPECT_FALSE(ves.value("backend", std::string()).empty())
-      << "video-encoder backend is empty for " << c.path;
-  EXPECT_FALSE(vds.value("backend", std::string()).empty())
-      << "video-decoder backend is empty for " << c.path;
-  EXPECT_FALSE(aes.value("backend", std::string()).empty())
-      << "audio-encoder backend is empty for " << c.path;
-  EXPECT_FALSE(ads.value("backend", std::string()).empty())
-      << "audio-decoder backend is empty for " << c.path;
+  const auto hv = evaluateHonest(ves, cfg.vision());
+  const auto hd = evaluateHonest(vds, cfg.vision());
+  const auto ha = evaluateHonest(aes, cfg.speech());
+  const auto hb = evaluateHonest(ads, cfg.speech());
+  for (const auto &kv : std::vector<std::pair<const char *, HonestVerdict>>{
+           {"video-encoder", hv}, {"video-decoder", hd},
+           {"audio-encoder", ha}, {"audio-decoder", hb}}) {
+    EXPECT_TRUE(kv.second.pass)
+        << kv.first << " honest-oracle failure for " << c.path
+        << " expected=" << kv.second.expected
+        << " selected=" << kv.second.selected
+        << " execution=" << kv.second.execution
+        << " ready=" << kv.second.ready
+        << " artifact=" << kv.second.artifact_ok
+        << " runtime=" << kv.second.runtime_ok
+        << " reason=" << kv.second.reason;
+  }
 }
 
 INSTANTIATE_TEST_SUITE_P(DeploymentMatrix,
@@ -733,7 +1200,7 @@ class DeploymentMatrixConfigLocal : public ::testing::TestWithParam<ConfigCase> 
 
 TEST_P(DeploymentMatrixConfigLocal, CanForceLocal) {
   const auto &c = GetParam();
-  auto &cfg = phoenix::deployment::ModelDeploymentConfig::instance();
+  auto &cfg = dep::ModelDeploymentConfig::instance();
   cfg.reset();
   cfg.load({}, projectRoot().string(), c.path);
   forceLocalForFeasibility(cfg, nullptr);
