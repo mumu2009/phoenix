@@ -70,6 +70,8 @@ to the rows. It should be reported as "no row-exposure test was performed".
 | `context_units` meme set (A4) | `meme_producer` v2 -> `memeSetToUnitQuery` | **128** | dropped unless `io.decomp.send128=true`; server skips `row.size()!=4096` | **no** |
 | `context_units` text units | CCM/experience/tool feedback | text | causal text prefix / prompt | as text |
 
+The three-stream table is deliberately small: Three rows, one fold. Each stream is expanded in the trace below.
+
 The media matrix on disk (`runtime_store/matrices/8a161de81854a58fbd7c000b8ba89c24.f32`,
 9,437,184 B) is **576 x 4096 f32**. The gateway `io.matrix.maxRows` default is 64
 (`external_mixed_modal_io.cpp:103-104`), so only the first 64 rows enter the
@@ -97,6 +99,8 @@ the **wrong model's embedding basis**.
 - Exact production prompt-size: the `w4` proof recorded
   `[io-decomp] unit_soft_positions=16 prompt_chars=2771`, and
   `[llama] pack_prompt=… causal_chars=2599`.
+
+The isolated rig keeps the same minimal sample: Three rows, one fold. The production path still receives the full 64-row matrix.
 
 ### 1.3 Conditions (all with the same prompt, same server, same seed semantics)
 

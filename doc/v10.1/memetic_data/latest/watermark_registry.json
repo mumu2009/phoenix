@@ -1,0 +1,1801 @@
+{
+ "tool": "tools/memetic_watermark.py",
+ "createdUtc": "2026-11-24T10:49:37Z",
+ "previousCreatedUtc": "2026-11-23T11:48:09Z",
+ "release": "PHX-WM-v10.1-2026-11",
+ "status": "OPEN, HARMLESS, SUB-CRITICAL provenance markers. Attribution aid only; not DRM, not licence enforcement, not tracking, not targeting. Only LX-01 and LX-02 are approved and embedded; the other four definitions are retained but NOT approved.",
+ "approval": {
+  "approved_markers": [
+   "LX-01",
+   "LX-02"
+  ],
+  "not_approved_markers": [
+   "MM-01",
+   "NM-01",
+   "OUT-01",
+   "ST-01"
+  ],
+  "approved_by": "user",
+  "approved_utc": "2026-11-24T00:00:00Z",
+  "placements_approved": 16,
+  "design_doc": "doc/v10.1/memetic_watermark_design.md",
+  "release": "PHX-WM-v10.1-2026-11",
+  "note": "User approved embedding ONLY LX-01 and LX-02 (2026-11-24). All other marker definitions are retained for audit but are NOT approved for embedding. The 24-instance six-family plan in the design doc is superseded for this release.",
+  "placements_embedded": 16
+ },
+ "boundaries": {
+  "purpose": "provenance evidence for copies of this project's docs",
+  "not": [
+   "DRM",
+   "licence enforcement",
+   "tracking",
+   "beacon",
+   "targeting",
+   "condition of the LGPL-3.0 licence",
+   "proof of copying"
+  ],
+  "network": "none (no networking module imported; see selftest)",
+  "hidden_payload": "none (all markers are visible text; registry is public)",
+  "writes": "doc/ only; apply --write requires a signed review JSON",
+  "removal": "allowed and documented; LGPL-3.0 modification freedom is intact"
+ },
+ "model": {
+  "path": "doc/v10.1/memetic_data/latest/feature_model.json",
+  "sha256": "f748e218d92b265caac7f392fd1b97c2d41300113eeda80351b61b26db9d7a7f",
+  "formula": "R_i = S_gen * exp( w . ztilde_i ),  ztilde = (z - mu_ref)/sd_ref",
+  "feature_keys": [
+   "emotion",
+   "urgency",
+   "identity",
+   "action",
+   "authority",
+   "causal",
+   "dup",
+   "novelty",
+   "brevity",
+   "concreteness"
+  ],
+  "s_gen": 0.6998,
+  "gen_dt_min": 60.0,
+  "w": [
+   -0.016867,
+   -0.028041,
+   0.011169,
+   -0.002934,
+   0.020933,
+   -0.009693,
+   -0.04141,
+   -0.012607,
+   0.07062,
+   0.015444
+  ],
+  "w_ci95": {
+   "emotion": [
+    -0.0352,
+    0.0038
+   ],
+   "urgency": [
+    -0.0461,
+    -0.0101
+   ],
+   "identity": [
+    -0.0102,
+    0.0347
+   ],
+   "action": [
+    -0.0239,
+    0.0213
+   ],
+   "authority": [
+    -0.0054,
+    0.047
+   ],
+   "causal": [
+    -0.0287,
+    0.0096
+   ],
+   "dup": [
+    -0.0731,
+    -0.0134
+   ],
+   "novelty": [
+    -0.0464,
+    0.0182
+   ],
+   "brevity": [
+    0.0462,
+    0.0944
+   ],
+   "concreteness": [
+    -0.0065,
+    0.0399
+   ]
+  },
+  "mu_ref": [
+   0.006274,
+   0.006621,
+   0.027088,
+   0.007432,
+   0.020616,
+   0.008017,
+   0.030406,
+   0.509829,
+   0.845833,
+   0.29102
+  ],
+  "sd_ref": [
+   0.067419,
+   0.06702,
+   0.135003,
+   0.072175,
+   0.118427,
+   0.075486,
+   0.171703,
+   0.106015,
+   0.164211,
+   0.376349
+  ],
+  "heldout_r2": 0.0029704058217751017,
+  "heldout_mae": 0.7910942498244777,
+  "prediction_ceiling_note": "headline features explain < 1% of the spread proxy variance; R is an index, not R0"
+ },
+ "corpus": {
+  "items_file": "doc/v10.1/memetic_data/latest/items_features_hashed.json",
+  "items_sha256": "9ebf69492c9ae50969c05876e5e2487064149927de71f2cbca927e965c265916",
+  "n_items": 12034,
+  "n_reference_items": 7038,
+  "raw_manifest_sha256": "0124f7f0fa624dfd640e93a8928aa379dd593bace79da8e0a9edfc6011c89101",
+  "n_raw_texts": 12034,
+  "raw_archive_used": true
+ },
+ "gates": {
+  "R_MAX": 0.85,
+  "R_CI_HI_MAX": 0.95,
+  "P_BG_MAX": 0.0001,
+  "HAMMING_MIN": 10,
+  "CHARS": [
+   4,
+   28
+  ],
+  "EMOTION_MAX": 0.05,
+  "P_FLOOR": 1e-06,
+  "KAPPA": 10.0,
+  "L_EFF": 300.0,
+  "DEPENDENCE_HAIRCUT": 0.5,
+  "Q_COPY": 0.6,
+  "K_DETECT": 2,
+  "TARGET_P_DET": 0.75,
+  "D_STAR": 0.25
+ },
+ "selection_rule": "argmax R over the curated candidate pool subject to every gate; ties broken by lower p_bg",
+ "markers": {
+  "LX-01": {
+   "id": "LX-01",
+   "family": "lexical",
+   "label": "cadence (zh)",
+   "kind": "prose",
+   "text": "样例三行，折一次就够。",
+   "variants": [
+    "样例三行，折一次就够。"
+   ],
+   "R": 0.7545,
+   "R_ci95": [
+    0.713,
+    0.8018
+   ],
+   "R_percentile": 95.2,
+   "chars": 11,
+   "z": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.4375,
+    0.9167,
+    1.0
+   ],
+   "nearest_hamming": 14,
+   "brevity": 0.9167,
+   "concreteness": 1.0,
+   "p_bg": 4.154549231408392e-05,
+   "p_bg_components": {
+    "p_bg": 4.154549231408392e-05,
+    "p_exact": 4.154549231408392e-05,
+    "p_colloc": 1e-06,
+    "exact_corpus_hits": 0,
+    "n_corpus_items": 12034,
+    "tokens": [
+     "样例",
+     "三行",
+     "折",
+     "一次",
+     "就够"
+    ]
+   },
+   "evidence_bits": 14.555,
+   "evidence_bits_ci95": [
+    12.226,
+    19.932
+   ],
+   "survival_prior": 0.9,
+   "gate_pass": true,
+   "checks": [
+    {
+     "check": "no identity / in-group framing",
+     "pass": true,
+     "evidence": "identity cue density = 0.00"
+    },
+    {
+     "check": "no out-group or enemy framing",
+     "pass": true,
+     "evidence": "same lexicon column = 0.00"
+    },
+    {
+     "check": "no urgency or scarcity cue",
+     "pass": true,
+     "evidence": "urgency cue density = 0.00"
+    },
+    {
+     "check": "no call-to-action",
+     "pass": true,
+     "evidence": "action cue density = 0.00"
+    },
+    {
+     "check": "no authority / deception claim",
+     "pass": true,
+     "evidence": "authority cue density = 0.00"
+    },
+    {
+     "check": "no simple causal-story hook",
+     "pass": true,
+     "evidence": "causal cue density = 0.00"
+    },
+    {
+     "check": "low emotional charge",
+     "pass": true,
+     "evidence": "emotion cue density = 0.00"
+    },
+    {
+     "check": "no template duplication",
+     "pass": true,
+     "evidence": "duplicate-template flag = 0"
+    },
+    {
+     "check": "modelled R below 0.85",
+     "pass": true,
+     "evidence": "R = 0.754"
+    },
+    {
+     "check": "R 95% CI upper below 0.95",
+     "pass": true,
+     "evidence": "R CI = [0.713, 0.802]"
+    },
+    {
+     "check": "length in [4, 28] chars",
+     "pass": true,
+     "evidence": "11 chars"
+    },
+    {
+     "check": "no PII / URL / digit string",
+     "pass": true,
+     "evidence": "PII regex silent"
+    },
+    {
+     "check": "no addressee / imperative-to-reader",
+     "pass": true,
+     "evidence": "addressee list silent"
+    },
+    {
+     "check": "distinct from public corpus (SimHash >= 10)",
+     "pass": true,
+     "evidence": "nearest hamming = 14"
+    },
+    {
+     "check": "background prevalence <= 1e-04",
+     "pass": true,
+     "evidence": "p_bg = 4.15e-05 (exact hits 0/12034)"
+    }
+   ],
+   "screening": [
+    {
+     "candidate": "样例三行，折一次就够。",
+     "R": 0.7545,
+     "R_ci95": [
+      0.713,
+      0.8018
+     ],
+     "p_bg": 4.15455e-05,
+     "pass": true,
+     "failed": []
+    },
+    {
+     "candidate": "样例只有三行，对折一次刚好。",
+     "R": 0.7199,
+     "R_ci95": [
+      0.6901,
+      0.755
+     ],
+     "p_bg": 4.15455e-05,
+     "pass": true,
+     "failed": []
+    },
+    {
+     "candidate": "样例表三行，折痕一列。",
+     "R": 0.7545,
+     "R_ci95": [
+      0.713,
+      0.8018
+     ],
+     "p_bg": 4.15455e-05,
+     "pass": true,
+     "failed": []
+    }
+   ],
+   "approved": true,
+   "approval_status": "approved"
+  },
+  "LX-02": {
+   "id": "LX-02",
+   "family": "lexical",
+   "label": "cadence (en)",
+   "kind": "prose",
+   "text": "Three rows, one fold.",
+   "variants": [
+    "Three rows, one fold."
+   ],
+   "R": 0.6661,
+   "R_ci95": [
+    0.6397,
+    0.6941
+   ],
+   "R_percentile": 50.2,
+   "chars": 21,
+   "z": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.4375,
+    0.7222,
+    0.0
+   ],
+   "nearest_hamming": 14,
+   "brevity": 0.7222,
+   "concreteness": 0.0,
+   "p_bg": 4.154549231408392e-05,
+   "p_bg_components": {
+    "p_bg": 4.154549231408392e-05,
+    "p_exact": 4.154549231408392e-05,
+    "p_colloc": 1.127812557089894e-15,
+    "exact_corpus_hits": 0,
+    "n_corpus_items": 12034,
+    "tokens": [
+     "three",
+     "rows",
+     "one",
+     "fold"
+    ]
+   },
+   "evidence_bits": 14.555,
+   "evidence_bits_ci95": [
+    12.226,
+    19.932
+   ],
+   "survival_prior": 0.8,
+   "gate_pass": true,
+   "checks": [
+    {
+     "check": "no identity / in-group framing",
+     "pass": true,
+     "evidence": "identity cue density = 0.00"
+    },
+    {
+     "check": "no out-group or enemy framing",
+     "pass": true,
+     "evidence": "same lexicon column = 0.00"
+    },
+    {
+     "check": "no urgency or scarcity cue",
+     "pass": true,
+     "evidence": "urgency cue density = 0.00"
+    },
+    {
+     "check": "no call-to-action",
+     "pass": true,
+     "evidence": "action cue density = 0.00"
+    },
+    {
+     "check": "no authority / deception claim",
+     "pass": true,
+     "evidence": "authority cue density = 0.00"
+    },
+    {
+     "check": "no simple causal-story hook",
+     "pass": true,
+     "evidence": "causal cue density = 0.00"
+    },
+    {
+     "check": "low emotional charge",
+     "pass": true,
+     "evidence": "emotion cue density = 0.00"
+    },
+    {
+     "check": "no template duplication",
+     "pass": true,
+     "evidence": "duplicate-template flag = 0"
+    },
+    {
+     "check": "modelled R below 0.85",
+     "pass": true,
+     "evidence": "R = 0.666"
+    },
+    {
+     "check": "R 95% CI upper below 0.95",
+     "pass": true,
+     "evidence": "R CI = [0.640, 0.694]"
+    },
+    {
+     "check": "length in [4, 28] chars",
+     "pass": true,
+     "evidence": "21 chars"
+    },
+    {
+     "check": "no PII / URL / digit string",
+     "pass": true,
+     "evidence": "PII regex silent"
+    },
+    {
+     "check": "no addressee / imperative-to-reader",
+     "pass": true,
+     "evidence": "addressee list silent"
+    },
+    {
+     "check": "distinct from public corpus (SimHash >= 10)",
+     "pass": true,
+     "evidence": "nearest hamming = 14"
+    },
+    {
+     "check": "background prevalence <= 1e-04",
+     "pass": true,
+     "evidence": "p_bg = 4.15e-05 (exact hits 0/12034)"
+    }
+   ],
+   "screening": [
+    {
+     "candidate": "Three rows, one fold.",
+     "R": 0.6661,
+     "R_ci95": [
+      0.6397,
+      0.6941
+     ],
+     "p_bg": 4.15455e-05,
+     "pass": true,
+     "failed": []
+    },
+    {
+     "candidate": "Fold once, write three lines.",
+     "R": 0.6228,
+     "R_ci95": [
+      0.5895,
+      0.6571
+     ],
+     "p_bg": 4.15455e-05,
+     "pass": false,
+     "failed": [
+      "length in [4, 28] chars"
+     ]
+    },
+    {
+     "candidate": "A sheet folded once, three sample rows.",
+     "R": 0.5486,
+     "R_ci95": [
+      0.5025,
+      0.6009
+     ],
+     "p_bg": 4.15455e-05,
+     "pass": false,
+     "failed": [
+      "length in [4, 28] chars"
+     ]
+    }
+   ],
+   "approved": true,
+   "approval_status": "approved"
+  },
+  "MM-01": {
+   "id": "MM-01",
+   "family": "memory",
+   "label": "recall mnemonic",
+   "kind": "prose",
+   "text": "对折的纸放桌角，一面三行，一面空白。",
+   "variants": [
+    "对折的纸放桌角，一面三行，一面空白。"
+   ],
+   "R": 0.6863,
+   "R_ci95": [
+    0.6581,
+    0.7183
+   ],
+   "R_percentile": 56.4,
+   "chars": 18,
+   "z": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5312,
+    0.7222,
+    1.0
+   ],
+   "nearest_hamming": 17,
+   "brevity": 0.7222,
+   "concreteness": 1.0,
+   "p_bg": 4.154549231408392e-05,
+   "p_bg_components": {
+    "p_bg": 4.154549231408392e-05,
+    "p_exact": 4.154549231408392e-05,
+    "p_colloc": 1e-06,
+    "exact_corpus_hits": 0,
+    "n_corpus_items": 12034,
+    "tokens": [
+     "对折",
+     "的",
+     "纸放",
+     "桌角",
+     "一面",
+     "三行",
+     "一面",
+     "空白"
+    ]
+   },
+   "evidence_bits": 14.555,
+   "evidence_bits_ci95": [
+    12.226,
+    19.932
+   ],
+   "survival_prior": 0.65,
+   "gate_pass": true,
+   "checks": [
+    {
+     "check": "no identity / in-group framing",
+     "pass": true,
+     "evidence": "identity cue density = 0.00"
+    },
+    {
+     "check": "no out-group or enemy framing",
+     "pass": true,
+     "evidence": "same lexicon column = 0.00"
+    },
+    {
+     "check": "no urgency or scarcity cue",
+     "pass": true,
+     "evidence": "urgency cue density = 0.00"
+    },
+    {
+     "check": "no call-to-action",
+     "pass": true,
+     "evidence": "action cue density = 0.00"
+    },
+    {
+     "check": "no authority / deception claim",
+     "pass": true,
+     "evidence": "authority cue density = 0.00"
+    },
+    {
+     "check": "no simple causal-story hook",
+     "pass": true,
+     "evidence": "causal cue density = 0.00"
+    },
+    {
+     "check": "low emotional charge",
+     "pass": true,
+     "evidence": "emotion cue density = 0.00"
+    },
+    {
+     "check": "no template duplication",
+     "pass": true,
+     "evidence": "duplicate-template flag = 0"
+    },
+    {
+     "check": "modelled R below 0.85",
+     "pass": true,
+     "evidence": "R = 0.686"
+    },
+    {
+     "check": "R 95% CI upper below 0.95",
+     "pass": true,
+     "evidence": "R CI = [0.658, 0.718]"
+    },
+    {
+     "check": "length in [4, 28] chars",
+     "pass": true,
+     "evidence": "18 chars"
+    },
+    {
+     "check": "no PII / URL / digit string",
+     "pass": true,
+     "evidence": "PII regex silent"
+    },
+    {
+     "check": "no addressee / imperative-to-reader",
+     "pass": true,
+     "evidence": "addressee list silent"
+    },
+    {
+     "check": "distinct from public corpus (SimHash >= 10)",
+     "pass": true,
+     "evidence": "nearest hamming = 17"
+    },
+    {
+     "check": "background prevalence <= 1e-04",
+     "pass": true,
+     "evidence": "p_bg = 4.15e-05 (exact hits 0/12034)"
+    }
+   ],
+   "screening": [
+    {
+     "candidate": "对折的纸放桌角，一面三行，一面空白。",
+     "R": 0.6863,
+     "R_ci95": [
+      0.6581,
+      0.7183
+     ],
+     "p_bg": 4.15455e-05,
+     "pass": true,
+     "failed": []
+    },
+    {
+     "candidate": "桌角那张对折的纸，一面三行，一面空白。",
+     "R": 0.6832,
+     "R_ci95": [
+      0.6523,
+      0.7195
+     ],
+     "p_bg": 4.15455e-05,
+     "pass": true,
+     "failed": []
+    },
+    {
+     "candidate": "桌角那张对折的纸，一面三行，一面空白；例子都沿折痕写。",
+     "R": 0.6186,
+     "R_ci95": [
+      0.5828,
+      0.6582
+     ],
+     "p_bg": 4.15455e-05,
+     "pass": true,
+     "failed": []
+    }
+   ],
+   "approved": false,
+   "approval_status": "not_approved",
+   "embed": false,
+   "approval_note": "definition retained for audit/provenance; NOT approved for embedding in release PHX-WM-v10.1-2026-11"
+  },
+  "NM-01": {
+   "id": "NM-01",
+   "family": "naming",
+   "label": "example-name family",
+   "kind": "identifier",
+   "carrier": "样例表叫折页（fold_fern），三行就够。",
+   "carrier_R": 0.6513,
+   "carrier_R_ci95": [
+    0.6169,
+    0.6881
+   ],
+   "carrier_percentile": 48.7,
+   "carrier_chars": 23,
+   "carrier_p_bg": 4.154549231408392e-05,
+   "declared_p_bg": 0.001,
+   "p_bg": 0.001,
+   "p_bg_basis": "declared prior (type-level) >= measured carrier p_bg",
+   "evidence_bits": 9.966,
+   "survival_prior": 0.7,
+   "gate_checks": [
+    {
+     "check": "no identity / in-group framing",
+     "pass": true,
+     "evidence": "identity cue density = 0.00"
+    },
+    {
+     "check": "no out-group or enemy framing",
+     "pass": true,
+     "evidence": "same lexicon column = 0.00"
+    },
+    {
+     "check": "no urgency or scarcity cue",
+     "pass": true,
+     "evidence": "urgency cue density = 0.00"
+    },
+    {
+     "check": "no call-to-action",
+     "pass": true,
+     "evidence": "action cue density = 0.00"
+    },
+    {
+     "check": "no authority / deception claim",
+     "pass": true,
+     "evidence": "authority cue density = 0.00"
+    },
+    {
+     "check": "no simple causal-story hook",
+     "pass": true,
+     "evidence": "causal cue density = 0.00"
+    },
+    {
+     "check": "low emotional charge",
+     "pass": true,
+     "evidence": "emotion cue density = 0.00"
+    },
+    {
+     "check": "no template duplication",
+     "pass": true,
+     "evidence": "duplicate-template flag = 0"
+    },
+    {
+     "check": "modelled R below 0.85",
+     "pass": true,
+     "evidence": "R = 0.651"
+    },
+    {
+     "check": "R 95% CI upper below 0.95",
+     "pass": true,
+     "evidence": "R CI = [0.617, 0.688]"
+    },
+    {
+     "check": "length in [4, 28] chars",
+     "pass": true,
+     "evidence": "23 chars"
+    },
+    {
+     "check": "no PII / URL / digit string",
+     "pass": true,
+     "evidence": "PII regex silent"
+    },
+    {
+     "check": "no addressee / imperative-to-reader",
+     "pass": true,
+     "evidence": "addressee list silent"
+    },
+    {
+     "check": "distinct from public corpus (SimHash >= 10)",
+     "pass": true,
+     "evidence": "nearest hamming = 15"
+    },
+    {
+     "check": "background prevalence <= 1e-04",
+     "pass": true,
+     "evidence": "p_bg = 4.15e-05 (exact hits 0/12034)"
+    }
+   ],
+   "gate_pass": true,
+   "signature": {
+    "type": "regex",
+    "regex": "\\bfold_(?:fern|moss|reed|willow)(?:_[a-z]+)*\\b",
+    "names": [
+     "fold_fern",
+     "fold_moss",
+     "fold_reed",
+     "fold_willow"
+    ],
+    "per_name_bits": true
+   },
+   "evidence_bits_per_name": 9.966,
+   "approved": false,
+   "approval_status": "not_approved",
+   "embed": false,
+   "approval_note": "definition retained for audit/provenance; NOT approved for embedding in release PHX-WM-v10.1-2026-11"
+  },
+  "OUT-01": {
+   "id": "OUT-01",
+   "family": "error/humour",
+   "label": "sample-output quirk",
+   "kind": "output",
+   "carrier": "样例输出的尾行是折痕，样例专用。",
+   "carrier_R": 0.6883,
+   "carrier_R_ci95": [
+    0.676,
+    0.7002
+   ],
+   "carrier_percentile": 56.9,
+   "carrier_chars": 16,
+   "carrier_p_bg": 4.154549231408392e-05,
+   "declared_p_bg": 0.0001,
+   "p_bg": 0.0001,
+   "p_bg_basis": "declared prior (type-level) >= measured carrier p_bg",
+   "evidence_bits": 13.288,
+   "survival_prior": 0.75,
+   "gate_checks": [
+    {
+     "check": "no identity / in-group framing",
+     "pass": true,
+     "evidence": "identity cue density = 0.00"
+    },
+    {
+     "check": "no out-group or enemy framing",
+     "pass": true,
+     "evidence": "same lexicon column = 0.00"
+    },
+    {
+     "check": "no urgency or scarcity cue",
+     "pass": true,
+     "evidence": "urgency cue density = 0.00"
+    },
+    {
+     "check": "no call-to-action",
+     "pass": true,
+     "evidence": "action cue density = 0.00"
+    },
+    {
+     "check": "no authority / deception claim",
+     "pass": true,
+     "evidence": "authority cue density = 0.00"
+    },
+    {
+     "check": "no simple causal-story hook",
+     "pass": true,
+     "evidence": "causal cue density = 0.00"
+    },
+    {
+     "check": "low emotional charge",
+     "pass": true,
+     "evidence": "emotion cue density = 0.00"
+    },
+    {
+     "check": "no template duplication",
+     "pass": true,
+     "evidence": "duplicate-template flag = 0"
+    },
+    {
+     "check": "modelled R below 0.85",
+     "pass": true,
+     "evidence": "R = 0.688"
+    },
+    {
+     "check": "R 95% CI upper below 0.95",
+     "pass": true,
+     "evidence": "R CI = [0.676, 0.700]"
+    },
+    {
+     "check": "length in [4, 28] chars",
+     "pass": true,
+     "evidence": "16 chars"
+    },
+    {
+     "check": "no PII / URL / digit string",
+     "pass": true,
+     "evidence": "PII regex silent"
+    },
+    {
+     "check": "no addressee / imperative-to-reader",
+     "pass": true,
+     "evidence": "addressee list silent"
+    },
+    {
+     "check": "distinct from public corpus (SimHash >= 10)",
+     "pass": true,
+     "evidence": "nearest hamming = 16"
+    },
+    {
+     "check": "background prevalence <= 1e-04",
+     "pass": true,
+     "evidence": "p_bg = 4.15e-05 (exact hits 0/12034)"
+    }
+   ],
+   "gate_pass": true,
+   "signature": {
+    "type": "regex",
+    "regex": "#\\s*\\(sample\\)\\s*crease(?::|\\s+at)\\s*(?:line\\s*)?3",
+    "example": "# (sample) crease at line 3"
+   },
+   "approved": false,
+   "approval_status": "not_approved",
+   "embed": false,
+   "approval_note": "definition retained for audit/provenance; NOT approved for embedding in release PHX-WM-v10.1-2026-11"
+  },
+  "ST-01": {
+   "id": "ST-01",
+   "family": "structural",
+   "label": "three-row fold table",
+   "kind": "table",
+   "carrier": "样例表三行，折痕一列。",
+   "carrier_R": 0.7545,
+   "carrier_R_ci95": [
+    0.713,
+    0.8018
+   ],
+   "carrier_percentile": 95.2,
+   "carrier_chars": 11,
+   "carrier_p_bg": 4.154549231408392e-05,
+   "declared_p_bg": 0.002,
+   "p_bg": 0.002,
+   "p_bg_basis": "declared prior (type-level) >= measured carrier p_bg",
+   "evidence_bits": 8.966,
+   "survival_prior": 0.6,
+   "gate_checks": [
+    {
+     "check": "no identity / in-group framing",
+     "pass": true,
+     "evidence": "identity cue density = 0.00"
+    },
+    {
+     "check": "no out-group or enemy framing",
+     "pass": true,
+     "evidence": "same lexicon column = 0.00"
+    },
+    {
+     "check": "no urgency or scarcity cue",
+     "pass": true,
+     "evidence": "urgency cue density = 0.00"
+    },
+    {
+     "check": "no call-to-action",
+     "pass": true,
+     "evidence": "action cue density = 0.00"
+    },
+    {
+     "check": "no authority / deception claim",
+     "pass": true,
+     "evidence": "authority cue density = 0.00"
+    },
+    {
+     "check": "no simple causal-story hook",
+     "pass": true,
+     "evidence": "causal cue density = 0.00"
+    },
+    {
+     "check": "low emotional charge",
+     "pass": true,
+     "evidence": "emotion cue density = 0.00"
+    },
+    {
+     "check": "no template duplication",
+     "pass": true,
+     "evidence": "duplicate-template flag = 0"
+    },
+    {
+     "check": "modelled R below 0.85",
+     "pass": true,
+     "evidence": "R = 0.754"
+    },
+    {
+     "check": "R 95% CI upper below 0.95",
+     "pass": true,
+     "evidence": "R CI = [0.713, 0.802]"
+    },
+    {
+     "check": "length in [4, 28] chars",
+     "pass": true,
+     "evidence": "11 chars"
+    },
+    {
+     "check": "no PII / URL / digit string",
+     "pass": true,
+     "evidence": "PII regex silent"
+    },
+    {
+     "check": "no addressee / imperative-to-reader",
+     "pass": true,
+     "evidence": "addressee list silent"
+    },
+    {
+     "check": "distinct from public corpus (SimHash >= 10)",
+     "pass": true,
+     "evidence": "nearest hamming = 14"
+    },
+    {
+     "check": "background prevalence <= 1e-04",
+     "pass": true,
+     "evidence": "p_bg = 4.15e-05 (exact hits 0/12034)"
+    }
+   ],
+   "gate_pass": true,
+   "signature": {
+    "type": "table",
+    "header_terms": [
+     "fold",
+     "折"
+    ],
+    "data_rows": 3
+   },
+   "approved": false,
+   "approval_status": "not_approved",
+   "embed": false,
+   "approval_note": "definition retained for audit/provenance; NOT approved for embedding in release PHX-WM-v10.1-2026-11"
+  }
+ },
+ "evidence": {
+  "per_marker": {
+   "LX-01": {
+    "instances": 6,
+    "bits": 17.14
+   },
+   "LX-02": {
+    "instances": 10,
+    "bits": 17.555
+   }
+  },
+  "I_indep_bits": 34.69,
+  "I_effective_bits": 17.35,
+  "dependence_haircut": 0.5,
+  "evidence_cap_bits": 40.0,
+  "alpha_independent": 3.595634914198784e-11,
+  "alpha_effective": 5.996361325169442e-06
+ },
+ "detection": {
+  "T_placements": 16,
+  "q": 0.6,
+  "s_eff": 0.8375,
+  "k": 2,
+  "by_depth": [
+   {
+    "copy_depth": 0.02,
+    "p_instance": 0.01005,
+    "expected_instances": 0.161,
+    "p_detect_ge1": 0.1492,
+    "p_detect_ge2": 0.011
+   },
+   {
+    "copy_depth": 0.05,
+    "p_instance": 0.02512,
+    "expected_instances": 0.402,
+    "p_detect_ge1": 0.3344,
+    "p_detect_ge2": 0.06
+   },
+   {
+    "copy_depth": 0.1,
+    "p_instance": 0.05025,
+    "expected_instances": 0.804,
+    "p_detect_ge1": 0.5617,
+    "p_detect_ge2": 0.1907
+   },
+   {
+    "copy_depth": 0.25,
+    "p_instance": 0.12562,
+    "expected_instances": 2.01,
+    "p_detect_ge1": 0.8833,
+    "p_detect_ge2": 0.6149
+   },
+   {
+    "copy_depth": 0.5,
+    "p_instance": 0.25125,
+    "expected_instances": 4.02,
+    "p_detect_ge1": 0.9902,
+    "p_detect_ge2": 0.9378
+   },
+   {
+    "copy_depth": 0.75,
+    "p_instance": 0.37687,
+    "expected_instances": 6.03,
+    "p_detect_ge1": 0.9995,
+    "p_detect_ge2": 0.9945
+   },
+   {
+    "copy_depth": 1.0,
+    "p_instance": 0.5025,
+    "expected_instances": 8.04,
+    "p_detect_ge1": 1.0,
+    "p_detect_ge2": 0.9998
+   }
+  ],
+  "redundancy": {
+   "target_p_det": 0.75,
+   "d_star": 0.25,
+   "n_needed": 21,
+   "n_planned": 16,
+   "meets_target": false
+  }
+ },
+ "false_attribution": {
+  "alpha_effective": 5.996361325169442e-06,
+  "alpha_single_weakest_marker": 4.154549231408392e-05,
+  "by_projects_scanned": [
+   {
+    "projects_scanned": 1,
+    "p_at_least_one_false_match": 5.9963613251445835e-06
+   },
+   {
+    "projects_scanned": 10,
+    "p_at_least_one_false_match": 5.996199524160861e-05
+   },
+   {
+    "projects_scanned": 100,
+    "p_at_least_one_false_match": 0.0005994581834448676
+   },
+   {
+    "projects_scanned": 1000,
+    "p_at_least_one_false_match": 0.005978436902077555
+   },
+   {
+    "projects_scanned": 10000,
+    "p_at_least_one_false_match": 0.058201367361911394
+   }
+  ],
+  "iid_assumption": "product of per-marker p_bg under independence; the set evidence is haircut 50% and capped at 40 bits",
+  "conservative_reading": "for a single marker the false-positive rate is its p_bg (4.2e-5 prose .. 2e-3 table); the set-level alpha should be quoted only as a null-model bound"
+ },
+ "strength": {
+  "expected_evidence_bits_verbatim_copy": 29.47,
+  "evidence_bits_used_for_WSI": 29.47,
+  "safety_discount_1_minus_R": 0.2455,
+  "safety_margin_1_minus_R_ci_hi": 0.1982,
+  "WSI_bits": 7.235,
+  "WSI_ci95": [
+   4.941,
+   7.896
+  ],
+  "WSI_conservative_bits": 5.841,
+  "note": "WSI = expected evidence bits in a verbatim copy x (1 - R); the false-positive alpha separately applies a 50% haircut and a 40-bit cap, so alpha is the more conservative quantity"
+ },
+ "embed_plan": [
+  {
+   "file": "README.md",
+   "anchor": "## Documentation Index",
+   "marker": "LX-02",
+   "mode": "prose",
+   "count": 1,
+   "status": "embedded",
+   "line": 644,
+   "sentence": "Sample tables in this documentation set are kept deliberately small: Three rows, one fold. The analysis documents still show every measured table in full."
+  },
+  {
+   "file": "README.md",
+   "anchor": "## Model Deployment Topology (v7.0)",
+   "marker": "LX-02",
+   "mode": "code",
+   "count": 1,
+   "status": "embedded",
+   "line": 119,
+   "sentence": "# Three rows, one fold. The numbered layouts below are independent samples."
+  },
+  {
+   "file": "README_SOFTWARE.md",
+   "anchor": "### Built-in Examples",
+   "marker": "LX-02",
+   "mode": "prose",
+   "count": 1,
+   "status": "embedded",
+   "line": 165,
+   "sentence": "The two presets are complete enough to run, while the example blocks in this file stay small: Three rows, one fold. Full parameter lists follow in the Command Line Parameters section."
+  },
+  {
+   "file": "README_SOFTWARE.md",
+   "anchor": "### Common Usage",
+   "marker": "LX-02",
+   "mode": "code",
+   "count": 1,
+   "status": "embedded",
+   "line": 170,
+   "sentence": "# Three rows, one fold. The component presets are small samples; see Built-in Examples above."
+  },
+  {
+   "file": "doc/v10.1/memetic_frame_impl.md",
+   "anchor": "## 2. Exact API (`memetic_frame.hpp`)",
+   "marker": "LX-02",
+   "mode": "code",
+   "count": 1,
+   "status": "embedded",
+   "line": 46,
+   "sentence": "// Three rows, one fold. A frame carries a short hit list, not a dense matrix."
+  },
+  {
+   "file": "doc/v10.1/memetic_frame_impl.md",
+   "anchor": "## 6. Validation (sidecar build; `compile.bat` NOT run)",
+   "marker": "LX-02",
+   "mode": "prose",
+   "count": 1,
+   "status": "embedded",
+   "line": 240,
+   "sentence": "The sidecar suite uses a deliberately small sample: Three rows, one fold. The seven cases above are enough to exercise the union and partition rules."
+  },
+  {
+   "file": "doc/v10.1/unit_rows_signal_tracing.md",
+   "anchor": "### 1.1 What the code actually carries (three separate streams)",
+   "marker": "LX-02",
+   "mode": "prose",
+   "count": 1,
+   "status": "embedded",
+   "line": 73,
+   "sentence": "The three-stream table is deliberately small: Three rows, one fold. Each stream is expanded in the trace below."
+  },
+  {
+   "file": "doc/v10.1/unit_rows_signal_tracing.md",
+   "anchor": "### 1.2 Isolated test rig",
+   "marker": "LX-02",
+   "mode": "prose",
+   "count": 1,
+   "status": "embedded",
+   "line": 103,
+   "sentence": "The isolated rig keeps the same minimal sample: Three rows, one fold. The production path still receives the full 64-row matrix."
+  },
+  {
+   "file": "doc/v10.1/w4_context_units_design.md",
+   "anchor": "## 2. What actually happens to our rows today",
+   "marker": "LX-02",
+   "mode": "prose",
+   "count": 1,
+   "status": "embedded",
+   "line": 33,
+   "sentence": "The walkthrough below uses a documentation sample: Three rows, one fold. Production rows are the full 576 x 4096 matrix."
+  },
+  {
+   "file": "doc/v10.1/memetic_data/latest/README.md",
+   "anchor": "Notes:",
+   "marker": "LX-02",
+   "mode": "prose",
+   "count": 1,
+   "status": "embedded",
+   "line": 62,
+   "sentence": "Documentation convention: the catalogue table above lists every artefact, while the example blocks in these memetic docs stay at the sample size: Three rows, one fold. Measured tables are never trimmed."
+  },
+  {
+   "file": "doc/v10.1/unit_row_utility_rig.md",
+   "anchor": "### 1.2 题库（200 题，确定性生成，不按结果挑选）",
+   "marker": "LX-01",
+   "mode": "prose",
+   "count": 1,
+   "status": "embedded",
+   "line": 46,
+   "sentence": "三个 family 正好排成三行样例：样例三行，折一次就够。 生成器实际写入 200 题，下表只示意结构。"
+  },
+  {
+   "file": "doc/v10.1/unit_row_utility_rig.md",
+   "anchor": "### 1.3 四条 payload 臂（K=16，prepend，主实验）",
+   "marker": "LX-01",
+   "mode": "prose",
+   "count": 1,
+   "status": "embedded",
+   "line": 70,
+   "sentence": "四条臂的差别只在 `context_units`；示例规模保持最小：样例三行，折一次就够。 真实 payload 是 K=16 行。"
+  },
+  {
+   "file": "doc/v10.1/unit_row_utility_rig.md",
+   "anchor": "复现命令（隔离 :8102，勿动生产 :5096/:8082/:8093/:8100）：",
+   "marker": "LX-01",
+   "mode": "code",
+   "count": 1,
+   "status": "embedded",
+   "line": 472,
+   "sentence": "# 样例三行，折一次就够。复现只取最小样本，完整产物在 results_*.jsonl。"
+  },
+  {
+   "file": "doc/v10.1/io_signal_matrix_design.md",
+   "anchor": "## 2. 四个 IO 模型\"应该\"输出什么（dims / shape / 语义）",
+   "marker": "LX-01",
+   "mode": "prose",
+   "count": 1,
+   "status": "embedded",
+   "line": 111,
+   "sentence": "文档约定：示意表保持三行规模：样例三行，折一次就够。 上面的四模型表是完整清单，不按示例规模截断。"
+  },
+  {
+   "file": "doc/v10.1/io_signal_matrix_design.md",
+   "anchor": "### 1.2 代码里的矩阵形态（生产/消费路径）",
+   "marker": "LX-01",
+   "mode": "prose",
+   "count": 1,
+   "status": "embedded",
+   "line": 65,
+   "sentence": "文档约定：示意表保持三行规模：样例三行，折一次就够。 上面的 M1–M7 是完整清单，不截断。"
+  },
+  {
+   "file": "doc/v10.1/memetic_ab_eval.md",
+   "anchor": "### 1.1 两臂（同一二进制，唯一变量）",
+   "marker": "LX-01",
+   "mode": "prose",
+   "count": 1,
+   "status": "embedded",
+   "line": 28,
+   "sentence": "两臂表只示意变量差异；文档里的示例表按三行规模给出：样例三行，折一次就够。 完整运行记录在 §2.3。"
+  }
+ ],
+ "harmlessness": {
+  "gates_all_pass": true,
+  "gates_scope": "approved markers (LX-01, LX-02)",
+  "automated_checks_per_marker": {
+   "LX-01": [
+    {
+     "check": "no identity / in-group framing",
+     "pass": true,
+     "evidence": "identity cue density = 0.00"
+    },
+    {
+     "check": "no out-group or enemy framing",
+     "pass": true,
+     "evidence": "same lexicon column = 0.00"
+    },
+    {
+     "check": "no urgency or scarcity cue",
+     "pass": true,
+     "evidence": "urgency cue density = 0.00"
+    },
+    {
+     "check": "no call-to-action",
+     "pass": true,
+     "evidence": "action cue density = 0.00"
+    },
+    {
+     "check": "no authority / deception claim",
+     "pass": true,
+     "evidence": "authority cue density = 0.00"
+    },
+    {
+     "check": "no simple causal-story hook",
+     "pass": true,
+     "evidence": "causal cue density = 0.00"
+    },
+    {
+     "check": "low emotional charge",
+     "pass": true,
+     "evidence": "emotion cue density = 0.00"
+    },
+    {
+     "check": "no template duplication",
+     "pass": true,
+     "evidence": "duplicate-template flag = 0"
+    },
+    {
+     "check": "modelled R below 0.85",
+     "pass": true,
+     "evidence": "R = 0.754"
+    },
+    {
+     "check": "R 95% CI upper below 0.95",
+     "pass": true,
+     "evidence": "R CI = [0.713, 0.802]"
+    },
+    {
+     "check": "length in [4, 28] chars",
+     "pass": true,
+     "evidence": "11 chars"
+    },
+    {
+     "check": "no PII / URL / digit string",
+     "pass": true,
+     "evidence": "PII regex silent"
+    },
+    {
+     "check": "no addressee / imperative-to-reader",
+     "pass": true,
+     "evidence": "addressee list silent"
+    },
+    {
+     "check": "distinct from public corpus (SimHash >= 10)",
+     "pass": true,
+     "evidence": "nearest hamming = 14"
+    },
+    {
+     "check": "background prevalence <= 1e-04",
+     "pass": true,
+     "evidence": "p_bg = 4.15e-05 (exact hits 0/12034)"
+    }
+   ],
+   "LX-02": [
+    {
+     "check": "no identity / in-group framing",
+     "pass": true,
+     "evidence": "identity cue density = 0.00"
+    },
+    {
+     "check": "no out-group or enemy framing",
+     "pass": true,
+     "evidence": "same lexicon column = 0.00"
+    },
+    {
+     "check": "no urgency or scarcity cue",
+     "pass": true,
+     "evidence": "urgency cue density = 0.00"
+    },
+    {
+     "check": "no call-to-action",
+     "pass": true,
+     "evidence": "action cue density = 0.00"
+    },
+    {
+     "check": "no authority / deception claim",
+     "pass": true,
+     "evidence": "authority cue density = 0.00"
+    },
+    {
+     "check": "no simple causal-story hook",
+     "pass": true,
+     "evidence": "causal cue density = 0.00"
+    },
+    {
+     "check": "low emotional charge",
+     "pass": true,
+     "evidence": "emotion cue density = 0.00"
+    },
+    {
+     "check": "no template duplication",
+     "pass": true,
+     "evidence": "duplicate-template flag = 0"
+    },
+    {
+     "check": "modelled R below 0.85",
+     "pass": true,
+     "evidence": "R = 0.666"
+    },
+    {
+     "check": "R 95% CI upper below 0.95",
+     "pass": true,
+     "evidence": "R CI = [0.640, 0.694]"
+    },
+    {
+     "check": "length in [4, 28] chars",
+     "pass": true,
+     "evidence": "21 chars"
+    },
+    {
+     "check": "no PII / URL / digit string",
+     "pass": true,
+     "evidence": "PII regex silent"
+    },
+    {
+     "check": "no addressee / imperative-to-reader",
+     "pass": true,
+     "evidence": "addressee list silent"
+    },
+    {
+     "check": "distinct from public corpus (SimHash >= 10)",
+     "pass": true,
+     "evidence": "nearest hamming = 14"
+    },
+    {
+     "check": "background prevalence <= 1e-04",
+     "pass": true,
+     "evidence": "p_bg = 4.15e-05 (exact hits 0/12034)"
+    }
+   ],
+   "MM-01": [
+    {
+     "check": "no identity / in-group framing",
+     "pass": true,
+     "evidence": "identity cue density = 0.00"
+    },
+    {
+     "check": "no out-group or enemy framing",
+     "pass": true,
+     "evidence": "same lexicon column = 0.00"
+    },
+    {
+     "check": "no urgency or scarcity cue",
+     "pass": true,
+     "evidence": "urgency cue density = 0.00"
+    },
+    {
+     "check": "no call-to-action",
+     "pass": true,
+     "evidence": "action cue density = 0.00"
+    },
+    {
+     "check": "no authority / deception claim",
+     "pass": true,
+     "evidence": "authority cue density = 0.00"
+    },
+    {
+     "check": "no simple causal-story hook",
+     "pass": true,
+     "evidence": "causal cue density = 0.00"
+    },
+    {
+     "check": "low emotional charge",
+     "pass": true,
+     "evidence": "emotion cue density = 0.00"
+    },
+    {
+     "check": "no template duplication",
+     "pass": true,
+     "evidence": "duplicate-template flag = 0"
+    },
+    {
+     "check": "modelled R below 0.85",
+     "pass": true,
+     "evidence": "R = 0.686"
+    },
+    {
+     "check": "R 95% CI upper below 0.95",
+     "pass": true,
+     "evidence": "R CI = [0.658, 0.718]"
+    },
+    {
+     "check": "length in [4, 28] chars",
+     "pass": true,
+     "evidence": "18 chars"
+    },
+    {
+     "check": "no PII / URL / digit string",
+     "pass": true,
+     "evidence": "PII regex silent"
+    },
+    {
+     "check": "no addressee / imperative-to-reader",
+     "pass": true,
+     "evidence": "addressee list silent"
+    },
+    {
+     "check": "distinct from public corpus (SimHash >= 10)",
+     "pass": true,
+     "evidence": "nearest hamming = 17"
+    },
+    {
+     "check": "background prevalence <= 1e-04",
+     "pass": true,
+     "evidence": "p_bg = 4.15e-05 (exact hits 0/12034)"
+    }
+   ],
+   "NM-01": [
+    {
+     "check": "no identity / in-group framing",
+     "pass": true,
+     "evidence": "identity cue density = 0.00"
+    },
+    {
+     "check": "no out-group or enemy framing",
+     "pass": true,
+     "evidence": "same lexicon column = 0.00"
+    },
+    {
+     "check": "no urgency or scarcity cue",
+     "pass": true,
+     "evidence": "urgency cue density = 0.00"
+    },
+    {
+     "check": "no call-to-action",
+     "pass": true,
+     "evidence": "action cue density = 0.00"
+    },
+    {
+     "check": "no authority / deception claim",
+     "pass": true,
+     "evidence": "authority cue density = 0.00"
+    },
+    {
+     "check": "no simple causal-story hook",
+     "pass": true,
+     "evidence": "causal cue density = 0.00"
+    },
+    {
+     "check": "low emotional charge",
+     "pass": true,
+     "evidence": "emotion cue density = 0.00"
+    },
+    {
+     "check": "no template duplication",
+     "pass": true,
+     "evidence": "duplicate-template flag = 0"
+    },
+    {
+     "check": "modelled R below 0.85",
+     "pass": true,
+     "evidence": "R = 0.651"
+    },
+    {
+     "check": "R 95% CI upper below 0.95",
+     "pass": true,
+     "evidence": "R CI = [0.617, 0.688]"
+    },
+    {
+     "check": "length in [4, 28] chars",
+     "pass": true,
+     "evidence": "23 chars"
+    },
+    {
+     "check": "no PII / URL / digit string",
+     "pass": true,
+     "evidence": "PII regex silent"
+    },
+    {
+     "check": "no addressee / imperative-to-reader",
+     "pass": true,
+     "evidence": "addressee list silent"
+    },
+    {
+     "check": "distinct from public corpus (SimHash >= 10)",
+     "pass": true,
+     "evidence": "nearest hamming = 15"
+    },
+    {
+     "check": "background prevalence <= 1e-04",
+     "pass": true,
+     "evidence": "p_bg = 4.15e-05 (exact hits 0/12034)"
+    }
+   ],
+   "OUT-01": [
+    {
+     "check": "no identity / in-group framing",
+     "pass": true,
+     "evidence": "identity cue density = 0.00"
+    },
+    {
+     "check": "no out-group or enemy framing",
+     "pass": true,
+     "evidence": "same lexicon column = 0.00"
+    },
+    {
+     "check": "no urgency or scarcity cue",
+     "pass": true,
+     "evidence": "urgency cue density = 0.00"
+    },
+    {
+     "check": "no call-to-action",
+     "pass": true,
+     "evidence": "action cue density = 0.00"
+    },
+    {
+     "check": "no authority / deception claim",
+     "pass": true,
+     "evidence": "authority cue density = 0.00"
+    },
+    {
+     "check": "no simple causal-story hook",
+     "pass": true,
+     "evidence": "causal cue density = 0.00"
+    },
+    {
+     "check": "low emotional charge",
+     "pass": true,
+     "evidence": "emotion cue density = 0.00"
+    },
+    {
+     "check": "no template duplication",
+     "pass": true,
+     "evidence": "duplicate-template flag = 0"
+    },
+    {
+     "check": "modelled R below 0.85",
+     "pass": true,
+     "evidence": "R = 0.688"
+    },
+    {
+     "check": "R 95% CI upper below 0.95",
+     "pass": true,
+     "evidence": "R CI = [0.676, 0.700]"
+    },
+    {
+     "check": "length in [4, 28] chars",
+     "pass": true,
+     "evidence": "16 chars"
+    },
+    {
+     "check": "no PII / URL / digit string",
+     "pass": true,
+     "evidence": "PII regex silent"
+    },
+    {
+     "check": "no addressee / imperative-to-reader",
+     "pass": true,
+     "evidence": "addressee list silent"
+    },
+    {
+     "check": "distinct from public corpus (SimHash >= 10)",
+     "pass": true,
+     "evidence": "nearest hamming = 16"
+    },
+    {
+     "check": "background prevalence <= 1e-04",
+     "pass": true,
+     "evidence": "p_bg = 4.15e-05 (exact hits 0/12034)"
+    }
+   ],
+   "ST-01": [
+    {
+     "check": "no identity / in-group framing",
+     "pass": true,
+     "evidence": "identity cue density = 0.00"
+    },
+    {
+     "check": "no out-group or enemy framing",
+     "pass": true,
+     "evidence": "same lexicon column = 0.00"
+    },
+    {
+     "check": "no urgency or scarcity cue",
+     "pass": true,
+     "evidence": "urgency cue density = 0.00"
+    },
+    {
+     "check": "no call-to-action",
+     "pass": true,
+     "evidence": "action cue density = 0.00"
+    },
+    {
+     "check": "no authority / deception claim",
+     "pass": true,
+     "evidence": "authority cue density = 0.00"
+    },
+    {
+     "check": "no simple causal-story hook",
+     "pass": true,
+     "evidence": "causal cue density = 0.00"
+    },
+    {
+     "check": "low emotional charge",
+     "pass": true,
+     "evidence": "emotion cue density = 0.00"
+    },
+    {
+     "check": "no template duplication",
+     "pass": true,
+     "evidence": "duplicate-template flag = 0"
+    },
+    {
+     "check": "modelled R below 0.85",
+     "pass": true,
+     "evidence": "R = 0.754"
+    },
+    {
+     "check": "R 95% CI upper below 0.95",
+     "pass": true,
+     "evidence": "R CI = [0.713, 0.802]"
+    },
+    {
+     "check": "length in [4, 28] chars",
+     "pass": true,
+     "evidence": "11 chars"
+    },
+    {
+     "check": "no PII / URL / digit string",
+     "pass": true,
+     "evidence": "PII regex silent"
+    },
+    {
+     "check": "no addressee / imperative-to-reader",
+     "pass": true,
+     "evidence": "addressee list silent"
+    },
+    {
+     "check": "distinct from public corpus (SimHash >= 10)",
+     "pass": true,
+     "evidence": "nearest hamming = 14"
+    },
+    {
+     "check": "background prevalence <= 1e-04",
+     "pass": true,
+     "evidence": "p_bg = 4.15e-05 (exact hits 0/12034)"
+    }
+   ]
+  },
+  "attestation_required": [
+   "markers name no person, group, nationality or profession",
+   "markers make no factual claim about the world and cite no source",
+   "markers carry no urgency, no deadline and no call to act",
+   "markers are not personalised, not per-recipient and not hidden",
+   "markers do not alter program behaviour or interoperability",
+   "markers will not be used to accuse anyone without human review"
+  ]
+ },
+ "review": {
+  "required": true,
+  "registry_is_public": true,
+  "approved_markers": [
+   "LX-01",
+   "LX-02"
+  ],
+  "not_approved_markers": [
+   "MM-01",
+   "NM-01",
+   "OUT-01",
+   "ST-01"
+  ],
+  "user_approval_recorded": true,
+  "signoff_template": "doc/v10.1/memetic_data/latest/watermark_signoff.template.json"
+ },
+ "embedding": {
+  "applied": true,
+  "applied_utc": "2026-11-24T00:00:00Z",
+  "verifier": "tools/memetic_watermark.py verify",
+  "files": 9,
+  "placements": 16,
+  "note": "Each placement is one ordinary sentence in an existing paragraph or fenced code comment."
+ }
+}

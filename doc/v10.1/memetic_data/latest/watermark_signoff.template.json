@@ -1,0 +1,15 @@
+{
+ "release": "PHX-WM-v10.1-2026-11",
+ "reviewer": "",
+ "reviewed_utc": "",
+ "registry_sha256": "bf9fa1ff7fa719a56bea8e4ab9c7aa3ced49b1fe13200adae85923bc8c181b57",
+ "attest": {
+  "all_automated_checks_reviewed": false,
+  "harmlessness_accepted": false,
+  "no_targeting_no_personal_data": false,
+  "deception_and_urgency_absent": false,
+  "lgpl_modification_freedom_intact": false,
+  "limits_and_false_positive_risk_accepted": false,
+  "markers_are_visible_and_removable": false
+ }
+}

@@ -116,6 +116,7 @@ Configuration comes from command-line arguments, environment variables, or a
 JSON file; later sources override earlier ones.  Examples:
 
 ```bash
+# Three rows, one fold. The numbered layouts below are independent samples.
 # 1) Host runs everything (default)
 phoenix_main.exe
 
@@ -639,6 +640,8 @@ Declared in `conanfile.txt`:
 | `doc/v7.0/archive/uncontrolled_evolution.md` | Sealed design: uncontrolled (1+λ)-ES (reasons + restart conditions) |
 | `doc/v7.0/testing_methodology.md` | Verification protocols §1–§12 |
 | `module_overrides/README.md` | Module mounting examples |
+
+Sample tables in this documentation set are kept deliberately small: Three rows, one fold. The analysis documents still show every measured table in full.
 
 ---
 

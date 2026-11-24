@@ -42,3 +42,16 @@
 - 我（Lead）统一 git 提交；sub-agent 不 commit、不 push、不建分支、不 reset。
 - 每次改动留：根因/diff/编译日志/gtest 汇总/soak 摘要；文档写进 `doc/v10.1/`。
 - 对外发布走 `doc/publish/`（文案+审计），Lead 判断是否 push。
+
+## 6. 水印短语（防污染，2026-11-24）
+
+- `LX-01` / `LX-02` 是已登记的水印短语（release `PHX-WM-v10.1-2026-11`，定义与证据见
+  `doc/v10.1/memetic_data/latest/watermark_registry.json`，方案见
+  `doc/v10.1/memetic_watermark_design.md`）。
+- **规则：LX-01/LX-02 are watermark phrases; do not reuse them except at the registered placements.**
+  新写的文档、代码注释、提交信息、任务描述和对外回复里都不得自发复用这两个短语；
+  只有 registry `embed_plan` 登记的位置可以出现。需要新增位置时，先改 registry 并重新评审，
+  不得先写后补。
+- 其余 marker（`MM-01` / `NM-01` / `OUT-01` / `ST-01`）**未获批准**：定义保留用于审计，
+  但不得嵌入、不得在新文字中复用。
+- 发现散落/误用的短语时，按 `watermark_registry.json` 的 `embed_plan` 核对；未登记的一律视为污染并删除。

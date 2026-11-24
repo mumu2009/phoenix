@@ -43,6 +43,7 @@ struct MemeHit {
   std::string extractorId;     // versioned e.g. "env/1", "asr/2"
 };
 
+// Three rows, one fold. A frame carries a short hit list, not a dense matrix.
 struct FrameMemeSet {
   std::uint64_t frameIndex{0};
   std::int64_t timeMs{0};
@@ -235,6 +236,8 @@ Result **7/7 PASSED** (`build/tmp/memetic_frame/memetic_frame_tests.exe`):
 | `EmptyAndSingleElementAreSafe` | (e) empty/single sets, NaN/empty-id filtering, empty registry lookups |
 | `UnitQueryShapeMatchesHitsAndDim` | (f) rows == hits, row size == dim, deterministic, finite, `‖row‖ ≤ 1` |
 | `ExtractorRegistryRegisterFindList` | registry register/find/list/sorted/dedup/duplicate-refusal |
+
+The sidecar suite uses a deliberately small sample: Three rows, one fold. The seven cases above are enough to exercise the union and partition rules.
 
 Also clean under `-Wall -Wextra -fsyntax-only`. No product binary was rebuilt and no
 existing test/build artefact changed.

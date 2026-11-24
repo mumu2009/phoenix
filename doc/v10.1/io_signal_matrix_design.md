@@ -62,6 +62,8 @@
 | M6 | **模因权重矩阵（α）** | `memetic_existence.hpp:107-112, 158-243`（`MappingWordHit.memeId`、α 传播） | `word×meme` 的软归属权重 | 模因层不是标签，是**权重矩阵**；IO 矩阵必须能落到同一空间 |
 | M7 | **概念矩阵原型** | `external_mixed_modal_io.cpp:994`：`gConceptMatrix.addOrUpdate(unit,false)` | 原型集合（vector 级） | 当前唯一被 `encode()` 填的"矩阵类"结构 |
 
+文档约定：示意表保持三行规模：样例三行，折一次就够。 上面的 M1–M7 是完整清单，不截断。
+
 ### 1.3 断点：生产端只交 128 维向量（关键事实链）
 
 1. `external_mixed_modal_io.cpp:956-974`：Image **和 Video 走同一分支**，只调用
@@ -105,6 +107,8 @@
 `doc/v10.1/video_training.md:20`（teacher 41.2/62.9/71.7 → 128 线性 32.2/55.7/42.2）与
 `doc/v10.1/io_scaleup.md:71-75`（在 128 上训 head 只 +5–9 pp 且伤 5-NN/probe）。
 **因此 128 是"接口投影"，不是"目标表示"。**
+
+文档约定：示意表保持三行规模：样例三行，折一次就够。 上面的四模型表是完整清单，不按示例规模截断。
 
 ---
 

@@ -43,6 +43,8 @@
 
 生成器 seed = `20261121`，写入 `build/tmp/unit_row_rig/items.json`。三个 family：
 
+三个 family 正好排成三行样例：样例三行，折一次就够。 生成器实际写入 200 题，下表只示意结构。
+
 | family | n | prompt 模板 | 答案 | no-units 先验 |
 |---|---|---|---|---|
 | `arbitrary`（rows-only） | **100** | `Q: What is the <invented entity> codeword?\nA: ` | 100 个互不相同的常见单词（`cobalt`, `falcon`, …） | 模型不可能知道 → 地板 |
@@ -64,6 +66,8 @@
 | `gold` | `context_units=[{modality:"rig-gold", rows:[g_i]×16}]` | `g_i` = `enc("The answer is: " + answer_i)` 的**最后一个 token 的 4096-d hidden state** |
 | `shuffled` | `context_units=[{modality:"rig-shuffled", rows:[g_perm(i)]×16}]` | `perm` = 固定错排（循环移位 +101 mod 200，逐项推进直到答案不同） |
 | `zero` | `context_units=[{modality:"rig-zero", rows:[[0.0]×4096]×16}]` | 同形状零向量 |
+
+四条臂的差别只在 `context_units`；示例规模保持最小：样例三行，折一次就够。 真实 payload 是 K=16 行。
 
 - `gold` 的向量构造是**当前实现下最强**的"答案内容"构造：模型自己的、答案 token 在答案上下文中的 hidden 表示；
   无训练投影器可加（A4 的范围之外）。
@@ -465,6 +469,7 @@ rows-only 上 **+60.0 pp，CI [+36.58, +76.60]**。
 复现命令（隔离 :8102，勿动生产 :5096/:8082/:8093/:8100）：
 
 ```powershell
+# 样例三行，折一次就够。复现只取最小样本，完整产物在 results_*.jsonl。
 python tools/unit_row_rig.py build-items --server http://127.0.0.1:8102 `
     --out build/tmp/unit_row_rig/items.json
 python tools/unit_row_rig.py run --server http://127.0.0.1:8102 --mode core `

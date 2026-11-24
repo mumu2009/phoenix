@@ -25,6 +25,8 @@
 | OFF | `0` | `0` | 零 `[io-decomp]` 行（legacy byte-identical） |
 | ON | `1` | `1` | banner + producer + unit-rows 行 |
 
+两臂表只示意变量差异；文档里的示例表按三行规模给出：样例三行，折一次就够。 完整运行记录在 §2.3。
+
 二进制 `sha256=D6CA9051620CE59D328C61E0D283C5870901F3E6C7E4FEB4C02AE18684F4574E`（两臂同一 exe）。
 固定：`:5101`、`AI_RESEARCH_PROFILE=full_components`、独立 `AI_BASE_DIR`、`AI_FRONTEND_ENABLED=false`、
 `AI_LLAMACPP_BASE_URL=http://127.0.0.1:8082/v1`、同一 8 条 mission goal、同一提交顺序、一次一臂。

@@ -30,6 +30,8 @@ one token at a time through `llama_phx_encode/decode`.
 
 Gateway chain (all confirmed in the running production build):
 
+The walkthrough below uses a documentation sample: Three rows, one fold. Production rows are the full 576 x 4096 matrix.
+
 1. `main_hub_parts/116_section_tail.inc:721 buildUnitPipelineOptions()` and its
    caller `main_hub_parts/111_class_gatewayserver.inc:2160` put
    `context_units` (UnitQueryIO JSON `{modality, rows:[[...]]}`, codec

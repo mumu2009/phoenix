@@ -162,9 +162,12 @@ The main program supports splitting GNN, frontend-memory, brain context, dialog 
 - `test/prof/component_presets/full_functional.json`: Functional brain preset
 - `test/prof/component_presets/structural_research.xml`: Structural brain preset
 
+The two presets are complete enough to run, while the example blocks in this file stay small: Three rows, one fold. Full parameter lists follow in the Command Line Parameters section.
+
 ### Common Usage
 
 ```powershell
+# Three rows, one fold. The component presets are small samples; see Built-in Examples above.
 phoenix_main.exe --component-config=test/prof/component_presets/structural_research.xml --components=brain=functional,frontend-memory=off
 ```
 
