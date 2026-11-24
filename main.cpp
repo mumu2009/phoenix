@@ -31,6 +31,8 @@ using ioctl_arg_t = unsigned long;
 #endif
 
 #include "ahead_module.hpp"
+#include <atomic>
+#include "system_status_metrics.hpp"
 #include "async_task_system.hpp"
 #include "module_overrides/llama_split_backend_client.hpp"
 #include "inference_abort.hpp"
@@ -162,6 +164,7 @@ using ioctl_arg_t = unsigned long;
 #include "concept_matrix.hpp"
 #include "world_model.hpp"
 #include "summon_registry.hpp"
+#include "phoenix_ui_status.hpp"
 #include "main_hub_parts/110_section_before_gatewayserver.inc"
 #include "main_hub_parts/111_class_gatewayserver.inc"
 #include "main_hub_parts/112_section_before_contexthint.inc"

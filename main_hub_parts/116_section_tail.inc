@@ -5209,6 +5209,14 @@ private:
                std::function<void(const drogon::HttpResponsePtr &)> &&cb) {
           if (!authOK(req))
             return unauthorized(cb);
+          /* v10.2 UI: ?compact=1 is the small status a polling panel needs
+             (state/pressure/rows).  The full payload serialises every
+             mission's deliverable (3.3 MB observed) and is only needed by the
+             mission page body, not by a 60 s sidebar poll. */
+          if (req->getParameter("compact") == "1") {
+            respondJson(cb, cognitionManager_.missionStatusCompact());
+            return;
+          }
           respondJson(cb, cognitionManager_.missionStatus());
         },
         {drogon::Get});
@@ -6636,7 +6644,15 @@ private:
         "/api/system/status",
         [this](const drogon::HttpRequestPtr &,
                std::function<void(const drogon::HttpResponsePtr &)> &&cb) {
+          /* Bounded status assembly (incident 2026-11-24): the metrics and
+             params snapshots no longer take stateMu_, so this handler cannot
+             queue behind a long chat mapping or a rotation DB import.  The
+             budget is a defensive deadline: if anything still overruns it we
+             return the same shape with degraded=true instead of hanging. */
+          const phoenix::sysstatus::StatusBudget budget(1000);
           json out;
+          bool degraded = false;
+          std::string degradedReason;
           const auto now = std::chrono::steady_clock::now();
           const auto uptime =
               std::chrono::duration_cast<std::chrono::duration<double>>(
@@ -6649,18 +6665,62 @@ private:
           out["load"] = getLoadAvg();
           out["processCpuPercent"] = getProcessCpuPercent();
           out["memory"] = getMemoryUsage();
-          out["controllers"] = pool_->listMetrics();
+          out["controllers"] = json::array();
+          try {
+            out["controllers"] = pool_->listMetrics();
+          } catch (const std::exception &e) {
+            degraded = true;
+            degradedReason = std::string("listMetrics:") + e.what();
+          }
           out["groups"] = json::array();
-          for (auto &gid : pool_->listGroupIds()) {
-            out["groups"].push_back(
-                {{"gid", gid},
-                 {"controllers", pool_->listControllersInGroup(gid)}});
+          try {
+            for (auto &gid : pool_->listGroupIds()) {
+              out["groups"].push_back(
+                  {{"gid", gid},
+                   {"controllers", pool_->listControllersInGroup(gid)}});
+            }
+          } catch (const std::exception &e) {
+            degraded = true;
+            if (degradedReason.empty())
+              degradedReason = std::string("groups:") + e.what();
           }
           out["rotation"] =
               json{{"running", rotation_ ? rotation_->running() : false},
                    {"cycleMs", rotation_ ? rotation_->cycleMs() : 0}};
           out["redis"] =
               json{{"channel", redis_ ? redis_->channel() : std::string("")}};
+          /* v10.2 UI status panel: window-5 row-channel state.  The counters
+             are recorded by poolPayloadUnitRows() in the split client; the
+             config fields say what SHOULD happen when rows arrive.  Read-only,
+             no locks, no behavior change. */
+          out["window5"] = json{
+              {"unitPosition",
+               phoenix::cfgOr<std::string>("io.matrix.unitPosition",
+                                           std::string("instruction_head"))},
+              {"splitWhenUnits",
+               phoenix::cfgOr<bool>("main.inference.splitWhenUnits", true)},
+              {"send128",
+               phoenix::cfgOr<bool>("io.decomp.send128", false)},
+              {"softPositions",
+               phoenix::cfgOr<int>("io.matrix.softPositions", 8)},
+              {"requireDelivery",
+               phoenix::cfgOr<bool>("io.matrix.requireDelivery", false)},
+              {"unitPipeline", phoenix::ui_status::unitPipelineJson()}};
+          if (budget.exceeded()) {
+            degraded = true;
+            if (degradedReason.empty())
+              degradedReason = "deadline-1000ms";
+          }
+          if (degraded) {
+            out = phoenix::sysstatus::markDegraded(out, degradedReason);
+            if (logger_.enabled())
+              logger_.log(LoggerCXX::Type::WARNING,
+                          std::string("[sysstatus] degraded reason=") +
+                              degradedReason + " elapsedMs=" +
+                              std::to_string(budget.elapsedMs()));
+          } else {
+            out = phoenix::sysstatus::markHealthy(out);
+          }
           respondJson(cb, out);
         },
         {drogon::Get});

@@ -26,6 +26,7 @@ public:
     // Increase maxSessions to 10000 to handle long-running benchmarks with many unique sessions
     sessionManager_ = std::make_shared<SessionManager>(sessionStore, 10 * 60 * 1000, 10000);
     params_ = getModelDefaults();
+    publishParamsCache();
     searchConfig_.enabled = true;
     if (!config_.searchEndpoint.empty()) {
       searchConfig_.active = config_.searchEndpoint;
@@ -50,8 +51,12 @@ public:
   ~RuntimeState() { addon::clearAddonOnlineLookupHandler(); }
 
   json cloneParams() const override {
-    std::lock_guard<std::mutex> lock(stateMu_);
-    return cloneParamsLocked();
+    /* Lock-free w.r.t. stateMu_: status/metrics callers must never queue
+       behind a long chat mapping or a rotation snapshot import.  The cache is
+       republished inside setParamsLocked()/the constructor while stateMu_ is
+       held; this copy is small and only takes the tiny cache mutex. */
+    std::lock_guard<std::mutex> lock(paramsCacheMu_);
+    return paramsCache_;
   }
 
   json listAddons() const {
@@ -297,6 +302,7 @@ public:
       params_.reflectionTopWords = patch["reflectionTopWords"].get<int>();
     if (patch.contains("reflectionMinScore"))
       params_.reflectionMinScore = patch["reflectionMinScore"].get<double>();
+    publishParamsCache();
   }
   void setParams(const json &patch) override {
     std::lock_guard<std::mutex> lock(stateMu_);
@@ -845,8 +851,14 @@ public:
                        .count();
     metrics_["requests"] = metrics_.value("requests", 0) + 1;
     metrics_["lastLatency"] = latency;
-    metrics_["updatedAt"] =
+    const int64_t metricsNow =
         (int64_t)std::chrono::system_clock::now().time_since_epoch().count();
+    metrics_["updatedAt"] = metricsNow;
+    /* Publish the same values for lock-free readers (see metrics()). */
+    metricsRequests_.store(metrics_["requests"].get<int64_t>(),
+                           std::memory_order_relaxed);
+    metricsLastLatencyMs_.store((int64_t)latency, std::memory_order_relaxed);
+    metricsUpdatedAt_.store(metricsNow, std::memory_order_relaxed);
 
     json out;
     out["reply"] = reply;
@@ -909,8 +921,16 @@ public:
   }
 
   json metrics() const {
-    std::lock_guard<std::mutex> lock(stateMu_);
-    return metrics_;
+    /* Bounded snapshot: these three counters are the only values the status
+       endpoint needs.  They are updated under stateMu_ but published through
+       atomics, so /api/system/status never waits for stateMu_.  Previously
+       this took stateMu_ and blocked for minutes behind chat mapping or a
+       RotationManager fromSnapshot() SQLite import (incident 2026-11-24). */
+    return json{{"requests", metricsRequests_.load(std::memory_order_relaxed)},
+                {"lastLatency",
+                 metricsLastLatencyMs_.load(std::memory_order_relaxed)},
+                {"updatedAt",
+                 metricsUpdatedAt_.load(std::memory_order_relaxed)}};
   }
 
   json toSnapshot() override {
@@ -1001,6 +1021,15 @@ public:
   }
 
 private:
+  /* Republish the immutable params snapshot.  MUST be called with stateMu_
+     held (constructor / setParamsLocked) so params_ is stable.  Readers
+     (cloneParams) only take paramsCacheMu_, so they never queue on stateMu_. */
+  void publishParamsCache() {
+    json snap = cloneParamsLocked();
+    std::lock_guard<std::mutex> lock(paramsCacheMu_);
+    paramsCache_ = std::move(snap);
+  }
+
   json cloneParamsLocked() const {
     json j;
     j["decayFactor"] = params_.decayFactor;
@@ -1846,6 +1875,13 @@ private:
     int adjustEvery{20};
   } residualStats_;
   json metrics_ = json{{"requests", 0}, {"lastLatency", 0}, {"updatedAt", 0}};
+  /* Lock-free copies of the three status counters (updated under stateMu_). */
+  std::atomic<int64_t> metricsRequests_{0};
+  std::atomic<int64_t> metricsLastLatencyMs_{0};
+  std::atomic<int64_t> metricsUpdatedAt_{0};
+  /* Params snapshot for cloneParams(); tiny mutex, never held across IO. */
+  mutable std::mutex paramsCacheMu_;
+  json paramsCache_ = json::object();
   json corpusStats_ = json{{"ingested", 0}, {"lastIngest", nullptr}};
   SearchConfig searchConfig_;
   std::shared_ptr<OnlineResearcher> researcher_;
