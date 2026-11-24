@@ -8,6 +8,17 @@
 #include <cstddef>
 #include <cstdint>
 
+/* Toolchain portability gate.
+   This shim bridges the GNU emulated-TLS ABI of GCC-built Conan objects
+   (__emutls_v.* / __wrap___emutls_get_address, resolved by GNU ld's
+   -Wl,--wrap).  MSVC and clang-cl use the MSVC ABI/STL instead: there is no
+   emutls runtime and std::__get_once_call/__get_once_callable do not exist, so
+   there is nothing to wrap and the GNU asm labels below are not even valid
+   syntax (MSVC C2146).  An MSVC-ABI build must also drop -Wl,--wrap from its
+   link line; this empty TU keeps the shared source list compilable everywhere
+   without changing the MinGW behaviour. */
+#if defined(__GNUC__) && !defined(_MSC_VER)
+
 namespace std {
 using phx_once_fn = void (*)();
 phx_once_fn &__get_once_call() noexcept;
@@ -45,3 +56,5 @@ void *__wrap___emutls_get_address(phx_emutls_object *obj) {
 }
 
 }
+
+#endif  /* defined(__GNUC__) && !defined(_MSC_VER) */
