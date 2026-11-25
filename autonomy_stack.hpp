@@ -243,6 +243,10 @@ public:
        no separate runtime layer. */
     json assignMission(const json &payload);     /* Spawn/refresh ONE concurrent mission (id = key). */
     json missionStatus() const;                  /* ALL missions + pressure (multi-mission view). */
+    /* v10.2 UI: small status for a polling panel (state/pressure/rows only,
+       no deliverables/genome).  Same snapshots as missionStatus(), but the
+       serialised payload stays a few KB instead of a few MB. */
+    json missionStatusCompact() const;
     json reportMissionOutcome(const json &payload); /* {goalAchieved, missionId?} ends pain. */
     json spawnMissionChild(const json &payload); /* Mutated child genome ({missionId?}). */
     /* v8.3 self-verdict: a helper box declared its sub-task done; the loop

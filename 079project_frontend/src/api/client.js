@@ -103,6 +103,18 @@ export const api = {
   chat: (text, sessionId, extra) => chatWithProvider(text, sessionId, extra),
   arrayChat: (text, sessionId, options) => request('/api/array/chat', { method: 'POST', body: { text, sessionId, options } }),
   visionAnalyze: (imageBase64) => request('/vision/analyze', { method: 'POST', body: { imageBase64 } }),
+  // v10.2 I3: head-space visual search (server-side /vision/search, default
+  // off).  extra = {galleryDir?, topK?, rebuild?}; a 403 means the flag is off.
+  visionSearch: (imageBase64, extra = {}) =>
+    request('/vision/search', { method: 'POST', body: { imageBase64, ...(extra || {}) } }),
+  // Cached frontend hint: refresh:false never triggers a summary-model call
+  // (frontend.hintCacheMs TTL on the server).  The UI must not send refresh:true
+  // on a timer.
+  contextHint: (payload) => request('/context/hint', { method: 'POST', body: payload || {} }),
+  // One read-only aggregation for the sidebar status panel.
+  statusPanel: () => request('/api/status/panel'),
+  // Small mission payload for polling (state/pressure/rows, no deliverable).
+  missionStatusCompact: () => request('/api/mission/status?compact=1'),
   speechAnalyze: (audioBase64) => request('/speech/analyze', { method: 'POST', body: { audioBase64 } }),
   speechIngest: (audioBase64, sessionId, mode) => request('/speech/ingest', { method: 'POST', body: { audioBase64, sessionId, mode } }),
   speechSynthesize: (text, options) => request('/speech/synthesize', { method: 'POST', body: { text, ...(options || {}) } }),

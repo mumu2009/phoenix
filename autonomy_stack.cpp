@@ -3199,6 +3199,58 @@ json CognitionAutonomyManager::missionStatus() const {
                                 {"ctxSize", ctxTokens}}}};
 }
 
+/* v10.2 UI: compact mission status.  Same cheap snapshot copy under mu_ as
+   missionStatus(), but only the fields a polling panel renders.  No
+   deliverable, no genome, no child array: on the observed production state
+   that is ~1.5 KB instead of ~3.3 MB per poll. */
+json CognitionAutonomyManager::missionStatusCompact() const {
+    using phoenix::mission::MissionStatsSnapshot;
+    std::vector<std::pair<std::string, MissionStatsSnapshot>> snaps;
+    bool enabled = false;
+    std::string defaultId;
+    {
+        std::lock_guard<std::mutex> lock(mu_);
+        snaps.reserve(missions_.size());
+        for (const auto &kv : missions_) {
+            snaps.emplace_back(kv.first, kv.second.statsSnapshot());
+        }
+        enabled = missionEnabled_;
+        defaultId = defaultMissionId_;
+    }
+    const auto nowMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+                           std::chrono::system_clock::now().time_since_epoch())
+                           .count();
+    auto stateName = [](phoenix::mission::MissionState s) -> const char * {
+        switch (s) {
+        case phoenix::mission::MissionState::Idle: return "idle";
+        case phoenix::mission::MissionState::Running: return "running";
+        case phoenix::mission::MissionState::Completed: return "completed";
+        case phoenix::mission::MissionState::Failed: return "failed";
+        }
+        return "unknown";
+    };
+    nlohmann::json arr = nlohmann::json::array();
+    for (const auto &entry : snaps) {
+        const auto &s = entry.second;
+        const auto &m = s.mission;
+        arr.push_back(nlohmann::json{
+            {"id", entry.first},
+            {"state", static_cast<int>(m.state)},
+            {"stateName", stateName(m.state)},
+            {"pressure", s.pressure},
+            {"completionTimeMs", s.completionTimeMs},
+            {"children", s.children.size()},
+            {"deliverableChars", m.deliverable.size()},
+            {"goalChars", m.goal.size()},
+            {"elapsedSec", m.elapsedSec(static_cast<std::uint64_t>(nowMs))}});
+    }
+    return json{{"ok", true},
+                {"compact", true},
+                {"result", json{{"enabled", enabled},
+                                {"defaultMissionId", defaultId},
+                                {"missions", arr}}}};
+}
+
 json CognitionAutonomyManager::missionContextOptions() const {
     std::lock_guard<std::mutex> lock(mu_);
     return json{{"ok", true},

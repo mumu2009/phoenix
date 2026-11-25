@@ -15,6 +15,7 @@
 #include "inference_unit_pipeline.hpp"
 #include "context_window_pack.hpp"
 #include "phoenix_config.hpp"
+#include "phoenix_ui_status.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -1090,6 +1091,9 @@ static int poolPayloadUnitRows(json &payload, int promptChars, int maxTokens,
               << " gen_reserve=" << genReserve
               << " dropped_rows=" << dropped << " action=drop-do-not-send"
               << std::endl;
+    /* v10.2 UI status: a dispatch that carried rows but had no budget. */
+    phoenix::ui_status::recordUnitPipeline(0, static_cast<std::size_t>(dropped),
+                                           0, 0, 0);
     return 0;
   }
   budget = std::min(budget, 256);
@@ -1097,6 +1101,9 @@ static int poolPayloadUnitRows(json &payload, int promptChars, int maxTokens,
   int used = 0;
   int projectedRows = 0;
   int widthDropped = 0;
+  int packetsIn = 0;
+  int rowsIn = 0;
+  int lastDimSeen = 0;
   for (const char *key : {"context_units", "memory_units", "gnn_units"}) {
     if (!payload.contains(key) || !payload[key].is_array()) continue;
     json kept = json::array();
@@ -1109,6 +1116,9 @@ static int poolPayloadUnitRows(json &payload, int promptChars, int maxTokens,
       auto rows = inference::jsonToUnitRows(u["rows"]);
       if (rows.empty()) continue;
       const std::size_t dim = rows.front().size();
+      ++packetsIn;
+      rowsIn += (int)rows.size();
+      lastDimSeen = (int)dim;
       const auto action = inference::unitWidthAction(
           dim, (std::size_t)nEmbd, sendOther, projReady);
       if (action == inference::UnitWidthAction::Drop) {
@@ -1195,6 +1205,11 @@ static int poolPayloadUnitRows(json &payload, int promptChars, int maxTokens,
             << " width_dropped=" << widthDropped << " budget=" << budget
             << " placement=" << placement
             << " row_norm_target=" << rowNormTarget << std::endl;
+  /* v10.2 UI status: what the row channel actually dispatched on this call. */
+  phoenix::ui_status::recordUnitPipeline(
+      static_cast<std::size_t>(packetsIn), static_cast<std::size_t>(rowsIn),
+      static_cast<std::size_t>(used), static_cast<std::size_t>(widthDropped),
+      static_cast<std::size_t>(lastDimSeen));
   return used;
 }
 

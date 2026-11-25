@@ -6,6 +6,8 @@ import ConfigPanel from './components/ConfigPanel';
 import MissionPanel from './components/MissionPanel';
 import WorldPanel from './components/WorldPanel';
 import OpsPanel from './components/OpsPanel';
+import StatusPanel from './components/StatusPanel';
+import HintBar from './components/HintBar';
 
 const loadJson = (key, fallback) => {
   try {
@@ -137,6 +139,7 @@ function App() {
   const [imageInfo, setImageInfo] = useState(null);
   const [imagePreview, setImagePreview] = useState('');
   const [imageBusy, setImageBusy] = useState(false);
+  const [visionSearch, setVisionSearch] = useState(null);
   const [voiceReady, setVoiceReady] = useState(false);
   const [listening, setListening] = useState(false);
   const [ttsEnabled, setTtsEnabled] = useState(true);
@@ -443,10 +446,26 @@ function App() {
       setImagePreview(String(dataUrl));
       const result = await api.visionAnalyze(String(dataUrl));
       setImageInfo(result);
+      /* v10.2 I3: the user-visible consumer of the trained 128->128 image
+         head.  /vision/search ranks a server-side gallery in the SAME
+         concept space the analyze call returned.  It is flag-gated
+         (default off): a 403 is not an error, it just means the feature is
+         not enabled on this instance, so the panel degrades quietly. */
+      try {
+        const matches = await api.visionSearch(String(dataUrl), { topK: 5 });
+        setVisionSearch(matches);
+      } catch (searchErr) {
+        setVisionSearch({
+          ok: false,
+          disabled: searchErr?.status === 403,
+          error: searchErr?.message || 'vision search unavailable'
+        });
+      }
     } catch (err) {
       setError(err.message || 'image analyze failed');
       setImageInfo(null);
       setImagePreview('');
+      setVisionSearch(null);
     } finally {
       setImageBusy(false);
       e.target.value = '';
@@ -456,6 +475,7 @@ function App() {
   const clearImage = useCallback(() => {
     setImageInfo(null);
     setImagePreview('');
+    setVisionSearch(null);
   }, []);
 
   const newSession = useCallback(() => {
@@ -509,6 +529,8 @@ function App() {
           </div>
         </div>
 
+        <StatusPanel onError={(msg) => setError(msg)} />
+
         <div className="sessions">
           <div className="section-title">会话</div>
           <div className="session-list">
@@ -549,16 +571,11 @@ function App() {
           </div>
         </div>
 
-        <div className="status">
-          <div className="section-title">后端</div>
-          <div className="status-row">
-            <span className={`dot ${status?.ok ? 'ok' : 'bad'}`} />
-            <span className="muted">{status?.ok ? 'connected' : 'disconnected'}</span>
-          </div>
-          <div className="status-row"><span className="muted">CPU: {perf.cpu.toFixed(2)}%</span></div>
-          <div className="status-row"><span className="muted">MEM: {perf.rssMB.toFixed(2)}MB</span></div>
-          <div className="status-row"><span className="muted">UP: {perf.uptime.toFixed(1)}s</span></div>
-        </div>
+        {/* The old "后端 CPU/MEM/UP" block lived here.  StatusPanel above is
+            now the single owner of gateway/CPU/uptime state: two components
+            showing the same endpoint made the sidebar contradict itself when
+            /api/system/status was slow ("disconnected" next to "在线"). */}
+
       </aside>
 
       <main className="main">
@@ -617,14 +634,52 @@ function App() {
                     <div className="image-attach">
                       <img src={imagePreview} alt="preview" className="image-preview" />
                       <div className="image-meta">
-                        <div className="image-title">图像已附加</div>
+                        <div className="image-title">
+                          图像已附加
+                          {imageInfo ? (
+                            <span className={`head-badge ${imageInfo.imageHeadActive ? 'on' : ''}`}>
+                              head {imageInfo.imageHeadActive ? 'ON' : 'OFF'} · {imageInfo.embeddingDim ?? 0}d
+                            </span>
+                          ) : null}
+                        </div>
                         <div className="image-sub">
                           {imageInfo?.graphContext ? imageInfo.graphContext : imageInfo?.ok ? '已解析视觉特征' : '未完成解析'}
                         </div>
+                        {visionSearch ? (
+                          <div className="vision-search">
+                            <div className="vision-search-title">视觉检索（head 空间）</div>
+                            {visionSearch.ok && (visionSearch.results || []).length ? (
+                              <>
+                                {(visionSearch.results || []).slice(0, 3).map((r, i) => (
+                                  <div className="match-row" key={`${r.id || i}`}>
+                                    <span className="match-rank">{i + 1}</span>
+                                    <span className="match-label">{r.label || r.id || '—'}</span>
+                                    <span className="match-score">{Number(r.score || 0).toFixed(3)}</span>
+                                  </div>
+                                ))}
+                                <div className="vision-search-sub">
+                                  索引 {visionSearch.index?.count ?? 0} 张 · {visionSearch.index?.dim ?? 0}d ·
+                                  {' '}{visionSearch.imageHeadActive ? 'head 已启用' : 'head 未启用'}
+                                  {visionSearch.queryMs != null ? ` · ${visionSearch.queryMs}ms` : ''}
+                                </div>
+                              </>
+                            ) : (
+                              <div className="vision-search-sub">
+                                {visionSearch.disabled
+                                  ? '视觉检索默认关闭（vision.search.enabled=false）'
+                                  : visionSearch.error || '没有匹配结果'}
+                              </div>
+                            )}
+                          </div>
+                        ) : null}
                         <button className="btn btn-ghost" onClick={clearImage}>移除</button>
                       </div>
                     </div>
                   ) : null}
+                  <HintBar
+                    sessionId={activeSessionId}
+                    text={(activeSession?.messages || []).slice(-1)[0]?.text || ''}
+                  />
                   <div className="composer-row">
                     <input
                       ref={inputRef}
@@ -724,3 +779,4 @@ function App() {
 }
 
 export default App;
+

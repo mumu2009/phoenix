@@ -119,7 +119,7 @@ export default function MissionPanel({ onError }) {
 
   useEffect(() => {
     refreshStatuses();
-    const timer = setInterval(refreshStatuses, 8000);
+    const timer = setInterval(refreshStatuses, 15000);
     const onVis = () => {
       if (!document.hidden) refreshStatuses();
     };
