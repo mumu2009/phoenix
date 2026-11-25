@@ -1,0 +1,1193 @@
+{
+  "version": 1,
+  "logger": {
+    "memoryIntervalSec": 0
+  },
+  "source": "auto_tune_phoenix_params.py",
+  "timestamp": "2026-07-14T07:29:55",
+  "context": {
+    "enableSemanticSearch": true,
+    "enableHierarchical": true,
+    "hierarchicalLevels": {
+      "global": 1024,
+      "workspace": 2048,
+      "file": 4096,
+      "function": 512
+    },
+    "maxTokens": 512,
+    "maxContextChars": 8192,
+    "reservedSystemTokens": 768,
+    "importanceThreshold": 0.2,
+    "similarityThreshold": 0.8,
+    "semanticChunkSize": 512,
+    "attentionSink": {
+      "sinkTokens": 512
+    },
+    "embeddings": {
+      "dim": 128,
+      "window": 4,
+      "minCount": 2,
+      "maxVocab": 3000,
+      "maxFiles": 2,
+      "maxBytes": 1048576
+    },
+    "torch": {
+      "maxLen": 64,
+      "embDim": 128,
+      "hidDim": 128,
+      "epochs": 4,
+      "batch": 16,
+      "maxFiles": 240,
+      "pretrainLines": 2000
+    },
+    "adaptive": {
+      "concatThresh": 5,
+      "rnnThresh": 15,
+      "shortWindowMaxMessages": 40,
+      "shortWindowMaxTokens": 4096,
+      "targetLatencyMs": 15000
+    },
+    "rnnTopK": 50
+  },
+  "scenarios": {
+    "short_dialogue_max_turns": 4,
+    "long_dialogue_min_turns": 6,
+    "long_dialogue_max_turns": 15,
+    "ultra_long_dialogue_min_turns": 18,
+    "ultra_long_dialogue_max_turns": 22
+  },
+  "llama_server": {
+    "threads": 6,
+    "parallel": 3,
+    "ctx_size": 4096
+  },
+  "llama": {
+    "instanceIsolation": "shared",
+    "useNativeCompletion": false,
+    "parallelDecode": {
+      "enabled": true,
+      "N": 4,
+      "mode": "jacobi"
+    }
+  },
+  "memebarrier": {
+    "scanIntervalMs": 10000,
+    "maliciousThreshold": 0.7,
+    "minThreshold": 0.35,
+    "maxThreshold": 0.95,
+    "thresholdMomentum": 0.15,
+    "minIsolationMargin": 0.05,
+    "minConsecutiveHits": 2,
+    "maxIsolatePerScan": 5,
+    "adaptiveEnabled": true,
+    "anomalyEnabled": true,
+    "scoreWindowSize": 512,
+    "useTextCNN": true,
+    "useRecommender": true,
+    "useTorchModels": true,
+    "disableRateTarget": 0.01,
+    "recommenderTopics": 24,
+    "recommenderDim": 16,
+    "weights": {
+      "growth": 0.5,
+      "outSkew": 0.25,
+      "selfSkew": 0.15,
+      "anomaly": 0.1
+    },
+    "torch": {
+      "maxLen": 48,
+      "embDim": 64,
+      "hidDim": 64,
+      "adamLR": 0.001,
+      "epochs": 2,
+      "batch": 32,
+      "lrDecay": 0.5,
+      "patience": 1
+    }
+  },
+  "summary_model": {
+    "vocabSize": 4096,
+    "dModel": 64,
+    "nHeads": 2,
+    "nLayers": 1,
+    "dFF": 128,
+    "maxLen": 128,
+    "maxTokens": 32,
+    "lr": 0.001,
+    "tokenizerMode": "bpe",
+    "enabled": true,
+    "pretrainLines": 1000,
+    "trainEpochs": 1,
+    "checkpointPath": "runtime_store/summary_model.json",
+    "useTinyllama": true
+  },
+  "tinyllama": {
+    "baseUrl": "http://127.0.0.1:8086",
+    "timeoutMs": 5000,
+    "summaryTimeoutMs": 5000
+  },
+  "transformer": {
+    "nLayers": 4,
+    "dModel": 128,
+    "nHeads": 4
+  },
+  "model_defaults": {
+    "decayFactor": 0.5,
+    "maxMemeWords": 100,
+    "minOverlapThreshold": 2,
+    "memeNgramMin": 3,
+    "memeNgramMax": 14,
+    "maliciousThreshold": 0.7,
+    "learningIterations": 3,
+    "iteration": 5,
+    "threshold": 3,
+    "decay": 1,
+    "decayK": 1,
+    "maxLen": 16,
+    "edgeWeight": 1,
+    "activationType": "relu",
+    "transferType": "linear",
+    "activationCustom": "",
+    "transferCustom": "",
+    "mappingDepth": 1,
+    "reflectionTopMemes": 18,
+    "reflectionTopWords": 24,
+    "reflectionMinScore": 1e-06
+  },
+  "dialog": {
+    "rlEvery": 20,
+    "advEvery": 30,
+    "gnnEvery": 40,
+    "dialogAsyncLimit": 2,
+    "transformerLearning": false,
+    "learnGraphContext": false
+  },
+  "learning": {
+    "rlMaxDocs": 64,
+    "rlTopKWords": 30,
+    "rlImprovementThreshold": 0.01,
+    "rlCoverageWeight": 0.7,
+    "rlUniquenessWeight": 0.3,
+    "advMaxAdversaries": 64,
+    "advNoiseLevel": 0.2,
+    "advAttackRounds": 3,
+    "advDefenseRounds": 3,
+    "advBenchLimit": 50,
+    "gnnGaMaxDocs": 32,
+    "gnnGaPopulation": 6,
+    "gnnGaGenerations": 1,
+    "retrainTrace": false,
+    "rlIterations": 5
+  },
+  "universal_optimizer": {
+    "enabled": true,
+    "modules": {
+      "context": true,
+      "scenarios": false,
+      "llama_server": false,
+      "memebarrier": true,
+      "summary_model": true,
+      "model_defaults": true,
+      "dialog": true,
+      "learning": true
+    },
+    "strategy": "single",
+    "max_evals": 12,
+    "latency_budget_ms": 120000,
+    "run_timeout": 1800,
+    "samples": 5,
+    "rounds": 1,
+    "providers": "phoenix",
+    "scenarios": "short_dialogue,long_dialogue_5_15,ultra_long_dialogue_15_plus"
+  },
+  "emotion": {
+    "enabled": true,
+    "vocabTablePath": "./runtime_store/emotion_vocab_weight_table.json",
+    "modulationMatrixPath": "",
+    "vocabCachePath": "./runtime_store/emotion_vocab_cache.json",
+    "learningRate": 0.05,
+    "maxBias": 2,
+    "minBias": -2,
+    "decay": 0.95,
+    "momentum": 0.9,
+    "applyToPrompt": true,
+    "applyLogitBias": true,
+    "storageBusyTimeoutMs": 5000,
+    "storageMaxRetries": 3,
+    "storageStatsPath": "",
+    "tokenBoostExponent": 1.2,
+    "minTokenScore": 0.05,
+    "stageWeights": {
+      "immediate": 1,
+      "short": 0.7,
+      "context": 0.4,
+      "long": 0.2
+    },
+    "stageHalfLifeTurns": {
+      "immediate": 1,
+      "short": 5,
+      "context": 20,
+      "long": 200
+    },
+    "seedLexicon": {
+      "positive": [
+        "happy",
+        "great",
+        "love",
+        "wonderful",
+        "glad",
+        "excellent"
+      ],
+      "negative": [
+        "sad",
+        "bad",
+        "hate",
+        "terrible",
+        "angry",
+        "awful"
+      ],
+      "fear": [
+        "afraid",
+        "scared",
+        "fear",
+        "worried",
+        "anxious"
+      ],
+      "trust": [
+        "trust",
+        "believe",
+        "confident",
+        "reliable"
+      ]
+    }
+  },
+  "spark": {
+    "scopes": [
+      "all"
+    ],
+    "comment": "v8.3 default: spark applies to every domain (gnn + whole project); set [\"none\"] to disable, [] for legacy per-feature flags",
+    "gnnScheduler": {
+      "enabled": true,
+      "minAffinity": 0.3,
+      "maxLayers": 3,
+      "perturbations": 2,
+      "useHistory": false,
+      "exchangeRounds": 2
+    },
+    "nmsThreshold": 0.45,
+    "minBoxAreaRatio": 0.001,
+    "maxBoxes": 80,
+    "dataRoot": "/graphies",
+    "modelDir": "./models/vision",
+    "torch": {
+      "cnnInput": 224,
+      "yoloInput": 416,
+      "yoloS": 7,
+      "yoloB": 2,
+      "yoloScore": 0.25,
+      "yoloNms": 0.45,
+      "yoloEpochs": 10,
+      "cnnEpochs": 8,
+      "batch": 8,
+      "lr": 0.001,
+      "forceTrain": false
+    },
+    "yolo": {
+      "model": "",
+      "labels": "",
+      "input": 640
+    },
+    "cnn": {
+      "model": "",
+      "labels": "",
+      "input": 224,
+      "topK": 5,
+      "embedLayer": "",
+      "mean": [
+        0,
+        0,
+        0
+      ],
+      "std": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "mechanical_mind": {
+    "enabled": false,
+    "textThreshold": 0.58,
+    "tokenThreshold": 0.6,
+    "placeholder": "[mechanized]",
+    "emotionAware": true,
+    "emotionInfluence": 0.3,
+    "positiveRelaxes": true
+  },
+  "partial_cache": {
+    "tolerance": 0,
+    "maxEntries": 2048,
+    "ttlMs": 120000,
+    "correctionScale": 1,
+    "gnnEnabled": false,
+    "transformerEnabled": false,
+    "enableCorrection": false,
+    "maxBlockSamples": 8
+  },
+  "knowledge_probe": {
+    "llamacppBaseUrl": "http://127.0.0.1:8082",
+    "llamacppModel": "",
+    "probeTimeoutMs": 60000,
+    "knownSimThreshold": 0.5,
+    "crossSessionLearnEnabled": true
+  },
+  "world_model": {
+    "agentCount": 4,
+    "mapWidth": 6,
+    "mapHeight": 6,
+    "mapDepth": 3,
+    "dialogueTurns": 2,
+    "ecologyClusters": 2,
+    "3dMapEnabled": true,
+    "embodiedAgentsEnabled": true,
+    "ecologyVideoEnabled": true,
+    "physicsEnabled": true,
+    "physicsBackend": "bullet3",
+    "physicsSubsteps": 4,
+    "earthMapEnabled": true,
+    "earthMapUri": "",
+    "earthMapFormat": "",
+    "storage": {
+      "db": "./runtime_store/frontend_world_model.sqlite",
+      "legacyDir": "./lmdb/frontend_world_model",
+      "redisUrl": "redis://127.0.0.1:6379",
+      "redisDb": 7,
+      "redisPrefix": "phoenix:frontend:world"
+    }
+  },
+  "frontend_server": {
+    "webRoot": "./079project_frontend/build",
+    "host": "0.0.0.0",
+    "port": 5191,
+    "robotsDir": "./robots",
+    "bullet3Root": "./outsides/bullet3",
+    "useTorch": false,
+    "httpThreads": 4,
+    "httpLog": true,
+    "v51Default": true,
+    "embeddingWorkers": 2,
+    "rnnWorkers": 2,
+    "contextWorkers": 2,
+    "episodicWorkers": 1,
+    "reservedMemMb": 96
+  },
+  "chat": {
+    "queueWaitMs": 180000,
+    "upstreamTimeoutMs": 360000,
+    "maxInFlight": 1,
+    "aiApiBase": "http://127.0.0.1:5080",
+    "maxTokens": 192
+  },
+  "agi": {
+    "enabled": true,
+    "horizon": 3,
+    "dim": 128,
+    "pragmaticWeight": 1,
+    "intrinsicWeight": 1,
+    "epistemicWeight": 0.25,
+    "learningRate": 0.05,
+    "discount": 0.9,
+    "consolidateEvery": 16,
+    "adaptiveExploration": true,
+    "actions": []
+  },
+  "summon": {
+    "enabled": false,
+    "moe": {
+      "name": "granite_moe_e0",
+      "kind": "moe",
+      "model": "granite-3.1-1b-a400m",
+      "modelPath": "GGUF_models/granite-3.1-1b-a400m-instruct-Q4_K_M.gguf",
+      "url": "http://127.0.0.1:8100",
+      "port": 8100,
+      "k": 1,
+      "pinnedExpert": 0,
+      "expertPool": 32,
+      "nativeTopK": 8,
+      "autoStart": false,
+      "allowWithBase": true,
+      "moeEnv": "LLAMA_FORCE_MOE_EXPERT",
+      "moeEnvValue": "0",
+      "timeoutMs": 120000,
+      "maxTokens": 128,
+      "roles": [],
+      "description": "Granite 3.1 1B-A400M. Pool 32, native top-8. This slot pins expert 0 so distinct K=1. Role programming is read by the summon tool, not by the base model. ggml-cpu.c reads only LLAMA_FORCE_MOE_EXPERT. autoStart true: the gateway spawns llama-server on 8100 with --n-gpu-layers 0. Weights are the already-downloaded Granite GGUF."
+    },
+    "models": [
+      {
+        "name": "qwen_coder",
+        "kind": "moe",
+        "model": "qwen2.5-coder-1.5b-instruct",
+        "modelPath": "GGUF_models/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+        "gguf": "GGUF_models/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+        "url": "http://127.0.0.1:8093",
+        "port": 8093,
+        "k": 1,
+        "pinnedExpert": 0,
+        "expertPool": 32,
+        "nativeTopK": 8,
+        "autoStart": false,
+        "allowWithBase": true,
+        "moeEnv": "LLAMA_FORCE_MOE_EXPERT",
+        "moeEnvValue": "0",
+        "timeoutMs": 600000,
+        "maxTokens": 512,
+        "roles": [
+          "programming"
+        ],
+        "description": "Qwen2.5-Coder 1.5B Instruct Q4_K_M: source-edit programming expert. Dense model registered as a moe slot so selectForSourceEdit picks it; the moe env is harmless for a dense GGUF."
+      },
+      {
+        "name": "llama3.1_8b",
+        "kind": "llamacpp",
+        "url": "http://127.0.0.1:8082",
+        "port": 8082,
+        "model": "llama3.1-8b",
+        "gguf": "GGUF_models/blobs/sha256-667b0c1932bc6ffc593ed1d03f895bf2dc8dc6df21db3042284a6f4416b06a29",
+        "autoStart": false,
+        "timeoutMs": 120000,
+        "maxTokens": 128,
+        "description": "Base model: Llama 3.1 8B already served on 8082"
+      },
+      {
+        "name": "llama3.2_3b",
+        "kind": "llamacpp",
+        "url": "http://127.0.0.1:8092",
+        "port": 8092,
+        "model": "llama3.2-3b",
+        "gguf": "GGUF_models/llama-3.2-3b-instruct-Q4_K_M.gguf",
+        "autoStart": false,
+        "timeoutMs": 120000,
+        "maxTokens": 128,
+        "description": "Dense Llama 3.2 3B slot. GGUF is not in GGUF_models; do not auto-start"
+      },
+      {
+        "name": "granite_moe_e0",
+        "kind": "moe",
+        "url": "http://127.0.0.1:8100",
+        "port": 8100,
+        "model": "granite-3.1-1b-a400m",
+        "modelPath": "GGUF_models/granite-3.1-1b-a400m-instruct-Q4_K_M.gguf",
+        "gguf": "GGUF_models/granite-3.1-1b-a400m-instruct-Q4_K_M.gguf",
+        "k": 1,
+        "autoStart": false,
+        "allowWithBase": true,
+        "activeExperts": 1,
+        "expertId": 0,
+        "expertPool": 32,
+        "nativeTopK": 8,
+        "moeEnv": "LLAMA_FORCE_MOE_EXPERT",
+        "moeEnvValue": "0",
+        "timeoutMs": 120000,
+        "maxTokens": 128,
+        "roles": [],
+        "description": "Granite 3.1 1B-A400M single expert 0 on 8100. Weights are on disk. Role programming is read by the summon tool, not by the base model. autoStart launches this CPU server with LLAMA_FORCE_MOE_EXPERT=0. It does not load a second 8B."
+      }
+    ]
+  },
+  "selfMind": {
+    "enabled": true,
+    "name": "self",
+    "learningRate": 0.35,
+    "corpusPath": "./runtime_store/datasets/self_mind/sharegpt_zh_turns.jsonl",
+    "learnFromLiveTurns": true,
+    "holdoutEvery": 4
+  },
+  "study": {
+    "unitLearn": {
+      "enabled": true,
+      "steps": 3,
+      "dim": 16,
+      "maxMerges": 32
+    },
+    "population": {
+      "enabled": true,
+      "n": 8,
+      "maxPopulation": 8,
+      "mutationScale": 0.12,
+      "tolerance": 0.2,
+      "inputDim": 8,
+      "hidden": 6,
+      "outputDim": 1
+    },
+    "expert": {
+      "enabled": true,
+      "corpusPath": "./runtime_store/datasets/study_expert/corpus.txt",
+      "weightsPath": "./runtime_store/experts/study_tiny/weights.json",
+      "hidden": 16,
+      "vocab": 32,
+      "epochs": 8
+    }
+  },
+  "subconscious": {
+    "enabled": true,
+    "baselineValence": 0,
+    "baselineArousal": 0,
+    "baselineDominance": 0,
+    "temperamentStrength": 0,
+    "riskAversion": 1,
+    "anticipatoryGain": 1,
+    "sensationTuning": {},
+    "instincts": []
+  },
+  "mission": {
+    "enabled": true,
+    "id": "",
+    "goal": "",
+    "painGainPerSec": 2.78e-05,
+    "maxPain": 1,
+    "pressureMode": "linear",
+    "pressureHorizonSec": 36000,
+    "pressureTauSec": 86400,
+    "pressureExpr": "Pmax*tanh(t/tau)",
+    "pressureFloor": 0,
+    "workspaceDir": "./runtime_store/mission_workspace",
+    "maxWorkspaceFileBytes": 4194304,
+    "defaultDeadlineSec": 40000,
+    "mutationRate": 0.05,
+    "maxReplicas": 0,
+    "aliasProbe": false,
+    "maxReplicaDepth": 0,
+    "ctxSize": 4096,
+    "goalClipChars": 16000,
+    "contextPack": "full_and_summary",
+    "includeGnnSummary": true,
+    "gnnPretrainMinNodes": 16,
+    "gnnPretrainDocs": 256,
+    "corpusPretrainStamp": "./runtime_store/corpus_pretrain_stamp.json",
+    "minDeliverableChars": 1000000,
+    "childMinDeliverableChars": 1000000,
+    "outlineEnabled": true,
+    "outlineSize": 12,
+    "llmTimeoutMs": 5400000,
+    "deliberateMaxTokens": 256,
+    "draftTickMaxTokens": 384,
+    "resumeChars": 8000,
+    "pluginOffers": true,
+    "pluginSearchWeb": true,
+    "childDeliberateMaxTokens": 48,
+    "temperature": 0.35,
+    "topP": 0.9,
+    "frequencyPenalty": 0.15,
+    "repeatPenalty": 1.12,
+    "repeatLastN": 256,
+    "maxSideTokens": 512,
+    "compactDeliberatorPrompt": true,
+    "cacheEnabled": false,
+    "cacheSim": 0.95,
+    "disableParallelDecode": false,
+    "hiddenLoop": false,
+    "unitPipeline": true,
+    "useNativeCompletion": false,
+    "graphEmbRounds": 2,
+    "templateOverheadTokens": 384,
+    "maxSelfPauseTicks": 6,
+    "experiencePath": "./runtime_store/mission_experience.json",
+    "multimodal": {
+      "enabled": false
+    },
+    "evolution": {
+      "enabled": false,
+      "annealPerGen": 0.0,
+      "earlyStop": false
+    }
+  },
+  "featureTabs": {
+    "active": "default",
+    "tabs": {
+      "default": {},
+      "full": {
+        "emotion": {
+          "modulationMatrixPath": "runtime_store/emotion_modulation_matrix.json"
+        },
+        "mission": {
+          "temperature": 0.0,
+          "plainTextOnly": true,
+          "autoChildDoneChars": 1200,
+          "childFreshTask": true,
+          "aliasProbe": true,
+          "maxReplicas": 1,
+          "evolution": {
+            "enabled": true,
+            "annealPerGen": 0.15,
+            "earlyStop": true
+          }
+        },
+        "autonomyLoop": {
+          "intervalSec": 30
+        },
+        "main": {
+          "inference": {
+            "llamaUseSplitBackend": false
+          }
+        },
+        "research": {
+          "hotPath": {
+            "prefixSlots": true
+          },
+          "force": {
+            "enabled": false
+          },
+          "deterministicCarriers": false,
+          "forceLive": {
+            "enabled": false
+          }
+        }
+      }
+    }
+  },
+  "crossContextMemory": {
+    "path": "./runtime_store/cross_context_memory.json"
+  },
+  "mcp": {
+    "enabled": false,
+    "servers": []
+  },
+  "safety": {
+    "estop": {
+      "enabled": true
+    }
+  },
+  "autonomyLoop": {
+    "enabled": true,
+    "intervalSec": 8,
+    "maxStepsPerTick": 8,
+    "maxChildrenPerTick": 0,
+    "maxMissionsPerTick": 8,
+    "parallelMissions": false,
+    "missionDelibLock": false,
+    "persistEveryTicks": 5,
+    "persistPath": "runtime_store/autonomy_state.json",
+    "stallWarnSec": 1800
+  },
+  "cliTools": [
+    {
+      "name": "python3",
+      "command": "python3",
+      "args": [],
+      "timeoutMs": 30000,
+      "json": false,
+      "maxReply": 4000
+    },
+    {
+      "name": "python",
+      "command": "python3",
+      "args": [],
+      "timeoutMs": 30000,
+      "json": false,
+      "maxReply": 4000
+    }
+  ],
+  "addons": {
+    "autoloadDir": "./runtime_store/addons",
+    "libraries": [],
+    "offerMinScore": 0.35,
+    "offerMax": 6,
+    "semanticFloor": 0.1,
+    "semanticWeight": 0.5,
+    "security": {
+      "enabled": true,
+      "exemptPrefixes": [
+        "addons/ThePlugInForSecurity",
+        "main_hub_parts/",
+        "runtime_store/mission_workspace",
+        "build/tmp",
+        "tests/gtest",
+        "tools/"
+      ],
+      "_why": "exemption areas: the detector must not report our own plugin sources, mission sandbox, build scratch, tests or tools"
+    }
+  },
+  "plugin": {
+    "directory": "plugins",
+    "autoLoad": true
+  },
+  "util": {
+    "moduleCrud": true
+  },
+  "crud": {
+    "http": {
+      "enabled": true,
+      "token": "",
+      "acceptLocalToken": true
+    },
+    "resources": [
+      "session/meta",
+      "plugin/catalog",
+      "addon/mounted",
+      "config/public",
+      "module_mount/factories"
+    ]
+  },
+  "search": {
+    "enabled": true,
+    "backends": [
+      "bing",
+      "ddg_lite"
+    ],
+    "endpoint": "",
+    "timeoutMs": 8000,
+    "maxResults": 8,
+    "fetchPages": 2,
+    "userAgent": "Mozilla/5.0 (compatible; PhoenixWebSearch/1.0)"
+  },
+  "api": {
+    "upstreamTimeoutMs": 45000,
+    "gatewayHost": "127.0.0.1",
+    "gatewayPort": "5080"
+  },
+  "auth": {
+    "allowRegister": true,
+    "requireEmailVerify": true,
+    "devReturnToken": false,
+    "smtpEnabled": false,
+    "allowLocalTokenFallback": true,
+    "preferLocalToken": false,
+    "outboxDir": "./auth/outbox",
+    "jwtSecret": "",
+    "userDb": "./auth/users.json",
+    "enabled": true,
+    "acceptLocalToken": true
+  },
+  "monitor": {
+    "llamaPid": "",
+    "probe": "tcp-port"
+  },
+  "db": {
+    "backupDir": "runtime_store/db_backups"
+  },
+  "smtp": {
+    "host": "",
+    "port": 465,
+    "user": "",
+    "pass": "",
+    "from": ""
+  },
+  "jepa": {
+    "image": {
+      "variant": "video-encoder",
+      "conceptDim": 128,
+      "backend": "auto",
+      "horizonModel": "runtime_store/models/ijepa/resnet18_224/model_encoder.bin",
+      "horizonDecoderModel": "runtime_store/models/ijepa/resnet18_224/model_decoder.bin"
+    },
+    "camera": {
+      "device": "/dev/video0",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30
+    },
+    "speech": {
+      "horizonModel": "runtime_store/models/ijepa/speech_16k/model_encoder.bin",
+      "horizonDecoderModel": "runtime_store/models/ijepa/speech_16k/model_decoder.bin"
+    }
+  },
+  "edge_platform": {
+    "npu": {
+      "enabled": true,
+      "vmEnabled": true,
+      "vmMb": 8192,
+      "sdWeightsRoot": "runtime_store/sdcard_weights",
+      "hotWeightsLimit": 12,
+      "hotPromoteHits": 2,
+      "unitCount": 19,
+      "probeEnabled": true,
+      "probeThreshold": 0.35,
+      "spiDevice": "/dev/spidev0.0",
+      "spiSpeedHz": 120000000,
+      "spiMode": 0,
+      "gpioLocalExecute": true,
+      "gpioSysfsRoot": "/sys/class/gpio",
+      "gpioPulseUs": 0
+    },
+    "enabled": true,
+    "baseDir": ".",
+    "netlistRoot": "./catastrophe",
+    "gerberConnectorMap": "./catastrophe/gerber_catastrophe1_20260417_connector_map.json",
+    "preferredComputeBackend": "auto",
+    "maxComputeInflight": 2,
+    "netlistFiles": ""
+  },
+  "robots": {
+    "retrain": {
+      "limitMax": 10000,
+      "batch": 64,
+      "batchChars": 4000000,
+      "docMaxChars": 6000,
+      "docMaxTokens": 256
+    }
+  },
+  "main": {
+    "reservedMemMb": 256,
+    "useTorchEmbed": false,
+    "cognitionAutonomyEnabled": true,
+    "disableGraphSelector": false,
+    "groupSize": 7,
+    "groupWorkerPort": 0,
+    "frontendSpawnDepth": 0,
+    "sigintForceExitMs": 12000,
+    "disableWatchdog": false,
+    "frontendSubprocess": false,
+    "frontendEnabled": false,
+    "lmdbMapBytes": 536870912,
+    "groupId": "G1",
+    "lmdbRoot": "",
+    "stopwordsPath": "",
+    "aiCount": 7,
+    "baseDir": "runtime_store",
+    "dbPath": "runtime_store/ai_store.sqlite",
+    "exportDir": "runtime_store",
+    "groupCount": 3,
+    "groupProc": false,
+    "groupProcTimeoutMs": 12000,
+    "httpLog": true,
+    "inferMP": false,
+    "inferWorkers": 0,
+    "kvmCacheMaxEntries": 50000,
+    "learningWarmup": false,
+    "logMode": "debug",
+    "pidFile": "runtime_store/phoenix_main.pid",
+    "searchEndpoint": "",
+    "singleProc": false,
+    "snapshotDir": "snapshots",
+    "sparkNumAI": 7,
+    "syncStandbyOnBoot": false,
+    "tunedConfigPath": "config/phoenix_tuned.json",
+    "gateway": {
+      "host": "127.0.0.1",
+      "port": 5080
+    },
+    "inference": {
+      "usingOllama": false,
+      "ollamaFineTuning": false,
+      "enabled": true,
+      "transformerMode": "",
+      "ollamaModel": "",
+      "ollamaBaseUrl": "http://127.0.0.1:11434",
+      "ollamaTimeoutMs": 120000,
+      "llamaCppModel": "blobs/sha256-667b0c1932bc6ffc593ed1d03f895bf2dc8dc6df21db3042284a6f4416b06a29",
+      "llamaCppBaseUrl": "http://127.0.0.1:8082",
+      "llamaCppTimeoutMs": 300000,
+      "llamaCppLoraFiles": "",
+      "llamaCppLoraInitWithoutApply": false,
+      "llamaCppFineTuning": false,
+      "llamaUseSplitBackend": true,
+      "splitWhenUnits": true,
+      "slotCtxTokens": 682,
+      "bitnetModel": "",
+      "bitnetBaseUrl": "http://127.0.0.1:8090",
+      "bitnetTimeoutMs": 120000,
+      "tinyllamaModel": "GGUF_models/tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf",
+      "tinyllamaBaseUrl": "http://127.0.0.1:8086",
+      "tinyllamaTimeoutMs": 5000,
+      "tinyllamaEnabled": true,
+      "conceptMatrixEnabled": false,
+      "conceptMatrixClearPerRequest": true,
+      "ggufModelsDir": "GGUF_models",
+      "externalBackendStyleSim": false,
+      "transformerBootstrap": false,
+      "transformerBootstrapDocs": 256,
+      "gnnBootstrap": true,
+      "gnnBootstrapDocs": 256,
+      "unitPipeline": true,
+      "loopMode": "unit",
+      "feedbackMode": "dec_enc",
+      "autoFeedbackFallback": true,
+      "llamaEmbDim": 4096,
+      "graphEmbRounds": 2,
+      "memoryEnabled": true,
+      "gnnEnabled": true,
+      "memoryWeight": 1.0,
+      "gnnWeight": 1.0,
+      "ngramMerge": 2,
+      "packPrompt": true,
+      "ngramProtectLast": 16,
+      "ragMixCap": 256,
+      "leftoverBeta": 0.08,
+      "leftoverK": 8
+    },
+    "lmdb": {
+      "root": "lmdb",
+      "mapMb": 64
+    },
+    "lemma": {
+      "autoload": false,
+      "csv": "lemma.csv",
+      "force": false,
+      "maxMb": 64
+    },
+    "redis": {
+      "url": "redis://127.0.0.1:6379",
+      "channel": "AI-model-workspace",
+      "cacheDb": 1,
+      "cachePrefix": "AI079",
+      "connectTimeoutMs": 1500
+    },
+    "robots": {
+      "autoload": true,
+      "chunkMaxWords": 20,
+      "chunkMinWords": 3,
+      "dir": "robots",
+      "warmupLimit": 256,
+      "warmupShuffle": false
+    },
+    "disable": {
+      "memebarrier": false,
+      "rl": false,
+      "adv": false,
+      "learning": false,
+      "gnnModule": false,
+      "contextModule": false
+    },
+    "tests": {
+      "autoload": false
+    },
+    "spark": {
+      "budget": "default"
+    },
+    "supervisor": {
+      "enabled": false,
+      "manageChildren": false,
+      "pollIntervalMs": 5000,
+      "checkpointPath": "runtime_store/supervisor_checkpoint.json",
+      "pidDir": "runtime_store/pids",
+      "denyResumeMissions": [
+        "2678077",
+        "6477259",
+        "9374278"
+      ],
+      "neverAssignMissionOnRestart": true,
+      "leaveLlamaIfAlive": true,
+      "llamaNeverCurlHealth": true
+    },
+    "services": {
+      "gateway": {
+        "role": "gateway",
+        "host": "127.0.0.1",
+        "port": 5080,
+        "maxRssMb": 2048
+      },
+      "frontend": {
+        "role": "frontend",
+        "host": "127.0.0.1",
+        "port": 5081,
+        "maxRssMb": 0
+      },
+      "llama": {
+        "role": "llama",
+        "host": "127.0.0.1",
+        "port": 8082,
+        "probe": "pid_or_listen",
+        "restartIfDead": false
+      }
+    },
+    "checkpoint": {
+      "path": "runtime_store/supervisor_checkpoint.json",
+      "writeIntervalMs": 10000
+    },
+    "configHotReload": true
+  },
+  "model_deployment": {
+    "configPath": "",
+    "llm": {
+      "placement": "local",
+      "remoteUrl": "",
+      "remoteMethod": "POST",
+      "remoteModel": "",
+      "remoteToken": "",
+      "remoteTimeoutMs": 30000
+    },
+    "vision": {
+      "placement": "local",
+      "localBackend": "cpu",
+      "remoteUrl": "",
+      "remoteMethod": "POST",
+      "remoteModel": "",
+      "remoteToken": "",
+      "remoteTimeoutMs": 30000
+    },
+    "speech": {
+      "placement": "local",
+      "localBackend": "cpu",
+      "remoteUrl": "",
+      "remoteMethod": "POST",
+      "remoteModel": "",
+      "remoteToken": "",
+      "remoteTimeoutMs": 30000
+    }
+  },
+  "llama_voter": {
+    "enabled": false,
+    "numPasses": 5,
+    "maskRate": 0.05
+  },
+  "v7": {
+    "ahead": {
+      "conceptDim": 128,
+      "memoryEnabled": true,
+      "emotionEnabled": true,
+      "audioVideoEncDecEnabled": true,
+      "schedulerName": "ahead_default"
+    }
+  },
+  "runtime_opt": {
+    "enabled": true,
+    "profile": "auto",
+    "boardCapNote": "RDK X5 192.168.1.107 wlan0: 6.9Gi RAM, llama ~4.4Gi RSS + ~1.15Gi swap, ulimit -l ~885MiB, VmLck=0, 8082 bind 127.0.0.1 --parallel 1. mlock only small hot buffers, hard cap 64MiB; llamaServerFlag false (never --mlock a live llama). cgroup v2 needs root/sudo -n; sunrise write fail -> oom_score_adj only; llama not in kill cgroup. Watchdog never LAN-probes :8082.",
+    "process_guard": {
+      "enabled": "auto",
+      "windowsJobObject": true,
+      "linuxCgroupV2": true,
+      "cgroupRequireRoot": true,
+      "cgroupDegradeToOom": true,
+      "killTreeOnClose": false,
+      "neverScoreLlamaAsExpendable": true,
+      "oomScoreAdj": {
+        "llama": -200,
+        "inference": -200,
+        "gateway": 300,
+        "frontend": 400,
+        "helper": 500
+      }
+    },
+    "mlock": {
+      "enabled": true,
+      "hotWeights": true,
+      "sharedBuffers": true,
+      "degradeOnFail": true,
+      "maxBytes": 4194304,
+      "hardCapBytes": 67108864,
+      "llamaServerFlag": false
+    },
+    "speculative": {
+      "enabled": true,
+      "mode": "llama_server_draft",
+      "draftModel": "",
+      "draftMax": 4,
+      "draftMin": 2,
+      "draftPMin": 0.6,
+      "forbidSecondServerWhenParallel1": true,
+      "neverCurlHealth": true,
+      "neverRestartLiveLlama": true
+    },
+    "watchdog": {
+      "enabled": true,
+      "restartDeadGateway": true,
+      "restartDeadFrontend": true,
+      "leaveLlamaIfAlive": true,
+      "neverKillLlama": true,
+      "neverCurlLlamaHealth": true,
+      "neverLanProbeLlama": true,
+      "rssFuseGatewayOnly": true
+    },
+    "model_router": {
+      "enabled": true,
+      "infoOnly": true,
+      "neverDualSlot": true,
+      "longTaskChars": 4000,
+      "organBackends": {
+        "caption": "tinyllama",
+        "summary": "tinyllama",
+        "mission": "llama",
+        "chat": "auto"
+      }
+    },
+    "shm_ipc": {
+      "enabled": "auto",
+      "name": "phoenix_runtime_opt",
+      "bytes": 65536,
+      "fallback": "file"
+    },
+    "hooks": {
+      "hierarchicalMemoryReserve": true,
+      "valenceArousalWireOnly": true,
+      "orchestrationHooks": true,
+      "reuseSecurityPlugin": true,
+      "dannLinkIfPresent": true,
+      "noUncontrolledEvolution": true
+    },
+    "survivability": {
+      "enabled": "auto",
+      "diskFreeLowPct": 10,
+      "swapHighPct": 70,
+      "swapCriticalPct": 85,
+      "maxInFlightFloor": 1,
+      "neverTouchLlama": true
+    },
+    "kairos": {
+      "enabled": "auto",
+      "heavySkipPressure": 0.85,
+      "minTickMs": 200,
+      "maxTickMs": 5000
+    },
+    "will_gate": {
+      "enabled": true
+    },
+    "hivemind": {
+      "enabled": "auto",
+      "neverDualSlot": true,
+      "cacheTtlSec": 120
+    },
+    "valence_bias": {
+      "enabled": false,
+      "maxTempDelta": 0.15,
+      "maxTopPDelta": 0.05
+    },
+    "scope_cache": {
+      "enabled": "auto",
+      "maxEntries": 64
+    },
+    "exomem": {
+      "enabled": "auto",
+      "sandboxHelpers": true
+    },
+    "security_agg": {
+      "enabled": true,
+      "maxAlerts": 32
+    },
+    "host_tune": {
+      "enabled": "auto",
+      "cpuAffinity": true,
+      "nice": true,
+      "hugepageProbe": true,
+      "threadCap": 4,
+      "neverTuneLlama": true
+    }
+  },
+  "logic": {
+    "enabled": true,
+    "_why": "user: keep memetic/symbolic layer always on; engine passes 7/7 gtest, inert unless the AGI planner selects the logic action"
+  },
+  "io": {
+    "matrix": {
+      "_softPositionsWhy": "unit_rows_signal_tracing: K=8 = 1 gist (mean of all rows) + 7 detail block means; was 16.",
+      "softPositions": 8,
+      "poolMode": "gist",
+      "rowNormTarget": 0.55,
+      "dedupCos": 0.99,
+      "unitPosition": "tip",
+      "_unitPositionWhy": "Merge order for unit rows in the vendored /phx/generate. instruction_head (default) = prepend [units, text] (legacy). tip / append_before_tip = [text, units, repeated text tip], the only placement where the A2 rig decodes row content (doc/v10.1/append_before_tip_impl.md). Production default stays instruction_head; opt in per research profile.",
+      "_requireDeliveryWhy": "A1 hard delivery gate: true = a tick that sends soft positions but whose response reports context_units_used==0 FAILS the request; false = the same event is logged as [io-matrix] delivery-gate miss (counter). Default false keeps production behaviour; A/B arms should set true.",
+      "requireDelivery": true,
+      "enabled": true
+    },
+    "decomp": {
+      "softPositions": 16,
+      "send128": false,
+      "_projPathWhy": "A4 width bridge artifact (128 -> 4096). Loaded only when io.decomp.send128=true; missing/invalid file keeps 128-d rows dropped. Trained from the paired live128/frame_means data; held-out centred cosine 0.21 / residual R2 -0.22 means the current data is NOT yet enough for a quality claim (see config/io/unit_proj_128_4096.json).",
+      "projPath": "config/io/unit_proj_128_4096.f32",
+      "enabled": true
+    }
+  },
+  "research_note": "rows_ab_units.json + autonomyLoop.intervalSec=8 (scheduling only) for doc/v10.1/rows_ab_relevance.md; payload = ordered hidden rows of the mission reference memo"
+}
