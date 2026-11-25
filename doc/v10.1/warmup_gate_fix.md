@@ -351,6 +351,24 @@ Boot log of the installed gateway (`runtime_store\long_run\gateway.log`):
   checkpoint left the writer thread and completed.
 
 
+### 8.5 30-minute production gate (21:43:55 → 22:13:41, 59 samples)
+
+| metric | result |
+| --- | --- |
+| `/api/health` | 200 on every sample, same pid 32168 throughout (no restart) |
+| health latency | min 2 ms, **p50 4 ms**, max **5 597 ms** (one sample, see below) |
+| `[phx] STALL` / `gateway port DOWN` / `8B down` lines | **0 / 0 / 0** |
+| gateway 5xx / error lines | **0** |
+| WAL | 64 MB at start, **max 91 MB**, 64 MB at end (was 1 395 MB) |
+| DB | 134 MB → 161 MB (writeback of the checkpointed backlog) |
+| emotion storage | at 22:13: `writes≈1020 fails=0 busy_retries=0 lock_errors=0` |
+| warmup | `ingested=256/256 elapsedMs=150482`, all in the background |
+
+The single 5.6 s health sample belongs to a mission-deliberate tick (outline /
+corpus stages) while the `:8082` 8B was busy — it is a request latency, not a
+boot wait, and the following sample was 400 ms. No wedge, no restart, no
+rollback was needed.
+
 ## 9. Install (EXECUTED 21:43 with `10D60071…`)
 
 Done: `install_gateway.ps1` backed up the image (`639249F5…`, sha re-verified)
@@ -460,9 +478,20 @@ wedged gateway therefore serves slowly until the wrapper's 5-failure rule fires
 
 | file | change |
 | --- | --- |
-| `main_hub_parts/116_section_tail.inc` | async + bounded robots warmup, per-doc guard, boot telemetry |
-| `DATABASE_079.cpp` | `busy_timeout`, `journal_size_limit`, `wal_autocheckpoint=0`, PASSIVE background checkpointer, `checkpointNow()`, `[db] wal-checkpoint` telemetry |
+| `main_hub_parts/116_section_tail.inc` | async robots warmup (detached worker), per-document guard, boot telemetry |
+| `DATABASE_079.cpp` | `busy_timeout`, `journal_size_limit`, `wal_autocheckpoint=0`, PASSIVE background checkpointer, `checkpointNow()` |
 | `DATABASE_079.hpp` | `checkpointNow()` declaration + rationale (ABI-neutral) |
-| `outsides/llamacpp/examples/server/server.cpp` | `[phx-gate]` telemetry (acq/waited/denied/max_wait), debug bypass |
-| `build/tmp/warmup_gate_20261123/*` | harness, probes, build recipes, all arm evidence |
+| `outsides/llamacpp/examples/server/server.cpp` | `[phx-gate]` telemetry (acq/waited/denied/max_wait), `PHOENIX_PHX_GATE=0` debug bypass |
 | `doc/v10.1/warmup_gate_fix.md` | this document |
+| `build/tmp/warmup_gate_20261123/harness.ps1` | isolated arm runner (private ports/cwd/config, prod-store copy option) |
+| `build/tmp/warmup_gate_20261123/tsfilter.ps1` | boot-timeline timestamper |
+| `build/tmp/warmup_gate_20261123/verify_boot.ps1`, `blackhole.ps1`, `saturate.ps1` | boot verification against saturated / dead endpoints |
+| `build/tmp/warmup_gate_20261123/gate_probe.ps1` | gate-vs-bypass `/completion` blocking measurement |
+| `build/tmp/warmup_gate_20261123/build_main_only.ps1`, `build_final_link.ps1` | sidecar gateway builds (ccache, unique outputs) |
+| `build/tmp/warmup_gate_20261123/install_gateway.ps1`, `stability_gate.ps1` | install with sha guards + 30 min gate |
+| `build/tmp/warmup_gate_20261123/install/` | pre-install image/config backup, `rollback.ps1`, `stability.jsonl` |
+| `build/tmp/warmup_gate_20261123/arms/*` | per-arm timelines, results, CPU/WAL samples |
+
+Installed image: `build\tmp\warmup_gate_20261123\build\phoenix_warmfinal3.exe`
+(`sha256=10D60071…`) → `phoenix_main.exe`. Previous image `639249F5…` preserved in
+`install\phoenix_main.exe.before_install`.

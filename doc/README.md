@@ -36,7 +36,8 @@
   - `crash_forensics_2026-11-15.md`：`0xC0000374` 堆损坏取证（共享状态审计表、四处竞争点、修复与验证方法）；
   - `round_2026-11-15.md`：本轮总结（GPU 空转根因＝`callLlamaCppBackend` 递归占满 slot、异步训练、配置/状态分离、实测数据、残留缺陷）；
   - `logic_engine.md`：符号推理层（Prolog/Datalog）设计与复杂度；
-  - `reasoning_research_plan.md`：符号推理的**决策门**（Q1 需求频率 / Q2 选择率 / Q3 A-B 效果，含通过阈值与最小集成方式）。
+  - `reasoning_research_plan.md`：符号推理的**决策门**（Q1 需求频率 / Q2 选择率 / Q3 A-B 效果，含通过阈值与最小集成方式）；
+  - `memetic_watermark_design.md`：无害、次临界（R<1 且 CI 上界<1）的文档水印设计（词法/命名/输出/记忆四层标记、p_bg 与证据位公式、嵌入计划、逐项无害性审查协议）。注册表 `memetic_data/latest/watermark_registry.json`，工具 `tools/memetic_watermark.py`（doc-only，无网络/无追踪）。
 - `architecture_v10.2.html`：**交互式架构图（Canvas）**。10 层 / 58 模块 / 327 文件条目，
   覆盖从进程部署到基础设施的全部子系统；支持拖拽平移、滚轮缩放、点击查看模块的文件与职责、
   按名称/文件/职责搜索、按层开关、全量文件索引。用浏览器直接打开即可（无外部依赖）。

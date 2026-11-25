@@ -167,15 +167,26 @@ innocuous lines, then screened and ranked.
 3. **No logins, no private data, no paywalls, no bypass.** Robots-disallowed
    or gated sources (weibo, zhihu, X, GDELT 429, wikipedia timeout) are
    documented as skipped, never circumvented.
-4. **Storage**: aggregate features + hashed ids only; raw downloads deleted
-   after extraction (verified: `raw_deleted_after_extraction = true`).
+4. **Storage**: aggregate features + hashed ids in the text-free item file; since
+   the v3 collector the raw public text is also kept in a local,
+   provenance-stamped archive (`memetic_data/raw/`, manifest with source, licence,
+   url, fetched_utc, sha256, bytes; verify/restore with `--verify-raw` /
+   `--restore-raw`). The archive contains public aggregate text only - no
+   usernames, user ids, profiles or comments - and is never uploaded. The v2
+   policy (`raw_deleted_after_extraction = true`) is superseded and kept here for
+   auditability.
 5. **No writes**: collectors are GET-only; this tool imports no networking
    module (`--selftest-no-network`).
 6. **Nothing posted/scheduled/addressed** to any audience; no targeting of
    any real person or group.
 7. **Honesty**: R is a transparent proxy, not an R0 estimate; the level is a
    declared modelling choice, and the predictive ceiling (held-out R2 0.0030)
-   is reported rather than hidden.
+   is reported rather than hidden. The later multi-view analysis
+   (`doc/v10.1/memetic_multiview.md`) shows the structural view carries ~29% of
+   the measurably predictable variance (word graph ~65%, meme graph ~6%), so the
+   demo's R is a **structural-view index**: its value (0.7699) and the
+   sub-critical verdict stand, but the demo must not be read as modelling
+   neighbourhood/semantic position.
 
 ## 8. Reproduce
 

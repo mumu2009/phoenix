@@ -17,11 +17,20 @@ Machine-readable companions:
   `aggregate_features.json`, `items_features_hashed.json`,
   `feature_model.json`, `feature_predictiveness.json`,
   `feature_predictiveness.md`, `harmless_demo.json`, `harmless_demo_highR.json`)
-- collection tool: `tools/memetic_corpus_collect.py` (v2, GET-only, five public
-  sources, robots/ToS status recorded per source)
+- preserved raw public text + provenance: `doc/v10.1/memetic_data/raw/`
+  (`<source>/<sha256>.jsonl.gz` + `raw/manifest.json`; verify/restore via
+  `tools/memetic_corpus_collect.py --verify-raw` / `--restore-raw`)
+- multi-view analysis (word graph, meme graph, three-view join + share
+  decomposition): `doc/v10.1/memetic_multiview.md`; artefacts
+  `multiview_word.json`, `multiview_meme.json`, `multiview_join.json`
+- collection tool: `tools/memetic_corpus_collect.py` (v3, GET-only, five public
+  sources, robots/ToS status recorded per source, raw archive on by default)
 - feature/model library: `tools/memetic_features.py` (v2, bilingual cues +
   structural features)
 - mining/fitting tool: `tools/memetic_pattern_mining.py`
+- multi-view tools: `tools/memetic_word_gnn.py`, `tools/memetic_meme_gnn.py`,
+  `tools/memetic_join_share.py`, `tools/memetic_raw_archive.py`,
+  `tools/memetic_multiview_common.py`
 - harmless internal demos: `doc/v10.1/memetic_harmless_demo.md` (baseline),
   `doc/v10.1/memetic_demo_highR.md` (designed high-but-sub-critical),
   `tools/memetic_demo_analysis.py`, `tools/memetic_demo_highR.py`
@@ -81,9 +90,19 @@ template families* for human review; it does not identify, score, or target indi
 
 All sources are public, legally accessible and licence-recorded; per-source URLs,
 byte counts, sha256 digests, robots/ToS status and fetch timestamps live in
-`memetic_data/latest/corpus_manifest.json`. Raw downloads were deleted after
-feature extraction; only hashed ids + numeric features/outcomes are stored
-(verified: no CJK string anywhere in `items_features_hashed.json`).
+`memetic_data/latest/corpus_manifest.json`. Since the **v3** collection the raw
+public text is also **kept** in a local, provenance-stamped archive
+(`memetic_data/raw/<source>/<sha256>.jsonl.gz` + `raw/manifest.json`, source,
+licence, url, fetched_utc, sha256, bytes) precisely because public endpoints can
+go unreachable again and later views need the actual text; `--verify-raw` checks
+digests and `--restore-raw` re-materialises the corpus offline. The per-item
+hashed feature file remains text-free (`items_features_hashed.json`; verified no
+CJK string), and no usernames/user ids are archived.
+
+The numbers in this section are the **v2** snapshot (11,834 items); the v3
+re-collection produced 12,034 records / 11,906 unique texts and is analysed in
+`doc/v10.1/memetic_multiview.md`. `memetic_data/v2_hashed_snapshot/` keeps the v2
+hashed corpus so this document stays reproducible.
 
 | source id | type | licence / access | n | measured note |
 |---|---|---|---|---|
@@ -238,6 +257,18 @@ tools use): **p10 0.489 / p50 0.669 / p90 0.745, mean 0.624, fraction ≥ 1 =
 ≥ 1 = 0.0000. The public-attention regime is sub-critical in this model, i.e.
 the same conclusion as v1 but now calibrated on five source types instead of one.
 
+**Multi-view follow-up (v3, `memetic_multiview.md`).** A later round added a
+word-level co-occurrence graph view and a meme-level (semantic-unit) graph view
+and joined all three views at item level (`n = 10,814`). In that join the
+structural view above accounts for **~29%** of the measurably predictable
+variance (exact Shapley over held-out R²), the word-graph view **~65%** and the
+meme view **~6%**; the full join beats the best single view by a small but
+positive held-out margin (`ΔR² = +0.0068`, bootstrap CI [+0.0037, +0.0169]).
+Consequently the fitted R in this section is a **structural-view index**, not a
+whole-transmission model: its level and its sub-critical verdict are unchanged,
+but it should not be read as capturing all of the (already tiny) predictable
+signal.
+
 Legacy v1 model (kept for auditability of the earlier documents):
 `R_i = R0_chain * exp(w7·z7 − c)`, `w7 = [0.70,0.60,0.50,0.35,0.25,0.20,0.80]`,
 `R0_chain = 0.1815`, `c = 0.052567`.
@@ -261,7 +292,7 @@ analyst**; no automated enforcement, no author profiling, no list-building.
 
 ---
 
-## 7. Defensive checklist / ethical boundaries followed (v2 run)
+## 7. Defensive checklist / ethical boundaries followed (v2 materials; v3 storage follow-up)
 
 1. **Purpose:** characterise spread mechanisms to detect/prebunk — not to target or amplify.
 2. **Data, five public sources:** Apache-2.0 public hot-search dataset (ModelScope);
@@ -275,9 +306,16 @@ analyst**; no automated enforcement, no author profiling, no list-building.
    429 gate, listed as unavailable); zh/en Wikipedia REST API (connection timeout);
    huggingface.co (unreachable; hf-mirror reachable but not needed). Documented in
    `corpus_manifest.json.skipped_or_failed_probes` and `.unavailable_this_round`.
-4. **Storage:** hashed item ids + numeric features/outcomes only; raw text is used
-   transiently for counting and never persisted; raw downloads deleted after
-   extraction (`raw_deleted_after_extraction = true`).
+4. **Storage:** hashed item ids + numeric features/outcomes in
+   `items_features_hashed.json` (text-free); since v3 the **raw public text** is
+   kept in a local, provenance-stamped archive
+   (`memetic_data/raw/<source>/<sha256>.jsonl.gz` + `raw/manifest.json` with
+   source, licence, url, fetched_utc, sha256, bytes) so views are re-derivable
+   offline; the archive holds public aggregate text only (no usernames, user ids,
+   profiles or comments), is never uploaded, and is verified with
+   `--verify-raw` / restored with `--restore-raw`. This supersedes the v2
+   `raw_deleted_after_extraction = true` policy, which is documented here for
+   auditability.
 5. **No writes:** collectors are GET-only; the demo tools import no networking
    module (`--selftest-no-network`).
 6. **No deployment:** nothing is posted, scheduled, or addressed to any audience.
