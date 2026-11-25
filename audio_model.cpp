@@ -33,8 +33,6 @@ namespace io {
 
 namespace {
 
-static bool onnxRuntimeAvailable();
-
 constexpr int kFixedInputSamples = 16000;
 constexpr int kEncoderOutputDim = 128;
 constexpr int kDecoderOutputSamples = 15872;
@@ -1261,6 +1259,13 @@ class AudioLocalOnnxModel : public AudioModel {
     const bool gpuAvailable = wantsGpu && onnxGpuProviderAvailable();
     const std::string selected = gpuAvailable ? "gpu" : "cpu";
     const bool artifactReady = kind_ == "audio-decoder" ? decoderReady : modelReady;
+    /* v10.2 audio readiness fix: ready must mean "the shipped pair actually
+       loads and runs", not "python printed a line after importing onnxruntime".
+       The probe is bounded (5 s) and cached once per process, so a 649-config
+       matrix run pays for it once. */
+    const AudioOnnxProbeResult probe =
+        cachedAudioOnnxPipelineProbe(modelPath_, decoderPath_, 5000);
+    const bool runtimeReady = probe.runtimeReady;
     std::string backend = kind_.empty() ? (gpuAvailable ? std::string("local-gpu") : std::string("local-onnx")) : kind_;
     return nlohmann::json{{"id", cfg_.id}, {"arch", cfg_.arch}, {"backend", backend},
                           {"selectedBackend", selected},
@@ -1268,13 +1273,19 @@ class AudioLocalOnnxModel : public AudioModel {
                           {"gpuRequested", wantsGpu},
                           {"gpuProviderAvailable", gpuAvailable},
                           {"artifactReady", artifactReady},
-                          {"runtimeReady", onnxRunnerRuntimeAvailable()},
+                          {"runtimeReady", runtimeReady},
+                          {"probeCached", probe.cached},
+                          {"probeElapsedMs", probe.elapsedMs},
+                          {"probeEncoderFinite", probe.encoderFinite},
+                          {"probeDecoderFinite", probe.decoderFinite},
+                          {"probeDistinctConcepts", probe.distinctConcepts},
+                          {"probeDetail", probe.detail},
                           {"sampleRate", cfg_.sampleRate}, {"targetDim", targetDim_},
                           {"conceptDim", conceptDim_}, {"samples", samples_},
                           {"modelPath", modelPath_}, {"decoderPath", decoderPath_},
-                          {"ready", modelReady && onnxRuntimeAvailable()},
+                          {"ready", artifactReady && runtimeReady},
                           {"decoderReady", decoderReady},
-                          {"error", lastError_}};
+                          {"error", lastError_.empty() ? probe.detail : lastError_}};
   }
 
   const AudioModelConfig &config() const override { return cfg_; }
@@ -1430,59 +1441,18 @@ static bool bpuModelAvailable(const std::string &variantId) {
          std::filesystem::is_regular_file(additiveBpuDir / "model_decoder.bin", ec);
 }
 
-/* The ONNX model's runner needs the onnxruntime module in the spawned
-   python; a stale .onnx alone is not a usable model.  Probe once so the
-   factory falls to the deterministic CPU fallback instead of an ONNX
-   encode that fails at runtime.
+/* v10.2 audio readiness fix (2026-11-25): the historical probe here was
+   `python -c "import onnxruntime"` and treated a *printed line* as success.
+   The import is silent, so it always failed and the factory always fell back
+   to the deterministic CPU model even though the shipped
+   additive_jepa/speech_{encoder,decoder}/best.onnx pair runs on CPU (4/4 finite,
+   4 distinct concepts: doc/v10.1/why_reconsiderations.md §3.4).
 
-   v10.2 FIX (DeploymentMatrix shard hang, 2026-11-22): the probe used to be
-   `_popen("<python> -c \"import onnxruntime\" 2>NUL")` followed by a blocking
-   `fgets()`, executed for EVERY model instance created.  That read has no
-   timeout: if the spawned python stalls (observed: the child `python.exe
-   -c "import onnxruntime"` stayed alive while the gtest parent sat in
-   msvcrt!fgets -> ReadFile), the test process hangs until the shard runner's
-   2 h timeout kills it (gtest shards s05/s07, build/tmp/w_buildspeed/
-   gtest_shards_20261122_001919).  The probe now:
-     * runs through phoenix::subprocess::run, which has a hard deadline and
-       TerminateProcess()s the child on timeout (fail closed: no onnxruntime);
-     * runs ONCE per process (magic static) instead of once per config - the
-       649-config deployment matrix spawned ~2,600 python processes before;
-     * no longer leaks the embedded interpreter's PYTHONHOME/PYTHONPATH into
-       the child (subprocess::run strips them), the same hygiene local_onnx.cpp
-       does with `set PYTHONHOME=`.
-
-   Note: the return value keeps the historical "did the probe print a line"
-   semantics (always false for a silent successful import) so this fix does
-   not silently switch the never-exercised local-ONNX path on.  Switching to
-   `exitCode == 0` is tracked separately (see doc/v10.1/crash_and_test_fixes.md);
-   it would activate real ONNX inference and must be evaluated on its own. */
-static bool onnxRuntimeAvailable() {
-#ifdef _WIN32
-  static const bool available = []() {
-    const std::string py = pythonExecutable();
-    if (py.empty() || py.find_first_of(" \t") != std::string::npos) return false;
-    phoenix::subprocess::RunRequest req;
-    req.command = py;
-    req.args = {"-c", "import onnxruntime"};
-    req.timeoutMs = 5000;  // hard bound: one stalled probe must never hang a test
-    req.maxOutputBytes = 4096;
-    const phoenix::subprocess::RunResult r = phoenix::subprocess::run(req);
-    if (!r.started || r.timedOut) {
-      std::fprintf(stderr,
-                   "[audio] onnxruntime probe %s after %d ms (%s); "
-                   "falling back to the deterministic CPU model\n",
-                   r.timedOut ? "timed out" : "failed to start",
-                   req.timeoutMs, r.error.c_str());
-      return false;
-    }
-    return !r.stdoutText.empty();  // preserved historical semantics
-  }();
-  return available;
-#else
-  return true;
-#endif
-}
-
+   Readiness is now proven by actually loading both ONNX sessions and running
+   one deterministic encode+decode through `probeAudioOnnxPipeline` (bounded
+   5 s through phoenix::subprocess::run, cached once per process in
+   local_onnx.cpp).  The old unbounded `_popen` + `fgets()` probe - which hung
+   the 2026-11-22 DeploymentMatrix shard because it had no timeout - is gone. */
 static phoenix::deployment::LocalBackendType detectLocalBackend(const std::string &variantId) {
   using phoenix::deployment::LocalBackendType;
   std::error_code ec;

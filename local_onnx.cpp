@@ -4,9 +4,12 @@
 #include "subprocess.hpp"
 
 #include <atomic>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include <map>
+#include <mutex>
 #include <numeric>
 #include <sstream>
 #include <string>
@@ -100,6 +103,132 @@ bool onnxGpuProviderAvailable() {
            out.find("Dml") != std::string::npos;
   }();
   return available;
+}
+
+namespace {
+
+/* The probe prints exactly one JSON object, but onnxruntime may emit extra
+   stdout lines on some builds, so parse the last JSON-looking line. */
+nlohmann::json parseLastJsonObject(const std::string &text) {
+  std::istringstream iss(text);
+  std::string line;
+  std::string last;
+  while (std::getline(iss, line)) {
+    const auto first = line.find_first_not_of(" \t\r\n");
+    if (first == std::string::npos || line[first] != '{') continue;
+    last = line.substr(first);
+  }
+  if (last.empty()) return nlohmann::json();
+  return nlohmann::json::parse(last, nullptr, false);
+}
+
+std::string audioProbeScript() {
+  const char *env = std::getenv("PHOENIX_ONNX_AUDIO_PROBE");
+  if (env && *env) return env;
+  return "tools/local_onnx_audio_probe.py";
+}
+
+}  // namespace
+
+AudioOnnxProbeResult probeAudioOnnxPipeline(const std::string &encoderPath,
+                                            const std::string &decoderPath,
+                                            int timeoutMs) {
+  AudioOnnxProbeResult r;
+  r.encoderPath = encoderPath;
+  r.decoderPath = decoderPath;
+
+  std::error_code ec;
+  const bool encoderExists =
+      !encoderPath.empty() && std::filesystem::is_regular_file(encoderPath, ec);
+  const bool decoderExists =
+      !decoderPath.empty() && std::filesystem::is_regular_file(decoderPath, ec);
+  r.artifactReady = encoderExists && decoderExists;
+  if (!r.artifactReady) {
+    r.detail = "artifact-missing:";
+    if (!encoderExists) r.detail += " encoder";
+    if (!decoderExists) r.detail += " decoder";
+    return r;
+  }
+
+  const std::string py = pythonExecutable();
+  if (py.empty() || py.find_first_of(" \t") != std::string::npos) {
+    r.detail = "python-interpreter-unavailable";
+    return r;
+  }
+
+  phoenix::subprocess::RunRequest req;
+  req.command = py;
+  req.args = {audioProbeScript(), "--encoder", encoderPath, "--decoder", decoderPath};
+  req.timeoutMs = timeoutMs > 0 ? timeoutMs : 5000;
+  req.maxOutputBytes = 16384;
+  const auto started = std::chrono::steady_clock::now();
+  const phoenix::subprocess::RunResult run = phoenix::subprocess::run(req);
+  const int wallMs = static_cast<int>(
+      std::chrono::duration_cast<std::chrono::milliseconds>(
+          std::chrono::steady_clock::now() - started)
+          .count());
+
+  if (!run.started) {
+    r.detail = "probe-failed-to-start: " + run.error;
+    return r;
+  }
+  if (run.timedOut) {
+    r.detail = "probe-timeout";
+    return r;
+  }
+  const auto j = parseLastJsonObject(run.stdoutText);
+  if (j.is_discarded() || !j.is_object()) {
+    r.detail = run.exitCode == 0 ? "probe-invalid-json" : "probe-no-json";
+    return r;
+  }
+  r.artifactReady = j.value("artifactReady", true);
+  r.encoderFinite = j.value("encoderFinite", false);
+  r.decoderFinite = j.value("decoderFinite", false);
+  r.distinctConcepts = j.value("distinctConcepts", 0);
+  r.elapsedMs = j.value("elapsedMs", wallMs);
+  r.detail = j.value("error", std::string());
+  r.runtimeReady = run.exitCode == 0 && j.value("ok", false) && r.encoderFinite &&
+                   r.decoderFinite && r.artifactReady;
+  if (!r.runtimeReady && r.detail.empty()) r.detail = "probe-not-ready";
+  return r;
+}
+
+AudioOnnxProbeResult cachedAudioOnnxPipelineProbe(
+    const std::string &encoderPath, const std::string &decoderPath,
+    int timeoutMs) {
+  static std::mutex cacheMu;
+  static std::mutex probeMu;
+  static std::map<std::string, AudioOnnxProbeResult> cache;
+  const std::string key = encoderPath + "\n" + decoderPath;
+
+  {
+    std::lock_guard<std::mutex> lock(cacheMu);
+    auto it = cache.find(key);
+    if (it != cache.end()) {
+      AudioOnnxProbeResult hit = it->second;
+      hit.cached = true;
+      return hit;
+    }
+  }
+
+  /* Only one process-wide probe runs at a time; a second thread that arrives
+     while the first is running waits here and then gets the cached value. */
+  std::lock_guard<std::mutex> probeLock(probeMu);
+  {
+    std::lock_guard<std::mutex> lock(cacheMu);
+    auto it = cache.find(key);
+    if (it != cache.end()) {
+      AudioOnnxProbeResult hit = it->second;
+      hit.cached = true;
+      return hit;
+    }
+  }
+  AudioOnnxProbeResult r = probeAudioOnnxPipeline(encoderPath, decoderPath, timeoutMs);
+  {
+    std::lock_guard<std::mutex> lock(cacheMu);
+    cache[key] = r;
+  }
+  return r;
 }
 
 std::string toShapeString(const std::vector<int> &shape) {
