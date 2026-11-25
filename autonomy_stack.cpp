@@ -3380,27 +3380,59 @@ json CognitionAutonomyManager::reportMissionOutcome(const json &payload) {
         phoenix::inference::effectiveLastTickCancelDrainWaitMs();
     const int settleBudget =
         phoenix::inference::effectiveLastTickCancelSettleMs();
-    const auto rel = phoenix::inference::waitThenCancelLastTickIfBusy(
-        waitBudget, drainBudget, settleBudget);
-    std::cout << "[mission-report] wait-idle sec="
-              << (static_cast<double>(rel.waitMs) / 1000.0)
-              << " budgetSec=" << (static_cast<double>(waitBudget) / 1000.0)
-              << " idle=" << ((rel.idle && !rel.cancelled) ? 1 : 0)
-              << " inFlight=" << rel.waitInFlight
-              << " slots=" << rel.waitSlots
-              << std::endl;
+    /* v10.1: this runs on a drogon HTTP worker.  Waiting the full last-tick
+       budget (692 s) here pinned one of the (default) four workers; four
+       concurrent reports starved /api/health and /api/system/status (the
+       2026-11-24 incident saw 4.9-16.8 s holds).  Wait ~1 s synchronously,
+       then let ONE detached worker finish the same drain/cancel with the
+       original absolute deadline.  See doc/v10.1/thread_and_wait_idle.md. */
+    int syncBudgetCfg = 1000;
+    try {
+        syncBudgetCfg = phoenix::cfgOr<int>("mission.reportWaitIdleSyncMs", 1000);
+    } catch (...) {
+    }
+    const int syncBudget = std::min(
+        waitBudget, phoenix::inference::reportWaitIdleSyncBudgetMs(syncBudgetCfg));
+    const auto rel = phoenix::inference::waitThenCancelLastTickBounded(
+        syncBudget, waitBudget, drainBudget, settleBudget);
+    {
+        std::ostringstream line;
+        line << "[mission-report] wait-idle sec="
+             << (static_cast<double>(rel.waitMs) / 1000.0)
+             << " budgetSec=" << (static_cast<double>(waitBudget) / 1000.0)
+             << " idle=" << ((rel.idle && !rel.cancelled) ? 1 : 0)
+             << " inFlight=" << rel.waitInFlight
+             << " slots=" << rel.waitSlots
+             << " syncBudgetMs=" << syncBudget
+             << " mode=bounded";
+        phoenix::inference::logMissionReportLine(line.str());
+    }
+    if (rel.budgetExceeded) {
+        std::ostringstream line;
+        line << "[mission-report] wait-idle budget exceeded"
+             << " syncBudgetMs=" << syncBudget
+             << " elapsedMs=" << rel.waitMs
+             << " inFlight=" << rel.waitInFlight
+             << " slots=" << rel.waitSlots
+             << " remainingBudgetMs=" << std::max(0, waitBudget - rel.waitMs)
+             << " action="
+             << (rel.asyncStarted ? "async-drain-cancel"
+                                  : "async-already-running");
+        phoenix::inference::logMissionReportLine(line.str());
+    }
     if (rel.cancelled) {
-        std::cout << "[mission-report] last-tick still busy; cancel drain+FIN "
-                     "/phx/cancel"
-                  << std::endl;
-        std::cout << "[mission-report] cancel-drain sec="
-                  << (static_cast<double>(rel.drainMs) / 1000.0)
-                  << " settleSec="
-                  << (static_cast<double>(settleBudget) / 1000.0)
-                  << " idle=" << (rel.idle ? 1 : 0)
-                  << " inFlight=" << rel.inFlight
-                  << " slots=" << rel.slots
-                  << std::endl;
+        phoenix::inference::logMissionReportLine(
+            "[mission-report] last-tick still busy; cancel drain+FIN "
+            "/phx/cancel");
+        std::ostringstream line;
+        line << "[mission-report] cancel-drain sec="
+             << (static_cast<double>(rel.drainMs) / 1000.0)
+             << " settleSec="
+             << (static_cast<double>(settleBudget) / 1000.0)
+             << " idle=" << (rel.idle ? 1 : 0)
+             << " inFlight=" << rel.inFlight
+             << " slots=" << rel.slots;
+        phoenix::inference::logMissionReportLine(line.str());
     }
     if (stopLoop || !persistPath.empty()) {
         try {

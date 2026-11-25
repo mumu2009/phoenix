@@ -4859,14 +4859,21 @@ public:
   }
 
   void listen() override {
-    unsigned hw = std::thread::hardware_concurrency();
-    unsigned defaultThreads = hw > 0 ? std::max(4u, std::min(16u, hw)) : 4u;
-    int threadNum = phoenix::resolveConfig<int>(
-        "frontend_server.httpThreads", static_cast<int>(defaultThreads),
-        "AI_HTTP_THREADS");
-    if (threadNum < 2)
-      threadNum = 2;
+    /* v10.1: main.httpThreads (new) -> frontend_server.httpThreads (legacy)
+       -> 4.  The old hardware-derived default made the effective count
+       machine-dependent and hid worker saturation; see
+       doc/v10.1/thread_and_wait_idle.md. */
+    const int threadNum = phoenix::http::resolveHttpThreads("AI_HTTP_THREADS");
     drogon::app().setThreadNum(threadNum);
+    std::cout << "[gateway] http-threads=" << threadNum
+              << " main.httpThreads="
+              << phoenix::cfgOr<int>("main.httpThreads", -1)
+              << " frontend_server.httpThreads="
+              << phoenix::cfgOr<int>("frontend_server.httpThreads", -1)
+              << " env.AI_HTTP_THREADS="
+              << (std::getenv("AI_HTTP_THREADS") ? std::getenv("AI_HTTP_THREADS")
+                                                 : "unset")
+              << std::endl;
     /* Default idle timeout is 60s. A 64–80 token generate on host
        (~50–70s) or RDK (~150–210s) then looks like an empty client
        close while the server still logs 200. Keep the HTTP socket

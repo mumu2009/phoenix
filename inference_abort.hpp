@@ -5,6 +5,10 @@
 #include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <iostream>
+#include <mutex>
+#include <sstream>
+#include <string>
 #include <thread>
 
 namespace phoenix {
@@ -195,6 +199,12 @@ inline int effectiveLastTickCancelSettleMs() {
 struct LastTickReleaseInfo {
   bool idle = false;
   bool cancelled = false;
+  /* v10.1 report wait-idle bound: the handler waited its (short) synchronous
+     budget and left the rest of the last-tick drain/cancel to a detached
+     worker so the drogon IO thread is released.  See
+     doc/v10.1/thread_and_wait_idle.md. */
+  bool budgetExceeded = false;
+  bool asyncStarted = false;
   int waitMs = 0;
   int drainMs = 0;
   int waitInFlight = 0;
@@ -275,6 +285,140 @@ inline LastTickReleaseInfo waitThenCancelLastTickIfBusy(int idleWaitMs,
   return info;
 }
 
+/* ---- v10.1 report wait-idle bound -------------------------------------
+   reportMissionOutcome() used to call waitThenCancelLastTickIfBusy() with
+   the full last-tick budget (692 s at n_predict=256).  The endpoint runs on
+   a drogon IO thread, so while it waited it held one of the (default) four
+   HTTP workers; the system/status incident observed 4.9-16.8 s holds and
+   four queued reports starved every other route.  The wait is now split:
+     * at most `syncBudgetMs` (~1 s) synchronously, so the response can be
+       returned on time;
+     * if the channel is still busy, the remaining drain/cancel logic runs
+       on ONE detached worker (single-flight), preserving the original
+       absolute deadline and the same cancel-at-deadline semantics;
+     * a clear log line is emitted when the budget is exceeded.
+   The response shape is unchanged (no new JSON fields). */
+
+inline std::atomic<int> &testReportWaitIdleSyncBudgetMsOverride() {
+  static std::atomic<int> n{0};
+  return n;
+}
+
+/* One line per log record: several report handlers can run concurrently, and
+   plain `std::cout << ... << ...` interleaves mid-line under that load (seen in
+   the 4-concurrent-report isolation arm).  The incident log parser needs whole
+   lines, so mission-report records go through this one lock. */
+inline std::mutex &missionReportLogMu() {
+  static std::mutex mu;
+  return mu;
+}
+
+inline void logMissionReportLine(const std::string &line) {
+  std::lock_guard<std::mutex> lock(missionReportLogMu());
+  std::cout << line << std::endl;
+}
+
+/* Clamp for the synchronous part of the report wait.  Configurable through
+   mission.reportWaitIdleSyncMs (default 1000 ms); clamped to [100, 5000] so
+   a typo can neither re-pin a worker for minutes nor make the wait useless. */
+inline int reportWaitIdleSyncBudgetMs(int configuredMs = 1000) {
+  const int over =
+      testReportWaitIdleSyncBudgetMsOverride().load(std::memory_order_acquire);
+  int ms = over > 0 ? over : configuredMs;
+  if (ms < 100)
+    ms = 100;
+  if (ms > 5000)
+    ms = 5000;
+  return ms;
+}
+
+inline std::atomic<bool> &reportWaitIdleAsyncActive() {
+  static std::atomic<bool> active{false};
+  return active;
+}
+
+/* Completion counter, so tests (and a future metric) can observe that the
+   detached drain finished without polling the flag with sleeps. */
+inline std::atomic<uint64_t> &reportWaitIdleAsyncCompleted() {
+  static std::atomic<uint64_t> done{0};
+  return done;
+}
+
+namespace detail {
+
+inline void runReportWaitIdleAsync(int idleWaitMs, int drainWaitMs,
+                                   int settleMs) {
+  const LastTickReleaseInfo info =
+      waitThenCancelLastTickIfBusy(idleWaitMs, drainWaitMs, settleMs);
+  std::ostringstream line;
+  line << "[mission-report] async wait-idle done sec="
+       << (static_cast<double>(info.waitMs) / 1000.0)
+       << " budgetSec=" << (static_cast<double>(idleWaitMs) / 1000.0)
+       << " idle=" << ((info.idle && !info.cancelled) ? 1 : 0)
+       << " cancelled=" << (info.cancelled ? 1 : 0)
+       << " inFlight=" << info.inFlight << " slots=" << info.slots;
+  logMissionReportLine(line.str());
+  reportWaitIdleAsyncActive().store(false, std::memory_order_release);
+  reportWaitIdleAsyncCompleted().fetch_add(1, std::memory_order_acq_rel);
+}
+
+} /* namespace detail */
+
+/* Single-flight: a second report while a drain is already running must not
+   start a duplicate and race the abort epoch. */
+inline bool startReportWaitIdleAsync(int idleWaitMs, int drainWaitMs,
+                                     int settleMs) {
+  bool expected = false;
+  if (!reportWaitIdleAsyncActive().compare_exchange_strong(
+          expected, true, std::memory_order_acq_rel,
+          std::memory_order_acquire))
+    return false;
+  std::ostringstream start;
+  start << "[mission-report] async wait-idle start budgetSec="
+        << (static_cast<double>(idleWaitMs) / 1000.0)
+        << " (HTTP worker released)";
+  logMissionReportLine(start.str());
+  try {
+    std::thread([idleWaitMs, drainWaitMs, settleMs]() {
+      detail::runReportWaitIdleAsync(idleWaitMs, drainWaitMs, settleMs);
+    }).detach();
+  } catch (...) {
+    reportWaitIdleAsyncActive().store(false, std::memory_order_release);
+    std::cerr << "[mission-report] async wait-idle spawn failed; "
+                 "last-tick drain skipped"
+              << std::endl;
+    return false;
+  }
+  return true;
+}
+
+/* Bounded form of waitThenCancelLastTickIfBusy(): wait at most
+   `syncWaitMs`, then hand the rest of `idleWaitMs` to the async worker.
+   On the fast path (channel already idle) behaviour is identical to the
+   original call and no thread is spawned. */
+inline LastTickReleaseInfo waitThenCancelLastTickBounded(
+    int syncWaitMs, int idleWaitMs, int drainWaitMs, int settleMs) {
+  LastTickReleaseInfo info;
+  const auto t0 = std::chrono::steady_clock::now();
+  info.idle = waitForGenerateIdle(std::max(0, syncWaitMs));
+  info.waitMs = static_cast<int>(
+      std::chrono::duration_cast<std::chrono::milliseconds>(
+          std::chrono::steady_clock::now() - t0)
+          .count());
+  info.waitInFlight = inFlightGenerates().load(std::memory_order_acquire);
+  info.waitSlots = llamaSlotsHeld().load(std::memory_order_acquire);
+  info.inFlight = info.waitInFlight;
+  info.slots = info.waitSlots;
+  if (info.idle)
+    return info;
+  info.budgetExceeded = true;
+  /* Preserve the original ABSOLUTE deadline: the worker has already spent
+     info.waitMs of the idle budget, so the async drain gets the remainder. */
+  const int remaining = std::max(200, idleWaitMs - info.waitMs);
+  info.asyncStarted = startReportWaitIdleAsync(remaining, drainWaitMs, settleMs);
+  return info;
+}
+
 /* Interactive chat must not inherit the mission report/stop abort.
    Wait until in-flight generate and /phx/cancel are gone, then snapshot. */
 inline uint64_t beginInteractiveEpoch(int timeoutMs = 30000) {
@@ -297,6 +441,9 @@ inline void resetAbortStateForTesting() {
   testLastTickIdleWaitMsOverride().store(0, std::memory_order_release);
   testLastTickCancelDrainWaitMsOverride().store(0, std::memory_order_release);
   testLastTickCancelSettleMsOverride().store(0, std::memory_order_release);
+  testReportWaitIdleSyncBudgetMsOverride().store(0, std::memory_order_release);
+  reportWaitIdleAsyncCompleted().store(0, std::memory_order_release);
+  reportWaitIdleAsyncActive().store(false, std::memory_order_release);
 }
 
 } /* namespace inference */

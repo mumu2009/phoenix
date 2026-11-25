@@ -23,6 +23,7 @@
 #include "hint_cache.hpp"
 #include "memory_scope.hpp"
 #include "phoenix_config.hpp"
+#include "http_threads_config.hpp"
 #include "scoped_trainable_memory.hpp"
 #include "emotion_system.hpp"
 #include "mechanical_mind.hpp"
@@ -4833,6 +4834,146 @@ static std::vector<std::string> emotionTokenize(const std::string &text)
     return tokens;
 }
 
+namespace
+{
+    /* ---------------------------------------------------------------------
+       v10.2 /vision/search: the first USER-VISIBLE consumer of the trained
+       128->128 image head (roadmap I3).
+
+       The head itself is applied inside VideoLocalOnnxModel::encode()
+       (io.imageHead.enabled); this endpoint only makes that concept space
+       observable and useful: it encodes ONE query image and ranks a
+       server-side gallery by cosine in the SAME space the model returns.
+       With the flag off it does nothing (403), so production behavior is
+       unchanged until someone opts in.
+
+       The gallery is a directory of image files.  Index entries are encoded
+       once and cached process-locally until the directory's file count or
+       newest mtime changes (or ?rebuild).  No model file is written, no
+       service is started, and the index is read-only.
+       --------------------------------------------------------------------- */
+    struct VisionSearchIndex
+    {
+        std::mutex mu;
+        std::string key;
+        std::string source;
+        std::vector<std::string> ids;
+        std::vector<std::string> labels;
+        std::vector<std::string> paths;
+        std::vector<std::vector<float>> vecs;
+        int dim{0};
+        std::int64_t builtMs{0};
+        std::uint64_t skipped{0};
+    };
+
+    VisionSearchIndex &visionSearchIndex()
+    {
+        static VisionSearchIndex index;
+        return index;
+    }
+
+    std::string lowerAsciiCopy(std::string s)
+    {
+        for (auto &c : s)
+            c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        return s;
+    }
+
+    bool isImageFileExtension(const std::string &ext)
+    {
+        const std::string e = lowerAsciiCopy(ext);
+        return e == ".jpg" || e == ".jpeg" || e == ".png" || e == ".webp" ||
+               e == ".bmp" || e == ".jfif";
+    }
+
+    std::int64_t epochMillisNow()
+    {
+        return std::chrono::duration_cast<std::chrono::milliseconds>(
+                   std::chrono::system_clock::now().time_since_epoch())
+            .count();
+    }
+
+    bool readFileBytes(const fs::path &path, std::vector<std::uint8_t> &out)
+    {
+        std::ifstream in(path, std::ios::binary);
+        if (!in)
+            return false;
+        in.seekg(0, std::ios::end);
+        const std::streamoff size = in.tellg();
+        if (size <= 0 || size > 64LL * 1024LL * 1024LL)
+            return false;
+        in.seekg(0, std::ios::beg);
+        out.resize(static_cast<std::size_t>(size));
+        in.read(reinterpret_cast<char *>(out.data()), size);
+        return static_cast<bool>(in);
+    }
+
+    double cosineScore(const std::vector<float> &a, const std::vector<float> &b)
+    {
+        if (a.empty() || a.size() != b.size())
+            return 0.0;
+        double dot = 0.0, na = 0.0, nb = 0.0;
+        for (std::size_t i = 0; i < a.size(); ++i)
+        {
+            const double x = a[i], y = b[i];
+            dot += x * y;
+            na += x * x;
+            nb += y * y;
+        }
+        if (na <= 1e-12 || nb <= 1e-12)
+            return 0.0;
+        return dot / (std::sqrt(na) * std::sqrt(nb));
+    }
+
+    /* Read a JSON string field as bytes.  Accepts a data: URL like the
+       /vision/analyze body does. */
+    bool decodeRequestBodyImage(const Json::Value &body, std::vector<std::uint8_t> &bytes,
+                                std::string &mime)
+    {
+        if (body.isMember("imagePath") && body["imagePath"].isString())
+        {
+            const std::string path = body["imagePath"].asString();
+            if (!readFileBytes(fs::path(path), bytes))
+                return false;
+            const auto dot = path.find_last_of('.');
+            if (dot != std::string::npos)
+            {
+                const std::string ext = lowerAsciiCopy(path.substr(dot + 1));
+                if (ext == "png") mime = "image/png";
+                else if (ext == "jpg" || ext == "jpeg") mime = "image/jpeg";
+                else if (ext == "webp") mime = "image/webp";
+            }
+            return true;
+        }
+        if (!body.isMember("imageBase64") || !body["imageBase64"].isString())
+            return false;
+        std::string b64 = body["imageBase64"].asString();
+        mime = "image/png";
+        if (b64.rfind("data:", 0) == 0)
+        {
+            const auto pos = b64.find("base64,");
+            if (pos != std::string::npos)
+            {
+                const std::string header = b64.substr(5, pos - 5);
+                const auto semi = header.find(';');
+                const std::string declared =
+                    header.substr(0, semi == std::string::npos ? header.size() : semi);
+                if (!declared.empty())
+                    mime = declared;
+                b64 = b64.substr(pos + 7);
+            }
+        }
+        if (body.isMember("mimeType") && body["mimeType"].isString() &&
+            !body["mimeType"].asString().empty())
+            mime = body["mimeType"].asString();
+        thread_local std::vector<std::uint8_t> decodeBuf;
+        base64DecodeTo(b64, decodeBuf);
+        bytes.assign(decodeBuf.begin(), decodeBuf.end());
+        return !bytes.empty();
+    }
+} // namespace
+
+
 void setupFrontendServer()
 {
     ensureFrontendArena();
@@ -5046,12 +5187,18 @@ void setupFrontendServer()
             return fallback;
         }
     };
-    unsigned hw = std::thread::hardware_concurrency();
-    int defaultThreads = hw > 0 ? static_cast<int>(std::max(2u, std::min(8u, hw))) : 4;
-    int frontendThreads = std::max(2, resolveConfig<int>("frontend_server.httpThreads", defaultThreads, "FRONTEND_HTTP_THREADS"));
-    if (frontendThreads < 2)
-        frontendThreads = 2;
+    /* v10.1: main.httpThreads (new) -> frontend_server.httpThreads (legacy)
+       -> 4.  Same resolution order as the gateway (111); the old
+       hardware-derived default is gone. */
+    const int frontendThreads =
+        phoenix::http::resolveHttpThreads("FRONTEND_HTTP_THREADS");
     drogon::app().setThreadNum(frontendThreads);
+    std::cout << "[frontend] http-threads=" << frontendThreads
+              << " main.httpThreads="
+              << phoenix::cfgOr<int>("main.httpThreads", -1)
+              << " frontend_server.httpThreads="
+              << phoenix::cfgOr<int>("frontend_server.httpThreads", -1)
+              << std::endl;
 
     auto issueToken = [jwtSecretRuntime, allowLocalAuthFallback, preferLocalAuthToken](const UserRecord &user)
     {
@@ -6487,6 +6634,313 @@ void setupFrontendServer()
         nlohmann::json body = {{"ok", true}, {"backupPath", dest.string()}};
         sendNlohmannJson(cb, body); }, {drogon::Post});
 
+    /* v10.2 UI status panel: ONE read-only endpoint aggregating the facts a
+       human needs to see that the system is not unattended before the
+       backend: gateway/llama liveness, the window-5 unit-row counters
+       (exposed by the gateway's /api/system/status), SQLite WAL size, the
+       latest S1 stability evidence, and the frontend's own hint-cache
+       counters.  No auth (like the gateway's /api/system/status): it returns
+       process facts and file sizes, never content.  `frontend_server.
+       statusRoot` / AI_UI_STATUS_ROOT selects which tree is inspected (the
+       isolated harness points it at the repo so the panel shows the real
+       production numbers read-only). */
+    drogon::app().registerHandler("/api/status/panel", [&contextService](const drogon::HttpRequestPtr & /*req*/, std::function<void(const drogon::HttpResponsePtr &)> &&cb)
+                                  {
+        try {
+            const std::string root = resolveConfig<std::string>(
+                "frontend_server.statusRoot", std::string("."), "AI_UI_STATUS_ROOT");
+            const fs::path rootPath(root);
+            auto fileSize = [](const fs::path &p) -> long long {
+                std::error_code ec;
+                if (!fs::exists(p, ec) || ec) return -1;
+                const auto s = fs::file_size(p, ec);
+                return ec ? -1 : static_cast<long long>(s);
+            };
+            auto fileMtimeMs = [](const fs::path &p) -> std::int64_t {
+                std::error_code ec;
+                if (!fs::exists(p, ec) || ec) return -1;
+                const auto t = fs::last_write_time(p, ec);
+                if (ec) return -1;
+                /* file_time_type is NOT system_clock on MinGW (its epoch is
+                   different); convert through a same-instant offset or the
+                   status panel would show nonsense ages and never pick the
+                   newest evidence file. */
+                const auto fileNow = fs::file_time_type::clock::now();
+                const auto sysNow = std::chrono::system_clock::now();
+                const auto sctp = t - fileNow + sysNow;
+                return static_cast<std::int64_t>(
+                    std::chrono::duration_cast<std::chrono::milliseconds>(
+                        sctp.time_since_epoch())
+                        .count());
+            };
+            auto absUnderRoot = [&rootPath](const fs::path &p) -> fs::path {
+                return p.is_absolute() ? p : (rootPath / p);
+            };
+
+            std::string gwHost = resolveConfig<std::string>("api.gatewayHost", std::string("127.0.0.1"), "AI_GATEWAY_HOST");
+            int gwPort = 5080;
+            {
+                const std::string text = resolveConfig<std::string>("api.gatewayPort", std::string("5080"), "AI_GATEWAY_PORT");
+                if (!text.empty() && std::all_of(text.begin(), text.end(), [](unsigned char c) { return std::isdigit(c); }))
+                    gwPort = std::stoi(text);
+            }
+            std::string llamaHost;
+            int llamaPort = 0;
+            phoenix::product::parseHostPort(
+                resolveConfig<std::string>("main.inference.llamaCppBaseUrl", std::string("http://127.0.0.1:8082"), "LLAMA_CPP_BASE_URL"),
+                llamaHost, llamaPort);
+
+            nlohmann::json gatewayChild = nlohmann::json::object();
+            {
+                const fs::path childPath = rootPath / "runtime_store/long_run/gateway_child.json";
+                if (fs::exists(childPath)) {
+                    std::ifstream in(childPath);
+                    try { in >> gatewayChild; } catch (...) { gatewayChild = nlohmann::json::object(); }
+                }
+            }
+
+            const fs::path dbPath = absUnderRoot(fs::path(resolveConfig<std::string>(
+                "main.dbPath", std::string("runtime_store/ai_store.sqlite"), "AI_DB_PATH")));
+            const fs::path feDbPath = rootPath / "runtime_store/frontend_world_model.sqlite";
+            auto walInfo = [&](const fs::path &db) {
+                return nlohmann::json{{"path", db.string()},
+                                      {"dbBytes", fileSize(db)},
+                                      {"walBytes", fileSize(fs::path(db.string() + "-wal"))},
+                                      {"shmBytes", fileSize(fs::path(db.string() + "-shm"))},
+                                      {"walMtimeMs", fileMtimeMs(fs::path(db.string() + "-wal"))}};
+            };
+
+            /* Last row-channel dispatch from the gateway logs (fallback for a
+               gateway binary that predates the counters): the split client
+               logs one `[io-matrix] unit-soft sent=` line per dispatch to
+               stderr (gateway.err.log) and/or stdout.  Scan both, keep the
+               most recent occurrence and count the tail's dispatches. */
+            nlohmann::json lastDispatch = nlohmann::json::object();
+            nlohmann::json logCounters = nlohmann::json{
+                {"source", ""},
+                {"rowsNotRouted", -1},
+                {"rowsDroppedOnFallback", -1},
+                {"rowsDiversityShortfall", -1},
+                {"budgetDropped", -1}};
+            {
+                const fs::path candidates[2] = {
+                    rootPath / "runtime_store/long_run/gateway.err.log",
+                    rootPath / "runtime_store/long_run/gateway.log"};
+                for (const auto &logPath : candidates) {
+                    std::ifstream in(logPath, std::ios::binary);
+                    if (!in) continue;
+                    in.seekg(0, std::ios::end);
+                    const std::streamoff total = in.tellg();
+                    if (total <= 0) continue;
+                    const std::streamoff want = std::min<std::streamoff>(total, 512 * 1024);
+                    in.seekg(total - want, std::ios::beg);
+                    std::string buf((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+                    const std::string needle = "[io-matrix] unit-soft sent=";
+                    const auto pos = buf.rfind(needle);
+                    if (pos == std::string::npos) continue;
+                    std::size_t dispatches = 0, sentPositive = 0;
+                    for (auto p = buf.find(needle); p != std::string::npos; p = buf.find(needle, p + 1)) {
+                        ++dispatches;
+                        const auto start = p + needle.size();
+                        const auto end = buf.find(' ', start);
+                        try {
+                            if (std::stoll(buf.substr(start, end - start)) > 0) ++sentPositive;
+                        } catch (...) {}
+                    }
+                    const std::string line = buf.substr(pos, buf.find('\n', pos) - pos);
+                    auto readInt = [&line](const std::string &key) -> long long {
+                        const auto p = line.find(key);
+                        if (p == std::string::npos) return -1;
+                        const auto start = p + key.size();
+                        const auto end = line.find(' ', start);
+                        try { return std::stoll(line.substr(start, end - start)); } catch (...) { return -1; }
+                    };
+                    const auto pp = line.find("placement=");
+                    std::string placement;
+                    if (pp != std::string::npos) {
+                        const auto start = pp + 10;
+                        const auto end = line.find(' ', start);
+                        placement = line.substr(start, end == std::string::npos ? std::string::npos : end - start);
+                    }
+                    lastDispatch = nlohmann::json{{"source", logPath.filename().string()},
+                                                  {"sent", readInt("sent=")},
+                                                  {"widthDropped", readInt("width_dropped=")},
+                                                  {"budget", readInt("budget=")},
+                                                  {"placement", placement},
+                                                  {"dispatchesInTail", dispatches},
+                                                  {"sentPositiveInTail", sentPositive},
+                                                  {"logMtimeMs", fileMtimeMs(logPath)}};
+                    /* v10.1 row-loss counters: the gateway exposes the exact
+                       process counters in /api/system/status; this frontend
+                       surface has no shared memory with it, so it reports how
+                       many loss lines are visible in the same log tail. */
+                    auto countNeedle = [&buf](const char *needle) -> long long {
+                        long long n = 0;
+                        for (auto p = buf.find(needle); p != std::string::npos;
+                             p = buf.find(needle, p + 1))
+                            ++n;
+                        return n;
+                    };
+                    logCounters = nlohmann::json{
+                        {"source", logPath.filename().string()},
+                        {"rowsNotRouted", countNeedle("[io-matrix] rows-not-routed=1")},
+                        {"rowsDroppedOnFallback", countNeedle("reason=unit-path-failed")},
+                        {"rowsDiversityShortfall", countNeedle("rows-diversity shortfall")},
+                        {"budgetDropped", countNeedle("budget-none")}};
+                    break;
+                }
+            }
+
+            /* Newest S1/S2/S3 stability evidence, parsed for its verdict. */
+            nlohmann::json stability = nlohmann::json{{"available", false}};
+            {
+                const fs::path dir = rootPath / "doc/v10.1/stability_evidence";
+                std::error_code ec;
+                if (fs::is_directory(dir, ec) && !ec) {
+                    fs::path newest;
+                    std::int64_t newestMs = -1;
+                    for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
+                        if (!it->is_regular_file(ec) || ec) continue;
+                        const std::string name = it->path().filename().string();
+                        if (name.empty() || name[0] != 'S' || it->path().extension() != ".md") continue;
+                        const std::int64_t ms = fileMtimeMs(it->path());
+                        if (ms > newestMs) { newestMs = ms; newest = it->path(); }
+                    }
+                    if (!newest.empty()) {
+                        std::ifstream in(newest);
+                        std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+                        auto between = [](const std::string &s, const std::string &a, const std::string &b) -> std::string {
+                            const auto p = s.find(a);
+                            if (p == std::string::npos) return std::string();
+                            const auto start = p + a.size();
+                            const auto e = s.find(b, start);
+                            return e == std::string::npos ? std::string() : s.substr(start, e - start);
+                        };
+                        std::string verdict;
+                        const auto pv = text.find("**PASS");
+                        const auto fv = text.find("**FAIL");
+                        if (pv != std::string::npos && (fv == std::string::npos || pv < fv)) verdict = "PASS";
+                        else if (fv != std::string::npos) verdict = "FAIL";
+                        std::string rungParsed;
+                        {
+                            const auto p = text.find("**" + verdict + " (");
+                            if (p != std::string::npos) {
+                                const auto s = p + verdict.size() + 4;
+                                const auto e = text.find(')', s);
+                                if (e != std::string::npos) rungParsed = text.substr(s, e - s);
+                            }
+                        }
+                        std::string runId = between(text, "**Run id**: `", "`");
+                        std::string ended;
+                        {
+                            const auto p = text.find("**Started / ended**:");
+                            if (p != std::string::npos) {
+                                const auto lineEnd = text.find('\n', p);
+                                const std::string line = text.substr(p, lineEnd - p);
+                                const auto arrow = line.find("-> ");
+                                if (arrow != std::string::npos) ended = line.substr(arrow + 3);
+                            }
+                        }
+                        stability = nlohmann::json{{"available", true},
+                                                   {"file", newest.string()},
+                                                   {"verdict", verdict},
+                                                   {"rung", rungParsed},
+                                                   {"runId", runId},
+                                                   {"ended", ended},
+                                                   {"mtimeMs", newestMs},
+                                                   {"ageHours", newestMs > 0 ? (epochMillisNow() - newestMs) / 3600000.0 : -1.0}};
+                    }
+                }
+            }
+
+            /* Compact "what the model is doing": mission state/pressure from
+               the gateway's persisted autonomy snapshot.  This is the SAME
+               mission set /api/mission/status returns, but without needing an
+               authenticated gateway call (the sidebar must work on the
+               isolated frontend, and the full payload is multi-MB).  Parsed
+               only when the file mtime changes. */
+            nlohmann::json missions = nlohmann::json{{"available", false}};
+            {
+                const fs::path statePath = rootPath / "runtime_store/autonomy_state.json";
+                const std::int64_t mt = fileMtimeMs(statePath);
+                if (mt > 0) {
+                    static std::mutex missionsMu;
+                    static std::int64_t cachedMtime = -1;
+                    static nlohmann::json cached = nlohmann::json{{"available", false}};
+                    std::lock_guard<std::mutex> lock(missionsMu);
+                    if (mt != cachedMtime) {
+                        try {
+                            std::ifstream in(statePath);
+                            nlohmann::json st;
+                            in >> st;
+                            nlohmann::json items = nlohmann::json::array();
+                            int running = 0;
+                            if (st.contains("missions") && st["missions"].is_array()) {
+                                for (const auto &m : st["missions"]) {
+                                    if (!m.is_object()) continue;
+                                    const nlohmann::json state = m.value("state", nlohmann::json::object());
+                                    const nlohmann::json mission = state.value("mission", nlohmann::json::object());
+                                    const int mstate = mission.value("state", 0);
+                                    if (mstate == 1) ++running;
+                                    const std::size_t deliverableChars =
+                                        mission.value("deliverable", std::string()).size();
+                                    const auto startMs = mission.value("startMs", static_cast<std::uint64_t>(0));
+                                    items.push_back(nlohmann::json{
+                                        {"id", m.value("id", std::string())},
+                                        {"state", mstate},
+                                        {"pressure", state.value("pressure", 0.0)},
+                                        {"deliverableChars", deliverableChars},
+                                        {"children", state.value("children", nlohmann::json::array()).size()},
+                                        {"elapsedSec", startMs > 0 ? (epochMillisNow() - static_cast<std::int64_t>(startMs)) / 1000.0 : 0.0}});
+                                }
+                            }
+                            cached = nlohmann::json{{"available", true},
+                                                    {"source", "runtime_store/autonomy_state.json"},
+                                                    {"mtimeMs", mt},
+                                                    {"enabled", st.value("missionEnabled", false)},
+                                                    {"defaultMissionId", st.value("defaultMissionId", std::string())},
+                                                    {"running", running},
+                                                    {"total", items.size()},
+                                                    {"items", items}};
+                            cachedMtime = mt;
+                        } catch (...) {
+                            /* keep the previous snapshot; a write can race the read */
+                        }
+                    }
+                    missions = cached;
+                }
+            }
+
+            nlohmann::json out = nlohmann::json{
+                {"ok", true},
+                {"atMs", epochMillisNow()},
+                {"root", root},
+                {"gateway", nlohmann::json{{"host", gwHost},
+                                           {"port", gwPort},
+                                           {"alive", phoenix::product::tcpPortListening(gwHost, gwPort)},
+                                           {"pid", gatewayChild.value("pid", 0)},
+                                           {"bornUtc", gatewayChild.value("bornUtc", std::string())},
+                                           {"wrapperPid", gatewayChild.value("wrapperPid", 0)}}},
+                {"llama", nlohmann::json{{"host", llamaHost},
+                                         {"port", llamaPort},
+                                         {"alive", llamaPort > 0 && phoenix::product::tcpPortListening(llamaHost, llamaPort)}}},
+                {"wal", nlohmann::json{{"main", walInfo(dbPath)}, {"frontendWorldModel", walInfo(feDbPath)}}},
+                {"window5", nlohmann::json{{"unitPosition", phoenix::cfgOr<std::string>("io.matrix.unitPosition", std::string("instruction_head"))},
+                                           {"splitWhenUnits", phoenix::cfgOr<bool>("main.inference.splitWhenUnits", true)},
+                                           {"send128", phoenix::cfgOr<bool>("io.decomp.send128", false)},
+                                           {"softPositions", phoenix::cfgOr<int>("io.matrix.softPositions", 8)},
+                                           {"lastDispatch", lastDispatch},
+                                           {"rowLoss", logCounters}}},
+                {"s1", stability},
+                {"missions", missions},
+                {"hintCache", jsonCppToNlohmann(contextService.hintCacheStatus())}};
+            sendNlohmannJson(cb, out);
+        } catch (const std::exception &e) {
+            sendNlohmannJson(cb, nlohmann::json{{"ok", false}, {"error", e.what()}},
+                             drogon::k500InternalServerError);
+        }
+    }, {drogon::Get});
+
     drogon::app().registerHandler("/api/gguf/inspect", [](const drogon::HttpRequestPtr &req, std::function<void(const drogon::HttpResponsePtr &)> &&cb)
                                   {
         auto resp = drogon::HttpResponse::newHttpResponse();
@@ -7674,6 +8128,14 @@ drogon::app().registerHandler("/world/ingest", [&worldModel](const drogon::HttpR
                output norm / fingerprint / cosine to the baseline concept). */
             result["imageHead"] = nlohmannToJsonCpp(
                 imageWorldModel->status().value("imageHead", nlohmann::json::object()));
+            /* v10.2 I3: one boolean a UI can render without knowing the head's
+               internal status keys. */
+            {
+                const auto headState = imageWorldModel->status().value(
+                    "imageHead", nlohmann::json::object());
+                result["imageHeadActive"] =
+                    headState.value("enabled", false) && headState.value("loaded", false);
+            }
             /* 2026-11-22 image-variant config fix: report which encoder the
                shared selector asked for and which one actually loaded, so a
                config/env regression is visible in one request. */
@@ -7726,6 +8188,201 @@ drogon::app().registerHandler("/world/ingest", [&worldModel](const drogon::HttpR
             resp->setBody(e.what());
         }
         cb(resp); }, {drogon::Post});
+
+    /* v10.2 /vision/search - VISUAL SEARCH over a server-side gallery using
+       the same 128-d concept (and the same trained head when armed) that
+       /vision/analyze returns.  Flag off by default: without
+       vision.search.enabled=true / AI_VISION_SEARCH_ENABLED=1 this answers
+       403 and no gallery is read, so production behaviour is unchanged.
+
+       Body: {imageBase64|imagePath, galleryDir?, topK?, dump?, rebuild?}
+       Response: {ok, enabled, imageHead, embeddingDim, queryMs, index{...},
+                  results[{id,label,path,score}]}
+       `dump=true` additionally returns the gallery vectors/ids (used by the
+       isolated 1k-image evaluation; the UI never asks for it). */
+    drogon::app().registerHandler("/vision/search", [&imageWorldModel](const drogon::HttpRequestPtr &req, std::function<void(const drogon::HttpResponsePtr &)> &&cb)
+                                  {
+        try {
+            const bool enabled = resolveConfig<bool>("vision.search.enabled", false,
+                                                     "AI_VISION_SEARCH_ENABLED");
+            if (!enabled) {
+                sendNlohmannJson(cb, nlohmann::json{{"ok", false}, {"enabled", false},
+                                                    {"imageHeadActive", false},
+                                                    {"error", "vision.search is disabled (default off); set vision.search.enabled=true or AI_VISION_SEARCH_ENABLED=1"}},
+                                 drogon::k403Forbidden);
+                return;
+            }
+            if (!imageWorldModel) {
+                sendNlohmannJson(cb, nlohmann::json{{"ok", false}, {"enabled", true},
+                                                    {"error", "JEPA image world model is unavailable"}},
+                                 drogon::k503ServiceUnavailable);
+                return;
+            }
+            auto json = req->getJsonObject();
+            if (!json) {
+                sendNlohmannJson(cb, nlohmann::json{{"ok", false}, {"error", "Missing JSON body"}},
+                                 drogon::k400BadRequest);
+                return;
+            }
+            int topK = json->isMember("topK") && (*json)["topK"].isInt() ? (*json)["topK"].asInt() : 8;
+            topK = std::max(1, std::min(32, topK));
+            const bool dump = json->isMember("dump") && (*json)["dump"].isBool() && (*json)["dump"].asBool();
+            const bool rebuild = json->isMember("rebuild") && (*json)["rebuild"].isBool() && (*json)["rebuild"].asBool();
+            std::string galleryDir;
+            if (json->isMember("galleryDir") && (*json)["galleryDir"].isString())
+                galleryDir = (*json)["galleryDir"].asString();
+            else
+                galleryDir = resolveConfig<std::string>("vision.search.galleryDir", std::string(),
+                                                       "AI_VISION_SEARCH_GALLERY_DIR");
+            if (galleryDir.empty()) {
+                sendNlohmannJson(cb, nlohmann::json{{"ok", false}, {"enabled", true},
+                                                    {"error", "no gallery: pass galleryDir or set vision.search.galleryDir"}},
+                                 drogon::k400BadRequest);
+                return;
+            }
+            const int maxGallery = std::max(1, resolveConfig<int>("vision.search.maxGallery", 512,
+                                                                  "AI_VISION_SEARCH_MAX_GALLERY"));
+
+            std::vector<std::uint8_t> queryBytes;
+            std::string queryMime;
+            if (!decodeRequestBodyImage(*json, queryBytes, queryMime)) {
+                sendNlohmannJson(cb, nlohmann::json{{"ok", false}, {"error", "invalid or missing query image"}},
+                                 drogon::k400BadRequest);
+                return;
+            }
+            cv::Mat queryMat = cv::imdecode(queryBytes, cv::IMREAD_COLOR);
+            if (queryMat.empty()) {
+                sendNlohmannJson(cb, nlohmann::json{{"ok", false}, {"error", "query image could not be decoded"}},
+                                 drogon::k400BadRequest);
+                return;
+            }
+
+            std::error_code ec;
+            std::vector<fs::path> files;
+            /* Recursive so a class-per-directory image library (e.g.
+               tiny-imagenet-200/train/<class>/images/*.JPEG) works directly.
+               Stops as soon as maxGallery files are collected. */
+            for (fs::recursive_directory_iterator it(fs::path(galleryDir), ec), end;
+                 !ec && it != end && static_cast<int>(files.size()) < maxGallery; it.increment(ec)) {
+                std::error_code fec;
+                if (!it->is_regular_file(fec) || fec)
+                    continue;
+                if (!isImageFileExtension(it->path().extension().string()))
+                    continue;
+                files.push_back(it->path());
+            }
+            std::sort(files.begin(), files.end());
+            if (static_cast<int>(files.size()) > maxGallery)
+                files.resize(static_cast<std::size_t>(maxGallery));
+
+            std::int64_t newest = 0;
+            for (const auto &f : files) {
+                std::error_code tec;
+                const auto t = fs::last_write_time(f, tec);
+                if (!tec)
+                    newest = std::max<std::int64_t>(newest, t.time_since_epoch().count());
+            }
+            const std::string key = galleryDir + "|" + std::to_string(files.size()) + "|" + std::to_string(newest);
+
+            auto &index = visionSearchIndex();
+            std::lock_guard<std::mutex> lock(index.mu);
+            const bool cacheHit = !rebuild && index.key == key && !index.vecs.empty();
+            const std::int64_t buildStart = epochMillisNow();
+            if (!cacheHit) {
+                index.key = key;
+                index.source = galleryDir;
+                index.ids.clear();
+                index.labels.clear();
+                index.paths.clear();
+                index.vecs.clear();
+                index.dim = 0;
+                index.skipped = 0;
+                for (const auto &f : files) {
+                    std::vector<std::uint8_t> bytes;
+                    if (!readFileBytes(f, bytes)) { ++index.skipped; continue; }
+                    cv::Mat mat = cv::imdecode(bytes, cv::IMREAD_COLOR);
+                    if (mat.empty()) { ++index.skipped; continue; }
+                    const std::string ext = lowerAsciiCopy(f.extension().string());
+                    std::string mime = "image/jpeg";
+                    if (ext == ".png") mime = "image/png";
+                    else if (ext == ".webp") mime = "image/webp";
+                    auto vec = imageWorldModel->encode(bytes, mat.cols, mat.rows, mime);
+                    if (vec.empty()) { ++index.skipped; continue; }
+                    if (index.dim == 0) index.dim = static_cast<int>(vec.size());
+                    if (static_cast<int>(vec.size()) != index.dim) { ++index.skipped; continue; }
+                    index.ids.push_back(f.stem().string());
+                    index.labels.push_back(f.parent_path().filename().string());
+                    index.paths.push_back(f.string());
+                    index.vecs.push_back(std::move(vec));
+                }
+                index.builtMs = epochMillisNow();
+            }
+            const std::int64_t buildMs = cacheHit ? 0 : (index.builtMs - buildStart);
+
+            const std::int64_t queryStart = epochMillisNow();
+            const auto queryVec = imageWorldModel->encode(queryBytes, queryMat.cols, queryMat.rows, queryMime);
+            const std::int64_t queryMs = epochMillisNow() - queryStart;
+            if (queryVec.empty()) {
+                sendNlohmannJson(cb, nlohmann::json{{"ok", false}, {"enabled", true},
+                                                    {"error", "query encode returned an empty concept vector"},
+                                                    {"imageHead", imageWorldModel->status().value("imageHead", nlohmann::json::object())}},
+                                 drogon::k500InternalServerError);
+                return;
+            }
+
+            std::vector<std::pair<double, std::size_t>> scored;
+            scored.reserve(index.vecs.size());
+            for (std::size_t i = 0; i < index.vecs.size(); ++i)
+                scored.emplace_back(cosineScore(queryVec, index.vecs[i]), i);
+            std::sort(scored.begin(), scored.end(),
+                      [](const auto &a, const auto &b) { return a.first > b.first; });
+            nlohmann::json results = nlohmann::json::array();
+            for (std::size_t r = 0; r < scored.size() && static_cast<int>(r) < topK; ++r) {
+                const auto i = scored[r].second;
+                results.push_back(nlohmann::json{{"id", index.ids[i]},
+                                                 {"label", index.labels[i]},
+                                                 {"path", index.paths[i]},
+                                                 {"score", scored[r].first}});
+            }
+            nlohmann::json head = imageWorldModel->status().value("imageHead", nlohmann::json::object());
+            nlohmann::json out = nlohmann::json{
+                {"ok", true},
+                {"enabled", true},
+                {"model", imageWorldModel->config().id},
+                {"architecture", imageWorldModel->config().arch},
+                {"imageHead", head},
+                {"imageHeadActive", head.value("enabled", false) && head.value("loaded", false)},
+                {"embeddingDim", static_cast<int>(queryVec.size())},
+                {"queryMs", queryMs},
+                {"index", nlohmann::json{{"source", galleryDir},
+                                         {"count", index.vecs.size()},
+                                         {"files", files.size()},
+                                         {"skipped", index.skipped},
+                                         {"dim", index.dim},
+                                         {"cacheHit", cacheHit},
+                                         {"buildMs", buildMs},
+                                         {"builtMs", index.builtMs}}},
+                {"results", results}};
+            if (dump) {
+                nlohmann::json ids = nlohmann::json::array();
+                nlohmann::json labels = nlohmann::json::array();
+                nlohmann::json paths = nlohmann::json::array();
+                nlohmann::json vectors = nlohmann::json::array();
+                for (std::size_t i = 0; i < index.vecs.size(); ++i) {
+                    ids.push_back(index.ids[i]);
+                    labels.push_back(index.labels[i]);
+                    paths.push_back(index.paths[i]);
+                    vectors.push_back(index.vecs[i]);
+                }
+                out["dump"] = nlohmann::json{{"ids", ids}, {"labels", labels},
+                                             {"paths", paths}, {"vectors", vectors}};
+            }
+            sendNlohmannJson(cb, out);
+        } catch (const std::exception &e) {
+            sendNlohmannJson(cb, nlohmann::json{{"ok", false}, {"error", e.what()}},
+                             drogon::k500InternalServerError);
+        }
+    }, {drogon::Post});
 
     drogon::app().registerHandler("/camera/analyze", [&imageWorldModel, &worldModel](const drogon::HttpRequestPtr &req, std::function<void(const drogon::HttpResponsePtr &)> &&cb)
                                   {
