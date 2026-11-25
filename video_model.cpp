@@ -751,12 +751,17 @@ class VideoLocalOnnxModel : public VideoModel {
   /* 2026-11-22 io-image-head: load the trained image head once, at model
      construction (the same lifetime as conceptDim_/modelPath_).  Flag off =>
      no file is read and encode() is byte-identical to the legacy path.
-     Flag on + unusable contract => fail OPEN (baseline concept + one log line)
-     unless io.imageHead.require=true, which fails CLOSED with an encode error. */
+     2026-11-26 (v10.1 MLP loader): type="mlp" contracts are honoured.  If the
+     configured checkpoint (normally the MLP) is inconsistent, fall back to the
+     known-good linear checkpoint (io.imageHead.fallbackCheckpoint) instead of
+     silently reverting to the baseline concept.  Flag on + neither checkpoint
+     usable => fail OPEN (baseline concept + one log line) unless
+     io.imageHead.require=true, which fails CLOSED with an encode error. */
   void configureImageHead() {
     const imagehead::Config cfg = imagehead::loadConfig();
     headState_.enabled = cfg.enabled;
     headState_.checkpoint = cfg.checkpoint;
+    headState_.fallbackCheckpoint = cfg.fallbackCheckpoint;
     headState_.variants = cfg.variants;
     headState_.require = cfg.require;
     if (!cfg.enabled) return;
@@ -772,20 +777,60 @@ class VideoLocalOnnxModel : public VideoModel {
     if (!imagehead::loadHead(cfg.checkpoint, *head, &error)) {
       headState_.error = error;
       std::cout << "[io-image-head] load FAILED checkpoint=" << cfg.checkpoint
-                << " error=" << error << " -> "
+                << " error=" << error << std::endl;
+      const bool hasFallback = !cfg.fallbackCheckpoint.empty() &&
+                               cfg.fallbackCheckpoint != cfg.checkpoint;
+      if (hasFallback) {
+        auto fallback = std::make_shared<imagehead::Head>();
+        std::string fallbackError;
+        if (imagehead::loadHead(cfg.fallbackCheckpoint, *fallback, &fallbackError)) {
+          head_ = std::move(fallback);
+          headState_.loaded = true;
+          headState_.fallbackUsed = true;
+          headState_.fallbackError = error;
+          headState_.loadedCheckpoint = cfg.fallbackCheckpoint;
+          headState_.error.clear();
+          headState_.type = head_->type;
+          headState_.inDim = head_->inDim;
+          headState_.outDim = head_->outDim;
+          headState_.hidden = head_->hidden;
+          headState_.dropout = head_->dropout;
+          headState_.normalize = head_->normalize;
+          headState_.weightBytes = std::to_string(head_->weightBytes);
+          headState_.weightSha256 = head_->weightSha256;
+          std::cout << "[io-image-head] fallback loaded type=" << head_->type
+                    << " in=" << head_->inDim << " out=" << head_->outDim
+                    << " hidden=" << head_->hidden
+                    << " bytes=" << head_->weightBytes
+                    << " sha256=" << head_->weightSha256
+                    << " checkpoint=" << cfg.fallbackCheckpoint << std::endl;
+          return;
+        }
+        headState_.fallbackError = error + "; fallback failed: " + fallbackError;
+        std::cout << "[io-image-head] fallback FAILED checkpoint="
+                  << cfg.fallbackCheckpoint << " error=" << fallbackError
+                  << std::endl;
+      }
+      std::cout << "[io-image-head] -> "
                 << (cfg.require ? "fail-closed" : "fail-open (baseline)")
                 << std::endl;
       return;
     }
     head_ = std::move(head);
     headState_.loaded = true;
+    headState_.loadedCheckpoint = cfg.checkpoint;
+    headState_.type = head_->type;
     headState_.inDim = head_->inDim;
     headState_.outDim = head_->outDim;
+    headState_.hidden = head_->hidden;
+    headState_.dropout = head_->dropout;
     headState_.normalize = head_->normalize;
     headState_.weightBytes = std::to_string(head_->weightBytes);
     headState_.weightSha256 = head_->weightSha256;
-    std::cout << "[io-image-head] loaded in=" << head_->inDim
+    std::cout << "[io-image-head] loaded type=" << head_->type
+              << " in=" << head_->inDim
               << " out=" << head_->outDim
+              << " hidden=" << head_->hidden
               << " normalize=" << (head_->normalize ? "1" : "0")
               << " bytes=" << head_->weightBytes
               << " sha256=" << head_->weightSha256

@@ -48,6 +48,20 @@
    weightFile is raw little-endian float32, W row-major then b.  weightSha256
    is recorded for audit only (same convention as audio_env_decomposer.hpp);
    the loader enforces dims, tensor shapes, finite values and the byte count.
+
+   v10.1 MLP branch (doc/v10.1/image_head_mlp_loader.md): type="mlp" is the
+   two-layer head  y = W2 @ relu(W1 @ x + b1) + b2  with W1 (hidden x inDim),
+   W2 (outDim x hidden), plus b1 (hidden) and b2 (outDim).  The contract fields
+   type/hidden/dropout/activation/layers are honoured: activation must be
+   "relu", dropout is validated (inference only: it is NOT applied, matching
+   torch's eval mode) and `layers` when present must be the canonical
+   [linear W1, relu, linear W2] sequence whose shapes agree with inDim/outDim/
+   hidden.  The shipped MLP artifact is a numpy .npz (ZIP of .npy entries,
+   stored/uncompressed); the loader reads W1/b1/W2/b2 from it directly, so the
+   checkpoint file and its recorded sha256 are consumed unchanged.  The same
+   normalize flag then applies l2-normalisation to the head output.
+   An inconsistent MLP file never loads partially: it returns false and the
+   seam falls back to the linear checkpoint (io.imageHead.fallbackCheckpoint).
 */
 #pragma once
 
@@ -82,6 +96,9 @@ inline constexpr const char *kDefaultCheckpoint =
 struct Config {
   bool enabled{false};
   std::string checkpoint{kDefaultCheckpoint};
+  /* Known-good linear checkpoint used when `checkpoint` (usually the MLP)
+     cannot be loaded consistently.  Empty disables the fallback. */
+  std::string fallbackCheckpoint{kDefaultCheckpoint};
   bool require{false};     /* true: fail closed when the head cannot load */
   std::string variants{"video-encoder"}; /* comma/space list, "*" = any */
 };
@@ -90,9 +107,19 @@ inline Config loadConfig() {
   Config c;
   c.enabled = phoenix::resolveConfig<bool>("io.imageHead.enabled", false,
                                            "AI_IMAGE_HEAD_ENABLED");
+  /* v10.1 MLP loader: io.imageHead.checkpoint is the canonical key.  The
+     pre-existing jepa.image.headCheckpoint key is still honoured (same env
+     var), so a linear deployment that set it keeps its exact behaviour. */
   c.checkpoint = phoenix::resolveConfig<std::string>(
-      "jepa.image.headCheckpoint", std::string(kDefaultCheckpoint),
-      "AI_IMAGE_HEAD_CHECKPOINT");
+      "io.imageHead.checkpoint", std::string(), "AI_IMAGE_HEAD_CHECKPOINT");
+  if (c.checkpoint.empty()) {
+    c.checkpoint = phoenix::resolveConfig<std::string>(
+        "jepa.image.headCheckpoint", std::string(kDefaultCheckpoint),
+        "AI_IMAGE_HEAD_CHECKPOINT");
+  }
+  c.fallbackCheckpoint = phoenix::resolveConfig<std::string>(
+      "io.imageHead.fallbackCheckpoint", std::string(kDefaultCheckpoint),
+      "AI_IMAGE_HEAD_FALLBACK_CHECKPOINT");
   c.require = phoenix::resolveConfig<bool>("io.imageHead.require", false,
                                            "AI_IMAGE_HEAD_REQUIRE");
   c.variants = phoenix::resolveConfig<std::string>(
@@ -101,7 +128,10 @@ inline Config loadConfig() {
   return c;
 }
 
-/* A loaded 128->128 linear head (immutable after load()). */
+/* A loaded head (immutable after load()).
+   type=="linear": w (outDim x inDim row-major) + bias (outDim).
+   type=="mlp"   : w1 (hidden x inDim), b1 (hidden), w2 (outDim x hidden),
+                   b2 (outDim); dropout is validated but never applied. */
 struct Head {
   bool loaded{false};
   std::string error;
@@ -109,19 +139,53 @@ struct Head {
   std::string weightFile;    /* resolved path */
   std::string weightSha256;  /* contract-recorded; audit only */
   std::string type{"linear"};
+  std::string activation{"none"};
   std::size_t inDim{0};
   std::size_t outDim{0};
+  std::size_t hidden{0};
+  double dropout{0.0};
   bool normalize{true};
   std::size_t weightBytes{0};
-  std::vector<float> w;   /* outDim x inDim, row-major */
-  std::vector<float> bias; /* outDim */
+  std::vector<float> w;   /* outDim x inDim, row-major (linear) */
+  std::vector<float> bias; /* outDim (linear) */
+  std::vector<float> w1;  /* hidden x inDim, row-major (mlp) */
+  std::vector<float> b1;  /* hidden (mlp) */
+  std::vector<float> w2;  /* outDim x hidden, row-major (mlp) */
+  std::vector<float> b2;  /* outDim (mlp) */
 };
 
-/* Apply y = W x + b.  Wrong-width input returns {} (never garbage). */
+/* Apply y = W x + b (linear) or y = W2 relu(W1 x + b1) + b2 (mlp).
+   Wrong-width input or an incomplete head returns {} (never garbage).  The
+   linear arithmetic below is the pre-v10.1 code unchanged (double
+   accumulation, one float32 store per output), so linear checkpoints keep
+   byte-identical outputs. */
 inline std::vector<float> apply(const Head &h, const std::vector<float> &x) {
   std::vector<float> y;
   if (!h.loaded || h.inDim == 0 || h.outDim == 0) return y;
   if (x.size() != h.inDim) return y;
+  if (h.type == "mlp") {
+    if (h.hidden == 0 || h.w1.size() != h.hidden * h.inDim ||
+        h.b1.size() != h.hidden || h.w2.size() != h.outDim * h.hidden ||
+        h.b2.size() != h.outDim)
+      return y;
+    std::vector<float> hiddenUnit(h.hidden);
+    for (std::size_t j = 0; j < h.hidden; ++j) {
+      const float *row = h.w1.data() + j * h.inDim;
+      double acc = static_cast<double>(h.b1[j]);
+      for (std::size_t i = 0; i < h.inDim; ++i)
+        acc += static_cast<double>(row[i]) * static_cast<double>(x[i]);
+      hiddenUnit[j] = acc > 0.0 ? static_cast<float>(acc) : 0.0f;
+    }
+    y.resize(h.outDim);
+    for (std::size_t o = 0; o < h.outDim; ++o) {
+      const float *row = h.w2.data() + o * h.hidden;
+      double acc = static_cast<double>(h.b2[o]);
+      for (std::size_t j = 0; j < h.hidden; ++j)
+        acc += static_cast<double>(row[j]) * static_cast<double>(hiddenUnit[j]);
+      y[o] = static_cast<float>(acc);
+    }
+    return y;
+  }
   y.resize(h.outDim);
   for (std::size_t o = 0; o < h.outDim; ++o) {
     const float *row = h.w.data() + o * h.inDim;
@@ -210,6 +274,158 @@ inline bool readFileBytes(const std::string &path, std::vector<std::uint8_t> &ou
   return true;
 }
 
+/* ---- minimal numpy .npz / .npy reader (v10.1 MLP head) -------------------
+   The MLP checkpoints are written by numpy.savez: a ZIP archive whose entries
+   are STORED (method 0) .npy files.  Reading them in-process avoids exporting
+   a second artifact and keeps the recorded checkpoint sha256 meaningful.  Only
+   what the head needs is supported: little-endian float32 arrays, C order,
+   stored entries.  Anything else fails with an operator-facing error. */
+inline std::uint16_t readU16le(const std::uint8_t *p) {
+  return static_cast<std::uint16_t>(p[0]) |
+         static_cast<std::uint16_t>(static_cast<std::uint16_t>(p[1]) << 8);
+}
+inline std::uint32_t readU32le(const std::uint8_t *p) {
+  return static_cast<std::uint32_t>(p[0]) |
+         (static_cast<std::uint32_t>(p[1]) << 8) |
+         (static_cast<std::uint32_t>(p[2]) << 16) |
+         (static_cast<std::uint32_t>(p[3]) << 24);
+}
+
+inline bool parseNpyFloat32(const std::uint8_t *data, std::size_t size,
+                            std::vector<long long> &shape,
+                            std::vector<float> &values, std::string *error) {
+  auto fail = [&](const std::string &why) {
+    if (error) *error = "invalid .npy array: " + why;
+    return false;
+  };
+  if (size < 10) return fail("file is shorter than a .npy header");
+  if (data[0] != 0x93 || std::memcmp(data + 1, "NUMPY", 5) != 0)
+    return fail("bad magic");
+  const std::uint8_t major = data[6];
+  std::size_t headerLen = 0, headerOff = 0;
+  if (major == 1) {
+    headerLen = readU16le(data + 8);
+    headerOff = 10;
+  } else if (major == 2 || major == 3) {
+    if (size < 12) return fail("truncated version-2 header");
+    headerLen = readU32le(data + 8);
+    headerOff = 12;
+  } else {
+    return fail("unsupported .npy version " + std::to_string(major));
+  }
+  if (headerOff + headerLen > size) return fail("header length out of range");
+  const std::string header(reinterpret_cast<const char *>(data + headerOff),
+                           headerLen);
+  if (header.find("True") != std::string::npos &&
+      header.find("'fortran_order': True") != std::string::npos)
+    return fail("Fortran-order arrays are not supported");
+  if (header.find("'<f4'") == std::string::npos &&
+      header.find("\"<f4\"") == std::string::npos)
+    return fail("only little-endian float32 arrays are supported");
+  const std::size_t shapeKey = header.find("'shape'");
+  if (shapeKey == std::string::npos) return fail("no shape");
+  const std::size_t lparen = header.find('(', shapeKey);
+  const std::size_t rparen = lparen == std::string::npos
+                                 ? std::string::npos
+                                 : header.find(')', lparen);
+  if (lparen == std::string::npos || rparen == std::string::npos)
+    return fail("unparseable shape");
+  shape.clear();
+  for (std::size_t i = lparen + 1; i < rparen;) {
+    while (i < rparen && (header[i] == ' ' || header[i] == ',' || header[i] == '\t')) ++i;
+    if (i >= rparen) break;
+    if (header[i] < '0' || header[i] > '9') return fail("non-integral shape");
+    long long dim = 0;
+    while (i < rparen && header[i] >= '0' && header[i] <= '9') {
+      dim = dim * 10 + (header[i] - '0');
+      ++i;
+    }
+    shape.push_back(dim);
+  }
+  std::size_t count = 1;
+  for (long long d : shape) {
+    if (d < 0 || d > (1LL << 31)) return fail("shape dimension out of range");
+    if (d != 0 && count > (static_cast<std::size_t>(1) << 31) /
+                              static_cast<std::size_t>(d))
+      return fail("array is too large");
+    count *= static_cast<std::size_t>(d);
+  }
+  const std::size_t payload = size - headerOff - headerLen;
+  if (payload != count * sizeof(float))
+    return fail("payload " + std::to_string(payload) + " B != expected " +
+                std::to_string(count * sizeof(float)) + " B");
+  values.resize(count);
+  if (count) std::memcpy(values.data(), data + headerOff + headerLen,
+                         count * sizeof(float));
+  for (float v : values) {
+    if (!std::isfinite(v)) return fail("non-finite value");
+  }
+  return true;
+}
+
+/* Find one STORED entry in the .npz ZIP (local file headers, sequential). */
+inline bool findNpzEntry(const std::vector<std::uint8_t> &zip,
+                         const std::string &name, const std::uint8_t *&out,
+                         std::size_t &outSize, std::string *error) {
+  auto fail = [&](const std::string &why) {
+    if (error) *error = "invalid .npz head file: " + why;
+    return false;
+  };
+  std::size_t p = 0;
+  while (p + 30 <= zip.size()) {
+    if (readU32le(zip.data() + p) != 0x04034b50u) break;
+    const std::uint16_t flags = readU16le(zip.data() + p + 6);
+    const std::uint16_t method = readU16le(zip.data() + p + 8);
+    const std::uint32_t csize = readU32le(zip.data() + p + 18);
+    const std::uint32_t usize = readU32le(zip.data() + p + 22);
+    const std::uint16_t nameLen = readU16le(zip.data() + p + 26);
+    const std::uint16_t extraLen = readU16le(zip.data() + p + 28);
+    if (p + 30 + nameLen + extraLen > zip.size())
+      return fail("truncated local header");
+    const std::string fileName(reinterpret_cast<const char *>(zip.data() + p + 30),
+                               nameLen);
+    if (flags & 0x0008u) return fail("data-descriptor entries are unsupported");
+    if (method != 0)
+      return fail("entry " + fileName + " is compressed (only stored npz is supported)");
+    if (csize != usize) return fail("entry " + fileName + " has mismatched sizes");
+    const std::size_t dataOff = p + 30 + nameLen + extraLen;
+    if (dataOff + csize > zip.size()) return fail("entry " + fileName + " is truncated");
+    if (fileName == name + ".npy") {
+      out = zip.data() + dataOff;
+      outSize = csize;
+      return true;
+    }
+    p = dataOff + csize;
+  }
+  return fail("entry " + name + ".npy not found");
+}
+
+inline bool loadNpzFloat32(const std::vector<std::uint8_t> &zip,
+                           const std::string &name,
+                           std::vector<long long> &shape,
+                           std::vector<float> &values, std::string *error) {
+  const std::uint8_t *data = nullptr;
+  std::size_t size = 0;
+  if (!findNpzEntry(zip, name, data, size, error)) return false;
+  return parseNpyFloat32(data, size, shape, values, error);
+}
+
+inline bool shapeIs(const std::vector<long long> &shape,
+                    std::initializer_list<long long> want) {
+  if (shape.size() != want.size()) return false;
+  std::size_t i = 0;
+  for (long long d : want) {
+    if (shape[i++] != d) return false;
+  }
+  return true;
+}
+
+inline std::string lowerAscii(std::string s) {
+  for (char &c : s)
+    c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+  return s;
+}
+
 }  // namespace detail
 
 /* Load a phoenix.io_head.v1 contract + its raw float32 weight file.
@@ -245,11 +461,14 @@ inline bool loadHead(const std::string &contractPath, Head &head,
   if (modality != "image")
     return fail("head contract modality is not image: " + modality);
   head.type = contract.value("type", std::string("linear"));
-  if (head.type != "linear")
+  if (head.type != "linear" && head.type != "mlp")
     return fail("unsupported head type: " + head.type);
-  const std::string activation = contract.value("activation", std::string("none"));
-  if (activation != "none")
-    return fail("unsupported head activation: " + activation);
+  if (head.type == "linear") {
+    const std::string activation = contract.value("activation", std::string("none"));
+    if (activation != "none")
+      return fail("unsupported head activation: " + activation);
+    head.activation = activation;
+  }
   if (!contract.contains("inDim") || !contract["inDim"].is_number_integer() ||
       !contract.contains("outDim") || !contract["outDim"].is_number_integer())
     return fail("head contract must carry integer inDim/outDim");
@@ -269,6 +488,115 @@ inline bool loadHead(const std::string &contractPath, Head &head,
                                                       : base / weightFile;
   head.weightFile = resolved.string();
 
+  /* ---- v10.1 MLP head: type="mlp" -> y = W2 relu(W1 x + b1) + b2 ----------
+     Contract fields honoured: type, inDim/outDim, hidden, dropout,
+     activation ("relu"), normalize and layers.  Weight tensors come from the
+     shipped numpy .npz (W1, b1, W2, b2); a malformed file never loads. */
+  if (head.type == "mlp") {
+    head.activation = detail::lowerAscii(
+        contract.value("activation", std::string("relu")));
+    if (head.activation != "relu")
+      return fail("mlp head activation is not relu: " + head.activation);
+    if (!contract.contains("hidden") || !contract["hidden"].is_number_integer())
+      return fail("mlp head contract must carry integer hidden");
+    const long long hidden = contract["hidden"].get<long long>();
+    if (hidden <= 0 || hidden > 65536)
+      return fail("mlp head hidden dim is out of range");
+    head.hidden = static_cast<std::size_t>(hidden);
+    if (contract.contains("dropout")) {
+      if (!contract["dropout"].is_number())
+        return fail("mlp head dropout is not a number");
+      head.dropout = contract["dropout"].get<double>();
+      if (!std::isfinite(head.dropout) || head.dropout < 0.0 || head.dropout >= 1.0)
+        return fail("mlp head dropout is out of range [0,1)");
+    }
+    /* layers: the canonical [linear W1, relu, linear W2] sequence. */
+    if (contract.contains("layers")) {
+      if (!contract["layers"].is_array() || contract["layers"].size() != 3)
+        return fail("mlp head layers must be [linear, relu, linear]");
+      const auto &layers = contract["layers"];
+      auto checkLinear = [&](const nlohmann::json &layer, const std::string &wantName,
+                             long long rows, long long cols) -> std::string {
+        if (!layer.is_object()) return "mlp layer is not an object";
+        const std::string lt = layer.value("type", std::string());
+        if (lt != "linear") return "mlp layer type is not linear: " + lt;
+        const std::string nm = layer.value("name", std::string());
+        if (!nm.empty() && nm != wantName)
+          return "mlp layer name " + nm + " != " + wantName;
+        if (layer.contains("shape")) {
+          if (!layer["shape"].is_array() || layer["shape"].size() != 2)
+            return "mlp " + wantName + " shape is not 2-D";
+          if (!layer["shape"][0].is_number_integer() ||
+              !layer["shape"][1].is_number_integer())
+            return "mlp " + wantName + " shape is not integral";
+          if (layer["shape"][0].get<long long>() != rows ||
+              layer["shape"][1].get<long long>() != cols)
+            return "mlp " + wantName + " shape does not match hidden x inDim";
+        }
+        return std::string();
+      };
+      std::string layerError = checkLinear(layers[0], "W1", hidden, inDim);
+      if (layerError.empty()) {
+        const nlohmann::json &relu = layers[1];
+        if (!relu.is_object() || relu.value("type", std::string()) != "relu")
+          layerError = "mlp layers[1] is not relu";
+      }
+      if (layerError.empty()) layerError = checkLinear(layers[2], "W2", outDim, hidden);
+      if (!layerError.empty()) return fail(layerError);
+    }
+    /* Optional top-level tensor shapes (same convention as the linear head). */
+    if (contract.contains("tensors")) {
+      if (!contract["tensors"].is_array())
+        return fail("head contract tensors is not an array");
+      for (const auto &t : contract["tensors"]) {
+        if (!t.is_object() || !t.contains("name") || !t["name"].is_string()) continue;
+        const std::string name = t["name"].get<std::string>();
+        if (!t.contains("shape") || !t["shape"].is_array()) continue;
+        std::vector<long long> shape;
+        for (const auto &d : t["shape"]) {
+          if (!d.is_number_integer())
+            return fail("head contract tensor shape is not integral");
+          shape.push_back(d.get<long long>());
+        }
+        bool ok = true;
+        if (name == "W1") ok = detail::shapeIs(shape, {hidden, inDim});
+        else if (name == "b1") ok = detail::shapeIs(shape, {hidden});
+        else if (name == "W2") ok = detail::shapeIs(shape, {outDim, hidden});
+        else if (name == "b2") ok = detail::shapeIs(shape, {outDim});
+        if (!ok) return fail("head contract " + name + " shape does not match the MLP dims");
+      }
+    }
+    std::vector<std::uint8_t> bytes;
+    std::string readError;
+    if (!detail::readFileBytes(head.weightFile, bytes, &readError))
+      return fail(readError);
+    if (contract.contains("weightBytes") &&
+        contract["weightBytes"].is_number_integer() &&
+        contract["weightBytes"].get<long long>() !=
+            static_cast<long long>(bytes.size()))
+      return fail("head weight byte count disagrees with contract weightBytes");
+    head.weightBytes = bytes.size();
+    std::vector<long long> s1, sb1, s2, sb2;
+    if (!detail::loadNpzFloat32(bytes, "W1", s1, head.w1, &readError))
+      return fail(readError);
+    if (!detail::loadNpzFloat32(bytes, "b1", sb1, head.b1, &readError))
+      return fail(readError);
+    if (!detail::loadNpzFloat32(bytes, "W2", s2, head.w2, &readError))
+      return fail(readError);
+    if (!detail::loadNpzFloat32(bytes, "b2", sb2, head.b2, &readError))
+      return fail(readError);
+    if (!detail::shapeIs(s1, {hidden, inDim}) ||
+        !detail::shapeIs(sb1, {hidden}) ||
+        !detail::shapeIs(s2, {outDim, hidden}) ||
+        !detail::shapeIs(sb2, {outDim}))
+      return fail("mlp weight tensor shapes do not match hidden/inDim/outDim");
+    head.loaded = true;
+    head.error.clear();
+    if (error) error->clear();
+    return true;
+  }
+
+  /* ---- linear head (pre-v10.1 behaviour, unchanged) ---------------------- */
   /* Tensor shapes are optional but enforced when present. */
   if (contract.contains("tensors")) {
     if (!contract["tensors"].is_array()) return fail("head contract tensors is not an array");
@@ -327,12 +655,19 @@ struct RuntimeState {
   bool enabled{false};
   bool loaded{false};
   bool variantAllowed{false};
-  std::string checkpoint;
+  std::string checkpoint;         /* configured checkpoint */
+  std::string loadedCheckpoint;   /* checkpoint actually loaded (fallback aware) */
+  std::string fallbackCheckpoint;
   std::string variants;
   std::string error;
+  std::string fallbackError;      /* why the configured checkpoint was rejected */
+  bool fallbackUsed{false};
   bool require{false};
+  std::string type{"linear"};
   std::size_t inDim{0};
   std::size_t outDim{0};
+  std::size_t hidden{0};
+  double dropout{0.0};
   bool normalize{true};
   std::string weightBytes;
   std::string weightSha256;
@@ -364,9 +699,15 @@ inline nlohmann::json statusJson(const RuntimeState &s) {
   j["variantAllowed"] = s.variantAllowed;
   j["require"] = s.require;
   j["checkpoint"] = s.checkpoint;
+  j["loadedCheckpoint"] = s.loadedCheckpoint;
+  j["fallbackCheckpoint"] = s.fallbackCheckpoint;
+  j["fallbackUsed"] = s.fallbackUsed;
   j["variants"] = s.variants;
+  j["type"] = s.type;
   j["inDim"] = s.inDim;
   j["outDim"] = s.outDim;
+  j["hidden"] = s.hidden;
+  j["dropout"] = s.dropout;
   j["normalize"] = s.normalize;
   j["weightBytes"] = s.weightBytes;
   j["weightSha256"] = s.weightSha256;
@@ -377,6 +718,7 @@ inline nlohmann::json statusJson(const RuntimeState &s) {
   j["lastCosineToBaseline"] = s.lastCosineToBaseline.load();
   j["lastOutputHash"] = std::to_string(s.lastOutputHash.load());
   if (!s.error.empty()) j["error"] = s.error;
+  if (!s.fallbackError.empty()) j["fallbackError"] = s.fallbackError;
   return j;
 }
 
