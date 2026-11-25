@@ -504,3 +504,62 @@ TEST(MemeticExistenceTest, ToolIntentIsBlindToAnswerNumbering) {
   EXPECT_EQ(inferLatentTool(numbered).name, inferLatentTool(plain).name);
   EXPECT_TRUE(inferLatentTool(numbered).name.empty());
 }
+
+/* Golden tests for the rows-relevance differential defect (rows_ab_relevance
+   §14.5): the model writes 4/4 facts and then appends a ```python block; the
+   latent niche index fired [index-tool] niche=math on the fence alone and the
+   tool path (which returns no text) replaced the whole reply, so
+   deliverable.md stayed empty.  A written answer wins over a fence tail. */
+TEST(MemeticExistenceTest, AnswerWithCodeFenceTailIsNotToolIntent) {
+  using phoenix::memetic::alnumCharsOutsideCodeFences;
+  using phoenix::memetic::codeFenceTailAfterAnswer;
+  using phoenix::memetic::hasSubstantiveAnswerBody;
+  using phoenix::memetic::inferLatentTool;
+  using phoenix::memetic::textOutsideCodeFences;
+  const std::string answer =
+      "STATUS: The memo indicates a code of VX4471, site Cinder9, batch N7Q, "
+      "and shift 0620.\n"
+      "## Findings\n"
+      "code: VX4471\nsite: Cinder9\nbatch: N7Q\nshift: 0620\n"
+      "```python\n"
+      "values = {'code': 'VX4471', 'site': 'Cinder9'}\n"
+      "assert 2 * 3 == 6\n"
+      "```\n";
+  EXPECT_TRUE(hasSubstantiveAnswerBody(answer));
+  EXPECT_GE(alnumCharsOutsideCodeFences(answer), 24u);
+  EXPECT_TRUE(codeFenceTailAfterAnswer(answer));
+  /* The fence alone would open math-expr ("2 * 3"); the answer must win. */
+  EXPECT_TRUE(inferLatentTool(answer).name.empty());
+  /* The prose body is untouched: the four facts survive the boundary. */
+  const std::string prose = textOutsideCodeFences(answer);
+  EXPECT_NE(prose.find("VX4471"), std::string::npos);
+  EXPECT_NE(prose.find("Cinder9"), std::string::npos);
+  EXPECT_NE(prose.find("N7Q"), std::string::npos);
+  EXPECT_NE(prose.find("0620"), std::string::npos);
+  EXPECT_EQ(prose.find("assert"), std::string::npos);
+}
+
+TEST(MemeticExistenceTest, PureCodeReplyStillRoutesToTool) {
+  using phoenix::memetic::inferLatentTool;
+  using phoenix::memetic::replyIsPrimarilyCodeBlock;
+  const std::string code =
+      "```python\ntotal = 2 * 3\nprint(total)\n```";
+  EXPECT_TRUE(replyIsPrimarilyCodeBlock(code));
+  EXPECT_EQ(inferLatentTool(code).name, "math");
+  /* A bare arithmetic expression (no prose, no fence) still routes. */
+  EXPECT_EQ(inferLatentTool("2 + 2 = 4").name, "math");
+}
+
+TEST(MemeticExistenceTest, NumberedListWithCodeTailStaysProse) {
+  using phoenix::memetic::inferLatentTool;
+  /* A numbered answer with no real digit-operator-digit expression. */
+  EXPECT_TRUE(inferLatentTool(
+                  "1. **Install**: run the installer once.\n"
+                  "2. **Verify**: check the log for errors.")
+                  .name.empty());
+  /* A numbered answer followed by a code fence: the written answer wins. */
+  EXPECT_TRUE(inferLatentTool(
+                  "1. **Step one**: compute the product 3 * 4 and print it.\n"
+                  "```python\nprint(3 * 4)\n```")
+                  .name.empty());
+}

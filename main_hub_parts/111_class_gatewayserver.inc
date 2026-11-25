@@ -557,6 +557,14 @@ public:
                  the genome's tokensPerTick is the only live lever. */
               const bool plainTextOnly =
                   phoenix::cfgOr<bool>("mission.plainTextOnly", false);
+              /* Latent niche tool routing (the ordered-niche index below).
+                 DEFAULT OFF: this heuristic replaced written answers with a
+                 tool result twice (numbered lists, then a code-fence tail on
+                 rows-only replies), and the tool path returns no text. The
+                 explicit tool-name path still works; opt in per profile with
+                 mission.nicheToolRouting=true. */
+              const bool nicheToolRouting =
+                  phoenix::cfgOr<bool>("mission.nicheToolRouting", false);
               /* Same-process router-order override: runtime_store/
                  router_order.cfg (true/false) beats the config, so a new
                  and an old order can be compared inside ONE gateway
@@ -3164,6 +3172,18 @@ public:
                       lower.rfind("chapter ", 0) == 0 ||
                       lower.find("\n**") != std::string::npos ||
                       lower.find("\n#") != std::string::npos;
+                  /* An answer with a fenced code tail is an answer, not an
+                     intent. The tool path BELOW returns no text, so opening
+                     it deletes the written answer. Pure code-only replies
+                     carry no substantive prose and keep routing. */
+                  const bool answerWithCodeTail =
+                      phoenix::memetic::codeFenceTailAfterAnswer(text);
+                  if (answerWithCodeTail && config_.httpLog)
+                    std::cout << "[index-tool] skip answer-with-code-tail len="
+                              << text.size() << " proseAlnum="
+                              << phoenix::memetic::alnumCharsOutsideCodeFences(
+                                     text)
+                              << std::endl;
                   auto wholeToken = [&](const std::string &word) {
                     if (word.empty()) return false;
                     std::size_t pos = 0;
@@ -3180,7 +3200,7 @@ public:
                     }
                     return false;
                   };
-                  if (!looksLikeDocument) {
+                  if (!looksLikeDocument && !answerWithCodeTail) {
                     for (const auto &t : toolList) {
                       const std::string nm = t.value("name", std::string());
                       if (nm.empty()) continue;
@@ -3202,8 +3222,11 @@ public:
                   /* Index over ordered niches. Not a replicator test:
                      lift and word order can name a tool, and one shared
                      word cannot. A mention of a tool name above is still
-                     only the name token; this branch does not add synonyms. */
-                  if (toolName.empty()) {
+                     only the name token; this branch does not add synonyms.
+                     Gated exactly like the name pass: off by default, never
+                     on a long document, never on an answer + code-fence tail. */
+                  if (toolName.empty() && nicheToolRouting &&
+                      !looksLikeDocument && !answerWithCodeTail) {
                     const auto guess = phoenix::memetic::inferLatentTool(text);
                     if (!guess.name.empty()) {
                       toolName = guess.name;

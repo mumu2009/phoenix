@@ -405,9 +405,90 @@ inline bool hasArithmeticExpr(const std::string &s) {
   return false;
 }
 
+/* --- answer / intent boundary (rows A/B relevance §14.5) -----------------
+   The model can write a complete answer and THEN append a fenced code block.
+   That block is a trailing artifact: the reply already carries the answer, so
+   a tool call must never replace it. A reply is an ANSWER when the prose
+   outside its fences carries information; it is PRIMARILY CODE when it has a
+   fence but no such prose. A short command ("calculate 3*9") is neither, so
+   its routing is unchanged. The tool path replaces the whole reply, so this
+   boundary is about losing written content, not about style. */
+
+/* Lines outside ``` fences, joined with '\n'. An unclosed fence is treated
+   as code to the end: an unterminated block is not prose. */
+inline std::string textOutsideCodeFences(const std::string &text) {
+  std::string out;
+  out.reserve(text.size());
+  bool inFence = false;
+  size_t start = 0;
+  while (start <= text.size()) {
+    size_t end = text.find('\n', start);
+    if (end == std::string::npos) end = text.size();
+    size_t b = start;
+    while (b < end && (text[b] == ' ' || text[b] == '\t')) ++b;
+    const bool fenceLine = end - b >= 3 && text.compare(b, 3, "```") == 0;
+    if (fenceLine) {
+      inFence = !inFence;
+    } else if (!inFence) {
+      if (!out.empty()) out.push_back('\n');
+      out.append(text, start, end - start);
+    }
+    if (end >= text.size()) break;
+    start = end + 1;
+  }
+  return out;
+}
+
+inline bool hasFencedCodeBlock(const std::string &text) {
+  size_t start = 0;
+  while (start <= text.size()) {
+    size_t end = text.find('\n', start);
+    if (end == std::string::npos) end = text.size();
+    size_t b = start;
+    while (b < end && (text[b] == ' ' || text[b] == '\t')) ++b;
+    if (end - b >= 3 && text.compare(b, 3, "```") == 0) return true;
+    if (end >= text.size()) break;
+    start = end + 1;
+  }
+  return false;
+}
+
+inline size_t alnumCharsOutsideCodeFences(const std::string &text) {
+  const std::string prose = textOutsideCodeFences(text);
+  size_t n = 0;
+  for (unsigned char c : prose) {
+    if (std::isalnum(c)) ++n;
+  }
+  return n;
+}
+
+/* A one-line command is below this; a written answer is far above it. */
+inline constexpr size_t kSubstantiveAnswerMinAlnum = 24;
+
+inline bool hasSubstantiveAnswerBody(const std::string &text) {
+  return alnumCharsOutsideCodeFences(text) >= kSubstantiveAnswerMinAlnum;
+}
+
+/* The defect shape: a prose answer followed by a code fence. The tool path
+   replaces the whole reply, so this must not open it. */
+inline bool codeFenceTailAfterAnswer(const std::string &text) {
+  return hasFencedCodeBlock(text) && hasSubstantiveAnswerBody(text);
+}
+
+/* A fenced reply whose body is code (no substantive prose answer). It still
+   routes to a tool: that is the legitimate code-only case. */
+inline bool replyIsPrimarilyCodeBlock(const std::string &text) {
+  return hasFencedCodeBlock(text) && !hasSubstantiveAnswerBody(text);
+}
+
 inline LatentTool inferLatentTool(const std::string &text) {
   LatentTool none;
   if (text.size() < 8 || text.size() > 600)
+    return none;
+  /* An answer with a code-fence tail is an answer. Its prose is the reply
+     body and the fence is trailing prose, so no niche may open here even
+     when the code block contains a digit-operator-digit expression. */
+  if (codeFenceTailAfterAnswer(text))
     return none;
   const std::string body = stripAnswerListMarkers(text);
   int rawTokens = 0;
