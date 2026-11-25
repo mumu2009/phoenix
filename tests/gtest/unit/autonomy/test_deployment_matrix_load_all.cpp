@@ -3,6 +3,7 @@
 #include "model_deployment.hpp"
 #include "video_model.hpp"
 #include "audio_model.hpp"
+#include "local_onnx.hpp"
 #include "test_watchdog.hpp"
 #include <gtest/gtest.h>
 #include <nlohmann/json.hpp>
@@ -27,26 +28,26 @@ std::string expectedBackend(const dep::ModelDeploymentRecord &rec) {
 }
 
 bool honestStatus(const nlohmann::json &s, const dep::ModelDeploymentRecord &rec,
-                  bool speechReadinessOnly = false) {
+                  bool requireDeclared = false) {
   if (!s.is_object() || s.is_discarded()) return false;
   const std::string expected = expectedBackend(rec);
+  const std::string requested = s.value("requestedBackend", std::string());
   const std::string selected = s.value("selectedBackend", std::string());
   const std::string execution = s.value("executionMode", std::string());
-  if (selected.empty() || !s.value("ready", false)) return false;
-  bool backendOk = expected == "auto"
-                       ? (selected == "cpu" || selected == "gpu" || selected == "bpu")
-                       : (selected == expected);
-  /* v10.2 speech policy: on a host without the declared accelerator the
-     shipped CPU ONNX speech autoencoder is the real audio runtime; readiness
-     is proven by its artifact/runtime probe.  Vision keeps the strict check. */
-  if (!backendOk && speechReadinessOnly &&
-      rec.placement == dep::ModelPlacement::Local && selected == "cpu" &&
-      (expected == "bpu" || expected == "gpu")) {
-    backendOk = true;
+  const bool fallbackUsed = s.value("fallbackUsed", false);
+  const std::string reason = s.value("reason", std::string());
+  if (requested.empty() || selected.empty()) return false;
+  /* Declared backend must not be forgotten; a mismatch must be an explicit
+     fallback with a reason. */
+  if (requested != expected) return false;
+  const bool backendOk = phoenix::io::declaredBackendSatisfied(expected, selected);
+  if (!backendOk) {
+    if (!fallbackUsed || reason.empty()) return false;
   }
-  const bool cpuFallback = selected == "cpu" && execution == "fallback";
-  const bool artifactOk = s.value("artifactReady", false) || cpuFallback;
-  return backendOk && artifactOk && s.value("runtimeReady", false);
+  const auto contract = phoenix::io::evaluateReadiness(
+      expected, selected, execution, s.value("artifactReady", false),
+      s.value("runtimeReady", false), reason, requireDeclared ? 1 : 0);
+  return contract.ready && s.value("ready", false) == contract.ready;
 }
 
 nlohmann::json readRawConfig(const fs::path &p) {
@@ -188,8 +189,8 @@ TEST_F(DeploymentMatrixLoadAll, AllGeneratedConfigsAreRunnable) {
     const bool honest =
         honestStatus(videoEncStatus, cfg.vision()) &&
         honestStatus(videoDecStatus, cfg.vision()) &&
-        honestStatus(audioEncStatus, cfg.speech(), true) &&
-        honestStatus(audioDecStatus, cfg.speech(), true);
+        honestStatus(audioEncStatus, cfg.speech()) &&
+        honestStatus(audioDecStatus, cfg.speech());
     if (canRunLocal) ++legacyReady;
     if (honest) ++honestReady;
 
@@ -225,6 +226,11 @@ TEST_F(DeploymentMatrixLoadAll, AllGeneratedConfigsAreRunnable) {
   EXPECT_EQ(runnable, 649u) << "Expected 649 runnable deployment configs";
   EXPECT_LE(honestReady, legacyReady)
       << "Honest oracle cannot exceed the legacy readiness oracle";
+  /* Owner directive: all cells honest-ready under the default (fallback
+     allowed + reported) policy; false-ready must be 0. */
+  EXPECT_EQ(honestReady, 649u)
+      << "Every deployment cell must be honest-ready under the default policy; "
+      << (649u - honestReady) << " remaining";
   std::cout << "[load-all] legacy ready=" << legacyReady
             << " honest ready=" << honestReady
             << " false-ready=" << (legacyReady - honestReady) << "\n";

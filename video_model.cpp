@@ -251,8 +251,11 @@ static nlohmann::json runLocalOnnx(
 
 class VideoFallbackModel : public VideoModel {
  public:
-  VideoFallbackModel(VideoModelConfig cfg, int targetDim)
-      : cfg_(std::move(cfg)), targetDim_(targetDim > 0 ? targetDim : kDefaultConceptDim) {}
+  VideoFallbackModel(VideoModelConfig cfg, int targetDim,
+                     std::string requested = "cpu")
+      : cfg_(std::move(cfg)),
+        targetDim_(targetDim > 0 ? targetDim : kDefaultConceptDim),
+        requested_(std::move(requested)) {}
 
   std::vector<float> encode(const std::vector<uint8_t> &, int, int, const std::string &) override {
     lastError_ = "no compiled image model available; deterministic image fallback returns empty concept";
@@ -274,11 +277,16 @@ class VideoFallbackModel : public VideoModel {
   }
 
   nlohmann::json status() const override {
-    return nlohmann::json{{"id", cfg_.id}, {"arch", cfg_.arch}, {"backend", kind_.empty() ? std::string("fallback") : kind_},
-                          {"selectedBackend", "cpu"}, {"executionMode", "fallback"},
-                          {"artifactReady", false}, {"runtimeReady", true},
-                          {"resolution", cfg_.resolution}, {"targetDim", targetDim_},
-                          {"samples", samples_}, {"ready", false}, {"error", lastError_}};
+    const ReadinessContract readiness = evaluateReadiness(
+        requested_, "cpu", "fallback", /*artifactReady=*/false,
+        /*runtimeReady=*/true,
+        "deterministic-cpu-fallback: no compiled image artifact");
+    nlohmann::json j = {{"id", cfg_.id}, {"arch", cfg_.arch},
+                        {"backend", kind_.empty() ? std::string("fallback") : kind_},
+                        {"resolution", cfg_.resolution}, {"targetDim", targetDim_},
+                        {"samples", samples_}, {"error", lastError_}};
+    applyReadinessContract(j, readiness);
+    return j;
   }
 
   const VideoModelConfig &config() const override { return cfg_; }
@@ -286,14 +294,17 @@ class VideoFallbackModel : public VideoModel {
  private:
   VideoModelConfig cfg_;
   int targetDim_;
+  std::string requested_;
   size_t samples_ = 0;
   mutable std::string lastError_;
 };
 
 class VideoUnavailableModel : public VideoModel {
  public:
-  VideoUnavailableModel(VideoModelConfig cfg, int targetDim, std::string reason)
-      : cfg_(std::move(cfg)), targetDim_(targetDim > 0 ? targetDim : kDefaultConceptDim), reason_(std::move(reason)) {}
+  VideoUnavailableModel(VideoModelConfig cfg, int targetDim, std::string reason,
+                        std::string requested = "unavailable")
+      : cfg_(std::move(cfg)), targetDim_(targetDim > 0 ? targetDim : kDefaultConceptDim),
+        reason_(std::move(reason)), requested_(std::move(requested)) {}
 
   std::vector<float> encode(const std::vector<uint8_t> &, int, int, const std::string &) override { return {}; }
   std::vector<float> encodeContext(const std::vector<uint8_t> &, int, int, const std::string &, const std::vector<bool> &) override { return {}; }
@@ -303,11 +314,15 @@ class VideoUnavailableModel : public VideoModel {
   std::vector<uint8_t> decode(const std::vector<float> &, const std::string &) override { return {}; }
 
   nlohmann::json status() const override {
-    return nlohmann::json{{"id", cfg_.id}, {"arch", cfg_.arch}, {"backend", kind_.empty() ? std::string("unavailable") : kind_},
-                          {"selectedBackend", "unavailable"}, {"executionMode", "unavailable"},
-                          {"artifactReady", false}, {"runtimeReady", false},
-                          {"resolution", cfg_.resolution}, {"targetDim", targetDim_},
-                          {"samples", samples_}, {"ready", false}, {"error", reason_}};
+    const ReadinessContract readiness = evaluateReadiness(
+        requested_, "unavailable", "unavailable", /*artifactReady=*/false,
+        /*runtimeReady=*/false, reason_);
+    nlohmann::json j = {{"id", cfg_.id}, {"arch", cfg_.arch},
+                        {"backend", kind_.empty() ? std::string("unavailable") : kind_},
+                        {"resolution", cfg_.resolution}, {"targetDim", targetDim_},
+                        {"samples", samples_}, {"error", reason_}};
+    applyReadinessContract(j, readiness);
+    return j;
   }
 
   const VideoModelConfig &config() const override { return cfg_; }
@@ -315,8 +330,9 @@ class VideoUnavailableModel : public VideoModel {
  private:
   VideoModelConfig cfg_;
   int targetDim_;
-  size_t samples_ = 0;
   std::string reason_;
+  std::string requested_;
+  size_t samples_ = 0;
 };
 
 class VideoServerClientModel : public VideoModel {
@@ -340,12 +356,17 @@ class VideoServerClientModel : public VideoModel {
     return {};
   }
   nlohmann::json status() const override {
-    return nlohmann::json{{"id", cfg_.id}, {"arch", cfg_.arch}, {"backend", kind_.empty() ? std::string("server-client") : kind_},
-                          {"selectedBackend", "server-client"}, {"executionMode", "client-side"},
-                          {"artifactReady", false}, {"runtimeReady", false},
-                          {"resolution", cfg_.resolution}, {"targetDim", targetDim_},
-                          {"samples", samples_}, {"ready", false},
-                          {"error", "server-client: expects client concept vectors"}};
+    const ReadinessContract readiness = evaluateReadiness(
+        "server-client", "server-client", "client-side",
+        /*artifactReady=*/false, /*runtimeReady=*/false,
+        "server-client: expects client concept vectors");
+    nlohmann::json j = {{"id", cfg_.id}, {"arch", cfg_.arch},
+                        {"backend", kind_.empty() ? std::string("server-client") : kind_},
+                        {"resolution", cfg_.resolution}, {"targetDim", targetDim_},
+                        {"samples", samples_},
+                        {"error", "server-client: expects client concept vectors"}};
+    applyReadinessContract(j, readiness);
+    return j;
   }
   const VideoModelConfig &config() const override { return cfg_; }
 
@@ -438,12 +459,17 @@ class VideoRemoteModel : public VideoModel {
 
   nlohmann::json status() const override {
     const bool configured = !endpoint_.url.empty();
-    return nlohmann::json{{"id", cfg_.id}, {"arch", cfg_.arch}, {"backend", kind_.empty() ? std::string("remote") : kind_},
-                          {"selectedBackend", "remote"}, {"executionMode", "http-json"},
-                          {"artifactReady", configured}, {"runtimeReady", configured},
-                          {"url", endpoint_.url}, {"method", endpoint_.method},
-                          {"resolution", cfg_.resolution}, {"targetDim", targetDim_},
-                          {"samples", samples_}, {"ready", configured}, {"error", lastError_}};
+    const ReadinessContract readiness = evaluateReadiness(
+        "remote", "remote", "http-json", configured, configured,
+        configured ? std::string()
+                   : std::string("remote-endpoint-url-missing"));
+    nlohmann::json j = {{"id", cfg_.id}, {"arch", cfg_.arch},
+                        {"backend", kind_.empty() ? std::string("remote") : kind_},
+                        {"url", endpoint_.url}, {"method", endpoint_.method},
+                        {"resolution", cfg_.resolution}, {"targetDim", targetDim_},
+                        {"samples", samples_}, {"error", lastError_}};
+    applyReadinessContract(j, readiness);
+    return j;
   }
 
   const VideoModelConfig &config() const override { return cfg_; }
@@ -576,8 +602,11 @@ cv::Mat pilBicubicResize(const cv::Mat &src, int outW, int outH) {
 
 class VideoLocalOnnxModel : public VideoModel {
  public:
-  VideoLocalOnnxModel(VideoModelConfig cfg, int targetDim, bool gpu)
-      : cfg_(std::move(cfg)), targetDim_(targetDim > 0 ? targetDim : kDefaultConceptDim), gpu_(gpu),
+  VideoLocalOnnxModel(VideoModelConfig cfg, int targetDim, bool gpuRequested,
+                      std::string requested = "cpu")
+      : cfg_(std::move(cfg)), targetDim_(targetDim > 0 ? targetDim : kDefaultConceptDim),
+        gpu_(false), gpuRequested_(gpuRequested),
+        requested_(std::move(requested)),
         modelPath_(resolveOnnxModelPath("encoder", imageWeightsDir(cfg_.id))),
         decoderPath_(resolveOnnxModelPath("decoder", imageWeightsDir(cfg_.id))) {
     /* Guard (2026-11 io-head): resolveOnnxModelPath() rewrites only the
@@ -595,6 +624,20 @@ class VideoLocalOnnxModel : public VideoModel {
     if (conceptDim_ <= 0) conceptDim_ = kDefaultConceptDim;
     if (modelPath_.empty()) {
       lastError_ = "local ONNX image encoder model (best.onnx) is not configured";
+    }
+
+    /* v10.1 real GPU path (2026-11-26): a declared gpu cell runs on the GPU
+       ONLY when onnxruntime exposes a provider AND free VRAM >= needed + 1 GiB
+       headroom.  Otherwise it is an explicit cpu/onnx-runner fallback with the
+       reason preserved (never a silent request loss, never oversubscription). */
+    gpuDecision_ = decideOnnxGpuForModel(modelPath_);
+    gpu_ = gpuRequested_ && gpuDecision_.usable;
+    if (gpuRequested_ && !gpu_) {
+      fallbackReason_ = "declared gpu unavailable: " + gpuDecision_.reason;
+    } else if (requested_ == "bpu") {
+      fallbackReason_ =
+          "declared bpu unavailable: RDK X5 hbDNN runtime/compiled .bin not "
+          "present on this host; selected cpu/onnx-runner";
     }
   }
 
@@ -721,28 +764,36 @@ class VideoLocalOnnxModel : public VideoModel {
     std::error_code ec;
     bool modelReady = !modelPath_.empty() && std::filesystem::is_regular_file(modelPath_, ec);
     bool decoderReady = !decoderPath_.empty() && std::filesystem::is_regular_file(decoderPath_, ec);
-    const bool wantsGpu = gpu_;
-    const bool gpuAvailable = wantsGpu && onnxGpuProviderAvailable();
-    const bool runnerReady = onnxRunnerRuntimeAvailable();
-    // G1: backend identity must describe what was selected, not the model id.
-    // A gpu request on a CPU-only onnxruntime is reported as cpu (with the
-    // gpu flag + provider state preserved for diagnosis), so the matrix can
-    // fail the cell instead of calling it "gpu ready".
-    const std::string selected = gpuAvailable ? "gpu" : "cpu";
     const bool artifactReady = kind_ == "video-decoder" ? decoderReady : modelReady;
-    std::string backend = kind_.empty() ? (gpuAvailable ? std::string("local-gpu") : std::string("local-onnx")) : kind_;
-    return nlohmann::json{{"id", cfg_.id}, {"arch", cfg_.arch}, {"backend", backend},
-                          {"selectedBackend", selected},
-                          {"executionMode", "onnx-runner"},
-                          {"gpuRequested", wantsGpu},
-                          {"gpuProviderAvailable", gpuAvailable},
-                          {"artifactReady", artifactReady},
-                          {"runtimeReady", runnerReady},
-                          {"resolution", cfg_.resolution}, {"targetDim", targetDim_},
-                          {"conceptDim", conceptDim_}, {"samples", samples_},
-                          {"modelPath", modelPath_}, {"decoderPath", decoderPath_},
-                          {"imageHead", imagehead::statusJson(headState_)},
-                          {"ready", modelReady}, {"decoderReady", decoderReady}, {"error", lastError_}};
+    const bool runnerReady = onnxRunnerRuntimeAvailable();
+    const std::string selected = gpu_ ? "gpu" : "cpu";
+    const ReadinessContract readiness =
+        evaluateReadiness(requested_, selected, "onnx-runner", artifactReady,
+                          runnerReady, fallbackReason_);
+    std::string backend = kind_.empty()
+                              ? (gpu_ ? std::string("local-gpu") : std::string("local-onnx"))
+                              : kind_;
+    nlohmann::json j = {{"id", cfg_.id},
+                        {"arch", cfg_.arch},
+                        {"backend", backend},
+                        {"gpuRequested", gpuRequested_},
+                        {"gpuProviderAvailable", gpuDecision_.providerAvailable},
+                        {"gpuProvider", gpuDecision_.provider},
+                        {"gpuFreeVramMiB", gpuDecision_.freeVramMiB},
+                        {"gpuNeededMiB", gpuDecision_.neededMiB},
+                        {"gpuHeadroomMiB", gpuDecision_.headroomMiB},
+                        {"gpuDecision", gpuDecision_.reason},
+                        {"resolution", cfg_.resolution},
+                        {"targetDim", targetDim_},
+                        {"conceptDim", conceptDim_},
+                        {"samples", samples_},
+                        {"modelPath", modelPath_},
+                        {"decoderPath", decoderPath_},
+                        {"imageHead", imagehead::statusJson(headState_)},
+                        {"decoderReady", decoderReady},
+                        {"error", lastError_}};
+    applyReadinessContract(j, readiness);
+    return j;
   }
 
   const VideoModelConfig &config() const override { return cfg_; }
@@ -1002,6 +1053,10 @@ class VideoLocalOnnxModel : public VideoModel {
   VideoModelConfig cfg_;
   int targetDim_;
   bool gpu_;
+  bool gpuRequested_ = false;
+  std::string requested_ = "cpu";
+  GpuDecision gpuDecision_;
+  std::string fallbackReason_;
   std::string modelPath_;
   std::string decoderPath_;
   size_t samples_ = 0;
@@ -1022,8 +1077,10 @@ class VideoLocalOnnxModel : public VideoModel {
 
 class VideoHbdnnModel : public VideoModel {
  public:
-  VideoHbdnnModel(VideoModelConfig cfg, int targetDim)
+  VideoHbdnnModel(VideoModelConfig cfg, int targetDim,
+                  std::string requested = "bpu")
       : cfg_(std::move(cfg)), targetDim_(targetDim > 0 ? targetDim : kDefaultConceptDim),
+        requested_(std::move(requested)),
         modelPath_(resolveBpuModelPath(phoenix::resolveConfig<std::string>("jepa.image.horizonModel", "", "JEPA_IMAGE_HORIZON_MODEL"), "encoder", imageWeightsDir(cfg_.id))),
         decoderPath_(resolveBpuModelPath(phoenix::resolveConfig<std::string>("jepa.image.horizonDecoderModel", "", "JEPA_IMAGE_HORIZON_DECODER_MODEL"), "decoder", imageWeightsDir(cfg_.id))) {
     if (modelPath_.empty()) {
@@ -1090,14 +1147,22 @@ class VideoHbdnnModel : public VideoModel {
     std::string backend = kind_.empty() ? std::string("horizon-hbdnn") : kind_;
     if (!bpuReady || !modelReady) backend += "-unavailable";
     const bool artifactReady = kind_ == "video-decoder" ? decoderReady : modelReady;
-    return nlohmann::json{{"id", cfg_.id}, {"arch", cfg_.arch}, {"backend", backend},
-                          {"selectedBackend", "bpu"}, {"executionMode", "hbdnn"},
-                          {"artifactReady", artifactReady}, {"runtimeReady", bpuReady},
-                          {"resolution", cfg_.resolution}, {"targetDim", targetDim_},
-                          {"samples", samples_}, {"modelPath", modelPath_},
-                          {"decoderPath", decoderPath_},
-                          {"ready", modelReady && bpuReady}, {"decoderReady", decoderReady && bpuReady},
-                          {"error", lastError_}};
+    const ReadinessContract readiness = evaluateReadiness(
+        requested_, "bpu", "hbdnn", artifactReady, bpuReady,
+        bpuReady ? std::string()
+                 : std::string("bpu-runtime-unavailable: RDK X5 hbDNN "
+                               "runtime/compiled .bin not present"));
+    nlohmann::json j = {{"id", cfg_.id}, {"arch", cfg_.arch},
+                        {"backend", backend},
+                        {"resolution", cfg_.resolution},
+                        {"targetDim", targetDim_},
+                        {"samples", samples_},
+                        {"modelPath", modelPath_},
+                        {"decoderPath", decoderPath_},
+                        {"decoderReady", decoderReady && bpuReady},
+                        {"error", lastError_}};
+    applyReadinessContract(j, readiness);
+    return j;
   }
 
   const VideoModelConfig &config() const override { return cfg_; }
@@ -1105,6 +1170,7 @@ class VideoHbdnnModel : public VideoModel {
  private:
   VideoModelConfig cfg_;
   int targetDim_;
+  std::string requested_ = "bpu";
   std::string modelPath_;
   std::string decoderPath_;
   size_t samples_ = 0;
@@ -1161,6 +1227,12 @@ std::unique_ptr<VideoModel> createVideoModel(
   }
 
   const auto &deployment = phoenix::deployment::ModelDeploymentConfig::instance().vision();
+  /* The declared backend is part of the readiness contract: a bpu/gpu request
+     that executes on CPU must be reported (requested=bpu/gpu, selected=cpu,
+     fallbackUsed=true, reason=...) instead of being forgotten by the fallback
+     object. */
+  const std::string requested =
+      phoenix::deployment::localBackendTypeToString(deployment.localBackend);
 
   if (deployment.placement == phoenix::deployment::ModelPlacement::ServerClient) {
     return std::make_unique<VideoServerClientModel>(*v, targetDim);
@@ -1169,7 +1241,8 @@ std::unique_ptr<VideoModel> createVideoModel(
   if (deployment.placement == phoenix::deployment::ModelPlacement::Remote) {
     if (deployment.remote.url.empty()) {
       return std::make_unique<VideoUnavailableModel>(
-          *v, targetDim, "remote image placement configured but remote.url is empty");
+          *v, targetDim, "remote image placement configured but remote.url is empty",
+          "remote");
     }
     return std::make_unique<VideoRemoteModel>(*v, targetDim, deployment.remote);
   }
@@ -1177,32 +1250,38 @@ std::unique_ptr<VideoModel> createVideoModel(
   auto backend = chooseLocalBackend(imageWeightsDir(v->id), deployment);
   if (backend == phoenix::deployment::LocalBackendType::Bpu) {
 #if PHOENIX_EDGE_IMAGE_ENABLED
-    auto hbdnn = std::make_unique<VideoHbdnnModel>(*v, targetDim);
-    if (hbdnn->status().value("ready", false)) return hbdnn;
+    auto hbdnn = std::make_unique<VideoHbdnnModel>(*v, targetDim, requested);
+    if (hbdnn->status().value("artifactReady", false) &&
+        hbdnn->status().value("runtimeReady", false)) {
+      return hbdnn;
+    }
 #endif
     // Graceful fallback: if the BPU runtime or compiled .bin is unavailable,
-    // use the local ONNX model so the deployment is still feasible.
+    // use the local ONNX model so the deployment is still feasible.  `requested`
+    // is passed through, so status reports the fallback honestly.
     std::error_code ec;
     auto additiveDir = std::filesystem::path("runtime_store") / "models" / "additive_jepa" / imageWeightsDir(v->id);
     if (std::filesystem::is_regular_file(additiveDir / "best.onnx", ec)) {
-      return std::make_unique<VideoLocalOnnxModel>(*v, targetDim, false);
+      return std::make_unique<VideoLocalOnnxModel>(*v, targetDim, false, requested);
     }
     return std::make_unique<VideoUnavailableModel>(
-        *v, targetDim, "local BPU image backend is unavailable and no ONNX fallback found");
+        *v, targetDim,
+        "local BPU image backend is unavailable and no ONNX fallback found",
+        requested);
   }
 
   if (backend == phoenix::deployment::LocalBackendType::Cpu ||
       backend == phoenix::deployment::LocalBackendType::Gpu) {
     bool gpu = backend == phoenix::deployment::LocalBackendType::Gpu;
-    return std::make_unique<VideoLocalOnnxModel>(*v, targetDim, gpu);
+    return std::make_unique<VideoLocalOnnxModel>(*v, targetDim, gpu, requested);
   }
 
   if (backend == phoenix::deployment::LocalBackendType::Js) {
-    return std::make_unique<VideoFallbackModel>(*v, targetDim);
+    return std::make_unique<VideoFallbackModel>(*v, targetDim, requested);
   }
 
   // Auto-detected nothing: use fallback so the bridge still returns a clear error.
-  return std::make_unique<VideoFallbackModel>(*v, targetDim);
+  return std::make_unique<VideoFallbackModel>(*v, targetDim, requested);
 }
 
 std::unique_ptr<VideoEncoder> createVideoEncoder(
@@ -1233,7 +1312,12 @@ std::string imageEncoderUnavailableReason(const std::string &variant) {
   auto probe = createVideoModel(variant, 0, "auto");
   if (!probe) return "status-not-ready:model creation failed";
   const nlohmann::json status = probe->status();
-  if (status.value("ready", false)) return {};
+  /* Selection must not depend on the readiness POLICY: with
+     io.readiness.requireDeclaredBackend=true a bpu/gpu fallback reports
+     ready=false, but the shipped CPU ONNX model is still usable. */
+  if (status.value("artifactReady", false) && status.value("runtimeReady", true)) {
+    return {};
+  }
   std::string detail = status.value("error", std::string());
   if (detail.empty()) detail = "model not ready";
   const bool looksMissing =

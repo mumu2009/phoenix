@@ -1,9 +1,12 @@
 /* local_onnx.cpp - Shared C++->Python one-shot ONNX runner helpers */
 
 #include "local_onnx.hpp"
+#include "phoenix_config.hpp"
 #include "subprocess.hpp"
 
 #include <atomic>
+#include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -88,21 +91,285 @@ bool onnxRunnerRuntimeAvailable() {
   return available;
 }
 
-bool onnxGpuProviderAvailable() {
-  static const bool available = [] {
-    std::string out;
-    if (!probePython({"-c",
-                      "import onnxruntime;"
-                      "print(','.join(onnxruntime.get_available_providers()))"},
-                     &out)) {
-      return false;
+namespace {
+
+std::string trimCopy(const std::string &s) {
+  size_t a = 0;
+  while (a < s.size() && std::isspace(static_cast<unsigned char>(s[a]))) ++a;
+  size_t b = s.size();
+  while (b > a && std::isspace(static_cast<unsigned char>(s[b - 1]))) --b;
+  return s.substr(a, b - a);
+}
+
+std::string lowerCopy(std::string s) {
+  for (char &c : s)
+    c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+  return s;
+}
+
+std::string envString(const char *name) {
+  const char *v = std::getenv(name);
+  return v ? std::string(v) : std::string();
+}
+
+std::string lastNonEmptyLine(const std::string &text) {
+  std::istringstream iss(text);
+  std::string line;
+  std::string last;
+  while (std::getline(iss, line)) {
+    const std::string t = trimCopy(line);
+    if (!t.empty()) last = t;
+  }
+  return last;
+}
+
+/* GPU providers are a process-wide fact: probe once.  A CUDA-class provider is
+   preferred over DirectML/ROCm because the local ONNX runner passes the
+   provider through to onnxruntime's InferenceSession. */
+std::string pickGpuProvider(const std::string &providerList) {
+  for (const char *name : {"CUDAExecutionProvider", "ROCMExecutionProvider",
+                           "DmlExecutionProvider", "TensorrtExecutionProvider"}) {
+    if (providerList.find(name) != std::string::npos) return name;
+  }
+  return "";
+}
+
+struct GpuProviderSnapshot {
+  std::string providers;
+  std::string provider;
+};
+
+GpuProviderSnapshot resolvedGpuProviderSnapshot() {
+  GpuProviderSnapshot snap;
+  const std::string overrideValue = envString("PHOENIX_ONNX_GPU_PROVIDER_OVERRIDE");
+  if (!overrideValue.empty()) {
+    snap.providers = trimCopy(overrideValue);
+    const std::string lower = lowerCopy(snap.providers);
+    if (lower != "none" && lower != "cpu" && lower != "disabled") {
+      snap.provider = pickGpuProvider(snap.providers);
     }
-    return out.find("CUDA") != std::string::npos ||
-           out.find("TensorRT") != std::string::npos ||
-           out.find("ROCM") != std::string::npos ||
-           out.find("Dml") != std::string::npos;
+    return snap;
+  }
+  static const GpuProviderSnapshot probed = [] {
+    GpuProviderSnapshot s;
+    std::string out;
+    if (probePython({"-c",
+                     "import onnxruntime;"
+                     "print(','.join(onnxruntime.get_available_providers()))"},
+                    &out)) {
+      s.providers = lastNonEmptyLine(out);
+      s.provider = pickGpuProvider(s.providers);
+    }
+    return s;
   }();
-  return available;
+  return probed;
+}
+
+/* Free VRAM is read once per process from nvidia-smi (README-level cheap and
+   bounded).  Non-NVIDIA providers (DirectML/ROCm) do not expose an equivalent
+   query here, so VRAM stays unknown and the cell falls back honestly rather
+   than risking an oversubscribed allocation/TDR. */
+long long realFreeVramMiB() {
+  static const long long freeMiB = []() -> long long {
+    phoenix::subprocess::RunRequest req;
+    req.command = "nvidia-smi";
+    req.args = {"--query-gpu=memory.free", "--format=csv,noheader,nounits"};
+    req.timeoutMs = 5000;
+    req.maxOutputBytes = 4096;
+    const phoenix::subprocess::RunResult r = phoenix::subprocess::run(req);
+    if (!r.started || r.timedOut || r.exitCode != 0) return -1;
+    std::istringstream iss(r.stdoutText);
+    std::string line;
+    long long best = -1;
+    while (std::getline(iss, line)) {
+      const std::string t = trimCopy(line);
+      if (t.empty()) continue;
+      try {
+        const long long v = std::stoll(t);
+        if (v >= 0 && (best < 0 || v < best)) best = v;
+      } catch (...) {
+      }
+    }
+    return best;
+  }();
+  return freeMiB;
+}
+
+}  // namespace
+
+bool requireDeclaredBackend() {
+  return phoenix::resolveConfig<bool>(
+      "io.readiness.requireDeclaredBackend", false,
+      "IO_READINESS_REQUIRE_DECLARED_BACKEND");
+}
+
+bool declaredBackendSatisfied(const std::string &requested,
+                              const std::string &selected) {
+  if (requested.empty()) return false;
+  if (requested == "auto") {
+    return selected == "cpu" || selected == "gpu" || selected == "bpu" ||
+           selected == "js";
+  }
+  return requested == selected;
+}
+
+nlohmann::json ReadinessContract::toJson() const {
+  return {{"requested", requested},
+          {"selected", selected},
+          {"executionMode", executionMode},
+          {"artifactReady", artifactReady},
+          {"runtimeReady", runtimeReady},
+          {"fallbackUsed", fallbackUsed},
+          {"fallbackAllowed", fallbackAllowed},
+          {"requireDeclaredBackend", requireDeclaredBackend},
+          {"ready", ready},
+          {"reason", reason}};
+}
+
+ReadinessContract evaluateReadiness(const std::string &requested,
+                                    const std::string &selected,
+                                    const std::string &executionMode,
+                                    bool artifactReady, bool runtimeReady,
+                                    const std::string &fallbackReason,
+                                    int requireOverride) {
+  ReadinessContract c;
+  c.requested = requested;
+  c.selected = selected;
+  c.executionMode = executionMode;
+  c.artifactReady = artifactReady;
+  c.runtimeReady = runtimeReady;
+  c.requireDeclaredBackend =
+      requireOverride >= 0 ? (requireOverride != 0) : requireDeclaredBackend();
+  c.fallbackAllowed = !c.requireDeclaredBackend;
+
+  const bool satisfied = declaredBackendSatisfied(requested, selected);
+  c.fallbackUsed = !satisfied && requested != "auto" && !requested.empty() &&
+                   !selected.empty() && selected != "unavailable";
+
+  if (c.fallbackUsed) {
+    c.reason = fallbackReason.empty()
+                   ? ("declared " + requested + " unavailable; selected " +
+                      selected)
+                   : fallbackReason;
+  } else if (!artifactReady || !runtimeReady) {
+    c.reason = fallbackReason;
+  }
+  auto appendReason = [&c](const std::string &part) {
+    if (part.empty()) return;
+    if (!c.reason.empty()) c.reason += "; ";
+    c.reason += part;
+  };
+  if (!artifactReady) appendReason("artifact-missing");
+  if (!runtimeReady) appendReason("runtime-unavailable");
+
+  if (c.requireDeclaredBackend && c.fallbackUsed &&
+      c.reason.rfind("fallback:", 0) != 0) {
+    c.reason = "fallback: " + c.reason;
+  }
+
+  c.ready = artifactReady && runtimeReady &&
+            (satisfied || (c.fallbackAllowed && c.fallbackUsed));
+  return c;
+}
+
+void applyReadinessContract(nlohmann::json &status,
+                            const ReadinessContract &contract) {
+  status["requestedBackend"] = contract.requested;
+  status["selectedBackend"] = contract.selected;
+  status["executionMode"] = contract.executionMode;
+  status["artifactReady"] = contract.artifactReady;
+  status["runtimeReady"] = contract.runtimeReady;
+  status["fallbackUsed"] = contract.fallbackUsed;
+  status["fallbackAllowed"] = contract.fallbackAllowed;
+  status["requireDeclaredBackend"] = contract.requireDeclaredBackend;
+  status["reason"] = contract.reason;
+  status["ready"] = contract.ready;
+  status["readiness"] = contract.toJson();
+}
+
+bool onnxGpuProviderAvailable() {
+  return !resolvedGpuProviderSnapshot().provider.empty();
+}
+
+nlohmann::json GpuDecision::toJson() const {
+  return {{"gpuEnabled", gpuEnabled},
+          {"providerAvailable", providerAvailable},
+          {"provider", provider},
+          {"providers", providers},
+          {"vramKnown", vramKnown},
+          {"freeVramMiB", freeVramMiB},
+          {"neededMiB", neededMiB},
+          {"headroomMiB", headroomMiB},
+          {"usable", usable},
+          {"reason", reason}};
+}
+
+GpuDecision decideOnnxGpuForModel(const std::string &modelPath) {
+  GpuDecision d;
+  d.gpuEnabled = phoenix::resolveConfig<bool>("io.readiness.gpuEnabled", true,
+                                              "IO_READINESS_GPU_ENABLED");
+  const GpuProviderSnapshot snap = resolvedGpuProviderSnapshot();
+  d.providers = snap.providers;
+  d.provider = snap.provider;
+  d.providerAvailable = !snap.provider.empty();
+
+  const std::string vramOverride = envString("PHOENIX_ONNX_GPU_FREE_VRAM_MIB");
+  if (!vramOverride.empty()) {
+    try {
+      d.freeVramMiB = std::stoll(vramOverride);
+      d.vramKnown = d.freeVramMiB >= 0;
+    } catch (...) {
+      d.vramKnown = false;
+      d.freeVramMiB = -1;
+    }
+  } else if (d.providerAvailable &&
+             (d.provider.find("CUDA") != std::string::npos ||
+              d.provider.find("Tensorrt") != std::string::npos)) {
+    d.freeVramMiB = realFreeVramMiB();
+    d.vramKnown = d.freeVramMiB >= 0;
+  }
+
+  d.headroomMiB = phoenix::resolveConfig<long long>(
+      "io.readiness.gpuVramHeadroomMiB", 1024LL,
+      "IO_READINESS_GPU_VRAM_HEADROOM_MIB");
+  if (d.headroomMiB < 0) d.headroomMiB = 0;
+
+  const long long configuredNeeded = phoenix::resolveConfig<long long>(
+      "io.readiness.gpuNeededMiB", 0LL, "IO_READINESS_GPU_NEEDED_MIB");
+  std::error_code ec;
+  const auto bytes = std::filesystem::file_size(modelPath, ec);
+  const long long sizeMiB =
+      (!ec && bytes > 0)
+          ? static_cast<long long>((static_cast<unsigned long long>(bytes) +
+                                    (1024ULL * 1024ULL - 1)) /
+                                   (1024ULL * 1024ULL))
+          : 0;
+  d.neededMiB = configuredNeeded > 0
+                    ? configuredNeeded
+                    : std::max<long long>(256, sizeMiB + 256);
+
+  if (!d.gpuEnabled) {
+    d.reason = "gpu-disabled-by-config";
+    return d;
+  }
+  if (!d.providerAvailable) {
+    d.reason = "gpu-provider-unavailable: providers=" +
+               (d.providers.empty() ? std::string("none") : d.providers);
+    return d;
+  }
+  if (!d.vramKnown) {
+    d.reason = "gpu-free-vram-unknown: provider=" + d.provider;
+    return d;
+  }
+  if (d.freeVramMiB < d.neededMiB + d.headroomMiB) {
+    d.reason = "gpu-insufficient-free-vram: free=" +
+               std::to_string(d.freeVramMiB) + "MiB needed=" +
+               std::to_string(d.neededMiB) + "MiB headroom=" +
+               std::to_string(d.headroomMiB) + "MiB";
+    return d;
+  }
+  d.usable = true;
+  return d;
 }
 
 namespace {

@@ -132,9 +132,11 @@ static std::filesystem::path temporaryInputPath() {
  */
 class AudioHbdnnModel : public AudioModel {
  public:
-  AudioHbdnnModel(AudioModelConfig cfg, int targetDim)
+  AudioHbdnnModel(AudioModelConfig cfg, int targetDim,
+                  std::string requested = "bpu")
       : cfg_(std::move(cfg)),
         targetDim_(targetDim > 0 ? targetDim : 128),
+        requested_(std::move(requested)),
         modelPath_(resolveBpuModelPath(phoenix::resolveConfig<std::string>("jepa.speech.horizonModel", "", "JEPA_SPEECH_HORIZON_MODEL"), "encoder", speechIjepaDir(cfg_.id))),
         decoderPath_(resolveBpuModelPath(phoenix::resolveConfig<std::string>("jepa.speech.horizonDecoderModel", "", "JEPA_SPEECH_HORIZON_DECODER_MODEL"), "decoder", speechIjepaDir(cfg_.id))),
         predictorWeights_(static_cast<size_t>(targetDim_ * targetDim_), 0.0f),
@@ -397,16 +399,24 @@ class AudioHbdnnModel : public AudioModel {
     std::string backend = kind_.empty() ? std::string("horizon-hbdnn") : kind_;
     if (!bpuReady || !modelReady) backend += "-unavailable";
     const bool artifactReady = kind_ == "audio-decoder" ? decoderReady : modelReady;
-    return nlohmann::json{{"id", cfg_.id}, {"arch", cfg_.arch}, {"backend", backend},
-                          {"selectedBackend", "bpu"}, {"executionMode", "hbdnn"},
-                          {"artifactReady", artifactReady}, {"runtimeReady", bpuReady},
-                          {"sampleRate", cfg_.sampleRate}, {"windowSamples", cfg_.windowSamples},
-                          {"strideSamples", cfg_.strideSamples}, {"targetDim", targetDim_},
-                          {"samples", samples_}, {"modelPath", modelPath_},
-                          {"decoderPath", decoderPath_},
-                          {"ready", modelReady && bpuReady},
-                          {"decoderReady", decoderReady && bpuReady},
-                          {"error", lastError_}};
+    const ReadinessContract readiness = evaluateReadiness(
+        requested_, "bpu", "hbdnn", artifactReady, bpuReady,
+        bpuReady ? std::string()
+                 : std::string("bpu-runtime-unavailable: RDK X5 hbDNN "
+                               "runtime/compiled .bin not present"));
+    nlohmann::json j = {{"id", cfg_.id}, {"arch", cfg_.arch},
+                        {"backend", backend},
+                        {"sampleRate", cfg_.sampleRate},
+                        {"windowSamples", cfg_.windowSamples},
+                        {"strideSamples", cfg_.strideSamples},
+                        {"targetDim", targetDim_},
+                        {"samples", samples_},
+                        {"modelPath", modelPath_},
+                        {"decoderPath", decoderPath_},
+                        {"decoderReady", decoderReady && bpuReady},
+                        {"error", lastError_}};
+    applyReadinessContract(j, readiness);
+    return j;
   }
 
   const AudioModelConfig &config() const override { return cfg_; }
@@ -564,6 +574,7 @@ class AudioHbdnnModel : public AudioModel {
 
   AudioModelConfig cfg_;
   int targetDim_;
+  std::string requested_ = "bpu";
   std::string modelPath_;
   std::string decoderPath_;
   std::vector<float> predictorWeights_;
@@ -580,9 +591,11 @@ class AudioHbdnnModel : public AudioModel {
    exercised before a compiled backend is wired in. */
 class AudioFallbackModel : public AudioModel {
  public:
-  AudioFallbackModel(AudioModelConfig cfg, int targetDim)
+  AudioFallbackModel(AudioModelConfig cfg, int targetDim,
+                     std::string requested = "cpu")
       : cfg_(std::move(cfg)),
         targetDim_(targetDim > 0 ? targetDim : 128),
+        requested_(std::move(requested)),
         textAlignment_(static_cast<size_t>(targetDim_), 0.0f),
         predictorWeights_(static_cast<size_t>(targetDim_ * targetDim_), 0.0f),
         predictorBias_(static_cast<size_t>(targetDim_), 0.0f) {
@@ -776,23 +789,23 @@ class AudioFallbackModel : public AudioModel {
   }
 
   nlohmann::json status() const override {
+    const ReadinessContract readiness = evaluateReadiness(
+        requested_, "cpu", "fallback", /*artifactReady=*/false,
+        /*runtimeReady=*/true,
+        "deterministic-cpu-fallback: no compiled audio artifact");
     nlohmann::json j;
     j["id"] = cfg_.id;
     j["arch"] = cfg_.arch;
     j["backend"] = kind_.empty() ? std::string("fallback") : kind_;
-    j["selectedBackend"] = "cpu";
-    j["executionMode"] = "fallback";
-    j["artifactReady"] = false;
-    j["runtimeReady"] = true;
     j["sampleRate"] = cfg_.sampleRate;
     j["windowSamples"] = cfg_.windowSamples;
     j["strideSamples"] = cfg_.strideSamples;
     j["targetDim"] = targetDim_;
     j["samples"] = samples_;
     j["contrastiveSamples"] = contrastiveSamples_;
-    j["ready"] = true;
     j["error"] = lastError_;
     j["note"] = "deterministic CPU fallback for environments without BPU runtime";
+    applyReadinessContract(j, readiness);
     return j;
   }
 
@@ -801,6 +814,7 @@ class AudioFallbackModel : public AudioModel {
  private:
   AudioModelConfig cfg_;
   int targetDim_;
+  std::string requested_ = "cpu";
   size_t samples_ = 0;
   size_t contrastiveSamples_ = 0;
   std::vector<float> textAlignment_;
@@ -1008,13 +1022,17 @@ class AudioRemoteModel : public AudioModel {
 
   nlohmann::json status() const override {
     const bool configured = !endpoint_.url.empty();
-    return nlohmann::json{{"id", cfg_.id}, {"arch", cfg_.arch}, {"backend", kind_.empty() ? std::string("remote") : kind_},
-                          {"selectedBackend", "remote"}, {"executionMode", "http-json"},
-                          {"artifactReady", configured}, {"runtimeReady", configured},
-                          {"url", endpoint_.url}, {"method", endpoint_.method},
-                          {"targetDim", targetDim_}, {"samples", samples_},
-                          {"ready", configured},
-                          {"error", lastError_}};
+    const ReadinessContract readiness = evaluateReadiness(
+        "remote", "remote", "http-json", configured, configured,
+        configured ? std::string()
+                   : std::string("remote-endpoint-url-missing"));
+    nlohmann::json j = {{"id", cfg_.id}, {"arch", cfg_.arch},
+                        {"backend", kind_.empty() ? std::string("remote") : kind_},
+                        {"url", endpoint_.url}, {"method", endpoint_.method},
+                        {"targetDim", targetDim_}, {"samples", samples_},
+                        {"error", lastError_}};
+    applyReadinessContract(j, readiness);
+    return j;
   }
 
   const AudioModelConfig &config() const override { return cfg_; }
@@ -1070,11 +1088,16 @@ class AudioServerClientModel : public AudioModel {
     return {};
   }
   nlohmann::json status() const override {
-    return nlohmann::json{{"id", cfg_.id}, {"arch", cfg_.arch}, {"backend", kind_.empty() ? std::string("server-client") : kind_},
-                          {"selectedBackend", "server-client"}, {"executionMode", "client-side"},
-                          {"artifactReady", false}, {"runtimeReady", false},
-                          {"targetDim", targetDim_}, {"ready", false},
-                          {"error", "server-client: expects client concept vectors"}};
+    const ReadinessContract readiness = evaluateReadiness(
+        "server-client", "server-client", "client-side",
+        /*artifactReady=*/false, /*runtimeReady=*/false,
+        "server-client: expects client concept vectors");
+    nlohmann::json j = {{"id", cfg_.id}, {"arch", cfg_.arch},
+                        {"backend", kind_.empty() ? std::string("server-client") : kind_},
+                        {"targetDim", targetDim_},
+                        {"error", "server-client: expects client concept vectors"}};
+    applyReadinessContract(j, readiness);
+    return j;
   }
   const AudioModelConfig &config() const override { return cfg_; }
 
@@ -1086,9 +1109,10 @@ class AudioServerClientModel : public AudioModel {
 
 class AudioUnavailableModel : public AudioModel {
  public:
-  AudioUnavailableModel(AudioModelConfig cfg, int targetDim, std::string reason)
+  AudioUnavailableModel(AudioModelConfig cfg, int targetDim, std::string reason,
+                        std::string requested = "unavailable")
       : cfg_(std::move(cfg)), targetDim_(targetDim > 0 ? targetDim : 128),
-        reason_(std::move(reason)) {}
+        reason_(std::move(reason)), requested_(std::move(requested)) {}
 
   std::vector<float> encode(const std::vector<uint8_t> &, int, const std::string &) override { return {}; }
   std::vector<float> encodeContext(const std::vector<uint8_t> &, int, const std::string &, const std::vector<bool> &) override { return {}; }
@@ -1098,10 +1122,14 @@ class AudioUnavailableModel : public AudioModel {
   float contrastiveAdapt(const std::vector<uint8_t> &, int, const std::string &, const std::vector<float> &, float) override { return -1.0f; }
   std::vector<uint8_t> decode(const std::vector<float> &, const std::string &, size_t) override { return {}; }
   nlohmann::json status() const override {
-    return nlohmann::json{{"id", cfg_.id}, {"arch", cfg_.arch}, {"backend", kind_.empty() ? std::string("unavailable") : kind_},
-                          {"selectedBackend", "unavailable"}, {"executionMode", "unavailable"},
-                          {"artifactReady", false}, {"runtimeReady", false},
-                          {"targetDim", targetDim_}, {"ready", false}, {"error", reason_}};
+    const ReadinessContract readiness = evaluateReadiness(
+        requested_, "unavailable", "unavailable", /*artifactReady=*/false,
+        /*runtimeReady=*/false, reason_);
+    nlohmann::json j = {{"id", cfg_.id}, {"arch", cfg_.arch},
+                        {"backend", kind_.empty() ? std::string("unavailable") : kind_},
+                        {"targetDim", targetDim_}, {"error", reason_}};
+    applyReadinessContract(j, readiness);
+    return j;
   }
   const AudioModelConfig &config() const override { return cfg_; }
 
@@ -1109,18 +1137,38 @@ class AudioUnavailableModel : public AudioModel {
   AudioModelConfig cfg_;
   int targetDim_;
   std::string reason_;
+  std::string requested_;
 };
 
 class AudioLocalOnnxModel : public AudioModel {
  public:
-  AudioLocalOnnxModel(AudioModelConfig cfg, int targetDim, bool gpu)
+  AudioLocalOnnxModel(AudioModelConfig cfg, int targetDim, bool gpuRequested,
+                      std::string requested = "cpu")
       : cfg_(std::move(cfg)), targetDim_(targetDim > 0 ? targetDim : 128),
-        gpu_(gpu),
+        gpu_(false), gpuRequested_(gpuRequested),
+        requested_(std::move(requested)),
         modelPath_(resolveOnnxModelPath("encoder", speechIjepaDir(cfg_.id))),
         decoderPath_(resolveOnnxModelPath("decoder", speechIjepaDir(cfg_.id))) {
     loadManifest("encoder", encoderInputName_, encoderOutputName_, encoderInputShape_, encoderOutputShape_, conceptDim_);
     loadManifest("decoder", decoderInputName_, decoderOutputName_, decoderInputShape_, decoderOutputShape_, conceptDim_);
     if (conceptDim_ <= 0) conceptDim_ = kEncoderOutputDim;
+
+    /* v10.1 unified readiness contract: a declared gpu/bpu audio cell keeps
+       executing on the CPU ONNX runner (the vision GPU path is the only one
+       gated on the real provider/VRAM probe in this round), and reports that
+       fallback explicitly instead of silently dropping the request. */
+    gpuDecision_ = decideOnnxGpuForModel(modelPath_);
+    if (requested_ == "gpu") {
+      fallbackReason_ =
+          gpuDecision_.usable
+              ? "audio-gpu-not-enabled: vision-only GPU rollout (provider=" +
+                    gpuDecision_.provider + ")"
+              : "declared gpu unavailable: " + gpuDecision_.reason;
+    } else if (requested_ == "bpu") {
+      fallbackReason_ =
+          "declared bpu unavailable: RDK X5 hbDNN runtime/compiled .bin not "
+          "present on this host; selected cpu/onnx-runner";
+    }
   }
 
   std::vector<float> encode(const std::vector<uint8_t> &audioBytes, int sampleRate,
@@ -1255,9 +1303,6 @@ class AudioLocalOnnxModel : public AudioModel {
     std::error_code ec;
     bool modelReady = !modelPath_.empty() && std::filesystem::is_regular_file(modelPath_, ec);
     bool decoderReady = !decoderPath_.empty() && std::filesystem::is_regular_file(decoderPath_, ec);
-    const bool wantsGpu = gpu_;
-    const bool gpuAvailable = wantsGpu && onnxGpuProviderAvailable();
-    const std::string selected = gpuAvailable ? "gpu" : "cpu";
     const bool artifactReady = kind_ == "audio-decoder" ? decoderReady : modelReady;
     /* v10.2 audio readiness fix: ready must mean "the shipped pair actually
        loads and runs", not "python printed a line after importing onnxruntime".
@@ -1266,26 +1311,37 @@ class AudioLocalOnnxModel : public AudioModel {
     const AudioOnnxProbeResult probe =
         cachedAudioOnnxPipelineProbe(modelPath_, decoderPath_, 5000);
     const bool runtimeReady = probe.runtimeReady;
-    std::string backend = kind_.empty() ? (gpuAvailable ? std::string("local-gpu") : std::string("local-onnx")) : kind_;
-    return nlohmann::json{{"id", cfg_.id}, {"arch", cfg_.arch}, {"backend", backend},
-                          {"selectedBackend", selected},
-                          {"executionMode", "onnx-runner"},
-                          {"gpuRequested", wantsGpu},
-                          {"gpuProviderAvailable", gpuAvailable},
-                          {"artifactReady", artifactReady},
-                          {"runtimeReady", runtimeReady},
-                          {"probeCached", probe.cached},
-                          {"probeElapsedMs", probe.elapsedMs},
-                          {"probeEncoderFinite", probe.encoderFinite},
-                          {"probeDecoderFinite", probe.decoderFinite},
-                          {"probeDistinctConcepts", probe.distinctConcepts},
-                          {"probeDetail", probe.detail},
-                          {"sampleRate", cfg_.sampleRate}, {"targetDim", targetDim_},
-                          {"conceptDim", conceptDim_}, {"samples", samples_},
-                          {"modelPath", modelPath_}, {"decoderPath", decoderPath_},
-                          {"ready", artifactReady && runtimeReady},
-                          {"decoderReady", decoderReady},
-                          {"error", lastError_.empty() ? probe.detail : lastError_}};
+    const std::string selected = "cpu";
+    const ReadinessContract readiness = evaluateReadiness(
+        requested_, selected, "onnx-runner", artifactReady, runtimeReady,
+        fallbackReason_);
+    std::string backend = kind_.empty() ? std::string("local-onnx") : kind_;
+    nlohmann::json j = {{"id", cfg_.id},
+                        {"arch", cfg_.arch},
+                        {"backend", backend},
+                        {"gpuRequested", gpuRequested_},
+                        {"gpuProviderAvailable", gpuDecision_.providerAvailable},
+                        {"gpuProvider", gpuDecision_.provider},
+                        {"gpuFreeVramMiB", gpuDecision_.freeVramMiB},
+                        {"gpuNeededMiB", gpuDecision_.neededMiB},
+                        {"gpuHeadroomMiB", gpuDecision_.headroomMiB},
+                        {"gpuDecision", gpuDecision_.reason},
+                        {"probeCached", probe.cached},
+                        {"probeElapsedMs", probe.elapsedMs},
+                        {"probeEncoderFinite", probe.encoderFinite},
+                        {"probeDecoderFinite", probe.decoderFinite},
+                        {"probeDistinctConcepts", probe.distinctConcepts},
+                        {"probeDetail", probe.detail},
+                        {"sampleRate", cfg_.sampleRate},
+                        {"targetDim", targetDim_},
+                        {"conceptDim", conceptDim_},
+                        {"samples", samples_},
+                        {"modelPath", modelPath_},
+                        {"decoderPath", decoderPath_},
+                        {"decoderReady", decoderReady},
+                        {"error", lastError_.empty() ? probe.detail : lastError_}};
+    applyReadinessContract(j, readiness);
+    return j;
   }
 
   const AudioModelConfig &config() const override { return cfg_; }
@@ -1412,6 +1468,10 @@ class AudioLocalOnnxModel : public AudioModel {
   AudioModelConfig cfg_;
   int targetDim_;
   bool gpu_;
+  bool gpuRequested_ = false;
+  std::string requested_ = "cpu";
+  GpuDecision gpuDecision_;
+  std::string fallbackReason_;
   std::string modelPath_;
   std::string decoderPath_;
   size_t samples_ = 0;
@@ -1497,6 +1557,11 @@ std::unique_ptr<AudioModel> createAudioModel(
   }
 
   const auto &deployment = phoenix::deployment::ModelDeploymentConfig::instance().speech();
+  /* Unified readiness contract: carry the declared backend into every model so
+     a bpu/gpu -> cpu fallback is reported (requested, selected, fallbackUsed,
+     reason) rather than silently forgotten. */
+  const std::string requested =
+      phoenix::deployment::localBackendTypeToString(deployment.localBackend);
 
   if (deployment.placement == phoenix::deployment::ModelPlacement::ServerClient) {
     return std::make_unique<AudioServerClientModel>(*v, targetDim);
@@ -1505,7 +1570,8 @@ std::unique_ptr<AudioModel> createAudioModel(
   if (deployment.placement == phoenix::deployment::ModelPlacement::Remote) {
     if (deployment.remote.url.empty()) {
       return std::make_unique<AudioUnavailableModel>(
-          *v, targetDim, "remote audio placement configured but remote.url is empty");
+          *v, targetDim, "remote audio placement configured but remote.url is empty",
+          "remote");
     }
     return std::make_unique<AudioRemoteModel>(*v, targetDim, deployment.remote);
   }
@@ -1513,8 +1579,11 @@ std::unique_ptr<AudioModel> createAudioModel(
   auto backend = chooseLocalBackend(speechIjepaDir(variantId), deployment);
   if (backend == phoenix::deployment::LocalBackendType::Bpu) {
 #if PHOENIX_EDGE_SPEECH_ENABLED
-    auto hbdnn = std::make_unique<AudioHbdnnModel>(*v, targetDim);
-    if (hbdnn->status().value("ready", false)) return hbdnn;
+    auto hbdnn = std::make_unique<AudioHbdnnModel>(*v, targetDim, requested);
+    if (hbdnn->status().value("artifactReady", false) &&
+        hbdnn->status().value("runtimeReady", false)) {
+      return hbdnn;
+    }
 #endif
     // Graceful fallback: if the BPU runtime or compiled .bin is unavailable,
     // use the local ONNX model; if that is missing too, the deterministic CPU
@@ -1523,32 +1592,47 @@ std::unique_ptr<AudioModel> createAudioModel(
     std::error_code ec;
     auto additiveDir = std::filesystem::path("runtime_store") / "models" / "additive_jepa" / speechIjepaDir(variantId);
     if (std::filesystem::is_regular_file(additiveDir / "best.onnx", ec)) {
-      return std::make_unique<AudioLocalOnnxModel>(*v, targetDim, false);
+      return std::make_unique<AudioLocalOnnxModel>(*v, targetDim, false, requested);
     }
-    return std::make_unique<AudioFallbackModel>(*v, targetDim);
+    return std::make_unique<AudioFallbackModel>(*v, targetDim, requested);
   }
 
   if (backend == phoenix::deployment::LocalBackendType::Cpu ||
       backend == phoenix::deployment::LocalBackendType::Gpu) {
     bool gpu = backend == phoenix::deployment::LocalBackendType::Gpu;
-    auto onnx = std::make_unique<AudioLocalOnnxModel>(*v, targetDim, gpu);
-    if (onnx->status().value("ready", false)) return onnx;
-    return std::make_unique<AudioFallbackModel>(*v, targetDim);
+    auto onnx = std::make_unique<AudioLocalOnnxModel>(*v, targetDim, gpu, requested);
+    /* Selection must use capability, not the readiness POLICY: under strict
+       mode a bpu/gpu fallback reports ready=false but the ONNX runtime is
+       still the selected (and usable) model. */
+    const auto status = onnx->status();
+    if (status.value("artifactReady", false) &&
+        status.value("runtimeReady", false)) {
+      return onnx;
+    }
+    return std::make_unique<AudioFallbackModel>(*v, targetDim, requested);
   }
 
   if (backend == phoenix::deployment::LocalBackendType::Js) {
-    return std::make_unique<AudioFallbackModel>(*v, targetDim);
+    return std::make_unique<AudioFallbackModel>(*v, targetDim, requested);
   }
 
   if (backend == phoenix::deployment::LocalBackendType::Auto) {
-    auto bpu = std::make_unique<AudioHbdnnModel>(*v, targetDim);
-    if (bpu->status().value("ready", false)) return bpu;
-    auto onnx = std::make_unique<AudioLocalOnnxModel>(*v, targetDim, false);
-    if (onnx->status().value("ready", false)) return onnx;
-    return std::make_unique<AudioFallbackModel>(*v, targetDim);
+    auto bpu = std::make_unique<AudioHbdnnModel>(*v, targetDim, requested);
+    const auto bpuStatus = bpu->status();
+    if (bpuStatus.value("artifactReady", false) &&
+        bpuStatus.value("runtimeReady", false)) {
+      return bpu;
+    }
+    auto onnx = std::make_unique<AudioLocalOnnxModel>(*v, targetDim, false, requested);
+    const auto onnxStatus = onnx->status();
+    if (onnxStatus.value("artifactReady", false) &&
+        onnxStatus.value("runtimeReady", false)) {
+      return onnx;
+    }
+    return std::make_unique<AudioFallbackModel>(*v, targetDim, requested);
   }
 
-  return std::make_unique<AudioFallbackModel>(*v, targetDim);
+  return std::make_unique<AudioFallbackModel>(*v, targetDim, requested);
 }
 
 std::unique_ptr<AudioEncoder> createAudioEncoder(

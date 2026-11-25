@@ -52,8 +52,35 @@ def run(args) -> dict:
     in_arr = in_arr.reshape(in_shape)
 
     providers = ["CPUExecutionProvider"]
+    provider_used = "CPUExecutionProvider"
     if args.gpu:
-        providers = ["CUDAExecutionProvider", "CPUExecutionProvider"]
+        # v10.1 real GPU path: use whichever GPU provider this onnxruntime
+        # exposes (CUDA > ROCm > DirectML > TensorRT), never a provider that is
+        # not in the build.  The C++ side only passes --gpu after its
+        # provider+free-VRAM probe has approved the model.
+        available = []
+        try:
+            available = list(ort.get_available_providers())
+        except Exception:
+            available = []
+        for candidate in (
+            "CUDAExecutionProvider",
+            "ROCMExecutionProvider",
+            "DmlExecutionProvider",
+            "TensorrtExecutionProvider",
+        ):
+            if candidate in available:
+                providers = [candidate, "CPUExecutionProvider"]
+                provider_used = candidate
+                break
+        if provider_used == "CPUExecutionProvider":
+            return {
+                "ok": False,
+                "error": (
+                    "gpu requested but onnxruntime exposes no GPU provider "
+                    f"(available={available})"
+                ),
+            }
 
     try:
         sess = ort.InferenceSession(str(model_path), providers=providers)
@@ -92,6 +119,7 @@ def run(args) -> dict:
 
     return {
         "ok": True,
+        "provider": provider_used,
         "inputShape": list(in_shape),
         "outputShape": list(out_shape),
         "outputName": output_name,

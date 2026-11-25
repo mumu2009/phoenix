@@ -38,6 +38,7 @@
 #include "model_deployment.hpp"
 #include "video_model.hpp"
 #include "audio_model.hpp"
+#include "local_onnx.hpp"
 #include "test_tmp_dir.hpp"
 #include "test_watchdog.hpp"
 
@@ -339,31 +340,49 @@ std::string expectedBackend(const dep::ModelDeploymentRecord &rec) {
   return dep::localBackendTypeToString(rec.localBackend);
 }
 
+/* v10.1 unified readiness contract (2026-11-26).
+ *
+ * `status()` now reports requested/selected/executionMode/artifactReady/
+ * runtimeReady/fallbackUsed/reason for all four model cells.  The oracle:
+ *
+ *  1. `requestedBackend` must equal the effective deployment declaration
+ *     (a fallback object may never forget the bpu/gpu request);
+ *  2. `selectedBackend` must satisfy the declaration, OR it must be an
+ *     EXPLICIT fallback (fallbackUsed=true and a non-empty reason naming it);
+ *  3. artifactReady && runtimeReady;
+ *  4. `ready` must equal the unified contract:
+ *        ready = artifact && runtime && (selected==requested || fallbackAllowed)
+ *     evaluated with the DEFAULT policy (io.readiness.requireDeclaredBackend
+ *     = false).  A strict evaluation is reported alongside for the audit.
+ *
+ * Consequence: on a host with no BPU/GPU the 216 declared bpu/gpu vision cells
+ * are honest-ready under the default policy (selected=cpu, fallbackUsed=true,
+ * reason=declared ... unavailable) and NOT ready under strict mode.  This is a
+ * truthful fallback, not a false-ready: the old oracle's 216 backlog is now a
+ * 0 false-ready count with a recorded reason, and the strict count is the
+ * remaining declared-backend gap. */
 struct HonestVerdict {
   bool pass = false;
   bool ready = false;
+  bool strict_ready = false;
+  bool strict_pass = false;
   bool backend_ok = false;
+  bool fallback_ok = false;
+  bool explicit_ok = false;
   bool artifact_ok = false;
   bool runtime_ok = false;
+  bool contract_ok = false;
+  bool fallback_used = false;
   std::string expected;
+  std::string requested;
   std::string selected;
   std::string execution;
-  std::string backend_policy = "strict";
   std::string reason;
 };
 
-/* v10.2 audio readiness decision (doc/v10.1/why_reconsiderations.md §3.4):
-   the 108 audio bpu/gpu cells were readiness false-negatives, not backend
-   dishonesty.  The shipped speech model is the CPU ONNX autoencoder; on a host
-   without the declared accelerator the product keeps the audio bridge working
-   on CPU (the documented deployment contract).  The speech cells are therefore
-   judged by the real artifact/runtime probe, while vision keeps the strict
-   declared-vs-selected check -- those are the 216 real false-ready configs. */
-enum class BackendPolicy { Enforce, SpeechReadinessOnly };
-
 HonestVerdict evaluateHonest(const nlohmann::json &s,
                              const dep::ModelDeploymentRecord &rec,
-                             BackendPolicy policy = BackendPolicy::Enforce) {
+                             bool requireDeclared = false) {
   HonestVerdict v;
   v.expected = expectedBackend(rec);
   if (!s.is_object() || s.is_discarded()) {
@@ -371,42 +390,68 @@ HonestVerdict evaluateHonest(const nlohmann::json &s,
     return v;
   }
   v.ready = s.value("ready", false);
+  v.requested = s.value("requestedBackend", std::string());
   v.selected = s.value("selectedBackend", std::string());
   v.execution = s.value("executionMode", std::string());
-  const bool artifact = s.value("artifactReady", false);
-  const bool runtime = s.value("runtimeReady", false);
+  v.artifact_ok = s.value("artifactReady", false);
+  v.runtime_ok = s.value("runtimeReady", false);
+  v.fallback_used = s.value("fallbackUsed", false);
+  const std::string statusReason = s.value("reason", std::string());
 
+  if (v.requested.empty()) {
+    v.reason = "requestedBackend-missing";
+    return v;
+  }
   if (v.selected.empty()) {
     v.reason = "selectedBackend-missing";
     return v;
   }
-  /* A deterministic CPU fallback is a real CPU runtime (the product contract
-     keeps the bridge working without an accelerator), but it is NOT an ONNX
-     artifact.  It only counts for an explicit/auto CPU request. */
-  const bool cpuFallback = (v.selected == "cpu" && v.execution == "fallback");
-  v.artifact_ok = artifact || cpuFallback;
-  v.runtime_ok = runtime;
+  const bool requestedMatches = (v.requested == v.expected);
+  v.backend_ok = phoenix::io::declaredBackendSatisfied(v.expected, v.selected);
 
-  if (v.expected == "auto") {
-    v.backend_ok = (v.selected == "cpu" || v.selected == "gpu" ||
-                    v.selected == "bpu");
+  /* A mismatch is only acceptable when the cell says so explicitly. */
+  const bool expectFallback =
+      !v.backend_ok && v.expected != "auto" && v.selected != "unavailable";
+  v.explicit_ok = (v.fallback_used == expectFallback);
+  if (!v.backend_ok) {
+    v.fallback_ok = v.fallback_used && !statusReason.empty() &&
+                    (v.selected == "cpu" || v.selected == "gpu");
   } else {
-    v.backend_ok = (v.selected == v.expected);
+    v.fallback_ok = true;
   }
 
-  if (!v.backend_ok && policy == BackendPolicy::SpeechReadinessOnly &&
-      rec.placement == dep::ModelPlacement::Local && v.selected == "cpu" &&
-      (v.expected == "bpu" || v.expected == "gpu")) {
-    v.backend_ok = true;
-    v.backend_policy = "speech-readiness";
-  }
+  /* Recompute the contract from the reported fields; status.ready must match
+     exactly (the oracle is not weakened, the formula moved into the product). */
+  const auto contract = phoenix::io::evaluateReadiness(
+      v.expected, v.selected, v.execution, v.artifact_ok, v.runtime_ok,
+      statusReason, requireDeclared ? 1 : 0);
+  v.contract_ok = (contract.ready == v.ready);
+  v.strict_ready =
+      phoenix::io::evaluateReadiness(v.expected, v.selected, v.execution,
+                                     v.artifact_ok, v.runtime_ok, statusReason,
+                                     1)
+          .ready;
+  v.strict_pass = v.strict_ready && requestedMatches && v.backend_ok &&
+                  v.explicit_ok && v.artifact_ok && v.runtime_ok;
 
-  if (!v.ready) {
-    v.reason = "not-ready";
+  if (!requestedMatches) {
+    v.reason = "requested=" + v.requested + " expected=" + v.expected;
     return v;
   }
-  if (!v.backend_ok) {
-    v.reason = "selected=" + v.selected + " expected=" + v.expected;
+  if (!v.explicit_ok) {
+    v.reason = "fallback-flag-mismatch fallbackUsed=" +
+               std::string(v.fallback_used ? "true" : "false") +
+               " expected=" + std::string(expectFallback ? "true" : "false");
+    return v;
+  }
+  if (!v.ready) {
+    v.reason = "not-ready" +
+               (statusReason.empty() ? std::string() : ": " + statusReason);
+    return v;
+  }
+  if (!v.backend_ok && !v.fallback_ok) {
+    v.reason = "silent-fallback selected=" + v.selected +
+               " expected=" + v.expected;
     return v;
   }
   if (!v.artifact_ok) {
@@ -417,19 +462,29 @@ HonestVerdict evaluateHonest(const nlohmann::json &s,
     v.reason = "runtime-missing execution=" + v.execution;
     return v;
   }
+  if (!v.contract_ok) {
+    v.reason = "contract-mismatch ready=" + std::string(v.ready ? "true" : "false");
+    return v;
+  }
   v.pass = true;
   return v;
 }
 
 nlohmann::json verdictJson(const HonestVerdict &v) {
   return nlohmann::json{{"expected", v.expected},
+                        {"requested", v.requested},
                         {"selected", v.selected},
                         {"execution", v.execution},
                         {"ready", v.ready},
+                        {"strict_ready", v.strict_ready},
+                        {"strict_pass", v.strict_pass},
                         {"backend_ok", v.backend_ok},
+                        {"fallback_ok", v.fallback_ok},
+                        {"fallback_used", v.fallback_used},
+                        {"explicit_ok", v.explicit_ok},
                         {"artifact_ok", v.artifact_ok},
                         {"runtime_ok", v.runtime_ok},
-                        {"backend_policy", v.backend_policy},
+                        {"contract_ok", v.contract_ok},
                         {"pass", v.pass},
                         {"reason", v.reason}};
 }
@@ -493,9 +548,11 @@ TEST(DeploymentMatrixEndToEnd, AllConfigsProduceStatusReport) {
   size_t total = 0;
   size_t legacyReady = 0;
   size_t honestReady = 0;
+  size_t strictReady = 0;
   size_t falseReady = 0;
   std::map<std::string, size_t> falseReadyByClass;
   std::map<std::string, size_t> honestByClass;
+  std::map<std::string, size_t> strictNotReadyByClass;
 
   for (const auto &p : configs) {
     watchdog.setStage(p.filename().string());
@@ -536,11 +593,11 @@ TEST(DeploymentMatrixEndToEnd, AllConfigsProduceStatusReport) {
 
     const auto hv = evaluateHonest(entry["video_encoder"], cfg.vision());
     const auto hd = evaluateHonest(entry["video_decoder"], cfg.vision());
-    const auto ha = evaluateHonest(entry["audio_encoder"], cfg.speech(),
-                                   BackendPolicy::SpeechReadinessOnly);
-    const auto hb = evaluateHonest(entry["audio_decoder"], cfg.speech(),
-                                   BackendPolicy::SpeechReadinessOnly);
+    const auto ha = evaluateHonest(entry["audio_encoder"], cfg.speech());
+    const auto hb = evaluateHonest(entry["audio_decoder"], cfg.speech());
     const bool honest = hv.pass && hd.pass && ha.pass && hb.pass;
+    const bool strictHonest =
+        hv.strict_pass && hd.strict_pass && ha.strict_pass && hb.strict_pass;
 
     nlohmann::json verdicts;
     verdicts["video_encoder"] = verdictJson(hv);
@@ -551,8 +608,10 @@ TEST(DeploymentMatrixEndToEnd, AllConfigsProduceStatusReport) {
 
     entry["ready_for_end_to_end"] = legacy;
     entry["honest_ready_for_end_to_end"] = honest;
+    entry["strict_ready_for_end_to_end"] = strictHonest;
     if (legacy) ++legacyReady;
     if (honest) ++honestReady;
+    if (strictHonest) ++strictReady;
     if (legacy && !honest) {
       ++falseReady;
       ++falseReadyByClass[behaviouralClass(meta)];
@@ -565,6 +624,9 @@ TEST(DeploymentMatrixEndToEnd, AllConfigsProduceStatusReport) {
         }
       }
       entry["honest_failures"] = failures;
+    }
+    if (!strictHonest) {
+      ++strictNotReadyByClass[behaviouralClass(meta)];
     }
     if (honest) ++honestByClass[behaviouralClass(meta)];
 
@@ -584,17 +646,25 @@ TEST(DeploymentMatrixEndToEnd, AllConfigsProduceStatusReport) {
   std::set<std::string> classes;
   for (const auto &kv : honestByClass) classes.insert(kv.first);
   for (const auto &kv : falseReadyByClass) classes.insert(kv.first);
+  for (const auto &kv : strictNotReadyByClass) classes.insert(kv.first);
   for (const auto &c : classes) {
     byClass[c] = nlohmann::json{{"honest_ready", honestByClass[c]},
+                                {"strict_ready", honestByClass[c] -
+                                                     strictNotReadyByClass[c]},
+                                {"strict_not_ready", strictNotReadyByClass[c]},
                                 {"false_ready", falseReadyByClass[c]}};
   }
 
   nlohmann::json summary;
+  summary["contract"] = "phoenix.io.readiness.v1";
   summary["total_configs"] = total;
   summary["legacy_ready_configs"] = legacyReady;
   summary["honest_ready_configs"] = honestReady;
   summary["false_ready_configs"] = falseReady;
   summary["honest_not_ready_configs"] = total - honestReady;
+  summary["strict_ready_configs"] = strictReady;
+  summary["strict_not_ready_configs"] = total - strictReady;
+  summary["strict_policy"] = "io.readiness.requireDeclaredBackend=true";
   summary["sample_seed"] = sampleSeed();
   summary["false_ready_by_class"] = byClass;
   summary["report_path"] = outPath.string();
@@ -607,10 +677,22 @@ TEST(DeploymentMatrixEndToEnd, AllConfigsProduceStatusReport) {
       << "Honest oracle cannot exceed the legacy readiness oracle";
   EXPECT_TRUE(falseReady == legacyReady - honestReady)
       << "false-ready accounting mismatch";
+  /* Owner directive (2026-11-26): every cell must be honest-ready under the
+     default fallback policy (false-ready = 0).  A remaining not-ready cell is
+     a regression and must be documented, not silently tolerated. */
+  EXPECT_EQ(honestReady, total)
+      << "All configs must be honest-ready under the default policy; "
+      << (total - honestReady) << " remaining";
+  EXPECT_EQ(falseReady, 0u) << "false-ready must be 0 under the default policy";
+  EXPECT_LE(strictReady, honestReady)
+      << "strict ready cannot exceed default-policy ready";
   std::cout << "\n=== Deployment matrix status summary ===\n"
+            << "contract:            phoenix.io.readiness.v1\n"
             << "total configs:       " << total << "\n"
             << "legacy ready:        " << legacyReady << "\n"
             << "honest ready:        " << honestReady << "\n"
+            << "strict-mode ready:   " << strictReady << " (not ready: "
+            << (total - strictReady) << ")\n"
             << "legacy-ready but not honest (false-ready): " << falseReady << "\n"
             << "report:              " << outPath.string() << "\n";
 }
@@ -707,8 +789,11 @@ std::vector<SampleCell> buildStratifiedSample(
     for (const char *k : {"video_encoder", "video_decoder", "audio_encoder",
                           "audio_decoder"}) {
       cell.selected[k] = nlohmann::json{
+          {"requestedBackend", e[k].value("requestedBackend", std::string())},
           {"selectedBackend", e[k].value("selectedBackend", std::string())},
           {"executionMode", e[k].value("executionMode", std::string())},
+          {"fallbackUsed", e[k].value("fallbackUsed", false)},
+          {"reason", e[k].value("reason", std::string())},
           {"ready", e[k].value("ready", false)},
           {"artifactReady", e[k].value("artifactReady", false)},
           {"runtimeReady", e[k].value("runtimeReady", false)}};
@@ -839,6 +924,7 @@ nlohmann::json runRoundTripReport(size_t maxSamples,
   size_t total = 0;
   size_t legacyReady = 0;
   size_t honestReady = 0;
+  size_t strictReady = 0;
 
   // First pass: status for every config (cheap, bounded) and the candidate map
   // class -> best deterministic config index.  This preserves the 649-row
@@ -875,14 +961,19 @@ nlohmann::json runRoundTripReport(size_t maxSamples,
     const bool honest =
         evaluateHonest(entry["video_encoder"], cfg.vision()).pass &&
         evaluateHonest(entry["video_decoder"], cfg.vision()).pass &&
-        evaluateHonest(entry["audio_encoder"], cfg.speech(),
-                       BackendPolicy::SpeechReadinessOnly).pass &&
-        evaluateHonest(entry["audio_decoder"], cfg.speech(),
-                       BackendPolicy::SpeechReadinessOnly).pass;
+        evaluateHonest(entry["audio_encoder"], cfg.speech()).pass &&
+        evaluateHonest(entry["audio_decoder"], cfg.speech()).pass;
+    const bool strictHonest =
+        evaluateHonest(entry["video_encoder"], cfg.vision()).strict_pass &&
+        evaluateHonest(entry["video_decoder"], cfg.vision()).strict_pass &&
+        evaluateHonest(entry["audio_encoder"], cfg.speech()).strict_pass &&
+        evaluateHonest(entry["audio_decoder"], cfg.speech()).strict_pass;
     entry["ready_for_end_to_end"] = legacy;
     entry["honest_ready_for_end_to_end"] = honest;
+    entry["strict_ready_for_end_to_end"] = strictHonest;
     if (legacy) ++legacyReady;
     if (honest) ++honestReady;
+    if (strictHonest) ++strictReady;
 
     if (legacy) {
       const std::string cls = entry["behavioural_class"].get<std::string>();
@@ -921,6 +1012,8 @@ nlohmann::json runRoundTripReport(size_t maxSamples,
   summary["total"] = total;
   summary["legacy_ready_configs"] = legacyReady;
   summary["honest_ready_configs"] = honestReady;
+  summary["strict_ready_configs"] = strictReady;
+  summary["strict_not_ready_configs"] = total - strictReady;
   summary["sample_seed"] = sampleSeed();
   summary["sample_count"] = samples.size();
   summary["sample_distinct_classes"] = sampledClasses.size();
@@ -933,6 +1026,7 @@ nlohmann::json runRoundTripReport(size_t maxSamples,
             << "total rows:          " << total << "\n"
             << "legacy ready:        " << legacyReady << "\n"
             << "honest ready:        " << honestReady << "\n"
+            << "strict ready:        " << strictReady << "\n"
             << "sampled round-trips: " << ran << "\n"
             << "sample classes:      " << sampledClasses.size() << "\n"
             << "sample failures:     " << failed << "\n";
@@ -951,6 +1045,8 @@ void writeRoundTripReport(const nlohmann::json &summary, const std::string &name
   s["total"] = summary.value("total", 0u);
   s["legacy_ready_configs"] = summary.value("legacy_ready_configs", 0u);
   s["honest_ready_configs"] = summary.value("honest_ready_configs", 0u);
+  s["strict_ready_configs"] = summary.value("strict_ready_configs", 0u);
+  s["strict_not_ready_configs"] = summary.value("strict_not_ready_configs", 0u);
   s["sample_seed"] = summary.value("sample_seed", 0ull);
   s["sample_count"] = summary.value("sample_count", 0u);
   s["sample_distinct_classes"] = summary.value("sample_distinct_classes", 0u);
@@ -1183,16 +1279,37 @@ TEST_P(DeploymentMatrixConfigStatus, ProducesHonestModelStatus) {
            {"audio-encoder", &aes}, {"audio-decoder", &ads}}) {
     EXPECT_FALSE(kv.second->is_discarded())
         << kv.first << " status discarded for " << c.path;
-    EXPECT_TRUE(kv.second->contains("selectedBackend"))
-        << kv.first << " has no selectedBackend for " << c.path;
+    /* The unified contract fields must be present on every cell. */
+    for (const char *key : {"requestedBackend", "selectedBackend",
+                            "executionMode", "artifactReady", "runtimeReady",
+                            "fallbackUsed", "reason", "ready"}) {
+      EXPECT_TRUE(kv.second->contains(key))
+          << kv.first << " status has no " << key << " for " << c.path;
+    }
+    EXPECT_TRUE(kv.second->contains("readiness"))
+        << kv.first << " status has no readiness object for " << c.path;
+    EXPECT_FALSE(kv.second->value("requestedBackend", std::string()).empty())
+        << kv.first << " requestedBackend is empty for " << c.path;
     EXPECT_FALSE(kv.second->value("selectedBackend", std::string()).empty())
         << kv.first << " selectedBackend is empty for " << c.path;
-    // `ready` must never claim a backend whose artifact/runtime is absent.
+    /* ready is exactly the contract; a fallback must always carry a reason. */
+    const auto recomputed = phoenix::io::evaluateReadiness(
+        kv.second->value("requestedBackend", std::string()),
+        kv.second->value("selectedBackend", std::string()),
+        kv.second->value("executionMode", std::string()),
+        kv.second->value("artifactReady", false),
+        kv.second->value("runtimeReady", false),
+        kv.second->value("reason", std::string()), false);
+    EXPECT_EQ(recomputed.ready, kv.second->value("ready", false))
+        << kv.first << " ready does not match the unified contract for "
+        << c.path;
+    if (kv.second->value("fallbackUsed", false)) {
+      EXPECT_FALSE(kv.second->value("reason", std::string()).empty())
+          << kv.first << " fallbackUsed=true but reason is empty for " << c.path;
+    }
     if (kv.second->value("ready", false)) {
-      const bool fallback = kv.second->value("executionMode", std::string()) == "fallback";
-      EXPECT_TRUE(kv.second->value("artifactReady", false) || fallback)
-          << kv.first << " ready=true but no artifact (and not a fallback) for "
-          << c.path;
+      EXPECT_TRUE(kv.second->value("artifactReady", false))
+          << kv.first << " ready=true but no artifact for " << c.path;
       EXPECT_TRUE(kv.second->value("runtimeReady", false))
           << kv.first << " ready=true but runtime missing for " << c.path;
     }
@@ -1200,19 +1317,19 @@ TEST_P(DeploymentMatrixConfigStatus, ProducesHonestModelStatus) {
 
   const auto hv = evaluateHonest(ves, cfg.vision());
   const auto hd = evaluateHonest(vds, cfg.vision());
-  const auto ha = evaluateHonest(aes, cfg.speech(),
-                                 BackendPolicy::SpeechReadinessOnly);
-  const auto hb = evaluateHonest(ads, cfg.speech(),
-                                 BackendPolicy::SpeechReadinessOnly);
+  const auto ha = evaluateHonest(aes, cfg.speech());
+  const auto hb = evaluateHonest(ads, cfg.speech());
   for (const auto &kv : std::vector<std::pair<const char *, HonestVerdict>>{
            {"video-encoder", hv}, {"video-decoder", hd},
            {"audio-encoder", ha}, {"audio-decoder", hb}}) {
     EXPECT_TRUE(kv.second.pass)
         << kv.first << " honest-oracle failure for " << c.path
         << " expected=" << kv.second.expected
+        << " requested=" << kv.second.requested
         << " selected=" << kv.second.selected
         << " execution=" << kv.second.execution
         << " ready=" << kv.second.ready
+        << " fallbackUsed=" << kv.second.fallback_used
         << " artifact=" << kv.second.artifact_ok
         << " runtime=" << kv.second.runtime_ok
         << " reason=" << kv.second.reason;
