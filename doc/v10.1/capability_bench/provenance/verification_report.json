@@ -1,0 +1,149 @@
+{
+  "schema": "phoenix.w5.capability_bench.verification.v1",
+  "createdUtc": "2026-11-26T05:36:47.107464+00:00",
+  "bench_root": "doc/v10.1/capability_bench",
+  "checks": {
+    "prereg_hash": {
+      "ok": true,
+      "sha256": "7519fd4c306f78eb6595dd2887b9eb9aa6b99706f653323417cae901dbe11d2c",
+      "declared": "7519fd4c306f78eb6595dd2887b9eb9aa6b99706f653323417cae901dbe11d2c"
+    },
+    "load": {
+      "ok": true,
+      "all": 2000,
+      "per_modality": {
+        "text": 600,
+        "image": 600,
+        "audio": 400,
+        "video": 400
+      }
+    },
+    "ids": {
+      "ok": true,
+      "unique": 2000,
+      "media_unique": 1400
+    },
+    "finite": {
+      "ok": true,
+      "bad": 0
+    },
+    "counts": {
+      "ok": true,
+      "expected": {
+        "text": 600,
+        "image": 600,
+        "audio": 400,
+        "video": 400
+      }
+    },
+    "checker_selftest": {
+      "ok": true,
+      "passed": 2951,
+      "total": 2951
+    },
+    "hashes": {
+      "ok": true,
+      "source_media_hash_failures": 0,
+      "missing_media": 0
+    },
+    "text_consistency": {
+      "ok": true,
+      "failures": 0
+    },
+    "text_contamination": {
+      "ok": true,
+      "hits": 0,
+      "ngrams": 1958862
+    },
+    "image_labels": {
+      "ok": true,
+      "failures": 0
+    },
+    "audio_labels": {
+      "ok": true,
+      "failures": 0,
+      "fsc_train_speaker_overlap": 0
+    },
+    "video_labels": {
+      "ok": true,
+      "failures": 0,
+      "temporal_items": 351
+    },
+    "leakage": {
+      "ok": true,
+      "fsc_eval_intersection": 0,
+      "musan_trainheldout_intersection": 0,
+      "hmdb_trainheldout_intersection": 0,
+      "fsc_train_speaker_overlap": 0,
+      "image_train_intersection": 0,
+      "text_13gram_hits": 0
+    },
+    "media_load": {
+      "ok": true,
+      "failures": 0
+    },
+    "size": {
+      "ok": true,
+      "bytes": 213058009
+    },
+    "manifest": {
+      "ok": true
+    }
+  },
+  "counts": {
+    "by_modality": {
+      "audio": 400,
+      "image": 600,
+      "text": 600,
+      "video": 400
+    },
+    "by_split": {
+      "dev": 1000,
+      "test": 1000
+    },
+    "by_stratum": {
+      "audio_command": 200,
+      "audio_music": 100,
+      "audio_noise": 100,
+      "image_tiny_val": 600,
+      "text_comparison": 150,
+      "text_domain": 150,
+      "text_first_author": 150,
+      "text_year": 150,
+      "video_hmdb_unselected": 400
+    },
+    "by_modality_split": {
+      "audio/dev": 200,
+      "audio/test": 200,
+      "image/dev": 300,
+      "image/test": 300,
+      "text/dev": 300,
+      "text/test": 300,
+      "video/dev": 200,
+      "video/test": 200
+    }
+  },
+  "checker_selftest": {
+    "total": 2951,
+    "passed": 2951,
+    "failed": 0,
+    "failures": []
+  },
+  "leakage": {
+    "fsc_eval_intersection": 0,
+    "musan_trainheldout_intersection": 0,
+    "hmdb_trainheldout_intersection": 0,
+    "fsc_train_speaker_overlap": 0,
+    "image_train_intersection": 0,
+    "text_13gram_hits": 0
+  },
+  "size": {
+    "bytes": 213058009,
+    "mib": 203.188,
+    "cap_bytes": 1073741824,
+    "ok": true
+  },
+  "failures": [],
+  "ok": true,
+  "finishedUtc": "2026-11-26T05:38:28.862900+00:00"
+}

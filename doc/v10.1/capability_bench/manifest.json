@@ -1,0 +1,148 @@
+{
+  "schema": "phoenix.w5.capability_bench.v1",
+  "createdUtc": "2026-11-26T05:31:01.821002+00:00",
+  "bench_root": "doc/v10.1/capability_bench",
+  "purpose": "W5/I12 1k-2k real-sample capability bench with deterministic labels",
+  "prereg": {
+    "path": "doc/v10.1/capability_bench_prereg.md",
+    "sha256": "7519fd4c306f78eb6595dd2887b9eb9aa6b99706f653323417cae901dbe11d2c",
+    "hash_file": "doc/v10.1/capability_bench_prereg.sha256",
+    "sealed_before_generation": true
+  },
+  "master_seed": 20261126,
+  "counts": {
+    "total": 2000,
+    "by_modality": {
+      "audio": 400,
+      "image": 600,
+      "text": 600,
+      "video": 400
+    },
+    "by_stratum": {
+      "audio_command": 200,
+      "audio_music": 100,
+      "audio_noise": 100,
+      "image_tiny_val": 600,
+      "text_comparison": 150,
+      "text_domain": 150,
+      "text_first_author": 150,
+      "text_year": 150,
+      "video_hmdb_unselected": 400
+    },
+    "by_split": {
+      "dev": 1000,
+      "test": 1000
+    },
+    "by_modality_split": {
+      "audio/dev": 200,
+      "audio/test": 200,
+      "image/dev": 300,
+      "image/test": 300,
+      "text/dev": 300,
+      "text/test": 300,
+      "video/dev": 200,
+      "video/test": 200
+    }
+  },
+  "split": {
+    "seed": 20261126,
+    "dev": 1000,
+    "test": 1000,
+    "policy": "50/50, class/action/question-type stratified; test frozen"
+  },
+  "items": {
+    "text_qa": "items/text_qa.jsonl",
+    "image": "items/image.jsonl",
+    "audio": "items/audio.jsonl",
+    "video": "items/video.jsonl",
+    "all": "items/all.jsonl",
+    "labels": "labels.csv"
+  },
+  "media_bytes": 205524718,
+  "total_bytes_before_manifest": 213095457,
+  "checker_selftest": {
+    "total": 2951,
+    "passed": 2951,
+    "failed": 0,
+    "failures": [],
+    "ok": true
+  },
+  "leakage": {
+    "text_13gram_hits": 0,
+    "fsc_eval_intersection": 0,
+    "musan_trainheldout_intersection": 0,
+    "hmdb_trainheldout_intersection": 0,
+    "image_train_intersection": 0,
+    "ok": true
+  },
+  "mde": {
+    "alpha": 0.05,
+    "power": 0.8,
+    "z": 2.801585218,
+    "note": "independent two-proportion primary; p=0.5 headline",
+    "table": [
+      {
+        "N": 2000,
+        "n_per_arm": 1000,
+        "mde_pp": {
+          "0.5": 6.2645,
+          "0.7": 5.7415,
+          "0.8": 5.0116,
+          "0.9": 3.7587
+        },
+        "mean_mde_sigma_units": 0.125291,
+        "rubric_mde_sigma2_4": 0.300698
+      },
+      {
+        "N": 1000,
+        "n_per_arm": 500,
+        "mde_pp": {
+          "0.5": 8.8594,
+          "0.7": 8.1198,
+          "0.8": 7.0875,
+          "0.9": 5.3156
+        },
+        "mean_mde_sigma_units": 0.177188,
+        "rubric_mde_sigma2_4": 0.425251
+      },
+      {
+        "N": 600,
+        "n_per_arm": 300,
+        "mde_pp": {
+          "0.5": 11.4374,
+          "0.7": 10.4826,
+          "0.8": 9.1499,
+          "0.9": 6.8625
+        },
+        "mean_mde_sigma_units": 0.228748,
+        "rubric_mde_sigma2_4": 0.548996
+      },
+      {
+        "N": 400,
+        "n_per_arm": 200,
+        "mde_pp": {
+          "0.5": 14.0079,
+          "0.7": 12.8385,
+          "0.8": 11.2063,
+          "0.9": 8.4048
+        },
+        "mean_mde_sigma_units": 0.280159,
+        "rubric_mde_sigma2_4": 0.67238
+      }
+    ]
+  },
+  "licenses": {
+    "fsc": "CC BY-NC 4.0",
+    "musan": "CC BY 4.0 / per-file Creative Commons or public domain",
+    "hmdb51": "research use (no explicit mirror licence; verify before redistribution)",
+    "tiny_imagenet": "ImageNet non-commercial research/education terms",
+    "bench": "non-commercial research use only because FSC is CC BY-NC"
+  },
+  "notes": [
+    "FSC is CC BY-NC 4.0: this bench is non-commercial research use only.",
+    "No production service, database, config, build, or git commit was touched.",
+    "Temporal video labels are a frame-difference proxy, not human annotations.",
+    "Audio WORD is command-word presence, not full ASR.",
+    "Image captions are checked for class-word presence, not caption quality."
+  ]
+}

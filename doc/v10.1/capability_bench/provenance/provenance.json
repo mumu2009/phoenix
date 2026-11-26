@@ -1,0 +1,74 @@
+{
+  "schema": "phoenix.w5.capability_bench.provenance.v1",
+  "createdUtc": "2026-11-26T05:31:01.816003+00:00",
+  "bench_root": "doc/v10.1/capability_bench",
+  "datasets": [
+    {
+      "name": "Tiny-ImageNet-200",
+      "role": "image items",
+      "local_path": "runtime_store/datasets/tiny-imagenet-200",
+      "split_used": "val (10,000 labelled images; no train image used)",
+      "source": "torch-uncertainty/tiny-imagenet-200 via hf-mirror.com; original ImageNet/Stanford CS231N distribution",
+      "license": "ImageNet terms of access: non-commercial research/education; not for commercial use",
+      "citation": "J. Deng, W. Dong, R. Socher, L.-J. Li, K. Li, L. Fei-Fei, ImageNet: A Large-Scale Hierarchical Image Database, CVPR 2009"
+    },
+    {
+      "name": "Fluent Speech Commands (FSC)",
+      "role": "audio command items",
+      "local_path": "runtime_store/datasets/audio/fluent_speech_commands",
+      "split_used": "official speaker-independent test split (10 unseen speakers), minus the 200 local eval rows",
+      "source": "OmniData/Fluent_Speech_Commands on ModelScope; Lugosch et al., arXiv:1904.03670",
+      "license": "CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/)",
+      "citation": "Lugosch, Ravanelli, Ignoto, Tomar, Bengio, Speech Model Pre-training for End-to-End Spoken Language Understanding, arXiv:1904.03670, 2019"
+    },
+    {
+      "name": "MUSAN",
+      "role": "audio music/noise items",
+      "local_path": "runtime_store/datasets/musan_extracted/musan",
+      "split_used": "unselected pool outside the local 300/class audio-decomposer draw",
+      "source": "manyeyes/MUSAN on ModelScope; original OpenSLR 17; Snyder, Chen, Povey, arXiv:1510.08484",
+      "license": "CC BY 4.0 per the ModelScope card; each file is under a Creative Commons licence or USA public domain; per-subset LICENSE/ANNOTATIONS retained in the source tree",
+      "citation": "D. Snyder, G. Chen, D. Povey, MUSAN: A Music, Speech, and Noise Corpus, arXiv:1510.08484, 2015"
+    },
+    {
+      "name": "HMDB51",
+      "role": "video action items",
+      "local_path": "runtime_store/datasets/video/hmdb51",
+      "split_used": "3,766 clips outside the local 3,000-clip video-head selection (2,100 train + 900 held-out)",
+      "source": "innat/HMDB51 via hf-mirror.com; original Kuehne et al., ICCV 2011",
+      "license": "research-use dataset; the mirror has no explicit licence file; treat as academic/research use and verify before redistribution",
+      "citation": "H. Kuehne, H. Jhuang, E. Garrote, T. Poggio, T. Serre, HMDB: a large video database for human motion recognition, ICCV 2011"
+    },
+    {
+      "name": "text (paper_library.json)",
+      "role": "text QA items",
+      "local_path": "doc/v10.1/paper_library.json",
+      "split_used": "paper metadata; no local training corpus contains this file",
+      "source": "project metadata built from arXiv Atom API and Crossref REST API; factual metadata only",
+      "license": "internal project metadata; no full-text redistribution; arXiv/Crossref metadata terms"
+    }
+  ],
+  "licenses": {
+    "fsc": "CC BY-NC 4.0",
+    "musan": "CC BY 4.0 / per-file Creative Commons or public domain",
+    "hmdb51": "research use (no explicit mirror licence; verify before redistribution)",
+    "tiny_imagenet": "ImageNet non-commercial research/education terms",
+    "bench": "non-commercial research use only because FSC is CC BY-NC"
+  },
+  "exclusions": {
+    "file": "provenance/exclusions.json",
+    "fsc_eval_paths": 200,
+    "musan_selected_paths": 900,
+    "hmdb_selected_paths": 3000
+  },
+  "source_hashes": {
+    "doc/v10.1/paper_library.json": "ba66a12fc2ceef82d735699fc423f4b33f445a48766650502554ecc1f45cc077",
+    "runtime_store/datasets/tiny-imagenet-200/SOURCE.json": "412adaa062dcb25121d50630f3c8fdeaaf236fd12a07650462180162ed37ab8d",
+    "runtime_store/datasets/tiny-imagenet-200/val/val_annotations.txt": "c37765a8b40fce4f28962bf1847a2537e2781753974cbb2447eeb50ff31130a2",
+    "runtime_store/datasets/tiny-imagenet-200/words.txt": "55df3c6ee75859de344e2834ef65d88d61cec389d57e787be59e942c9b73e9aa",
+    "runtime_store/datasets/audio/fluent_speech_commands/extracted/fluent_speech_commands_dataset/data/test_data.csv": "663a12e4f7e7b86c1ab72a96b78bb1d797dbc878424f94ec249f3dd5c21ca488",
+    "runtime_store/datasets/audio/fluent_speech_commands/provenance.json": "7c6e675edbd2f0711e5aa27364b506fcb16e30e3391ec86e0cd0a894de914fc9",
+    "runtime_store/datasets/musan_extracted/PROVENANCE.json": "3cf4407ed2785117514acc9abfb2e72d9c2021fded38b783151b7f071b54a35d",
+    "runtime_store/datasets/video/hmdb51/provenance.json": "09c738483b1ee93252b28c0522aa88231cb33558335485f9b15d9f122a87f632"
+  }
+}
