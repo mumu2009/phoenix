@@ -1,0 +1,57 @@
+{
+ "event_graph": {
+  "n_comm": 10702,
+  "q": 0.95,
+  "modularity": 0.059898799828150225,
+  "n_nodes": 31481,
+  "n_edges": 462427,
+  "btw_k": 64
+ },
+ "tokeniser": {
+  "backend": "jieba",
+  "version": "0.42.1",
+  "max_tokens_per_item": 200,
+  "stopwords": {
+   "zh": 171,
+   "en": 86
+  }
+ },
+ "tokeniser_backend": "jieba",
+ "n_events": 108809,
+ "n_train": 66606,
+ "pos_y7": 1510,
+ "pos_y7_train": 919,
+ "pos_y30": 2403,
+ "pos_y3": 950,
+ "n_l24": 104192,
+ "tok_cov_mean": 0.9335535764694214,
+ "panel_graph": {
+  "n_comm": 2652,
+  "q": 0.7,
+  "modularity": 0.43748117569781275,
+  "n_nodes": 7882,
+  "n_edges": 21630,
+  "btw_k": 64
+ },
+ "panel_tok_cov_mean": 1.0,
+ "panel_graph_n_distinct_docs": 2962,
+ "panel_graph_tr": {
+  "n_comm": 712,
+  "q": 0.5,
+  "modularity": 0.6549279121888284,
+  "n_nodes": 4039,
+  "n_edges": 9102,
+  "btw_k": 64
+ },
+ "panel_tok_cov_mean_tr": 0.6486313939094543,
+ "panel_graph_tr_n_distinct_docs": 1508,
+ "panel_tokeniser": {
+  "backend": "jieba",
+  "version": "0.42.1",
+  "max_tokens_per_item": 200,
+  "stopwords": {
+   "zh": 171,
+   "en": 86
+  }
+ }
+}
