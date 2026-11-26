@@ -30,7 +30,7 @@ day 1, actually allow?" — and it is written so that either answer (8 GB or 12 
 |---|---|
 | OS | Windows (required anyway: `phoenix_main.exe` + the PowerShell RSI supervisor are Windows-only) |
 | GPU | **RTX 5070** — Blackwell, compute capability **12.0 (sm_120)**. VRAM **8 or 12 GB, unknown until probed** |
-| kernels | sm_120 needs **CUDA 12.8+**; the binary we already have was built **on the 1660 SUPER (sm_75)** → see §1.5, this is the one real day-1 risk |
+| kernels | sm_120 needs **CUDA 12.8+**; the bundle now ships `bin\cuda120\llama-server.exe`, built and verified for sm_120 (71 cubins, zero sm_75 — §1.5 measured result), so the sm_75 `build-cuda` binary is never used on the box |
 | CPU | unknown (assumed 8–16 logical cores; **it is the bottleneck for W1**) |
 | RAM | **unknown**; decides whether the 8B and the LLaVA extractor may run together (§1.3) |
 | storage | **C: ≈80 GB after cleanup, D: 10 GB, external ≈100 GB** → three-disk discipline (§1.7) |
@@ -226,6 +226,8 @@ python scheduler.py plan --tier 12G --free 6430 --at 22.5   -> granted 2560 MiB,
   does not need to allocate to be busy.
 
 ### 1.5 Blackwell / sm_120 risk block — the one day-1 failure that is not our code
+*(route A build executed and verified 2026-11-26 — see the measured result at the end of this
+section; the box-side 3-command check still runs on day 1.)*
 
 **The risk in one paragraph.** The RTX 5070 is Blackwell (GB20x), compute capability **12.0
 (sm_120)**. CUDA binaries are not forward-compatible at the SASS level: a cubin built for sm_75
@@ -259,8 +261,8 @@ nvidia-smi --query-gpu=name,memory.total,driver_version,compute_cap --format=csv
 # 2) the CUDA-side cross-check (cc from cuDeviceGetAttribute)
 C:\phx\tools\vram_tier.exe
 
-# 3) start the 8B Q4 the way W7 will, and read stderr
-C:\phx\bin\llama-server.exe -m C:\phx\models\Llama-3.1-8B-Instruct-Q4_K_M.gguf `
+# 3) start the 8B Q4 the way W7 will, and read stderr (sm_120 build, not the CPU fallback)
+C:\phx\bin\cuda120\llama-server.exe -m C:\phx\models\Llama-3.1-8B-Instruct-Q4_K_M.gguf `
   --host 127.0.0.1 --port 8082 --ctx-size 2048 --parallel 3 --threads 8 --n-gpu-layers 99 `
   2> C:\phx\runtime\8b.err.log
 Select-String -Path C:\phx\runtime\8b.err.log -Pattern 'no kernel image|CUDA error|ggml_cuda'
@@ -269,9 +271,12 @@ nvidia-smi --query-gpu=memory.used --format=csv,noheader   # expect ~5.8-6.5 GiB
 
 * **Green** (answers, ~6 GiB used, "2+2" → 4): kernels are fine, record `cc=12.0` in `env.json`
   and move on. No rebuild.
-* **Red** (`no kernel image`): **rebuild for sm_120**, §1.5 below, 10–20 min.
+* **Red** (`no kernel image`): with the shipped `bin\cuda120` binary this is the box/driver, not
+  the arch list — check the driver first (a CUDA 13.x runtime needs ≥580). If the driver is fine,
+  rebuild for sm_120 (§1.5 below, 10–20 min).
 
-**The rebuild — two routes, both ~10–20 min, ~3 GB of scratch each.**
+**The rebuild — two routes, both ~10–20 min. Route A's build tree measured 0.32 GiB; route B
+needs ~3 GB more for the toolkit itself.**
 
 *Route A (preferred): cross-build on the local 1660 SUPER box.* `nvcc` compiles device code for an
 architecture that is **not present**; this box's CUDA 13.5 supports `compute_120`/`sm_120`
@@ -280,22 +285,34 @@ on the box, no 3–5 GB on its C: drive.
 
 ```bat
 REM ---- route A: build sm_120 on the local box, ship the exe ----
+REM LLAMA_BUILD_EXAMPLES=ON is MANDATORY even though only llama-server is wanted:
+REM the target is defined in examples\server, and with examples OFF it is not
+REM generated at all (MSB1009 ... llama-server.vcxproj).
+REM CMAKE_CUDA_FLAGS=-Xcompiler=/Zc:preprocessor is MANDATORY on CUDA 13.5 + MSVC:
+REM CCCL hard-errors "MSVC/cl.exe with traditional preprocessor is used" (C1189).
 set "SRC=E:\079\v6.0Alixander\phoenix\outsides\llamacpp"
 cmake -S "%SRC%" -B "%SRC%\build-cuda-120" -G "Visual Studio 17 2022" -A x64 ^
   -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=120 -DGGML_NATIVE=OFF ^
-  -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF ^
+  -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=ON ^
+  -DCMAKE_CUDA_FLAGS=-Xcompiler=/Zc:preprocessor ^
   -DCMAKE_BUILD_TYPE=Release
 cmake --build "%SRC%\build-cuda-120" --config Release --target llama-server -j 12
 
-REM verify the cubin really is sm_120 before shipping it
+REM verify the device code really is sm_120 before shipping it.
+REM The fatbin lives in ggml-cuda.dll, NOT in the exe: cuobjdump on llama-server.exe
+REM prints "does not contain device code" and would pass a broken arch list silently.
 "C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.5\bin\cuobjdump.exe" ^
-  --list-elf "%SRC%\build-cuda-120\bin\Release\llama-server.exe" | findstr sm_120
+  --list-elf "%SRC%\build-cuda-120\bin\Release\ggml-cuda.dll" | findstr sm_120
+REM must print 71 sm_120 lines and ZERO sm_75 lines (2026-11-26 measured: 71 / 0)
 ```
 
 `build-cuda-120` is a **new** directory on purpose: overwriting `build-cuda` would rewrite the
-production GPU server's binary, which this plan forbids. Ship to the box:
-`llama-server.exe` + `cudart64_*.dll`, `cublas64_*.dll`, `cublasLt64_*.dll` from the CUDA `bin`
+production GPU server's binary, which this plan forbids. Ship to the box the whole closure:
+`llama-server.exe` + `llama.dll` + `ggml.dll` + `ggml-base.dll` + `ggml-cpu.dll` +
+`ggml-cuda.dll` + `cudart64_*.dll`, `cublas64_*.dll`, `cublasLt64_*.dll` from the CUDA `bin`
 (or put `C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.5\bin` on the box's `PATH`).
+The exe alone does not start without the llama/ggml DLLs; the bundle ships the whole
+`bin\cuda120\` directory.
 Route A requires the box's driver to support the CUDA 13.x runtime (**≈ 580+**). If the box is on
 570–579, use CUDA 12.8 semantics: build with a 12.8 toolkit (not installed locally — that is
 route B's install, or `winget`/NVIDIA archive) or fall back to `-ngl 0` for the day.
@@ -304,11 +321,50 @@ route B's install, or `winget`/NVIDIA archive) or fall back to `-ngl 0` for the 
 the same two `cmake` commands with `-DCMAKE_CUDA_ARCHITECTURES=120`. This is the route when the
 box has no toolkit **and** the driver is too old for route A.
 
-**Cost and verification.** 10–20 min of wall time, ~3 GB build dir + ~10 GB MSVC intermediates
-under `outsides\llamacpp\build-cuda-120` (delete after the exe is shipped), **0 GPU seconds**. After
-the rebuild: re-run the 3-command check; then record decode tok/s from a 64-token prompt — a healthy
-5070 should be **≥60 tok/s** for 8B Q4; a JIT-PTX fallback lands ~20–40 tok/s and is a red flag to
-investigate, not a pass.
+**Cost and verification.** 10–20 min of wall time, **0 GPU seconds**; the build tree under
+`outsides\llamacpp\build-cuda-120` **measured 0.32 GiB** on 2026-11-26 (the earlier "~3 GB build
+dir + ~10 GB MSVC intermediates" estimate was ~30× high; delete the tree after the dist is
+shipped). After the rebuild: re-run the 3-command check; then record decode tok/s from a
+64-token prompt — a healthy 5070 should be **≥60 tok/s** for 8B Q4; a JIT-PTX fallback lands
+~20–40 tok/s and is a red flag to investigate, not a pass.
+
+**Measured result (2026-11-26, this box — route A executed, G1 closed).** Built into
+`outsides\llamacpp\build-cuda-120` with the two commands above **plus two flags the existing
+`build-cuda` cache already carried**:
+
+* `-DLLAMA_BUILD_EXAMPLES=ON` — the `llama-server` target is defined in `examples\server`; with
+  examples OFF the target is not generated at all and the build dies with
+  `MSB1009: 项目文件不存在 … llama-server.vcxproj`. Tests stay OFF.
+* `-DCMAKE_CUDA_FLAGS=-Xcompiler=/Zc:preprocessor` — CUDA 13.5's CCCL hard-errors
+  *"MSVC/cl.exe with traditional preprocessor is used"* (`fatal error C1189`) on every `.cu` that
+  includes `<cuda/std/…>` without it.
+
+Configure 36 s, build **21 min** wall on `-j 12`, build tree **0.32 GiB** (measured; the ~3 GB
+estimate is conservative), **0 GPU seconds**. Artifacts in `build-cuda-120\bin\Release`:
+`llama-server.exe` **3,100,672 B**, sha256 `d8e0e58923c4…`; the device code is in
+`ggml-cuda.dll` **106,320,896 B**, sha256 `0dd1c4a64635…`. `cuobjdump --list-elf ggml-cuda.dll`
+→ **71 cubins, all `sm_120`, zero `sm_75`**; `--list-ptx` → 71 `sm_120` PTX files. The binary
+self-reports `CUDA : ARCHS = 1200`, `version: 4753 (733dd8df)`, MSVC 19.44.35229.0. (The
+production `build-cuda` cache also sets `GGML_CUDA_FORCE_MMQ=ON`; that is a per-build perf
+switch for sm_75, not required for correctness, and was deliberately **not** mirrored — the
+sm_120 build keeps upstream defaults, `GGML_CUDA_FORCE_MMQ: no`.)
+
+**1660 SUPER (sm_75) behaviour — measured.** The binary starts on this card and enumerates it
+(`--version`, `--list-devices` → `compute capability 7.5`, `CUDA : ARCHS = 1200`), loads a model,
+and dies at the **first kernel launch** with exactly the documented signature:
+
+```text
+ggml_cuda_compute_forward: ADD failed
+ggml-cuda.cu:73: CUDA error
+CUDA error: no kernel image is available for execution on the device
+```
+
+abort `0xC0000409`, i.e. the **clean-error branch** — there is no PTX-JIT fallback, because the
+embedded PTX is `compute_120` and PTX JIT only goes forward (PTX≥target), never down to sm_75.
+That is the intended, predictable outcome and it is the direct proof the arch list is 120-only.
+Production `:8082` was untouched throughout (same PID 38344, `/health` `{"status":"ok"}`, VRAM
+back to 5,839 MiB). The self-test used `-ngl 1` on a 1.1B GGUF solely to keep the allocation
+small — the 8B was never loaded against the live card.
 
 **Also on the list, and cheap to rule out:** `torch`. If W2/W3 ever use the GPU (they do not by
 default — see §7.2), the wheel must be a **cu128+ build**; a CPU wheel plus a Blackwell card is
@@ -1149,7 +1205,9 @@ is the box.
 2. Build the bundle `phoenix-bundle-<date>.zip` + `BUNDLE.sha256`: `tools/`, the **whole
    `phoenix-rsi\` tree** (`tools\` + `build\tmp\rsi\`, which a `tools\*.ps1` dot-sources as
    `..\build\tmp\rsi\rsi_common.ps1` — keep the layout intact), `phoenix_main.exe` + runtime DLLs,
-   `config/phoenix.json` (template), **stock** `llama-server.exe` + `llama-server-units2.exe`, the
+   `config/phoenix.json` (template), **stock** `llama-server.exe` + `llama-server-units2.exe`,
+   **`bin\cuda120\`** (the verified sm_120 `llama-server.exe` + its llama/ggml DLL closure + the
+   three CUDA runtime DLLs), the
    8B GGUF (**4.58 GiB**, `sha256-667b0c19…`), LLaVA `vision_tower/model.safetensors` +
    `multi_modal_projector.pt`, the 128-d `additive_jepa/vision_encoder/best.onnx`, the audio
    `env_decomposer.v2.*`, eval item files, **the locally-built W4 sidecar**
@@ -1196,16 +1254,17 @@ is the box.
    `nvidia-smi` free ≈ preflight free.
 10. **8B on the card — this is the Blackwell gate.** Preflight `-NeedMB 6300 -NGpuLayers 99 -Ctx 2048`
     (must ALLOW or the tier is not what we think), then start:
-    `C:\phx\bin\llama-server.exe -m C:\phx\models\Llama-3.1-8B-Instruct-Q4_K_M.gguf --host 127.0.0.1
+    `C:\phx\bin\cuda120\llama-server.exe -m C:\phx\models\Llama-3.1-8B-Instruct-Q4_K_M.gguf --host 127.0.0.1
     --port 8082 --ctx-size 2048 --parallel 3 --threads 8 --n-gpu-layers 99 2> C:\phx\runtime\8b.err.log`.
     `Invoke-RestMethod http://127.0.0.1:8082/health` → `{"status":"ok"}`; temp-0 "2+2=" → `4`;
     `nvidia-smi --query-gpu=memory.used` → **~5.8–6.5 GiB**. Then
     `Select-String C:\phx\runtime\8b.err.log -Pattern 'no kernel image|CUDA error'`. **PASS** =
     health ok, answer 4, VRAM ≈ 6 GiB, no kernel-image line.
-11. **If step 10 printed `no kernel image` → rebuild for sm_120 now** (§1.5 route A on the local
-    box, 10–20 min; route B on the box if the driver forces it), verify `sm_120` in the cubin,
-    ship `llama-server.exe` + cudart/cublas DLLs, and **re-run step 10**. **PASS** = step 10 all
-    green with the new binary. Do not proceed on `-ngl 0` and call it done — W7 needs the card.
+11. **If step 10 still printed `no kernel image` with the shipped sm_120 binary**, the box is the
+    problem, not the artifact: check the driver (`nvidia-smi` ≥ 580 for a CUDA 13.x runtime) and
+    the arch list (`cuobjdump --list-elf bin\cuda120\ggml-cuda.dll` must show `sm_120`; it does on
+    this box). Then rebuild on the box (§1.5 route B) or `-ngl 0` for the day. **PASS** = step 10
+    all green. Do not proceed on `-ngl 0` and call it done — W7 needs the card.
 12. **LLaVA tower loads (CPU).** One clip × 8 frames:
     `python tools\llava_signal_matrix.py --l2-extract --clips 1 --frames 8 --out-dir D:\hot\rows\smoke_w1`
     → npz has `frame_mode="vsync0"`, `frame_means (1,8,4096)`, duplicate 0; record **s/frame**
@@ -1300,7 +1359,7 @@ python C:\phx\tools\scheduler.py selftest
 python C:\phx\tools\scheduler.py plan --tier auto --free auto --at now > C:\phx\runtime\plan.json
 # 4. allocation-free preflight, then the 8B (the Blackwell gate)
 pwsh -File C:\phx\tools\gpu_preflight.ps1 -NeedMB 0 -NGpuLayers 0 -Ctx 2048
-Start-Process C:\phx\bin\llama-server.exe -ArgumentList @(
+Start-Process C:\phx\bin\cuda120\llama-server.exe -ArgumentList @(
   '-m','C:\phx\models\Llama-3.1-8B-Instruct-Q4_K_M.gguf','--host','127.0.0.1','--port','8082',
   '--ctx-size','2048','--parallel','3','--threads','8','--n-gpu-layers','99') `
   -RedirectStandardError C:\phx\runtime\8b.err.log -WindowStyle Hidden

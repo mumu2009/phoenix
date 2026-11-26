@@ -1,10 +1,9 @@
 # Rental bundle manifest — v10.1 RTX 5070 (2026-11-26)
 
 **Status:** prepared locally; **no production touch** (no service restart, no database
-write, no `compile.bat`, no git commit). This document and
-[`tools/make_rental_bundle.ps1`](../../tools/make_rental_bundle.ps1) are the only
-deliverables of this prep round; the bundle itself is produced later by the
-generator.
+write, no `compile.bat`, no git commit). The sm_120 binary gap **G1 is closed** (built,
+`cuobjdump`-verified and behaviour-tested on 2026-11-26 — §5); the bundle itself is
+still produced by the generator.
 
 **Companions:** [`compute_plan.md`](compute_plan.md) (day-1 checklist, §1.5 sm_120
 routes, §7 step 2 bundle line), [`memory_and_scheduler.md`](memory_and_scheduler.md)
@@ -16,17 +15,18 @@ routes, §7 step 2 bundle line), [`memory_and_scheduler.md`](memory_and_schedule
 
 | part | files | bytes | size | sha256 list | cap |
 |---|---:|---:|---:|---|---|
-| **A** — tools, binaries, DLLs, config, ONNX, io_head, eval, RSI, sm_120 runtime | 150 | 834,720,544 | **796.05 MiB (0.777 GiB)** | `BUNDLE.sha256` | 2 GiB **OK**, 1.22 GiB headroom |
+| **A** — tools, binaries, DLLs, config, ONNX, io_head, eval, RSI, sm_120 runtime | 156 | 946,390,512 | **902.55 MiB (0.881 GiB)** | `BUNDLE.sha256` | 2 GiB **OK**, 1.12 GiB headroom |
 | **B** — model weights (8B GGUF + sidecar GGUFs) | 3 | 6,411,374,400 | **5.971 GiB** | `BUNDLE.partB.sha256` | not capped (models) |
-| **A + B** | 153 | 7,246,094,944 | **6.749 GiB** | both | — |
+| **A + B** | 159 | 7,357,764,912 | **6.85 GiB** | both | — |
 
-Projection once the open gaps are closed (see §5): **part A ≈ 1.78 GiB** (adds
-`bin\cuda120\llama-server.exe` and the ~1 GiB W5 item sets; still under the 2 GiB
-cap) and **part B ≈ 7.44 GiB** (adds the 1.47 GiB LLaVA tower + projector).
+Projection once the remaining gaps are closed (see §6): with **G1 closed** the only part A
+growth left is the ~1 GiB W5 item set (G2) → projected **part A ≈ 1.88 GiB** (902.55 MiB +
+~1 GiB; still under the 2 GiB cap, ~0.12 GiB headroom), and **part B ≈ 7.44 GiB** once the
+1.47 GiB LLaVA tower + projector (G3) land.
 
 > **The "~3 GB bundle" target is not literally reachable with all requested
-> content.** Locally the payload is **0.78 GiB (A) + 4.58 GiB 8B GGUF (B)**. A
-> ~3 GB figure only holds if the 8B is re-fetched on the box (then A ≈ 0.78 GiB)
+> content.** Locally the payload is **0.88 GiB (A) + 4.58 GiB 8B GGUF (B)**. A
+> ~3 GB figure only holds if the 8B is re-fetched on the box (then A ≈ 0.88 GiB)
 > or if it means the non-model half; the 8B cannot fit the 2 GiB part A cap by
 > itself (4.58 GiB), which is exactly why it is part B. The numbers above are
 > measured, not estimated.
@@ -34,9 +34,9 @@ cap) and **part B ≈ 7.44 GiB** (adds the 1.47 GiB LLaVA tower + projector).
 Generator output that produced this table:
 
 ```text
-PART A :  150 files     834720544 bytes  796.05 MiB
+PART A :  156 files     946390512 bytes  902.5 MiB
 PART B :    3 files    6411374400 bytes  5.97 GiB
-TOTAL  :  153 files    7246094944 bytes  6.75 GiB
+TOTAL  :  159 files    7357764912 bytes  6.85 GiB
 PART A CAP: 2.00 GiB = 2147483648 bytes -> OK
 ```
 
@@ -47,7 +47,7 @@ PART A CAP: 2.00 GiB = 2147483648 bytes -> OK
 * **Part A (≤ 2 GiB)** is everything that makes `C:\phx` runnable: tools, the
   gateway exe + its DLL closure, config templates, the 128-d ONNX encoder + audio
   pair, the io_head checkpoints, eval item sets, the curated `phoenix-rsi` tree,
-  and the CUDA runtime needed by the sm_120 server.
+  and the sm_120 `llama-server.exe` with its llama/ggml DLL closure + CUDA runtime.
 * **Part B** is weights only. The 8B Q4_K_M is 4.58 GiB, so it always rides
   separately; it may be re-fetched on the box (verified sha
   `667b0c1932bc6ffc593ed1d03f895bf2dc8dc6df21db3042284a6f4416b06a29`) if the
@@ -66,6 +66,7 @@ PART A CAP: 2.00 GiB = 2147483648 bytes -> OK
   models\audio_env\         models\audio_env\
   eval\                     eval\
   bin\                      bin\
+  bin\cuda120\              bin\cuda120\        (sm_120 llama-server + llama/ggml DLLs + CUDA runtime)
   doc\v10.1\                doc\v10.1\
   phoenix-rsi\tools\        phoenix-rsi\tools\
   phoenix-rsi\build\tmp\rsi\ phoenix-rsi\build\tmp\rsi\
@@ -95,7 +96,7 @@ without MSys2). `poppler.dll` and `python314.dll` additionally need the VC++
 |---|---:|---:|---|
 | binaries | 34 | 93.59 MiB | `phoenix_main.exe` + 28 repo DLLs + 3 MinGW DLLs + stock `llama-server.exe` + `llama-server-units2.exe` |
 | ONNX | 11 | 162.53 MiB | 128-d vision encoder (52.1 MiB) + speech encoder/decoder pair + FSC audio encoder + ResNet50 adapter + `env_decomposer.v2.*` + manifests |
-| sm_120 | 3 | 529.16 MiB | CUDA runtime DLLs (`cudart64_13`, `cublas64_13`, `cublasLt64_13`); the sm_120 `llama-server.exe` is still missing (§5) |
+| sm_120 | 9 | 635.65 MiB | `llama-server.exe` (3.10 MiB, 71 `sm_120` cubins live in its `ggml-cuda.dll`) + `llama.dll` + `ggml.dll` + `ggml-base.dll` + `ggml-cpu.dll` + `ggml-cuda.dll` (101.40 MiB) + CUDA runtime DLLs (`cudart64_13`, `cublas64_13`, `cublasLt64_13`; 529.16 MiB) |
 | eval | 30 | 5.18 MiB | W3 audio-env manifests + 24 gate clips; summary/unit-row/held-feature sets; W5 item sets still missing |
 | io_head | 14 | 4.29 MiB | `20261126_v2`: MLP1024 (4 variants) + cosface linear128 (2 variants), `.npz` + `.f32` + contracts |
 | tools | 13 | 0.81 MiB | `hw_probe.ps1`, `vram_tier.exe` (+ `.cu` source), `gpu_preflight.ps1`, `phx_disk_guard.bat`, `scheduler.py`, `sampler.py`, `tier_matrix.py`, 4 × `memetic_propagation_*.py`, this generator |
@@ -120,6 +121,13 @@ Provenance notes:
 * `phoenix_main.exe` is the 2026-11-26 image-head build
   (`bc481d834b8bd4…`), the same BC481D83 binary whose 3 h stability evidence is
   in the log; its `libgcc`/`libstdc++`/`libwinpthread` dependencies are shipped.
+* `build\tmp\cuda120_dist\bin` is a plain copy of
+  `outsides\llamacpp\build-cuda-120\bin\Release` plus the three CUDA 13.5 runtime
+  DLLs from `C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.5\bin\x64`; it
+  is the single source the generator reads for `bin\cuda120` (`-Cuda120Dir`). It is
+  self-contained (`--version` works with `PATH` stripped to the dist dir), and
+  `ggml-cuda.dll` in it is the file that carries the verified sm_120 fatbin
+  (71 cubins; sha256 `0dd1c4a6…`). Nothing in the dist is patched for the bundle.
 
 ---
 
@@ -143,54 +151,109 @@ generator lists both as optional MISSING rather than shipping a broken pair.
 
 ---
 
-## 5. The sm_120 rebuild decision — **ship the binary (route A), not the sources**
+## 5. The sm_120 rebuild — **built, verified and shipped** (route A, executed 2026-11-26)
 
-**Decision (made now, executed before upload):**
+**Decision (made and executed):**
 
-1. Build `llama-server` for **`sm_120` on this box** with the installed CUDA 13.5
-   toolkit, into the **new** directory
-   `outsides\llamacpp\build-cuda-120\` (never overwrite `build-cuda`, which is the
-   production GPU server).
-2. Ship `bin\cuda120\llama-server.exe` **plus** `cudart64_13.dll`,
-   `cublas64_13.dll`, `cublasLt64_13.dll` (~555 MiB total; `cublasLt` alone is
-   476 MiB) in **part A**.
+1. Built `llama-server` for **`sm_120` on this box** with the installed CUDA 13.5
+   toolkit, into the **new** directory `outsides\llamacpp\build-cuda-120\` (the
+   production `build-cuda` was never written — it still holds the sm_75 server
+   that serves `:8082`, PID 38344 unchanged through this whole exercise).
+2. Ship `bin\cuda120\` — **9 files, 635.65 MiB**: `llama-server.exe` + its
+   `llama.dll` / `ggml.dll` / `ggml-base.dll` / `ggml-cpu.dll` / `ggml-cuda.dll`
+   closure + `cudart64_13.dll`, `cublas64_13.dll`, `cublasLt64_13.dll` (~555 MiB
+   of runtime; `cublasLt` alone is 476 MiB). The exe does **not** start on a bare
+   copy — the closure travels with it.
 3. **Do not** ship `outsides\llamacpp\build-cuda` (`bin\Release\llama-server.exe`,
    3,099,136 B): it is `GGML_NATIVE=ON` on the GTX 1660 SUPER ⇒ **sm_75 cubin**, the
-   `no kernel image` failure on Blackwell.
+   `no kernel image` failure on Blackwell (confirmed by the reverse test below).
 4. **Do not** ship the 2,060 MiB `outsides\llamacpp` source tree. The box has no
    MSVC/CMake/ninja/CUDA toolkit (a day to install), so sources alone cannot
-   produce a binary there; and 2.06 GiB + a ~0.9 GiB build tree does not fit the
-   2 GiB part A cap. Route A needs 0 GPU seconds and ~10–20 min of local wall time.
-   The exact source state is still reproducible from this repo (git `e3fa575`) +
+   produce a binary there; and 2.06 GiB + the build tree does not fit the 2 GiB
+   part A cap. Route A needs 0 GPU seconds and ~21 min of local wall time.
+   The exact source state is still reproducible from this repo (git `733dd8df`) +
    `llama_server_mods\` patches; only the built artifact travels.
 
-Route A commands (from `compute_plan.md` §1.5, verbatim):
+**Build, executed — two flags the plan's command was missing** (both were already in
+the production `build-cuda` cache, which is where they were found):
+
+* `-DLLAMA_BUILD_EXAMPLES=ON` — the `llama-server` target is defined in
+  `examples\server`; with examples OFF it is **not generated** and
+  `cmake --build … --target llama-server` dies with
+  `MSB1009: 项目文件不存在 … llama-server.vcxproj`. Tests stay OFF.
+* `-DCMAKE_CUDA_FLAGS=-Xcompiler=/Zc:preprocessor` — CUDA 13.5's CCCL hard-errors
+  *"MSVC/cl.exe with traditional preprocessor is used"* (`fatal error C1189`) on
+  every `.cu` that includes `<cuda/std/…>` without it.
 
 ```bat
 set "SRC=E:\079\v6.0Alixander\phoenix\outsides\llamacpp"
 cmake -S "%SRC%" -B "%SRC%\build-cuda-120" -G "Visual Studio 17 2022" -A x64 ^
   -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=120 -DGGML_NATIVE=OFF ^
-  -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF ^
+  -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=ON ^
+  -DCMAKE_CUDA_FLAGS=-Xcompiler=/Zc:preprocessor ^
   -DCMAKE_BUILD_TYPE=Release
 cmake --build "%SRC%\build-cuda-120" --config Release --target llama-server -j 12
-"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.5\bin\cuobjdump.exe" ^
-  --list-elf "%SRC%\build-cuda-120\bin\Release\llama-server.exe" | findstr sm_120
 ```
 
-**Gate before shipping:** `cuobjdump` prints `sm_120`; on the box the 3-command
-check (§1.5) answers `2+2=4`, uses ~5.8–6.5 GiB VRAM, and stderr has no
-`no kernel image`. A 64-token decode should be ≥60 tok/s; 20–40 tok/s means a
-PTX-JIT fallback and must be investigated.
+Configure 36 s, build **21 min** wall on 12 jobs, build tree **0.32 GiB**, 0 GPU
+seconds. (The production cache's `GGML_CUDA_FORCE_MMQ=ON` is an sm_75 perf switch,
+not required for correctness; it was deliberately not mirrored — the sm_120 build
+reports `GGML_CUDA_FORCE_MMQ: no`.)
+
+**Assemble the clean dist** (the only thing the generator reads for `bin\cuda120`):
+
+```powershell
+$rel  = 'E:\079\v6.0Alixander\phoenix\outsides\llamacpp\build-cuda-120\bin\Release'
+$dist = 'E:\079\v6.0Alixander\phoenix\build\tmp\cuda120_dist\bin'
+New-Item -ItemType Directory -Force $dist | Out-Null
+Copy-Item "$rel\llama-server.exe","$rel\llama.dll","$rel\ggml.dll","$rel\ggml-base.dll","$rel\ggml-cpu.dll","$rel\ggml-cuda.dll" $dist
+$cudaBin = 'C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.5\bin\x64'
+Copy-Item "$cudaBin\cudart64_13.dll","$cudaBin\cublas64_13.dll","$cudaBin\cublasLt64_13.dll" $dist
+# self-containment check: only the dist dir + system32 on PATH
+$env:PATH = "$dist;C:\Windows\system32"; & "$dist\llama-server.exe" --version
+```
+
+**Verification (measured, not assumed):**
+
+| check | result |
+|---|---|
+| `cuobjdump --list-elf …\ggml-cuda.dll` | **71 cubins, all `sm_120`, zero `sm_75`** |
+| `cuobjdump --list-ptx …\ggml-cuda.dll` | 71 `sm_120` PTX files |
+| `cuobjdump --list-elf …\llama-server.exe` | "does not contain device code" — the fatbin is in `ggml-cuda.dll`, so **the exe is not the file to check** (§1.5's command was corrected) |
+| `llama-server --version` | `version: 4753 (733dd8df)`, MSVC 19.44.35229.0, `system_info … CUDA : ARCHS = 1200` |
+| `bin\cuda120\llama-server.exe` | 3,100,672 B, sha256 `d8e0e58923c494b11d2ab3fa507ee19d7a9fb15458eb9e02613b98bec024c1e8` |
+| `bin\cuda120\ggml-cuda.dll` | 106,320,896 B, sha256 `0dd1c4a64635b8a1dde96baa59780a947af4186212e49e6a6ae40e4326ffc0c9` |
+| `build\tmp\cuda120_dist\bin` | 9 files, 666,531,152 B (635.65 MiB) |
+
+The dist was re-run with `PATH` reduced to its own directory + `system32`: `--version`
+and `--list-devices` both work, i.e. the copy is self-contained.
+
+**1660 SUPER (sm_75) behaviour — measured, and it is the clean-error branch.** On this
+box the binary starts, enumerates the card (`--version`, `--list-devices` →
+`compute capability 7.5`, `CUDA : ARCHS = 1200`), loads a 1.1B GGUF with `-ngl 1`, and
+dies at the **first kernel launch**:
+
+```text
+ggml_cuda_compute_forward: ADD failed
+ggml-cuda.cu:73: CUDA error
+CUDA error: no kernel image is available for execution on the device
+```
+
+abort `0xC0000409`. There is **no PTX-JIT fallback**: the embedded PTX is
+`compute_120`, and PTX JIT only goes forward (PTX ≥ target), so sm_75 can never consume
+it. That is the predictable outcome the plan asked for, and it is direct proof the arch
+list is 120-only. Production `:8082` was untouched (same PID 38344, `/health`
+`{"status":"ok"}`, VRAM back to 5,839 MiB).
+
+**Status: G1 CLOSED.** `build\tmp\cuda120_dist\bin` exists, the generator lists it as
+part A (156 files, 902.55 MiB), and a `-Write` no longer stops on it. What remains is
+G2 (W5 item sets, part A, +~1 GiB) and G3 (LLaVA weights, part B) — both optional in the
+generator, so neither blocks `-Write`.
 
 **Fallback if the box driver is 570–579:** route A's CUDA 13.x runtime needs
 ≈580+. Then rebuild with a CUDA 12.8 toolkit (not installed locally — route B
 installs it on the box) or run `-ngl 0` for the day. Do not retry the sm_75
 binary, and do not "reinstall the driver" for a `no kernel image`.
-
-**Current status: BLOCKING GAP.** `build-cuda-120\bin\Release` does not exist yet;
-the generator therefore lists `bin\cuda120` as a REQUIRED MISSING item and
-`-Write` refuses until it is built (or `-AllowMissing` is passed for an explicitly
-partial bundle).
 
 ---
 
@@ -198,7 +261,7 @@ partial bundle).
 
 | # | item | status | why / action |
 |---|---|---|---|
-| G1 | `bin\cuda120\llama-server.exe` (sm_120) | **BLOCKING** | route A build above; verify `sm_120` with `cuobjdump` |
+| G1 | `bin\cuda120\` (sm_120 `llama-server.exe` + DLL closure + CUDA runtime) | **CLOSED 2026-11-26** | route A built and verified: 71 cubins all `sm_120`, no `sm_75`; the 1660 SUPER gets the clean `no kernel image` error; the generator now lists it present (9 files, 635.65 MiB) |
 | G2 | W5 item sets — 600 QA + 600 image + 400 audio + 400 video JSONL + labels (~1 GiB) | open | assembly is ~1 week of local CPU work (compute_plan §2.5); build into `runtime_store\eval\w5\`, then re-run the generator |
 | G3 | LLaVA `vision_tower/model.safetensors` + `multi_modal_projector.pt` (~1.47 GiB) | open | only an incomplete shard is local; fetch the official LLaVA-1.5-7B pair (part B) |
 | G4 | `bin\phoenix_w4.exe` (isolated A/B sidecar) | optional | `phoenix_main.exe` already carries the image-head build; the dedicated sidecar is `build_parallel.ps1 -Target next -OutExe build\tmp\w4\phoenix_w4.exe` (~22 min, unique name) |
@@ -207,9 +270,11 @@ partial bundle).
 | G7 | VC++ 2015–2022 x64 runtime | usually present | needed by `poppler.dll`/`python314.dll`; install the redistributable if either fails to load |
 | G8 | 8B GGUF (4.58 GiB) | part B | copy part B separately or re-fetch `sha256-667b0c19…` on the box |
 
-Until G1/G2/G3 are closed, the generator's `-Write` is fail-closed by default
-(REQUIRED miss), and a `-AllowMissing` run produces a bundle that is explicitly
-labelled partial.
+G1 is closed and the generator now has **no REQUIRED misses**: a dry run lists only the
+optional W4 exe, W5 item sets and the two LLaVA files. `-Write` therefore succeeds today
+(part A 902.55 MiB, no cap problem) and produces a bundle that is complete except for
+those documented optional gaps; `-AllowMissing` is only needed if you insist on zero
+optional-missing records.
 
 ---
 
@@ -256,8 +321,8 @@ pwsh -File tools\make_rental_bundle.ps1 -AsJson
 pwsh -File tools\make_rental_bundle.ps1 -Write -SkipPartB
 pwsh -File tools\make_rental_bundle.ps1 -Write -AllowMissing   # explicit partial
 
-# non-default sm_120 build location
-pwsh -File tools\make_rental_bundle.ps1 -Write -Cuda120Dir D:\build\cuda120\bin\Release
+# non-default sm_120 dist location (must contain the exe AND its DLL closure)
+pwsh -File tools\make_rental_bundle.ps1 -Write -Cuda120Dir D:\build\cuda120_dist\bin
 ```
 
 `-Write` copies to `build\tmp\rental_bundle\20261126\`, re-hashes every copied file
@@ -272,7 +337,7 @@ rows, `runtime_store\datasets\` (corpora), `phoenix-rsi\runs\`/`dist\`/`package\
 
 ---
 
-## Appendix A — part A sha256 list (150 files)
+## Appendix A — part A sha256 list (156 files)
 
 Format: `sha256  bundle-relative/path` (identical to `BUNDLE.sha256`).
 
@@ -280,6 +345,12 @@ Format: `sha256  bundle-relative/path` (identical to `BUNDLE.sha256`).
 db5a1d5a0ed0ef126e005fc7449d3584353aaeb8739a18d716fe74be1254a3da  bin/cuda120/cublas64_13.dll
 ca478e1ea932f883ef4fc284f8f33d910079df4e77f9a2ec38d9b4387795f96f  bin/cuda120/cublasLt64_13.dll
 16ab35d8150b6105b7e49da264d360db4ece090157ad48d226c1dc7254136008  bin/cuda120/cudart64_13.dll
+e5ca5858dec52bafad8edb74bb08d36e33726433b37e6eec0961a2fc45109b61  bin/cuda120/ggml-base.dll
+a9a3c6d399458d67cec706bc432ff052a96d60a6a2eae8766083a40b9686aca3  bin/cuda120/ggml-cpu.dll
+0dd1c4a64635b8a1dde96baa59780a947af4186212e49e6a6ae40e4326ffc0c9  bin/cuda120/ggml-cuda.dll
+8e17ed08a431be406315ad9e71198317ec50ba34991c2ae2acf97a9363ea13a8  bin/cuda120/ggml.dll
+d8e0e58923c494b11d2ab3fa507ee19d7a9fb15458eb9e02613b98bec024c1e8  bin/cuda120/llama-server.exe
+296440978fd8dba0971704b6f515088788ac44591e7d3410cb738c32ab16d3c0  bin/cuda120/llama.dll
 19c5dc4f2227bbaf16ba65fefbefbdafa7a6e7fdc892a4b7c2b48a1bf2366a66  bin/llama-server-units2.exe
 bde5eda473a7f985ad4fd446a7f6c067cc0070630c2f45369100f39291e271d3  bin/llama-server.exe
 2d6c526a13fdaa2948893695958878a8dec119a497d13591f392b39266bf3b99  cairo.dll
@@ -289,7 +360,7 @@ ee754515dcd58ec4c3d3ea705c8096ed15814a63222b226db88bf222a3479cc3  config/model_d
 10d52e96c4757ae423fb149062d41bdf0136d0204c23f87b7e26b4348629d7a1  config/phoenix.example.json
 87ac0592a0e3b88fe517a6a22cdb6de8cf8c8c38d514d2b33bc4bf05a06c3d5b  config/phoenix.json
 0c8d7e40b4512d86969e2003a7d8bede601cfb9bc0a2d2472056a08a769769d5  deflate.dll
-392c8597515eef986bd2c088f73ef6947c18a11ff6775b0c34f5926f6d26eec9  doc/v10.1/compute_plan.md
+c712bfffcda44da1d6ad17931682b554ede76eaab6d5dbe5f5dbdbcfaa1a7230  doc/v10.1/compute_plan.md
 c21b46e6a03fda401718a910d27be37c5ac6836e16d660958dda852faf26228a  doc/v10.1/memory_and_scheduler.md
 61c6a66268a364e10a5b7bc1ff83750e1eb53244ed0d0107dc2200f35d94a3df  eval/audio_env/eval_manifest_v1.json
 d4fe62daf0c30cd4cd9332fd1282b84969e559c499af4a9080a0a77390f9fd58  eval/audio_env/eval_manifest.json
@@ -415,7 +486,7 @@ be1017ca4ca8ff837efbb343d5c8f739bd67bd1c43fb41068a539b19357c0213  python3.dll
 57ad7d27c81d140cfe9b16a6b1e75ce7fa360d613add138dcdc8a61ba0872459  tiff.dll
 a63e9992ad052671a34087b45719dea9a842928386b3807b9834532ed82074bf  tools/gpu_preflight.ps1
 4488bef18943215f35c5ce3404e8b73c107341579f1b913ab6eb092a363ea504  tools/hw_probe.ps1
-fe034d9b8a275ef250c4c12af126abc6ab9b5391caa043e45fd6f7f5c61be9be  tools/make_rental_bundle.ps1
+3f0d91414d91cdd7e22f78f28cd3e5d9df9e6ca0b50f8d7365ea5dfe8e603c36  tools/make_rental_bundle.ps1
 8218733f58eef45688cd976c8984d044e316b84c5e268b739f529edfcb83ebba  tools/memetic_propagation_eval.py
 fdf0d79e988217b4da7cc8a7339f276b3bb77785ac5b89b50cd40573628afe80  tools/memetic_propagation_extract.py
 9044ec01c33bc215d2f85b782d715340d479de4323fd881f787c2ea0cf14fdee  tools/memetic_propagation_features.py
