@@ -371,8 +371,15 @@ foreach ($f in $rsiCore) {
 }
 Add-Spec 'A' 'rsi' '..\phoenix-rsi\build\tmp\rsi\eval' 'phoenix-rsi\build\tmp\rsi\eval' $true 'W6 gate scripts (p95 / gpu guard / matrix delivery)' -Dir
 Add-Spec 'A' 'rsi' '..\phoenix-rsi\build\tmp\rsi\scripts' 'phoenix-rsi\build\tmp\rsi\scripts' $true 'W6 smoke/drill scripts' -Dir
+# REGRESSION FIX (2026-11-30): the frozen fixtures were named in package_manifest.json as shipped but never added here, so four RSI gates
+# (T001/T002/T003/T005-T006) silently returned status=skip instead of a verdict on the rental box. Ship them explicitly from now on.
+Add-Spec 'A' 'rsi' '..\phoenix-rsi\build\tmp\rsi\fixtures' 'phoenix-rsi\build\tmp\rsi\fixtures' $true 'W6 frozen fixtures (matrix_delivery / mission_tick_p95 / gtest_gate / extraction_dup_gate need them)' -Dir
+Add-Spec 'A' 'rsi-doc' '..\phoenix-rsi\doc' 'phoenix-rsi\doc' $false 'RSI design/readiness/ideas docs (text only)' -Dir
 
 # --- docs the operator needs on the box ------------------------------------
+Add-Spec 'A' 'doc' 'doc' 'doc' $false 'All repo reports (.md + small stability evidence; bulk capability_bench/memetic data excluded by the >5 MB / -Full rules)' -Dir
+Add-Spec 'A' 'config' 'config' 'config' $false 'All configs except config\phoenix.json itself (never overwrite the rental revision) and edge credentials' -Dir
+Add-Spec 'A' 'tools' 'tools' 'tools' $false 'All tools (.py/.ps1 and small assets)' -Dir
 Add-Spec 'A' 'doc' 'doc\v10.1\compute_plan.md' 'doc\v10.1\compute_plan.md' $true 'day-1 checklist + gates'
 Add-Spec 'A' 'doc' 'doc\v10.1\memory_and_scheduler.md' 'doc\v10.1\memory_and_scheduler.md' $true 'tiers / guard / scheduler contract'
 Add-Spec 'A' 'doc' '..\phoenix-rsi\doc\v10.1\rsi_supervisor.md' 'phoenix-rsi\doc\v10.1\rsi_supervisor.md' $false 'W6 RSI protocol'
