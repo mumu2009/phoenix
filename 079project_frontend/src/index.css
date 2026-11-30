@@ -1,21 +1,93 @@
+:root {
+  color-scheme: dark;
+  --bg: #070b13;
+  --bg-2: #0b1020;
+  --surface: rgba(255, 255, 255, 0.035);
+  --surface-2: rgba(255, 255, 255, 0.065);
+  --surface-3: rgba(255, 255, 255, 0.1);
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text: #e8ebf2;
+  --text-dim: rgba(232, 235, 242, 0.7);
+  --muted: rgba(232, 235, 242, 0.5);
+  --accent: #6d7cff;
+  --accent-soft: rgba(109, 124, 255, 0.16);
+  --accent-2: #22d3a6;
+  --ok: #34d399;
+  --ok-soft: rgba(52, 211, 153, 0.14);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.14);
+  --bad: #fb7185;
+  --bad-soft: rgba(251, 113, 133, 0.14);
+  --focus: #93a4ff;
+  --shadow: 0 10px 30px rgba(3, 6, 14, 0.45);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --sidebar-w: 320px;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f3f5fa;
+  --bg-2: #eef1f8;
+  --surface: #ffffff;
+  --surface-2: #eef1f8;
+  --surface-3: #e3e8f3;
+  --border: rgba(15, 23, 42, 0.12);
+  --border-strong: rgba(15, 23, 42, 0.22);
+  --text: #111827;
+  --text-dim: rgba(17, 24, 39, 0.72);
+  --muted: rgba(17, 24, 39, 0.55);
+  --accent: #4a56c9;
+  --accent-soft: rgba(74, 86, 201, 0.1);
+  --accent-2: #0d9488;
+  --ok: #047857;
+  --ok-soft: rgba(4, 120, 87, 0.1);
+  --warn: #a16207;
+  --warn-soft: rgba(161, 98, 7, 0.1);
+  --bad: #be123c;
+  --bad-soft: rgba(190, 18, 60, 0.1);
+  --focus: #4a56c9;
+  --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+}
+
 body {
   margin: 0;
-  background: #0b0f19;
-  color: #e6e8ee;
   overflow-x: hidden;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-html, body, #root {
-  height: 100%;
-  background: #0b0f19;
+code,
+.mono,
+pre {
+  font-family: var(--mono);
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+/* Visible, consistent keyboard focus everywhere (accessibility). */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

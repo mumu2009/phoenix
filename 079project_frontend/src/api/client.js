@@ -21,16 +21,52 @@ export function setAuthToken(token) {
   }
 }
 
-async function request(path, { method = 'GET', body, headers } = {}) {
+/* Byte length of a UTF-8 response body, used by the poll hub to report how
+   many bytes the client actually pulled (and therefore how much the UI saved
+   by polling less).  TextEncoder is guarded because the Jest/jsdom env may
+   not expose it; the fallback is a close-enough code-unit count. */
+function byteLength(text) {
+  if (!text) return 0;
+  try {
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(text).length;
+  } catch (_e) {
+    /* fall through */
+  }
+  return text.length;
+}
+
+function readHeader(res, name) {
+  try {
+    return (res && res.headers && typeof res.headers.get === 'function' && res.headers.get(name)) || '';
+  } catch (_e) {
+    return '';
+  }
+}
+
+/* One HTTP round trip.  Returns the parsed JSON plus the metadata the poll hub
+   needs for conditional requests (`ETag` / `Last-Modified`), response bytes and
+   HTTP status.  `noThrow` lets the poll hub turn 304/401/5xx into state instead
+   of an exception; normal callers keep the throwing `request()` contract. */
+async function requestWithMeta(path, { method = 'GET', body, headers, timeoutMs, signal } = {}) {
   const token = getAuthToken();
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs || REQUEST_TIMEOUT_MS);
+  let external = null;
+  if (signal) {
+    external = () => controller.abort();
+    if (signal.aborted) controller.abort();
+    else signal.addEventListener('abort', external);
+  }
   let res;
   try {
     res = await fetch(`${API_BASE}${path}`, {
       method,
       headers: {
         'Content-Type': 'application/json',
+        Accept: 'application/json',
+        // The browser cache is deliberately bypassed: revalidation is owned by
+        // the poll hub (TTL + content hash + ETag when the backend adds one).
+        'Cache-Control': 'no-cache',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(headers || {})
       },
@@ -46,6 +82,7 @@ async function request(path, { method = 'GET', body, headers } = {}) {
     throw e;
   } finally {
     clearTimeout(timer);
+    if (signal && external) signal.removeEventListener('abort', external);
   }
   const text = await res.text();
   let json;
@@ -54,7 +91,21 @@ async function request(path, { method = 'GET', body, headers } = {}) {
   } catch (_e) {
     json = { ok: false, error: 'invalid-json', raw: text };
   }
+  return {
+    json,
+    status: res.status,
+    ok: !!res.ok,
+    statusText: res.statusText || '',
+    bytes: byteLength(text),
+    etag: readHeader(res, 'ETag'),
+    lastModified: readHeader(res, 'Last-Modified')
+  };
+}
+
+async function request(path, { method = 'GET', body, headers } = {}) {
+  const res = await requestWithMeta(path, { method, body, headers });
   if (!res.ok) {
+    const json = res.json;
     let msg = json && typeof json === 'object'
       ? humanizeAuthError(json.error, json.message || res.statusText)
       : res.statusText;
@@ -65,7 +116,7 @@ async function request(path, { method = 'GET', body, headers } = {}) {
     err.retryAfterMs = Number(json?.retryAfterMs) || 2000;
     throw err;
   }
-  return json;
+  return res.json;
 }
 
 async function chatWithProvider(text, sessionId, extra) {
@@ -113,8 +164,45 @@ export const api = {
   contextHint: (payload) => request('/context/hint', { method: 'POST', body: payload || {} }),
   // One read-only aggregation for the sidebar status panel.
   statusPanel: () => request('/api/status/panel'),
+  /* Poll-hub primitives (v10.3).  `pollGet` performs a conditional GET: the
+     caller passes the cached validator and gets `{notModified:true}` when the
+     backend answers 304.  The current Phoenix handlers do not emit ETag /
+     Last-Modified yet (see doc/v10.1/frontend_upgrade_20261130.md), so today
+     this degrades to a plain GET plus the hub's client-side content diff; no
+     behaviour depends on the header being present. */
+  pollGet: async (path, { etag, lastModified, timeoutMs } = {}) => {
+    const headers = {};
+    if (etag) headers['If-None-Match'] = etag;
+    if (lastModified) headers['If-Modified-Since'] = lastModified;
+    const out = await requestWithMeta(path, { headers, timeoutMs });
+    if (out.status === 304) {
+      return { notModified: true, status: 304, bytes: 0, etag: out.etag || etag, lastModified: out.lastModified || lastModified };
+    }
+    if (!out.ok) {
+      const json = out.json;
+      const msg = json && typeof json === 'object'
+        ? humanizeAuthError(json.error, json.message || out.statusText)
+        : out.statusText;
+      const err = new Error(msg || `http-${out.status}`);
+      err.status = out.status;
+      err.payload = json;
+      throw err;
+    }
+    return { body: out.json, status: out.status, bytes: out.bytes, etag: out.etag, lastModified: out.lastModified };
+  },
   // Small mission payload for polling (state/pressure/rows, no deliverable).
   missionStatusCompact: () => request('/api/mission/status?compact=1'),
+  /* The full payload serialises every mission's deliverable + genome and is
+     15.9 MB decoded / 5.3 s on 2026-11-30 (66 missions).  The UI MUST NOT
+     poll it: it is fetched once per Mission-page visit (5 min in-memory TTL)
+     or on explicit request, and the live deliverable is read from the mission
+     workspace.  The compact endpoint has no goal text, so goal previews still
+     need this one manual fetch. */
+  missionStatusFull: () => request('/api/mission/status'),
+  // Sandboxed mission workspace: {action:'list'|'read'|'write'|'append', path, missionId}
+  missionFile: (payload) => request('/api/mission/file', { method: 'POST', body: payload || {} }),
+  // Cheap (<1 KB) liveness/latch probe, only used while the control tab is open.
+  safetyEstopStatus: () => request('/api/safety/estop/status'),
   speechAnalyze: (audioBase64) => request('/speech/analyze', { method: 'POST', body: { audioBase64 } }),
   speechIngest: (audioBase64, sessionId, mode) => request('/speech/ingest', { method: 'POST', body: { audioBase64, sessionId, mode } }),
   speechSynthesize: (text, options) => request('/speech/synthesize', { method: 'POST', body: { text, ...(options || {}) } }),
@@ -201,7 +289,8 @@ export const api = {
   spiderAutonomyAdapt: (payload) => request('/api/spider/autonomy/adapt', { method: 'POST', body: payload || {} }),
   missionStatus: () => request('/api/mission/status'),
   missionAssign: (payload) => request('/api/mission/assign', { method: 'POST', body: payload || {} }),
-  missionReport: (goalAchieved) => request('/api/mission/report', { method: 'POST', body: { goalAchieved } }),
+  missionReport: (goalAchieved, missionId) =>
+    request('/api/mission/report', { method: 'POST', body: missionId ? { goalAchieved, missionId } : { goalAchieved } }),
   missionReplicate: (payload) => request('/api/mission/replicate', { method: 'POST', body: payload || {} }),
   autonomyInterject: (payload) => request('/api/cognition/autonomy/interject', { method: 'POST', body: payload || {} }),
   autonomyLoop: (payload) => request('/api/cognition/autonomy/loop', { method: 'POST', body: payload || {} }),
