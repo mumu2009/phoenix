@@ -790,6 +790,10 @@ class VideoLocalOnnxModel : public VideoModel {
                         {"modelPath", modelPath_},
                         {"decoderPath", decoderPath_},
                         {"imageHead", imagehead::statusJson(headState_)},
+                        /* v10.1 maintenance 2026-12-01: warm-encoder seam
+                           counters (enabled/attempts/success/fallbacks).
+                           Pure counters, no I/O. */
+                        {"warmOnnx", phoenix::io::warmOnnxSeamStatus()},
                         {"decoderReady", decoderReady},
                         {"error", lastError_}};
     applyReadinessContract(j, readiness);

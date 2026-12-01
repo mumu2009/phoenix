@@ -1,5 +1,10 @@
 /* local_onnx.cpp - Shared C++->Python one-shot ONNX runner helpers */
 
+/* Included FIRST: it pulls winsock2.h on Windows before any other header can
+   pull windows.h, and it is the optional warm-encoder seam
+   (doc/v10.1/maintenance_20261201_prep.md). */
+#include "onnx_warm_client.hpp"
+
 #include "local_onnx.hpp"
 #include "phoenix_config.hpp"
 #include "subprocess.hpp"
@@ -515,6 +520,20 @@ nlohmann::json runLocalOnnx(
     const std::string &outputName,
     const std::vector<int> &outputShape,
     bool gpu) {
+  /* v10.1 maintenance 2026-12-01: warm encoder seam.  When AI_WARM_ONNX=1 the
+     SAME float32 tensor is posted to the persistent localhost service instead
+     of spawning tools/local_onnx_runner.py.  Every failure (disabled, down,
+     timeout, protocol, size mismatch) returns ok=false here and execution
+     falls through to the shipped one-shot path below -- the seam is strictly
+     fail-open.  GPU calls stay on the one-shot path so the existing provider
+     validation/semantics are unchanged. */
+  if (!gpu && warm::warmOnnxEnabled()) {
+    nlohmann::json warmResult =
+        warm::warmOnnxEncode(modelPath, inputName, inputShape, inputFloats,
+                             outputName, outputShape);
+    if (warmResult.value("ok", false)) return warmResult;
+  }
+
   std::error_code ec;
   const auto inPath = temporaryOnnxPath().replace_extension(".in");
   const auto outPath = temporaryOnnxPath().replace_extension(".out");
@@ -597,8 +616,11 @@ nlohmann::json runLocalOnnx(
   }
   std::filesystem::remove(outPath, ec);
   result["floats"] = std::move(outputFloats);
+  result["warm"] = false;  // one-shot fallback ran (seam disabled or unavailable)
   return result;
 }
+
+nlohmann::json warmOnnxSeamStatus() { return warm::warmOnnxSeamStatus(); }
 
 }  // namespace io
 }  // namespace phoenix

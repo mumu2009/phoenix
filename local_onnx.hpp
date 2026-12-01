@@ -169,6 +169,14 @@ nlohmann::json runLocalOnnx(
     const std::vector<int> &outputShape,
     bool gpu);
 
+/* v10.1 maintenance 2026-12-01: warm-encoder seam counters for status().
+   `runLocalOnnx` routes CPU tensors through the persistent localhost service
+   when AI_WARM_ONNX=1 and falls back to the one-shot runner on ANY error.
+   This returns {enabled, host, port, attempts, success, fallbacks,
+   transportErrors, protocolErrors, meanTransportMs} and never probes the
+   service (no I/O, safe in status()). */
+nlohmann::json warmOnnxSeamStatus();
+
 }  // namespace io
 }  // namespace phoenix
 
