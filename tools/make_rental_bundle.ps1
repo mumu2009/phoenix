@@ -243,6 +243,9 @@ function Expand-Spec {
         $base = (Get-Item -LiteralPath $src).FullName.TrimEnd('\', '/')
         foreach ($f in $files) {
             $rel = $f.FullName.Substring($base.Length).TrimStart('\', '/')
+            # never ship python byte-code caches / test logs from a tools tree
+            if ($rel -match '(^|\\)__pycache__(\\|$)') { continue }
+            if ($f.Extension -eq '.pyc' -or $f.Extension -eq '.pyo') { continue }
             $dest = $Spec.Dest.TrimEnd('\', '/') + '\' + $rel
             Get-FileRecord -Spec $Spec -SourceFile $f.FullName -DestRel $dest
         }
@@ -282,6 +285,24 @@ foreach ($m in $memetic) {
     Add-Spec 'A' 'tools' ('tools\' + $m.Name) ('tools\' + $m.Name) $false 'memetic propagation feature/extract/gen/eval (small)'
 }
 
+# --- warm ONNX encoder sidecar (v10.1 maintenance 2026-12-01) --------------
+# REGRESSION FIX (2026-12-01): the warm seam is a C++ client (onnx_warm_client.hpp)
+# plus a long-lived localhost service on :5118.  Without these files on the box the
+# gateway silently falls back to the ONE-SHOT runner: /vision/search 50-image cold
+# build 49.1 s instead of 1.74 s and /vision/analyze 838 ms instead of 87 ms.
+# gateway_loop.ps1 starts the service at boot, start_warm_onnx.ps1 starts it by
+# hand.  required: the sidecar IS the improvement.
+Add-Spec 'A' 'warm' 'tools\start_warm_onnx.ps1' 'tools\start_warm_onnx.ps1' $true 'bounded, fail-open starter for the warm encoder (sets AI_WARM_ONNX/AI_WARM_ONNX_URL)'
+Add-Spec 'A' 'warm' 'tools\stop_warm_onnx.ps1' 'tools\stop_warm_onnx.ps1' $true 'stops only the pid in runtime_store\long_run\warm_onnx.pid'
+Add-Spec 'A' 'warm' 'tools\warm_onnx_service.py' 'tools\warm_onnx_service.py' $true '127.0.0.1:5118 /health + /encode, reuses the loaded session'
+Add-Spec 'A' 'warm' 'tools\warm_onnx_encoder.py' 'tools\warm_onnx_encoder.py' $true 'session cache / float32-LE request handling (service dependency)'
+Add-Spec 'A' 'warm' 'tools\warm_onnx_client.py' 'tools\warm_onnx_client.py' $false 'python-side client used by the probes'
+Add-Spec 'A' 'warm' 'tools\test_warm_onnx_seam.py' 'tools\test_warm_onnx_seam.py' $false 'seam parity test (warm vs one-shot, max|d| = 0)'
+
+# --- window / rows bank scripts (2-hour-per-day rental protocol) ------------
+Add-Spec 'A' 'window' 'tools\rows_288_window.ps1' 'tools\rows_288_window.ps1' $true 'rows-288 window bank: resumable per-mission runs, own gateway iso dirs, fail-closed cleanup'
+Add-Spec 'A' 'window' '..\phoenix-rsi\tools\rsi_window.ps1' 'phoenix-rsi\tools\rsi_window.ps1' $true 'RSI 2-hour window runner: 48 window-hours over >=24 sessions, per-window evidence'
+
 # --- phoenix_main + runtime DLLs (W4 image head / W6 sidecar) --------------
 Add-Spec 'A' 'binaries' 'phoenix_main.exe' 'phoenix_main.exe' $true 'gateway + frontend (image-head build, 2026-11-26)'
 $dlls = @(Get-ChildItem -LiteralPath $script:RepoRoot -File -Filter '*.dll' -ErrorAction SilentlyContinue | Sort-Object Name)
@@ -320,6 +341,21 @@ if ($CudaRuntimeDir) {
     }
 }
 
+# --- ops: hardened supervisor + gateway respawn wrapper --------------------
+# REGRESSION FIX (2026-12-01): the base package carried no build\ tree, so the
+# box ran the raw exe with nothing to respawn it, and the warm ONNX service had
+# no boot hook.  gateway_loop.ps1 owns the gateway child (boot watchdog 300 s,
+# real exit codes, per-respawn port re-pick, recycle channel) and starts the warm
+# encoder inline; it dot-sources phoenix_ops_auth.ps1 for signed internal tokens.
+# supervisor.ps1 is the hardening that replaced the 72 h Scheduled-Task kill
+# (0x41306): PT0S + restart-on-failure + heartbeat watchdog.
+Add-Spec 'A' 'ops' 'build\tmp\gateway_loop.ps1' 'build\tmp\gateway_loop.ps1' $true 'gateway respawn wrapper + boot watchdog + warm ONNX startup'
+Add-Spec 'A' 'ops' 'build\tmp\phoenix_ops_auth.ps1' 'build\tmp\phoenix_ops_auth.ps1' $true 'signed internal-token helper (dot-sourced by the wrapper; replaces local-* prefix trust)'
+Add-Spec 'A' 'ops' 'build\tmp\supervisor.ps1' 'build\tmp\supervisor.ps1' $true 'hardened supervisor: heartbeat, watchdog, controlled recycle'
+Add-Spec 'A' 'ops' 'build\tmp\supervisor_watchdog.ps1' 'build\tmp\supervisor_watchdog.ps1' $false 'external watchdog loop'
+Add-Spec 'A' 'ops' 'build\tmp\supervisor_task_ops.ps1' 'build\tmp\supervisor_task_ops.ps1' $false 'Scheduled Task ops (ExecutionTimeLimit PT0S, restart-on-failure)'
+Add-Spec 'A' 'ops' 'tools\supervisor_longrun.ps1' 'tools\supervisor_longrun.ps1' $false 'longrun supervisor driver'
+
 # --- config templates ------------------------------------------------------
 Add-Spec 'A' 'config' 'config\phoenix.json' 'config\phoenix.json' $true 'runtime template (LAN values are examples; review on the box)'
 Add-Spec 'A' 'config' 'config\phoenix.example.json' 'config\phoenix.example.json' $false 'documented full default tree'
@@ -338,6 +374,26 @@ Add-Spec 'A' 'onnx' 'runtime_store\models\additive_jepa\vision_resnet50_a1_in1k_
 Add-Spec 'A' 'onnx' 'runtime_store\models\audio_decomp\env_cmd4_20261122\env_decomposer.v2.f32' 'models\audio_env\env_decomposer.v2.f32' $true 'audio env 4-class head weights'
 Add-Spec 'A' 'onnx' 'runtime_store\models\audio_decomp\env_cmd4_20261122\env_decomposer.v2.json' 'models\audio_env\env_decomposer.v2.json' $true 'audio env head contract'
 Add-Spec 'A' 'onnx' 'runtime_store\models\audio_decomp\env_cmd4_20261122\env_decomposer.v2.npz' 'models\audio_env\env_decomposer.v2.npz' $false 'audio env head npz'
+
+# --- runtime model layout the C++ ACTUALLY resolves ------------------------
+# REGRESSION FIX (2026-12-01): audio_model.cpp resolveOnnxModelPath() and
+# video_model.cpp resolveOnnxModelPath() look for
+#   runtime_store/models/additive_jepa/<dir>/best.onnx   (cwd-relative)
+# and tools\start_warm_onnx.ps1 defaults to
+#   runtime_store/models/additive_jepa/vision_encoder/best.onnx.
+# The flat models\onnx\* copies above are the base-archive names and are NOT
+# read by that resolver, so a rebuild that ships only models\onnx\ produces a
+# box whose encoder is "not configured" and whose warm :5118 service cannot
+# start.  Ship the real directories.
+# Ship ONLY best.onnx + model.manifest.json per directory: the directories also
+# hold training history and checkpoints (84 / 125 / 522 MiB) that the box must
+# not receive.
+Add-Spec 'A' 'models-runtime' 'runtime_store\models\additive_jepa\vision_encoder\best.onnx' 'runtime_store\models\additive_jepa\vision_encoder\best.onnx' $true '128-d vision encoder at the path video_model.cpp + the warm service resolve'
+Add-Spec 'A' 'models-runtime' 'runtime_store\models\additive_jepa\vision_encoder\model.manifest.json' 'runtime_store\models\additive_jepa\vision_encoder\model.manifest.json' $true 'vision encoder contract (pixel_values 1x3x224x224 -> concept 128)'
+Add-Spec 'A' 'models-runtime' 'runtime_store\models\additive_jepa\speech_encoder\best.onnx' 'runtime_store\models\additive_jepa\speech_encoder\best.onnx' $true 'mel-CNN speech encoder (melcnn_v1, 7B08B973, top-1 0.505) at the path audio_model.cpp resolves'
+Add-Spec 'A' 'models-runtime' 'runtime_store\models\additive_jepa\speech_encoder\model.manifest.json' 'runtime_store\models\additive_jepa\speech_encoder\model.manifest.json' $true 'speech encoder contract (waveform 1x1x1x16000 -> concept 128)'
+Add-Spec 'A' 'models-runtime' 'runtime_store\models\additive_jepa\speech_decoder\best.onnx' 'runtime_store\models\additive_jepa\speech_decoder\best.onnx' $true 'speech decoder (audio_model.cpp needs encoder AND decoder)'
+Add-Spec 'A' 'models-runtime' 'runtime_store\models\additive_jepa\speech_decoder\model.manifest.json' 'runtime_store\models\additive_jepa\speech_decoder\model.manifest.json' $true 'speech decoder contract (concept 128 -> 15872 samples)'
 
 # --- io_head checkpoints (MLP + linear) ------------------------------------
 $heads = @(Get-ChildItem -LiteralPath (Join-Path $script:RepoRoot 'runtime_store\models\io_head\20261126_v2') -File -ErrorAction SilentlyContinue | Sort-Object Name)
@@ -377,7 +433,7 @@ Add-Spec 'A' 'rsi' '..\phoenix-rsi\build\tmp\rsi\fixtures' 'phoenix-rsi\build\tm
 Add-Spec 'A' 'rsi-doc' '..\phoenix-rsi\doc' 'phoenix-rsi\doc' $false 'RSI design/readiness/ideas docs (text only)' -Dir
 
 # --- docs the operator needs on the box ------------------------------------
-Add-Spec 'A' 'doc' 'doc' 'doc' $false 'All repo reports (.md + small stability evidence; bulk capability_bench/memetic data excluded by the >5 MB / -Full rules)' -Dir
+Add-Spec 'A' 'doc' 'doc' 'doc' $false 'The CURRENT doc tree (every report + the small JSON/CSV/TSV evidence they cite; ~2010 files, ~296 MiB incl. the raw npz/parquet blobs under v10.1\memetic_data and v10.1\capability_bench)' -Dir
 Add-Spec 'A' 'config' 'config' 'config' $false 'All configs except config\phoenix.json itself (never overwrite the rental revision) and edge credentials' -Dir
 Add-Spec 'A' 'tools' 'tools' 'tools' $false 'All tools (.py/.ps1 and small assets)' -Dir
 Add-Spec 'A' 'doc' 'doc\v10.1\compute_plan.md' 'doc\v10.1\compute_plan.md' $true 'day-1 checklist + gates'
@@ -401,6 +457,19 @@ if (-not $SkipPartB) {
 # ===========================================================================
 
 foreach ($spec in $script:Specs) { Expand-Spec $spec }
+
+# Deduplicate by destination: an explicit spec (e.g. tools\start_warm_onnx.ps1)
+# is also matched by the whole-tree specs (tools -Dir), and a duplicate would
+# appear twice in BUNDLE.sha256 / bundle_manifest.json.  First spec wins.
+$seenDest = @{}
+$deduped = New-Object System.Collections.ArrayList
+foreach ($r in $script:Records) {
+    $k = $r.Dest.ToLowerInvariant()
+    if ($seenDest.ContainsKey($k)) { continue }
+    $seenDest[$k] = $true
+    [void]$deduped.Add($r)
+}
+$script:Records = $deduped
 
 $partA = @($script:Records | Where-Object { $_.Part -eq 'A' })
 $partB = @($script:Records | Where-Object { $_.Part -eq 'B' })

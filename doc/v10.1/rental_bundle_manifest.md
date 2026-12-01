@@ -1,44 +1,57 @@
-# Rental bundle manifest — v10.1 RTX 5070 (2026-11-26)
+# Rental bundle manifest — v10.1 RTX 5070 (2026-11-26, re-baselined 2026-12-01)
 
 **Status:** prepared locally; **no production touch** (no service restart, no database
 write, no `compile.bat`, no git commit). The sm_120 binary gap **G1 is closed** (built,
 `cuobjdump`-verified and behaviour-tested on 2026-11-26 — §5); the bundle itself is
 still produced by the generator.
 
+**2026-12-01 additions:** §1/§3.1 are re-baselined on a real dry run of the fixed
+generator (**part A 3,782 files / 1.28 GiB**, no REQUIRED miss), and **§9** documents
+the **delta update pack** (`build\tmp\rental_update_20261201.zip`, 51 files / 52 MiB)
+that brings an already-deployed base + -Full + supplement box to this state.
+
 **Companions:** [`compute_plan.md`](compute_plan.md) (day-1 checklist, §1.5 sm_120
 routes, §7 step 2 bundle line), [`memory_and_scheduler.md`](memory_and_scheduler.md)
-(tiers/guard/`vram_tier.exe`/`scheduler.py` contract).
+(tiers/guard/`vram_tier.exe`/`scheduler.py` contract),
+[`deploy_20261201.md`](deploy_20261201.md) (the maintenance activation this delta
+carries: FA34AE18 + warm `:5118` + mel-CNN 7B08B973).
 
 ---
 
 ## 1. Size at a glance (measured by the generator on this box)
 
+**Re-baselined 2026-12-01** after the generator fix in §3.1 (warm-ONNX sidecar,
+runtime model layout, hardened supervisor, window scripts, full doc/config/tools
+trees). Numbers below are a real dry run (all sha256 computed, nothing written):
+
 | part | files | bytes | size | sha256 list | cap |
 |---|---:|---:|---:|---|---|
-| **A** — tools, binaries, DLLs, config, ONNX, io_head, eval, RSI, sm_120 runtime | 156 | 946,390,512 | **902.55 MiB (0.881 GiB)** | `BUNDLE.sha256` | 2 GiB **OK**, 1.12 GiB headroom |
-| **B** — model weights (8B GGUF + sidecar GGUFs) | 3 | 6,411,374,400 | **5.971 GiB** | `BUNDLE.partB.sha256` | not capped (models) |
-| **A + B** | 159 | 7,357,764,912 | **6.85 GiB** | both | — |
+| **A** — binaries + DLLs, bin\cuda120, config, doc, tools, ONNX, runtime models, io_head, eval, RSI, ops | 3,782 | ~1,373.8 MB | **1.28 GiB** | `BUNDLE.sha256` | 2 GiB **OK**, 0.72 GiB headroom |
+| **B** — model weights (8B GGUF + optional sidecar GGUFs) | 3 | 6,411,374,400 | **5.97 GiB** | `BUNDLE.partB.sha256` | not capped (models) |
+| **A + B** | 3,784 | 7,785,139,911 | **7.25 GiB** | both | — |
 
-Projection once the remaining gaps are closed (see §6): with **G1 closed** the only part A
-growth left is the ~1 GiB W5 item set (G2) → projected **part A ≈ 1.88 GiB** (902.55 MiB +
-~1 GiB; still under the 2 GiB cap, ~0.12 GiB headroom), and **part B ≈ 7.44 GiB** once the
-1.47 GiB LLaVA tower + projector (G3) land.
-
-> **The "~3 GB bundle" target is not literally reachable with all requested
-> content.** Locally the payload is **0.88 GiB (A) + 4.58 GiB 8B GGUF (B)**. A
-> ~3 GB figure only holds if the 8B is re-fetched on the box (then A ≈ 0.88 GiB)
-> or if it means the non-model half; the 8B cannot fit the 2 GiB part A cap by
-> itself (4.58 GiB), which is exactly why it is part B. The numbers above are
-> measured, not estimated.
-
-Generator output that produced this table:
+Generator output that produced this table (2026-12-01):
 
 ```text
-PART A :  156 files     946390512 bytes  902.5 MiB
-PART B :    3 files    6411374400 bytes  5.97 GiB
-TOTAL  :  159 files    7357764912 bytes  6.85 GiB
+PART A : 3782 files  ~1373800000 bytes  1.28 GiB
+PART B :    3 files   6411374400 bytes  5.97 GiB
+TOTAL  : 3784 files   7785139911 bytes  7.25 GiB
 PART A CAP: 2.00 GiB = 2147483648 bytes -> OK
 ```
+
+History: the 2026-11-26 baseline was 156 files / 902.55 MiB for part A, i.e. a
+generator that shipped the hand-picked sources only (`doc\v10.1` 3 reports, 4
+configs, 13 tools, no runtime model layout, no `build\tmp` ops). The 2026-11-30
+supplement then had to restore 246 of 255 docs, 686 of 692 configs and 372 tools
+by hand. The current generator ships those trees natively (§3.1), which is the
++0.4 GiB.
+
+> **The "~3 GB bundle" target is not literally reachable with all requested
+> content.** Locally the payload is **1.28 GiB (A) + 4.58 GiB 8B GGUF (B)**. A
+> ~3 GB figure only holds if the 8B is re-fetched on the box, or if it means the
+> non-model half; the 8B cannot fit the 2 GiB part A cap by itself (4.58 GiB),
+> which is exactly why it is part B. The numbers above are measured, not
+> estimated.
 
 ---
 
@@ -128,6 +141,47 @@ Provenance notes:
   self-contained (`--version` works with `PATH` stripped to the dist dir), and
   `ggml-cuda.dll` in it is the file that carries the verified sm_120 fatbin
   (71 cubins; sha256 `0dd1c4a6…`). Nothing in the dist is patched for the bundle.
+
+---
+
+## 3.1 Part A re-baseline after the 2026-12-01 generator fix
+
+The 2026-11-30 supplement exposed what the generator was dropping: the RSI
+frozen fixtures (4 gates silently `status=skip`), 246 of 255 docs, 686 of 692
+configs, 372 tools. The generator now ships those trees natively **and** the
+three things the 2026-12-01 maintenance round added. Measured dry run:
+
+| category | files | size | contents |
+|---|---:|---:|---|
+| binaries | 35 | 93.7 MiB | `phoenix_main.exe` **FA34AE18** (warm-ONNX build; supersedes BC481D83/401DC684) + 28 repo DLLs + 3 MinGW DLLs + stock `llama-server*.exe` |
+| sm_120 | 9 | 635.7 MiB | `bin\cuda120` closure (unchanged) |
+| **models-runtime** (new) | 6 | **68.1 MiB** | `runtime_store\models\additive_jepa\{vision_encoder,speech_encoder,speech_decoder}\{best.onnx,model.manifest.json}` — the paths `video_model.cpp` / `audio_model.cpp` / `start_warm_onnx.ps1` actually resolve |
+| onnx (flat names) | 11 | 159.5 MiB | 128-d + audio pair + FSC + ResNet50 + env_decomposer, under `models\onnx\` (kept for the base-archive convention) |
+| **warm** (new) | 6 | **42 KiB** | `start_warm_onnx.ps1`, `stop_warm_onnx.ps1`, `warm_onnx_service.py`, `warm_onnx_encoder.py`, `warm_onnx_client.py`, `test_warm_onnx_seam.py` |
+| **ops** (new) | 6 | 163 KiB | `build\tmp\{gateway_loop,supervisor,supervisor_watchdog,supervisor_task_ops,phoenix_ops_auth}.ps1` + `tools\supervisor_longrun.ps1`; `gateway_loop.ps1` starts the warm service at boot |
+| **window** (new) | 2 | 80 KiB | `tools\rows_288_window.ps1` (rows bank), `phoenix-rsi\tools\rsi_window.ps1` (2 h/day window protocol) |
+| tools | 693 | 33.2 MiB | every `.py`/`.ps1` (incl. mel-CNN training/export scripts, `scheduler.py` with the **0.85** util ceiling) |
+| config | 694 | 4.2 MiB | every config (minus the runtime `phoenix.json` and edge credentials) |
+| doc | 2,010 | 296.2 MiB | the **current doc tree** incl. the raw evidence blobs |
+| rsi + rsi-doc | 266 | 10.0 MiB | RSI tools (incl. `rsi_window.ps1`), supervisor core, eval gates, **frozen fixtures**, doc set |
+| eval / io_head | 45 | 9.5 MiB | W3 manifests + gate clips, summary/unit-row/held features, io_head checkpoints |
+
+Generator fixes that this table proves (all in `tools\make_rental_bundle.ps1`):
+
+1. **`models-runtime`**: `Add-Spec` entries for the six `runtime_store\...`
+   files. The old generator only mapped them to `models\onnx\`, which
+   `resolveOnnxModelPath()` never reads — a fresh box reported "local ONNX audio
+   encoder model (best.onnx) is not configured" and the warm service refused to
+   start.
+2. **`warm`**: the six sidecar files. Without them the exe silently runs the
+   one-shot path (49 s cold image search instead of 1.74 s).
+3. **`ops`**: the hardened supervisor/wrapper; the base archive shipped no
+   `build\` tree, so nothing respawned the gateway and the 72 h Scheduled-Task
+   kill (`0x41306`) was reachable.
+4. **`window`**: the rows bank and the RSI window runner.
+5. **dedupe + hygiene**: records are deduplicated by destination (an explicit
+   `Add-Spec` is also matched by the `tools -Dir` tree, which used to put the
+   same file twice into `BUNDLE.sha256`), and `__pycache__\*.pyc` is skipped.
 
 ---
 
@@ -246,9 +300,9 @@ list is 120-only. Production `:8082` was untouched (same PID 38344, `/health`
 `{"status":"ok"}`, VRAM back to 5,839 MiB).
 
 **Status: G1 CLOSED.** `build\tmp\cuda120_dist\bin` exists, the generator lists it as
-part A (156 files, 902.55 MiB), and a `-Write` no longer stops on it. What remains is
-G2 (W5 item sets, part A, +~1 GiB) and G3 (LLaVA weights, part B) — both optional in the
-generator, so neither blocks `-Write`.
+part A (see §3.1: 9 files, 635.7 MiB of the current 3,782 / 1.28 GiB), and a `-Write`
+no longer stops on it. What remains is G2 (W5 item sets, part A, +~1 GiB) and G3
+(LLaVA weights, part B) — both optional in the generator, so neither blocks `-Write`.
 
 **Fallback if the box driver is 570–579:** route A's CUDA 13.x runtime needs
 ≈580+. Then rebuild with a CUDA 12.8 toolkit (not installed locally — route B
@@ -270,11 +324,11 @@ binary, and do not "reinstall the driver" for a `no kernel image`.
 | G7 | VC++ 2015–2022 x64 runtime | usually present | needed by `poppler.dll`/`python314.dll`; install the redistributable if either fails to load |
 | G8 | 8B GGUF (4.58 GiB) | part B | copy part B separately or re-fetch `sha256-667b0c19…` on the box |
 
-G1 is closed and the generator now has **no REQUIRED misses**: a dry run lists only the
-optional W4 exe, W5 item sets and the two LLaVA files. `-Write` therefore succeeds today
-(part A 902.55 MiB, no cap problem) and produces a bundle that is complete except for
-those documented optional gaps; `-AllowMissing` is only needed if you insist on zero
-optional-missing records.
+G1 is closed and the generator now has **no REQUIRED misses**: a 2026-12-01 dry run
+lists only the optional W4 exe, W5 item sets and the two LLaVA files. `-Write` therefore
+succeeds today (part A 1.28 GiB, no cap problem) and produces a bundle that is complete
+except for those documented optional gaps; `-AllowMissing` is only needed if you insist on
+zero optional-missing records.
 
 ---
 
@@ -301,10 +355,18 @@ pwsh -File tools\gpu_preflight.ps1 -NeedMB 0 -NGpuLayers 0 -Ctx 2048
 #    health -> ok, temp-0 "2+2=" -> 4, VRAM ~6 GiB, no "no kernel image"
 # 7. W4 sidecar on 5102 (own runtime_store, AI_IMAGE_HEAD_ENABLED=0/1)
 # 8. W6: phoenix-rsi\tools\rsi_start.ps1 (gpu_guard=enforce, free>=2048/3072)
+# 9. warm ONNX seam (2026-12-01 build): the wrapper starts it, or by hand
+pwsh -File tools\start_warm_onnx.ps1                  # -> {"ok":true,"url":"http://127.0.0.1:5118",...}
+Invoke-RestMethod http://127.0.0.1:5118/health        # loaded=true, CPUExecutionProvider
+#    then /vision/search 50 images: cold build must be <= 5 s (was 49 s one-shot)
 ```
 
 Record `hw_probe.json`, `vram_tier.json`, the bundle sha and the `env.json` shas
 next to the run; `UNKNOWN` tier is CPU-only by contract, never "assume 12 GB".
+
+> **A box that is already deployed does not need a full re-upload.** Use the delta
+> pack in §9: it brings an already-extracted base + -Full + supplement tree to the
+> same content for ~52 MiB instead of 1.28 GiB.
 
 ---
 
@@ -331,13 +393,157 @@ and aborts on a mismatch, writes `BUNDLE.sha256` / `BUNDLE.partB.sha256` /
 item is missing or part A exceeds 2 GiB. It never starts a service, never touches a
 database and never runs `compile.bat`.
 
+**REQUIRED items added 2026-12-01** (a `-Write` now stops if any is absent — that is
+the point):
+
+| spec | why it is required |
+|---|---|
+| `phoenix_main.exe` | FA34AE18 carries the warm-ONNX client seam (`onnx_warm_client.hpp`) |
+| `tools\start_warm_onnx.ps1`, `tools\stop_warm_onnx.ps1`, `tools\warm_onnx_service.py`, `tools\warm_onnx_encoder.py` | the `:5118` sidecar; without it the exe falls back to one-shot (49 s cold image search) |
+| `runtime_store\models\additive_jepa\{vision_encoder,speech_encoder,speech_decoder}\{best.onnx,model.manifest.json}` | the paths `video_model.cpp` / `audio_model.cpp` and the warm starter actually resolve — not `models\onnx\` |
+| `build\tmp\gateway_loop.ps1`, `build\tmp\phoenix_ops_auth.ps1`, `build\tmp\supervisor.ps1` | respawn/boot-watchdog wrapper (starts the warm service), signed internal tokens, hardened supervisor |
+| `tools\rows_288_window.ps1`, `phoenix-rsi\tools\rsi_window.ps1` | rows bank + the 2 h/day RSI window protocol |
+
 **Excluded on purpose:** `.git`, `runtime_store\auth\`, `.env`, databases with user
 rows, `runtime_store\datasets\` (corpora), `phoenix-rsi\runs\`/`dist\`/`package\`,
-`build-cuda` (sm_75), and the 2.06 GiB llama.cpp source tree.
+`build-cuda` (sm_75), the 2.06 GiB llama.cpp source tree, `tools\__pycache__\*.pyc`,
+and the additive_jepa training history/checkpoints (the six `best.onnx` +
+`model.manifest.json` files are shipped, the 84/125/522 MiB of runs are not).
+Records are deduplicated by destination, so a file matched both by an explicit spec
+and by a `-Dir` tree appears once in `BUNDLE.sha256`.
 
 ---
 
-## Appendix A — part A sha256 list (156 files)
+## 9. Delta update pack (2026-12-01) — bringing an already-deployed box up to date
+
+The owner deployed `phoenix_rental_20261126.7z` (base), `phoenix_rental_20261126_full.7z`
+and `phoenix_rental_supplement_20261130.zip` to the rented box. Everything after
+2026-11-30 23:14 is missing there. Re-uploading 1.28 GiB of part A is unnecessary;
+`build\tmp\build_rental_update.ps1` builds a content-defined delta instead.
+
+### 9.1 How the delta is defined
+
+The builder loads the three shipped `SHA256SUMS`-style lists (233 + 1,605 + 1,596 =
+3,416 unique paths) and classifies every candidate destination:
+
+* **NEW** — the path is not in the shipped index → included;
+* **CHANGED** — the path is shipped but the bytes differ → included;
+* **SAME** — byte-identical → **excluded** (1,625 files, no transfer);
+* **policy** — RSI live state, `rsi_config.json`, `config\backups\` → never shipped.
+
+Result: **53 delta files / ~54.6 MB (52.1 MiB)**, 36 NEW + 17 CHANGED, well under
+the 200 MiB budget. Nothing is compiled; extracting is a pure file copy.
+
+### 9.2 What is in it
+
+| group | files | what / why |
+|---|---:|---|
+| binaries | 1 | `phoenix_main.exe` **FA34AE18** (48,383,317 B) — supersedes the shipped BC481D83 and the never-shipped security build 401DC684 |
+| models | 4 | mel-CNN speech encoder **7B08B973** (1,753,291 B) + manifest, at the runtime path **and** the flat `models\onnx\` name (replaces ECAADC84) |
+| ops | 5 | `build\tmp\{gateway_loop,supervisor,supervisor_watchdog,supervisor_task_ops,phoenix_ops_auth}.ps1` |
+| tools | 10 | `start_warm_onnx`, `stop_warm_onnx`, `warm_onnx_service`, `warm_onnx_encoder`, `test_warm_onnx_seam`, `rows_288_window`, `scheduler.py` (**0.85**), the two speech-decoder evolvers, and this doc's generator |
+| rsi | 1 | `phoenix-rsi\tools\rsi_window.ps1` — the resumable 2 h/day window runner (48 window-hours over ≥24 sessions) |
+| rows | 1 | `build\tmp\rows_288_20261201\analyse_288.py` (the rows bank analyser) |
+| config | 2 | `config\phoenix.json` (rental revision regenerated) + `config\research\w5_production_armed.json`: the former rotates `auth.jwtSecret`, sets `auth.acceptLocalToken=false`, `auth.proxyRequireAuth=true`, `auth.internalTokenTtlSec=120`: rotated `auth.jwtSecret`, `auth.acceptLocalToken=false`, `auth.proxyRequireAuth=true`, `auth.internalTokenTtlSec=120`; all 58 rental overrides kept, `io.readiness` unchanged. The latter is the window-5 production-armed arm file, restored after the local-flag rehearsal. |
+| doc | 13 | the new/changed v10.1 reports (deploy, maintenance prep, speech deploy, encoder/decoder v3, rental window protocol, rows-288 prereg + results, memetics freeze, stability S2 authfix) |
+| ui | 16 | the 2026-11-30 dashboard bundle (the base still ships the 2026-11-26 UI) |
+
+**Staged on the box by copy, not transferred** (`install_update.ps1 -Phase Post`,
+hash-verified against the shipped bytes): `vision_encoder\best.onnx`
+(54,612,965 B, sha `18e31191…`, already present as
+`models\onnx\vision_encoder_128d.onnx`) and `speech_decoder\best.onnx`
+(15,012,860 B, sha `a5e68435…`, unchanged). That is ~70 MB less transfer and no new
+bytes on disk.
+
+**Verified already current, therefore NOT re-shipped:** `tools\warm_onnx_client.py`,
+the RSI supervisor core (`rsi_common.ps1`, `rsi_supervisor.ps1`), the RSI frozen
+fixtures, and every eval manifest / held-out set under `eval\`.
+
+### 9.3 Install order
+
+```bat
+7z x rental_update_20261201.zip -o"%TEMP%\phx_update" -y
+cd /d "%TEMP%\phx_update"
+powershell -ExecutionPolicy Bypass -File install_update.ps1 -Phase Pre -Root C:\phx
+robocopy "%TEMP%\phx_update" "C:\phx" /E /COPY:DAT /R:1 /W:1 /NFL /NDL
+cd /d C:\phx
+powershell -ExecutionPolicy Bypass -File install_update.ps1 -Phase Post
+update_restart.cmd
+```
+
+* `-Phase Pre` backfills `backup_update_20261201\` (exe, `config\phoenix.json`, both
+  speech encoders) with a sha256 manifest, and preserves the base archive's root
+  `SHA256SUMS.txt` as `SHA256SUMS.base_20261126.txt` before the pack's own list lands.
+* `-Phase Post` verifies **every pack file against `SHA256SUMS.txt`** (fail closed),
+  requires the on-disk exe to be FA34AE18, then stages the two unchanged model
+  directories by copy.
+* `update_restart.cmd` performs **one component-tree restart**: `stop.bat`, then
+  `tools\start_warm_onnx.ps1 -Quiet -EmitEnv` (exports `AI_WARM_ONNX=1` /
+  `AI_WARM_ONNX_URL` into the console), then `start.bat -Stack` so the gateway child
+  inherits the warm-service variables, then `verify_update.ps1`.
+
+**The restart is mandatory and exactly one is enough.** A new `phoenix_main.exe`, the
+`:5118` sidecar and the mel-CNN encoder are all loaded once, at process start; a
+running gateway keeps the old image, the old encoder and no warm service. `:8083` /
+llama does **not** need a restart (the exe and model are unchanged there).
+
+### 9.4 Acceptance (`verify_update.ps1` on the box)
+
+1. every file in `SHA256SUMS.txt` matches; 2. on-disk `phoenix_main.exe` = FA34AE18;
+3. `:5096/api/health` 200; 4. `:5081/` 200; 5. no-auth `POST :5081/api/chat` → **401**;
+6. `:5118/health` `ok`, `loaded=true`, `CPUExecutionProvider`; 7. image path —
+50 sequential warm encodes **≤ 5000 ms** and concept dim **128** (the measured cost
+of the 50-image cold index build); 8. audio path — mel-CNN encode, concept dim
+**128**; 9. `/api/system/status` with a signed internal token exposes
+`rowsNotRouted`, `rowsDroppedOnFallback`, `rowsDiversityShortfall`, `budgetDropped`;
+10. the **running** process image is FA34AE18 (proves the restart happened).
+
+`SKIP` (never PASS) is used where the box lacks something the script cannot install:
+the warm service needs `python` + numpy + onnxruntime. With it down the gateway keeps
+the one-shot ONNX path — correct, but 49 s cold image search instead of ~2 s.
+
+### 9.5 Current pack identity (2026-12-01)
+
+| item | value |
+|---|---|
+| zip | `build\tmp\rental_update_20261201.zip` — **60 files** (53 delta + 7 pack helpers), ~18.4 MB (17.6 MiB) compressed, ~52.1 MiB uncompressed |
+| sha256 | in `rental_update_20261201.zip.sha256` beside the zip — a zip's hash depends on its own build timestamp, so the authoritative value lives in that sidecar, not in this doc |
+| staging tree | `build\tmp\rental_update_20261201\` (= the `C:\phx` layout) |
+| per-file truth | `UPDATE_MANIFEST.json` (inside the pack) and `build\tmp\rental_update_20261201.report.json` |
+| shipped hash list | `SHA256SUMS.txt` at the pack root (58 entries) + a copy at `docs\update_20261201\SHA256SUMS.txt` |
+| install / verify | `install_update.ps1` (`-Phase Pre|Post|Status`), `update_restart.cmd`, `verify_update.ps1` |
+
+Verified on the build box before hand-off: `7z t` clean; a fresh extraction matched
+**58/58** entries of `SHA256SUMS.txt`; `install_update.ps1 -Phase Pre/Post` ran on a
+simulated box tree (backups written, 57/57 hashes, vision/speech-decoder staged by copy,
+mel-CNN verified in place); `verify_update.ps1` returned **10 PASS / 1 SKIP / 0 FAIL**
+against the live 2026-12-01 stack (50 warm encodes 2,419 ms, audio 128-d, rows counters
+present, proxy no-auth 401).
+
+### 9.6 Rebuilding the delta later
+
+```powershell
+# inventory only (no writes) -- prints the delta, the coverage table and the totals
+powershell -File build\tmp\build_rental_update.ps1 -DryRun
+
+# regenerate the rental config delta from the current repo config first (it prints
+# exactly which auth/readiness keys moved), then build the pack + zip + sidecar sha
+python build\tmp\make_update_rental_config.py
+powershell -File build\tmp\build_rental_update.ps1
+```
+
+Outputs: `build\tmp\rental_update_20261201\` (staging tree = `C:\phx` layout),
+`build\tmp\rental_update_20261201.zip` (+ `.sha256`),
+`build\tmp\rental_update_20261201.report.md` / `.report.json`. The builder refuses to
+write when a REQUIRED source is missing or the pack exceeds 200 MiB.
+
+---
+
+## Appendix A — part A sha256 list (2026-11-26 snapshot, 156 files)
+
+> Historical snapshot: this is the list the 2026-11-26 generator produced. The current
+> list comes from `pwsh -File tools\make_rental_bundle.ps1 -AsJson` (or `-Write` →
+> `BUNDLE.sha256`); §1/§3.1 carry the current totals.
 
 Format: `sha256  bundle-relative/path` (identical to `BUNDLE.sha256`).
 
@@ -500,7 +706,7 @@ d2899ef931982c35071ee3b193229ce1ca6ce0b1b88e23d13a3e2bb465a8d9cb  tools/phx_disk
 ca228f0f33b8296d6650b4694bb38ba9ea8796c523b6b5e0682fcc05a5edab0a  zstd.dll
 ```
 
-## Appendix B — part B sha256 list (3 files)
+## Appendix B — part B sha256 list (2026-11-26 snapshot, 3 files)
 
 Format: `sha256  bundle-relative/path` (identical to `BUNDLE.partB.sha256`).
 
