@@ -4,7 +4,8 @@
 no `git commit`. Raw downloads are kept unmodified under `E:\phx_data\memetics_20261201\`; this document
 and `registry.json` are the only files written outside that tree.
 
-**Budget.** Cap 8 GB (decimal). Acquired **7,883,955,878 bytes = 7.884 GB = 7.343 GiB** in **3,070 files**.
+**Budget.** Cap 8 GB (decimal). Acquired **7,954,620,112 bytes = 7.955 GB = 7.408 GiB** in **3,070 files**
+(after the 2026-12-01 LZY repair; see §7.1).
 **Licence status:** 8 of 9 datasets are Apache-2.0 / CC BY 4.0 / CC BY-SA 3.0 / CC BY-SA 4.0; one
 (LZYFirecn) has **no declared licence** and is flagged research-only; one (xys12356) is Apache-2.0 but its
 parquet pages are not readable by the installed Arrow.
@@ -13,8 +14,8 @@ parquet pages are not readable by the installed Arrow.
 *"per-event time series (≥1 h cadence, ≥2 weeks)"*. That gap is now **closed on the Weibo side**: 641 days
 of parsed **1-minute** hot-search snapshots (2024-05-01→2025-07-31 and 2026-05-01→2026-10-31), with
 `onboard_time`, `num`, `raw_hot`, `detla` and a stable `word` key. A second platform (bilibili, 557 days,
-1-minute, rank-only) and a 28-day 20-minute Weibo series **with the actual posts and comments** are also in
-hand. A 300d fastText space and a 3-era 200d Chinese wiki word2vec space cover the pretrained-embedding gap.
+1-minute, rank-only) and a 27.5-day (24.5 days of data) 20-minute Weibo series **with the actual posts and
+comments** are also in hand. A 300d fastText space and a 3-era 200d Chinese wiki word2vec space cover the pretrained-embedding gap.
 
 **What did not change.** **No accessible source carries an impressions/views denominator.** Heat (`num`,
 `raw_hot`) is a platform ranking score, not "how many people saw it". Reopen condition #1 (exposure
@@ -29,7 +30,7 @@ cannot be resolved with this round alone. §6 lists the three requests that woul
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | `xiaomo/weibo-hotband-final` | propagation series | Apache-2.0 | 641 | 4,823,332,693 | 2024-05-01→2025-07-31 **+** 2026-05-01→2026-10-31 | 1 min | rank, realpos, word, word_scheme, label_name, onboard_time, num, raw_hot, detla, category[] | reopen #2, #3, #5; EP1 at intraday resolution |
 | 2 | `xiaomo/bilibili-hotband-final` | propagation series | Apache-2.0 | 557 | 918,440,528 | 2022-07-28→2024-02-09 | 1 min | position, keyword, hot_id, word_type, resource_id | reopen #5 (second platform) |
-| 3 | `LZYFirecn/weibo-hot-search` | series + text | **none declared** | 1,757 | 19,524,741 | 2025-05-12 20:40→2025-06-09 09:20 | 20 min | 话题, 热度, 排名, 时间, 内容(posts+comments) | reopen #2/#3 + meme units with dates |
+| 3 | `LZYFirecn/weibo-hot-search` | series + text | **none declared** | 1,757 | 90,188,975 | 2025-05-12 20:40→2025-06-09 09:20 (27.5-day span, one 3.06-day hole; 24.5 days of data) | 20 min | 话题, 热度, 排名, 时间, 内容(posts+comments) | reopen #2/#3 + meme units with dates |
 | 4 | `fastText/wiki.zh.vec` | embedding | CC BY-SA 3.0 | 1 | 861,327,482 | wiki snapshot | — | 332,647 × 300d | reopen #4; tensor test A |
 | 5 | `okdataapi/china-hot-search-daily` | series | CC BY 4.0 | 88 | 995,794 | 2026-11-12→2026-11-29 | daily (4 reads/day) | rank, name, heat, url, read_at_utc, name_en | reopen #5 (5 platforms) |
 | 6 | `bailu427510/llm-semantic-shift-data` (w2v subset) | embedding | CC BY-SA 4.0 | 7 | 1,175,979,760 | zhwiki 2021-06 / 2022-05 / 2026-06 | — | 433,828 / 452,992 / 526,691 × 200d | reopen #4 + semantic drift |
@@ -37,7 +38,7 @@ cannot be resolved with this round alone. §6 lists the three requests that woul
 | 8 | `chinazlf/Hot-Internet-search-words` | lexicon | Apache-2.0 | 2 | 2,119,792 | keywords to 2024-03-28 | — | 101,327 keywords | meme-unit lexicon |
 | 9 | `zenodo/15428610-cascade` | cascade | CC BY 4.0 | 8 | 56,151,960 | Weibo 2016-06-01 + 24 h; APS 1893–2009 | per retweet | cascade_id, root, unix ts, retweet list | cascade method validation |
 
-Totals: **3,070 files / 7,883,955,878 bytes (7.884 GB / 7.343 GiB)**. Per-dataset `sha256_manifest.tsv`
+Totals: **3,070 files / 7,954,620,112 bytes (7.955 GB / 7.408 GiB)**. Per-dataset `sha256_manifest.tsv`
 covers every raw file; `DATASET_README.md` in each folder repeats the card below.
 
 Machine-readable registry: `E:\phx_data\memetics_20261201\registry.json`
@@ -64,7 +65,8 @@ Machine-readable registry: `E:\phx_data\memetics_20261201\registry.json`
 | `https://hf-mirror.com/api/datasets?search=weibo` | GET | 200 | ID-substring search only (50 hits); `search=hot search` → 3 |
 | `https://hf-mirror.com/api/datasets/LZYFirecn/weibo-hot-search/parquet` | GET | 200 | returns `huggingface.co/...parquet` URLs |
 | `https://hf-mirror.com/api/datasets/LZYFirecn/weibo-hot-search/parquet/default/train/0.parquet` | GET | **403** | converted parquet not proxied; used per-file CSV resolve |
-| `https://hf-mirror.com/datasets/LZYFirecn/weibo-hot-search/resolve/main/weibo/<file>.csv` | GET | 200 | 1,756 CSVs (parallel curl, connection reuse: ~99 s) |
+| `https://hf-mirror.com/datasets/LZYFirecn/weibo-hot-search/resolve/main/weibo/<file>.csv` | GET | 307→200 | 1,756 CSVs; the 307 goes to `/api/resolve-cache/...` and **must be followed** (a no-`-L` retry saved the 307 bodies — §7.1) |
+| `https://hf-mirror.com/datasets/LZYFirecn/weibo-hot-search` (git partial clone) | `git cat-file blob` | 200 | repair path: 1,676 missing blobs fetched by SHA-1 (8 parallel `cat-file`), 0 failures; used after the resolve endpoint returned **429** (`Retry-After: 37`) |
 | `https://hf-mirror.com/datasets/okdataapi/china-hot-search-daily/resolve/main/data/<board>/<date>.csv` | GET | 200 | 88 CSVs |
 | `https://github.com/okdataapi/china-trends` | git clone | **connection reset** | github.com root 200, git transport blocked |
 | `https://gitee.com` | GET | 200 | reachable; no suitable dataset found |
@@ -134,7 +136,17 @@ levels.
 
 `内容` is a **Python-repr list of dicts** (single quotes) — parse with `ast.literal_eval`, not JSON. Each
 post has `author`, relative `time`, `content`, `comments[]`, `comments_count`. `visited_topics.json`
-(4.2 MB) maps **13,921 topics** to their appearance timestamps + count (max 153 appearances in 28 days).
+(4.2 MB) maps **13,921 topics** to their appearance timestamps + count (max 153 appearances across the
+1,756 snapshots).
+
+**Repaired inventory (2026-12-01).** 1,756 snapshots / 87,800 topic-snapshot rows, 13,921 topics,
+178,640 posts and 317,560 comments. Range 2025-05-12 20:40 → 2025-06-09 09:20 is a **27.53-day span with
+24.5 days of data**: one upstream hole 2025-05-19 14:20 → 2025-05-22 15:40 (3.06 days) plus eight
+40-minute gaps; 1,756 of 1,983 possible 20-min slots (88.6 %). The source embeds posts only for
+**ranks 1–25** (ranks 26–50 have an empty `内容` cell): 43,900 / 87,800 rows carry a `内容` cell,
+17,929 rows carry real post text, 6,668 topics have content at least once, and 189 snapshots have none.
+Series coverage for the H7 test: 1,302 topics with an exact 6 h pair (15,891 rows), 1,061 topics with a
+contiguous run of ≥19 snapshots (6 h; 1,122 have ≥18 snapshots = 5 h 40 min).
 
 ### 3.4 `fastText/wiki.zh.vec` — 300d Chinese word vectors
 
@@ -205,7 +217,7 @@ IDs only — no text, no impressions. APS half of the archive is citation cascad
 
 | frozen claim / reopen condition | source | verdict after this round |
 |---|---|---|
-| **#2** per-event series ≤1 h, ≥2 weeks, ≥300 snapshots | xiaomo weibo (1 min, 641 days); LZY (20 min, 28 days); zenodo (24 h cascades) | **Data now exists.** One xiaomo day already has 84 topics with ≥300 minute snapshots. A 6 h / 24 h per-event forecast is identifiable on this data. |
+| **#2** per-event series ≤1 h, ≥2 weeks, ≥300 snapshots | xiaomo weibo (1 min, 641 days); LZY (20 min, 1,756 snapshots / 24.5 days of data); zenodo (24 h cascades) | **Data now exists.** One xiaomo day already has 84 topics with ≥300 minute snapshots. A 6 h / 24 h per-event forecast is identifiable on this data. |
 | **#3** stable topic ids / cross-gap re-link >90 % | `word` (xiaomo), `keyword` (bili), `话题` (LZY), `name` (okdata), `visited_topics.json` | **Partial.** Text keys are stable within a board; the corpus's `event_id=<date>_<topic>` can now be joined on `word`, so re-link rate is measurable. Whether >90 % holds is an experiment, not a given. |
 | **#4** pretrained Chinese encoder replacing LSA | fastText 300d (332,647 types); bailu 200d × 3 eras | **Data now exists.** Tensor-view test A can be re-run in a pretrained space, and 2021→2026 gives a drift control. |
 | **#5** second genre/regime replication | bilibili 557 days; okdata 5 boards × 18 days; xiaomo 2026-05→10 | **Data now exists** for a cross-platform / cross-regime increment check (bilibili is rank-only). |
@@ -298,19 +310,52 @@ impressions. Without it, PF vs PF+C stays unidentified.
 
 - **File counts and sizes** match the source manifests for every dataset; `sha256` comparison against the
   ModelScope API hash succeeded for **641/641** weibo day-zips and **557/557** bilibili day-zips
-  (**0 mismatches**).
+  (**0 mismatches**). LZY has no upstream SHA-256 list; it is verified by per-file content validation and
+  by the **269/269** hash match of the files that survived the first pass (§7.1).
 - **Per-dataset `sha256_manifest.tsv`** (`sha256<TAB>bytes<TAB>relative_path`) covers every raw file; it is
-  regenerated deterministically and excludes itself and `DATASET_README.md`.
+  regenerated deterministically and excludes itself and `DATASET_README.md`. For LZY the manifest is written
+  **only after content validation** (CSV header, 50 rows, `时间` == filename, parseable `内容`), so a stub
+  cannot enter it.
 - **Samples**: 5 rows per dataset are printed in §3; columns were checked against intended use
   (timestamp present: `时间`/`onboard_time`/`read_at_utc`/unix ts; count present: `num`/`raw_hot`/`热度`/`heat`
   — but **no impressions column**).
 - **Known gaps:** bilibili 2023-09-10/11/12/18/26 are **upstream-empty** (HTTP 200, 0 bytes, repeated) and
   are documented, not silently missing; zenodo needed 6 resume attempts (throttling) and its final size
   matches 10,172,023 B; xys parquet pages are unreadable by pyarrow 19 (see §3.7); LZY `内容` needs
-  `ast.literal_eval`.
+  `ast.literal_eval`; LZY has a **3.06-day upstream hole** 2025-05-19 14:20 → 2025-05-22 15:40 and posts
+  only for ranks 1–25 (see §3.3).
 - **Duplication note:** a parallel `snapshot_download` of the full `xiaomo/weibo-hotband-final` repo is
   running for the same round. This round's 641-day window overlaps it; keep one copy before joining, and do
   not count both against the cap.
+
+### 7.1 The LZY stub-manifest defect (fixed 2026-12-01)
+
+The first LZY acquisition delivered **1,487 of 1,756 files as 325-byte HTTP 307 bodies**
+(`Temporary Redirect. Redirecting to /api/resolve-cache/...`), not snapshots. Only 269 were real,
+covering 4.9 days. The `sha256_manifest.tsv` was internally consistent because it hashed the bytes on
+disk — **hash verification cannot detect a redirect stub.**
+
+Cause: the primary path used `curl -sL --fail` and got 269 real files; a parallel retry then consumed a
+`url`/`output` config **without `-L`/`--fail`**, so curl wrote the 307 body and exited 0, which the wrapper
+counted as success. Replayed deterministically: the same config without `-L` produces exactly 325 B and
+exit 0; with `-L` it produces the real CSV.
+
+Repair: re-downloaded the 1,487 with a redirect-following path (`requests allow_redirects=True`, then
+the git partial clone after a 429); per-file gate on CSV header, numeric
+heat/rank, `时间` == filename timestamp, and `ast.literal_eval(内容)`; atomic `os.replace`; a per-file HTTP
+429 forced the bulk of the transfer through the git partial-clone endpoint (`git cat-file blob <oid>`),
+which was validated identically. Result: **1,756/1,756 real snapshots, 0 stubs, 87,800 rows, 13,921
+topics**; the 269 surviving files are **269/269 SHA-256 identical** before and after, cross-checking the
+recovered bytes. The old manifest is archived as `sha256_manifest.stub_defect_20261201.tsv`.
+
+**Lesson: verify content, not just hashes.** A manifest proves what was saved, never that it is the
+payload. Assert the transport result, the payload shape, the payload semantics and the expected
+date-range/file-count before writing a manifest. Full report: `lzy_repair_20261201.md`.
+The H7 increment test was re-run on the repaired data under the same pre-registration hash. It now
+**passes the gate (CI lower > 0)** with ΔR² = +0.00230 [+0.00032, +0.00431] on 14,665 usable rows /
+1,221 topics, but the CI upper bound (+0.0043) is **below the +0.005 materiality bar**, so the
+pre-registered vocabulary returns **"no content signal"**: a detectable but immaterial post increment.
+The repaired test is powered enough to exclude a material effect, which the damaged data could not do.
 
 ### Reproduce
 
@@ -337,6 +382,8 @@ E:\Anaconda\python.exe -c "import csv,ast,io; r=list(csv.reader(io.open(r'E:\phx
    (`xiaomo/weibo-hotband`, 10.58 GB) was not downloaded; it may carry unparsed API fields — open item.
 3. **Bilibili is rank-only** (no heat), so it cannot carry a growth-rate model.
 4. **LZY has no licence.** Do not redistribute; use inside the project only until the uploader declares one.
+   Its `内容` is real only for ranks 1–25, 189 snapshots have no posts, and a 3.06-day upstream hole sits at
+   2025-05-19 14:20 → 2025-05-22 15:40.
 5. **xys parquet is reader-incompatible** with pyarrow 19; do not treat a read failure as data loss.
 6. **No production touch, no build, no commit.** Nothing here changes `config/` or binaries.
 7. **2 missing bilibili windows are upstream**, not download failures.

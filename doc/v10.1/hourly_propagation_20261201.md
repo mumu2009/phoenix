@@ -17,19 +17,20 @@ propagation-rate prediction**, with a pre-registration hashed before any model w
 |---|---|---|
 | Is the hourly propagation **rate** predictable at all? | **Yes, substantially** — but most of it is the board's own cycle | R²(P+F) on the 1 h rate, 2026 out-of-regime test: **+0.4044** [+0.3867, +0.4196]; on the 6 h rate **+0.8488** [+0.8429, +0.8543] |
 | … how much of that is *topic-level* rather than board-wide? | 1 h: **0.150**; 6 h: **0.346** after removing the board-median cycle | R²(P+F) on the board-demeaned target, 2026 test |
-| Does **content** add anything beyond heat history? | **No.** +0.0005 (1 h) and +0.0007 (6 h) out-of-regime, both CIs straddling 0 | ΔR²(P+F+C − P+F), paired cluster bootstrap, 1,000 draws |
+| Does **content** add anything beyond heat history? | **No on the main panel.** +0.0005 (1 h) and +0.0007 (6 h) out-of-regime, both CIs straddling 0; the separate 20-minute post test is +0.0023, still below materiality | ΔR²(P+F+C − P+F), paired cluster bootstrap, 1,000 draws |
 | Did the 2026 regime break hurt it? | Mildly: the 1 h R² keeps **71 %** of its within-regime value | 0.4048 / 0.5673 = 0.714 (pre-registered threshold 0.50) |
 | Does the model transfer to the second board (Bilibili)? | **Rank order yes, scale no** | ρ = +0.434 (transfer) vs +0.449 (Bilibili's own within-board ρ); raw R² = **−0.318** because the prediction scale is wrong; affine-optimal R² = ρ² = **0.189** vs 0.198 within-board |
-| Do the 20-minute posts add early-6 h predictability? | **No detectable increment** (and the source is badly damaged) | ΔR² = +0.0032 [−0.0057, +0.0101] on 192 topics / 4.9 real days |
+| Do the 20-minute posts add early-6 h predictability? | **Detectable but not material** — small non-zero increment after the data repair | ΔR² = +0.00230 [+0.00032, +0.00431] on 1,221 topics / 14,665 usable rows; gate PASS, CI upper < +0.005 materiality bar |
 | Is re-entry into the ranking predictable? | **Yes** | episode-level AUC **0.773** [0.762, 0.785] on 2026; discrete-time hazard AUC 0.844 |
 
 **One-sentence verdict.** With minute data, the hourly propagation *rate of the platform heat
 counter* is genuinely predictable (R² ≈ 0.40 at 1 h, 0.85 at 6 h, out of regime), but two thirds of
 the 1 h predictability is the board-wide diurnal/rescale cycle rather than anything topic-specific,
 the topic-specific remainder is R² ≈ 0.15–0.35, and **topic content adds nothing measurable beyond
-heat history** — the frozen line's negative content result replicates at minute resolution and does
-not become a positive one. The exposure denominator is still missing, so a content effect and
-"the algorithm showed it to 10× more people" remain the same number.
+heat history on the main panel** — the frozen line's negative content result replicates at minute
+resolution. The one time-varying post test (20-minute LZY, repaired) finds a small but detectable
++0.0023 R², far too small to be a usable content effect. The exposure denominator is still missing,
+so a content effect and "the algorithm showed it to 10× more people" remain the same number.
 
 ---
 
@@ -59,7 +60,7 @@ from the one the reopen condition anticipated — see §10.
 |---|---|---|---|---|
 | `xiaomo/weibo-hotband-final` | Weibo | 1 min, 50 entries/snapshot | 641 day-zips: 2024-05-01→2025-07-31 (456 d) + 2026-05-01→2026-10-31 (184 d) | primary |
 | `xiaomo/bilibili-hotband-final` | Bilibili | 1 min, 20 entries/snapshot | 557 day-zips: 2022-07-28→2024-02-09 | **position only**, no heat |
-| `LZYFirecn/weibo-hot-search` | Weibo | 20 min + embedded posts | **only 269 of 1,756 files are real snapshots** (see §9.2) | 2025-05-12→2025-05-16 |
+| `LZYFirecn/weibo-hot-search` | Weibo | 20 min + embedded posts | **repaired 2026-12-01: 1,756/1,756 real snapshots** (see §7.2) | 2025-05-12→2025-06-09 (24.5 days of data) |
 | fastText `wiki.zh.vec` | — | — | 300 d, 332,647 types | CC BY-SA 3.0 |
 | bailu zhwiki w2v 2022 | — | — | 200 d, 452,992 types | CC BY-SA 4.0 |
 
@@ -198,7 +199,7 @@ Every gate is reported whether or not it passed. Verdict vocabulary was fixed in
 | **H4** out-of-regime survival | R²_B / R²_W (P+F+C, `r1`) | **0.4048 / 0.5673 = 0.714** | ≥ 0.50 | **PASS — regime-stable** (absolute degradation −29 %, but above the gate) |
 | **H5** idiosyncratic rate learnable | R²(P+F) on `r1_idio` | **+0.1503** [+0.1366, +0.1640] | CI lower > 0 | **PASS — predictable, not substantial**; on `r6_idio` +0.3464 |
 | **H6** transfers to Bilibili | weibo→bili rank-rate R² | **−0.3184** [−0.3387, −0.2993]; ρ +0.4344; ρ² = 0.1887 vs bili within-board 0.1976 | CI lower > 0 and ≥ 0.50 × within-board | **FAIL as stated** (raw R² negative); **rank-order transfer effectively complete** (ρ 0.434 vs 0.449 = 97 %; affine-optimal R² 0.189 vs 0.198 = 95 %) |
-| **H7** posts add early-6 h | ΔR²(history+posts − history), LZY | **+0.0032** [−0.0057, +0.0101] | CI lower > 0 | **FAIL — no detectable increment** (and the test is badly underpowered, §9.2) |
+| **H7** posts add early-6 h | ΔR²(history+posts − history), LZY | **+0.00230** [+0.00032, +0.00431] | CI lower > 0 | **PASS (narrowly)** yet **not material**: CI upper 0.0043 < +0.005, so the pre-registered vocabulary returns "no content signal"; 14,665 rows / 1,221 topics (§7.2) |
 | **H8** re-entry predictable | episode-level AUC, 2026 | **0.7730** [0.7620, 0.7845] | CI lower > 0.5 | **PASS** |
 
 **Explicit answer to the two questions the round was asked:**
@@ -335,8 +336,9 @@ the target is 90.7 % within-topic variance at 1 h. The largest content increment
 `r6_idio` on B, +0.0057 [−0.0316, +0.0406] — the point crosses the +0.005 materiality bar but the CI
 includes zero, so the pre-registered rule calls it **inconclusive, not material**.
 
-**The 20-minute post text is the one genuinely time-varying content test** (§9.2), and it also fails
-to add: +0.0032 [−0.0057, +0.0101].
+**The 20-minute post text is the one genuinely time-varying content test** (§7.2); after the data
+repair it adds a small but detectable **+0.0023 [+0.0003, +0.0043]** — non-zero, but far below a
+material content effect.
 
 ---
 
@@ -372,31 +374,42 @@ Reverse transfer (Bili → Weibo) gives a positive R² (+0.177) for exactly the 
 Bilibili's predictions are under-dispersed for Weibo's target. Content adds at most +0.002 in every
 transfer cell.
 
-### 7.2 LZY 20-minute series with posts — and a data-integrity failure
+### 7.2 LZY 20-minute series with posts — repaired, H7 re-run
 
-**The LZY download is damaged.** Of the 1,756 files delivered and "SHA256-verified", **1,487 are HTTP
-redirect stubs** whose entire body is `Temporary Redirect. Redirecting to /api/resolve-cache/...`.
-Only **269 files are real snapshots**, covering **2025-05-12 20:40 → 2025-05-16 17:20 (4.9 days)**,
-with 96.6 % of consecutive gaps exactly 20 minutes. The round's brief described this source as
-"28 days"; it is in fact **4.9 days**. The SHA-256 manifest is internally consistent — it certifies
-the bytes that were saved, including the redirect bodies — so hash verification cannot catch this.
-This is recorded as a data-provenance defect for the acquisition round.
+The first acquisition delivered 1,487 of 1,756 files as 325-byte HTTP 307 bodies (`Temporary Redirect.
+Redirecting to /api/resolve-cache/...`); only 269 were real snapshots (4.9 days). The SHA-256 manifest
+was internally consistent — it hashed the bytes on disk — so hash verification could not catch it. This
+is recorded as a data-provenance defect and was **repaired on 2026-12-01** (full report:
+`lzy_repair_20261201.md`): 1,756 / 1,756 real snapshots, 87,800 topic-snapshot rows, 13,921 topics,
+27.53-day span with one 3.06-day upstream hole (2025-05-19 14:20 → 2025-05-22 15:40; 24.5 days of data).
+The 269 files that survived the first pass are 269/269 SHA-256 identical after the repair.
 
-Using only the real snapshots: 13,450 topic-snapshot rows, 2,297 usable rows with a 6 h-ahead
-observation matched by exact timestamp, 192 topics, train ≤ 2025-05-14 (1,218) / test > 2025-05-14
-(1,079).
+The H7 test was re-run **unchanged** against the same pre-registration
+(`3b503d394fe45faa422d667f94a937ce91b4010937f9c96131a5a1a74dce917a`, `p5b_lzy.py`): `r6` by exact
+timestamp join, day-level forward split at 55 % of dates, OLS/ridge and 1,000-draw topic-cluster
+bootstrap. The repaired data give 14,665 usable rows / 1,221 topics (train ≤ 2025-05-28: 7,522 / test:
+7,143).
 
 | model | k | R² [95 % CI, topic cluster] | ρ |
 |---|---|---|---|
-| history (heat, rank, momentum, post counts/comments) | 13 | +0.7258 [+0.6692, +0.7781] | +0.9242 |
-| history + post text (form + char-embedding PCA-16) | 46 | +0.7290 [+0.6734, +0.7820] | +0.9222 |
-| **ΔR² (posts − history)** | | **+0.0032 [−0.0057, +0.0101]** | |
+| history (heat, rank, momentum, post counts/comments) | 13 | +0.8030 [+0.7829, +0.8213] | +0.9064 |
+| history + post text (form + char-embedding PCA-16) | 46 | +0.8053 [+0.7860, +0.8232] | +0.9070 |
+| **ΔR² (posts − history)** | | **+0.00230 [+0.00032, +0.00431]** | |
 
-**H7 fails.** The 6 h rate in this short, smooth window is already highly predictable from heat
-history alone (R² 0.73), and post content adds +0.0032 with a CI spanning zero. With 192 topic
-clusters the minimum detectable increment is roughly ±0.008, so the test is underpowered by design:
-this is "no detectable increment", not "proven zero". The qualitative conclusion agrees with the
-main weibo panel.
+**H7 gate passes narrowly; the increment is not material.** The pre-registered gate is CI lower > 0,
+and the repaired interval excludes zero. But the pre-registered verdict vocabulary says a content
+increment is "no content signal" when the CI upper bound is below +0.005, and here the upper bound is
+**+0.0043**. The whole interval therefore sits below the materiality bar: the posts add a
+statistically detectable +0.23 R² points (about 0.29 % relative to the 0.803 history baseline), not a
+usable content effect. The interval is much better resolved than before: the 95 % CI half-width fell
+from ±0.0079 to **±0.0020**, and the 80 %-power minimum detectable increment is now ≈**0.0029**
+(was ≈0.011), which is what lets the test *exclude* materiality rather than merely fail to detect it.
+Two caveats keep this from being a text-drives-propagation result: (i) the increment is text form +
+embedding **beyond** a history block that already contains post counts/comments, but text exists only
+for ranks 1–25 (17,929 / 87,800 rows; 189 snapshots have none), so the embedding-coverage term can
+encode "text is available" as well as what it says; (ii) the exploratory 2 h increment is **−0.0027**,
+so the sign is not horizon-robust. The damaged-data result (+0.0032 [−0.0057, +0.0101], H7 FAIL, 192 topics)
+is preserved in `models_lzy.stub_20261201.json` and is superseded.
 
 ### 7.3 Re-entry into the ranking
 
@@ -496,18 +509,21 @@ cycle; the content contribution is not measurable without an exposure denominato
 
 ## 11. What must not be claimed from this round
 
-* **Not** "content drives propagation". Content adds ≈ 0 and is never significant.
+* **Not** "content drives propagation". Topic-static content adds ≈ 0 on every main panel; the one
+  time-varying post test (H7, repaired LZY) is +0.0023 R² [+0.0003, +0.0043] — detectable, but
+  entirely below the +0.005 materiality bar, hence "no content signal" by the pre-registered
+  vocabulary and not a usable predictor.
 * **Not** "R² = 0.85 for 6 h propagation". It is 0.85 for the *smoothed platform heat counter*, and
   0.346 after removing the board cycle.
 * **Not** "hourly propagation is 40 % predictable in a way that generalises across platforms".
   Rank order transfers to Bilibili, **scale does not** (raw R² −0.32).
-* **Not** "the LZY dataset gives 28 days of post-level data". 1,487 of its 1,756 files are redirect
-  stubs; 4.9 real days remain.
+* **Not** "the LZY dataset gives 28 continuous days of post-level data". It gives a 27.5-day span /
+  24.5 days of data (one 3.06-day upstream hole), and posts only for ranks 1–25.
 * **Not** "re-entry is driven by content". The re-entry model uses no text at all.
 * **Not** any causal statement, any exposure claim, or any generator-guidance claim. The
-  pre-registration's falsification clause (§8 of the prereg) applies: H2 and H3 both fail, so on
-  this data the propagation rate is a platform/momentum phenomenon and **no text-level generation
-  guidance is licensed**.
+  pre-registration's falsification clause (§8 of the prereg) applies: H2 and H3 both fail, and H7's
+  +0.0023 R² is too small to license text-level guidance. On this data the propagation rate is a
+  platform/momentum phenomenon and **no text-level generation guidance is licensed**.
 
 ---
 
@@ -520,11 +536,15 @@ cycle; the content contribution is not measurable without an exposure denominato
    duration-1 rows are excluded (hazard starts at duration 2), and a cleaner per-episode
    "returns within 6 h" endpoint is added as the headline. All reported hazard numbers are from the
    corrected version; the discarded version's numbers appear only in this note.
-2. **2026-12-01 — LZY loader.** The first LZY loader ingested the redirect stubs as if they were
-   CSVs and produced 13,450 rows over 5 days with 674 usable 6 h rows. It was replaced by a loader
-   that validates the CSV header; the 6 h lookahead was also changed from "exact 18-slot offset" to
-   "exact timestamp match at t+6 h", which is the correct join. Reported numbers are from the
-   corrected version.
+2. **2026-12-01 — LZY acquisition and H7 re-run.** The first LZY loader ingested the redirect stubs
+   as CSVs and produced 13,450 rows over 5 days; a header-validating loader cut it to 269 real
+   snapshots (2,297 usable 6 h rows, 192 topics) and changed the 6 h lookahead from "exact 18-slot
+   offset" to "exact timestamp match at t+6 h". That damaged-data run gave ΔR² = +0.0032
+   [−0.0057, +0.0101] (H7 FAIL, underpowered). The acquisition was then **repaired** (1,756/1,756
+   real snapshots; §7.1 of `data_acquisition_20261201.md`), and H7 was re-run **unchanged** on the
+   same pre-registration hash: **+0.00230 [+0.00032, +0.00431]**, 14,665 rows / 1,221 topics, gate
+   PASS. The damaged-data result is preserved in `models_lzy.stub_20261201.json`; all H7 numbers in
+   this note are from the repaired run.
 3. **2026-12-01 — bootstrap Spearman subsample.** During optimisation the Spearman bootstrap
    briefly used a contiguous circular slice of the cluster-ordered rows, which sampled a handful of
    dates rather than the whole set and widened the ρ CIs. It was replaced by a systematic sample with
