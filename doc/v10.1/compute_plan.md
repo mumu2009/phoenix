@@ -829,7 +829,7 @@ CI lower > 0; the null pair not separated; κ ≥ 0.6; contamination audit clean
 training corpus); runtime per eval recorded. **Cost:** ~1 week of assembly + ~1 h compute;
 on-box **< 0.2 kWh**. **Stop rule:** S5.
 
-### 2.6 W6 — RSI 48 h unattended drill with GPU guard
+### 2.6 W6 — RSI soak drill with GPU guard (2 h/day form: §2.6a; was "48 h unattended")
 
 **Question.** Does the supervisor survive 48 h unattended, with the guard *enforced*, honest
 verdicts, and no duplicate work — and does the one active lever (sidecar p95 −22.2 %) reproduce?
@@ -851,7 +851,11 @@ refuses everything on 8G), `vram_safety_mb: 1024`, `heartbeat_sec: 60`, `heartbe
 powershell -NoProfile -ExecutionPolicy Bypass -File phoenix-rsi\tools\rsi_register_task.ps1 -Force -RunNow
 powershell -NoProfile -ExecutionPolicy Bypass -File phoenix-rsi\tools\rsi_start.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File phoenix-rsi\tools\rsi_status.ps1   # heartbeat, pid, task state
-# the drill itself: leave it alone for 48 h; check status twice a day, never edit the queue
+# the drill itself: leave it alone for the window; check status twice a day, never edit the queue
+# 2 h/day owner rule (2026-12-01): do NOT leave it up for 48 h - run bounded windows instead:
+#   powershell -NoProfile -File phoenix-rsi\tools\rsi_window.ps1            # day 1
+#   powershell -NoProfile -File phoenix-rsi\tools\rsi_window.ps1 -Resume    # day 2..N
+#   powershell -NoProfile -File phoenix-rsi\tools\rsi_window.ps1 -Status    # what is left
 ```
 
 **Box-specific pre-conditions (new, because this is a desktop, not a rental):** power plan
@@ -863,7 +867,7 @@ a failure, which it is not.
 
 | # | gate | threshold |
 |---|---|---|
-| W6-a | exposure | **≥ 2,880 min** sampled, heartbeat gap ≤ 3× `heartbeat_sec` |
+| W6-a | exposure | **≥ 2,880 min** sampled, heartbeat gap ≤ 3× `heartbeat_sec` — **2 h/day form (§2.6a): sum(valid window exposure) ≥ 172,800 s over ≥ 24 windows, 0 restarts inside each** |
 | W6-b | tasks | ≥ 12 completed, ≥ 1 build task, ≥ 1 honest REVERT, 1 idempotent restart |
 | W6-c | guard enforced | 100 % of GPU tasks have a `gpu_guard` ledger field with measured util/free; the oversize task is **REFUSED** (not run, no retry storm) |
 | W6-d | failure drill | one injected kill (PID-level) detected by heartbeat and recovered **without duplicating work**; wall ≤ 1.3× serial sum |
@@ -874,6 +878,62 @@ a failure, which it is not.
 **Cost.** 48 h wall, ~1–2 GPU-hours of real work, **~18 kWh** (48 h × 0.38 kW ≈ ¥11 — the largest
 single electricity line in the sprint). **Do not run W7 or extraction concurrently** — util ≥ 30 %
 either blocks RSI (guard) or forces `declared` mode, which invalidates W6-c. **Stop rule:** S6.
+
+### 2.6a The 2 hour/day window constraint (2026-12-01) — operative W6 form
+
+**Owner constraint (binding).** The rented **RTX 5070 Laptop (8 GB, sm_120)** may be
+powered on for **~2 h per day**. Both archives are transferred. **LLaVA and any second GPU
+model are not allowed**: the 8B already uses the VRAM budget, and **1 GiB of VRAM is
+reserved for the owner**. Full protocol + evidence contract:
+`doc/v10.1/rental_window_protocol_20261201.md`.
+
+**Consequence.** "48 h unattended" (§2.6 above, gate W6-a `≥ 2 880 min`) is impossible and is
+**replaced** by **48 window-hours accumulated across ≥ 24 sessions with 0 restarts inside
+each window**. At the default 110 min window that is **27 windows ≈ 27 days** (24 windows
+only at a full 120 min). Each window is *bounded* (`rsi_supervisor.ps1 -MaxSeconds 6600`),
+checkpointed (`windows\window_state.json`, `windows\window_ledger.jsonl`) and stopped
+cleanly; the next day resumes with `-Resume`.
+
+**What runs per window** (one mission per window; 110 min + ~5 min overhead):
+
+| minute | step | tool |
+|---:|---|---|
+| 0–5 | preconditions: GPU/RAM after the reserve, TDR lookback, power plan, production ports | `rsi_window.ps1 -Status` / `-DryRun` |
+| 5–10 | 8B on the card: `-ngl 99 --ctx-size 2048 --parallel 2`, `/health`, resident MiB, stderr gate | `rsi_window.ps1` |
+| 10–120 | the bounded run (`soak`, or `drill -KillAtMin 20`, or a CPU track) | `rsi_window.ps1` |
+| 120–125 | STOP → clean exit → 8B stop → orphan + TDR re-check → summary + checkpoint | `rsi_window.ps1` |
+
+Track priority: **T1 soak** (27 windows, the long pole) → **T2 drills** (2–3, never on a soak
+day) → **T3 rows-288** (`tools\rows_288_window.ps1`, 2 windows, CPU-only) → **T4 W7**
+(units server `-ngl 0` on 8 GB). The 288-run confirmation is **0 MiB VRAM** (frozen backend
+is `llama-server-cpu-units.exe -ngl 0`), so it can run off-box and leave the windows to the
+soak; its prereg is `doc/v10.1/rows_288_window_prereg_20261201.md`.
+
+**What must NOT be attempted on this box:**
+
+* **LLaVA / the vision tower** — second GPU model; W1 extraction stays CPU (1.95 s/frame).
+* **any second GPU model** (sidecar 1B/3B, units server with `-ngl 99` beside the 8B) — on
+  8 GB the units server stays `-ngl 0`; W7 runs CPU-only here.
+* **one long single run** (48 h, overnight, "leave it alone") — the power budget forbids it;
+  every run is `-MaxSeconds`-bounded and checkpointed.
+* a drill inside a soak window (it violates "0 restarts" by design), raising `TdrDelay`,
+  compiling anything, restarting production (5096/5081/8082/8093/8100), or editing the
+  queue/eval/verifier mid-window.
+
+**The owner reserve: 1 GiB VRAM + 1 GiB RAM** (binding on every allocation):
+
+1. **VRAM:** ceiling = `free − 1024 MiB`, never `total` (§5.1 rule 1). On the 8 GB SKU:
+   8192 total − 1024 reserved = 7168 usable; the 8B at `ctx 2048 × parallel 2` is ~5 858 MiB
+   ⇒ ~1 310 MiB headroom. `parallel 3` (805 MB KV) fits but leaves ~1 040 MiB — no margin,
+   hence **`--parallel 2`**. `rsi_config.json` `vram_safety_mb: 1024` is the same number.
+2. **RAM:** 1 GiB reserved; refuse if `visible − 1024 MiB < 8 GiB`. The 8B mmap is 4.6 GiB.
+3. **`gpu_min_free_mb` must be 2048 on 8G** (the shipped 4096 refuses everything once the 8B
+   holds 5.9 GiB); `rsi_window.ps1 -ApplyConfig` writes it and logs old→new + arithmetic.
+4. No `cudaMalloc` probing, no managed-memory oversubscription (§5.1 rules 2–3).
+
+**W6 gate translation.** W6-a `≥ 2 880 min sampled` → **`sum(exposure_sec of valid soak
+windows) ≥ 172 800 s` and `count(valid windows) ≥ 24`**; every other W6 gate (b–g) is
+evaluated per window and must hold in **each** one, not just in aggregate.
 
 ### 2.7 W7 — Rows-RAG evaluation on real mission tasks (I1)
 
@@ -1029,6 +1089,12 @@ an open SQLite/WAL pair; close the app first or copy `.db` + `-wal` + `-shm` tog
 
 ## 4. Schedule (D1–D12)
 
+> **Operative form (2026-12-01):** the day plan below assumes full days on the box. Under the
+> owner's **2 h/day** rule (§2.6a) it is replaced by **window sessions**: D6–D8 become 27
+> soak windows (~27 days), drills replace soak days, and the rows-288 bank moves to its own
+> CPU-only windows. Use this table for *content and order*, and
+> `doc/v10.1/rental_window_protocol_20261201.md` §6 for the calendar.
+
 ### 4.1 Assumptions
 
 * D1 = the first day the box is available to work on (no booking, no countdown clock). Calendar
@@ -1036,8 +1102,10 @@ an open SQLite/WAL pair; close the app first or copy `.db` + `-wal` + `-shm` tog
 * **The box is somebody's desktop.** It may sleep, update, or be used for other things unless the
   operator says otherwise for a window. That is a *scheduling* fact, not a failure (§5.3).
 * One operator on the box; the Lead works locally on the CPU-only track (and the sm_120 build).
-* The 48 h drill runs **Fri 09:00 → Sun 09:00** (D6–D8) with no other GPU work, sleep disabled,
-  updates paused.
+* The soak drill runs as **bounded windows**, not as one 48 h block: `rsi_window.ps1` starts
+  the supervisor with `-MaxSeconds 6600`, stops it cleanly at ~110 min (hard stop 115), and
+  checkpoints; **48 window-hours across ≥ 24 sessions** replaces "Fri 09:00 → Sun 09:00"
+  (§2.6a). Sleep/hibernation still must be off *inside* the window.
 * **Local box rule:** CPU-only work that never touches the live gateway (writing preregs,
   assembling items, labelling, analysing returned JSON, docs, the sm_120 cross-build). No builds
   of `phoenix_main`, no restarts, no sidecars during business hours.
