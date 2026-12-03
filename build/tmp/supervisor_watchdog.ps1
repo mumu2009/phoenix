@@ -7,14 +7,34 @@
 # Application/System event, no supervisor log line), so the gateway/wrapper kept
 # running orphaned and the training loop stalled at round 7874 for ~7 h.
 #
+# 2026-12-04 FALSE POSITIVE (doc/v10.1/watchdog_false_positive_20261204.md)
+# --------------------------------------------------------------------------------
+# At 01:08:29 this watchdog restarted a HEALTHY supervisor (pid 19740): its
+# heartbeat said "STALE age=137s > 120s (pid alive but not beating, phase=mmlu)"
+# because the MMLU python eval runs synchronously inside the heartbeat thread.
+# The fix is PHASE-AWARE tolerance:
+#   - 120 s (MaxAgeSec)      : startup / idle / health / probe / unknown phase
+#   - 900 s (BusyMaxAgeSec)  : work phases (mmlu, train, test, eval, boot, gdb)
+#                              or heartbeat busy=1 (an explicit busy lease)
+#   - recent-progress veto   : never restart while the pid is alive and
+#                              supervisor.log / training.log still shows
+#                              progress within the tolerance
+#   - main-loop liveness     : heartbeat progressAgeSec (published by the
+#                              supervisor's independent heartbeat writer) is
+#                              checked too, so a beating writer cannot mask a
+#                              wedged main loop
+#   - legacy heartbeats (no busy/progressAgeSec fields) are still handled: the
+#     phase string alone selects the tolerance, so this watchdog is safe to run
+#     against the currently-running pre-fix supervisor.
+#
 # WHAT THIS DOES (one short check per invocation; scheduled every minute):
 #   1. read runtime_store/long_run/supervisor_heartbeat.json
-#   2. fresh = process alive AND ts age <= MaxAgeSec (default 120 s)
+#   2. fresh = process alive AND (beat age <= tolerance) AND (progress alive)
 #   3. if the recorded pid is GONE  -> restart the task immediately (a killed
 #      process is detected in <= one scheduler minute, independent of the age)
-#   4. if the pid is ALIVE but the beat is older than MaxAgeSec -> wedged
-#      supervisor -> write ALERTS/supervisor_stale.json, append to
-#      supervisor.log, restart the task
+#   4. if the pid is ALIVE but there is no beat and no progress for longer than
+#      the phase tolerance -> wedged supervisor -> write ALERTS/supervisor_stale.json,
+#      append to supervisor.log, restart the task
 #   5. if the heartbeat file is missing but a supervisor process is running,
 #      this is the pre-hardening script (or a just-started one): NO action,
 #      just a throttled note (rollout safety - it never kills a legacy run)
@@ -31,6 +51,7 @@ param(
     [string]$RunDir = '',
     [string]$TaskName = 'PhoenixSupervisor',
     [int]$MaxAgeSec = 120,
+    [int]$BusyMaxAgeSec = 900,
     [int]$GraceSec = 180,
     [int]$MaxRestartsPerHour = 4,
     [int]$BackoffSec = 1800,
@@ -40,7 +61,7 @@ param(
     [switch]$Json
 )
 $ErrorActionPreference = 'Continue'
-$script:WatchdogVersion = 'v10.1-silentexit-20261130'
+$script:WatchdogVersion = 'v10.1-fpfix-20261204'
 
 # ---- paths -----------------------------------------------------------------
 try {
@@ -172,6 +193,9 @@ function Get-Heartbeat {
     $h = [ordered]@{
         exists = $false; path = $hbFile; ts = $null; ageSec = $null; pid = 0
         pidAlive = $false; loop = $null; phase = $null; version = $null; raw = $null; error = ''
+        # v10.1-fpfix fields (absent on pre-2026-12-04 heartbeats)
+        busy = $false; busySec = $null; progressTs = $null; progressAgeSec = $null
+        phaseStartedAt = $null; writer = $null; writerPid = 0; mainLoop = $null
     }
     $j = Read-JsonFile $hbFile
     if (-not $j) {
@@ -184,6 +208,14 @@ function Get-Heartbeat {
     try { if ($j.loop -ne $null) { $h.loop = [int]$j.loop } } catch {}
     try { if ($j.phase) { $h.phase = [string]$j.phase } } catch {}
     try { if ($j.version) { $h.version = [string]$j.version } } catch {}
+    try { if ($j.busy) { $h.busy = [bool]$j.busy } } catch {}
+    try { if ($null -ne $j.busySec) { $h.busySec = [int]$j.busySec } } catch {}
+    try { if ($null -ne $j.progressAgeSec) { $h.progressAgeSec = [int]$j.progressAgeSec } } catch {}
+    try { if ($j.progressTs) { $h.progressTs = [string]$j.progressTs } } catch {}
+    try { if ($j.phaseStartedAt) { $h.phaseStartedAt = [string]$j.phaseStartedAt } } catch {}
+    try { if ($j.writer) { $h.writer = [string]$j.writer } } catch {}
+    try { if ($j.writerPid) { $h.writerPid = [int]$j.writerPid } } catch {}
+    try { if ($null -ne $j.mainLoop) { $h.mainLoop = [bool]$j.mainLoop } } catch {}
     try {
         $raw = [string]$j.ts
         $h.ts = $raw
@@ -195,6 +227,39 @@ function Get-Heartbeat {
     } catch { $h.error = 'heartbeat ts unparsable' }
     if ($h.pid -gt 0) { $h.pidAlive = ($null -ne (Get-Process -Id $h.pid -ErrorAction SilentlyContinue)) }
     return $h
+}
+function Test-LongPhase {
+    # Work phases that legitimately run for minutes without a main-loop beat.
+    # Everything else (startup/idle/health/probe/unknown) keeps the strict rule.
+    param([string]$Phase)
+    if (-not $Phase) { return $false }
+    $p = ([string]$Phase).Trim().ToLowerInvariant()
+    if ($p.StartsWith('loop:')) { $p = $p.Substring(5) }
+    if ($p.StartsWith('health:')) { $p = 'health' }
+    switch -Regex ($p) {
+        '^(mmlu|mmlu-done|mmlu-eval)$' { return $true }
+        '^(test|eval|train-eval|train)$' { return $true }
+        '^(8b-boot|coder-boot|boot|boot-watchdog)$' { return $true }
+        '^(gdb|stall-capture|recycle|recycle-request)$' { return $true }
+        default { return $false }
+    }
+}
+function Get-LogProgressAge {
+    # Recency of durable progress evidence.  Used as a VETO only: a live pid
+    # with recent log lines is never restarted on a stale beat alone, so a
+    # broken heartbeat writer can never kill a working supervisor.
+    $candidates = @($supLog, (Join-Path $runDir 'training.log'))
+    $min = $null
+    foreach ($p in $candidates) {
+        try {
+            $fi = Get-Item -LiteralPath $p -ErrorAction SilentlyContinue
+            if (-not $fi) { continue }
+            $age = [int]((Get-Date).ToUniversalTime() - $fi.LastWriteTimeUtc).TotalSeconds
+            if ($age -lt 0) { $age = 0 }
+            if ($min -eq $null -or $age -lt $min) { $min = $age }
+        } catch {}
+    }
+    return $min
 }
 function Get-RestartState {
     $st = [ordered]@{ restarts = @(); lastLegacyLogAt = $null; backoffUntil = $null; lastAction = $null }
@@ -259,6 +324,34 @@ $action = 'none'
 $reason = ''
 $stale = $false
 
+# ---- phase-aware tolerance (2026-12-04 false-positive fix) -----------------
+$tol = $MaxAgeSec
+$phaseBase = ''
+$longPhase = $false
+$progressAge = $null
+$logAge = $null
+if ($hb.exists) {
+    $phaseBase = [string]$hb.phase
+    $longPhase = Test-LongPhase $phaseBase
+    if ($longPhase -or $hb.busy) { $tol = $BusyMaxAgeSec }
+    $progressAge = $hb.progressAgeSec
+    if ($progressAge -eq $null -and $hb.progressTs) {
+        # pre-fix heartbeats may carry progressTs without progressAgeSec
+        try {
+            $t2 = [DateTimeOffset]::Parse([string]$hb.progressTs).UtcDateTime
+            $progressAge = [int][math]::Round(((Get-Date).ToUniversalTime() - $t2).TotalSeconds, 0)
+            if ($progressAge -lt 0) { $progressAge = 0 }
+        } catch { $progressAge = $null }
+    }
+    $logAge = Get-LogProgressAge
+}
+$progText = 'n/a'
+if ($progressAge -ne $null) { $progText = [string]$progressAge }
+$logText = 'n/a'
+if ($logAge -ne $null) { $logText = [string]$logAge }
+$busyText = 'False'
+if ($hb.busy) { $busyText = 'True' }
+
 if (Test-Path -LiteralPath $stopPath) {
     $action = 'skip'
     $reason = 'SUPERVISOR_STOP sentinel present'
@@ -272,13 +365,45 @@ if (Test-Path -LiteralPath $stopPath) {
         $action = 'restart'
         $reason = ('heartbeat pid={0} is GONE (last beat age={1}s loop={2})' -f $hb.pid, $hb.ageSec, $hb.loop)
         $stale = $true
-    } elseif ($hb.ageSec -gt $MaxAgeSec) {
-        $action = 'restart'
-        $reason = ('heartbeat STALE age={0}s > {1}s (pid={2} alive but not beating, loop={3} phase={4})' -f $hb.ageSec, $MaxAgeSec, $hb.pid, $hb.loop, $hb.phase)
-        $stale = $true
     } else {
-        $action = 'healthy'
-        $reason = ('heartbeat fresh age={0}s <= {1}s pid={2} loop={3} phase={4}' -f $hb.ageSec, $MaxAgeSec, $hb.pid, $hb.loop, $hb.phase)
+        $beatStale = ($hb.ageSec -gt $tol)
+        $progressFresh = ($progressAge -ne $null -and $progressAge -le $tol)
+        $logFresh = ($logAge -ne $null -and $logAge -le $tol)
+        $hasSignal = (($progressAge -ne $null) -or ($logAge -ne $null))
+        if ($hasSignal) {
+            # "never restart while the pid exists and its log shows recent
+            # progress": EITHER durable progress record (the heartbeat's
+            # progressTs or a recently written supervisor/training log) vetoes a
+            # restart.  A wedged main loop cannot keep either one fresh.
+            $live = ($progressFresh -or $logFresh)
+        } else {
+            # Pre-fix heartbeat with no progress fields and no logs (isolated
+            # copies): fall back to the beat itself.
+            $live = (-not $beatStale)
+        }
+        if (-not $live) {
+            $action = 'restart'
+            if ($progressAge -ne $null -and $progressAge -gt $tol) {
+                # The beat may be perfectly fresh here: the independent writer is
+                # alive but the MAIN LOOP has not progressed.  This is exactly the
+                # case the background writer must never be allowed to mask.
+                $reason = ('main loop NOT PROGRESSING progressAge={0}s > tol={1}s (pid={2} beatAge={3}s phase={4} busy={5} logAge={6}s)' -f `
+                    $progressAge, $tol, $hb.pid, $hb.ageSec, $hb.phase, $busyText, $logText)
+            } else {
+                $reason = ('heartbeat STALE age={0}s > tol={1}s (pid={2} alive but not beating, loop={3} phase={4} busy={5} progressAge={6}s logAge={7}s)' -f `
+                    $hb.ageSec, $tol, $hb.pid, $hb.loop, $hb.phase, $busyText, $progText, $logText)
+            }
+            $stale = $true
+        } elseif ($beatStale) {
+            $action = 'alert'
+            $reason = ('heartbeat STALE age={0}s > tol={1}s BUT the supervisor is alive (progressAge={2}s logAge={3}s within tol) -> alert only, NO restart (pid={4} phase={5} busy={6})' -f `
+                $hb.ageSec, $tol, $progText, $logText, $hb.pid, $hb.phase, $busyText)
+            $stale = $true
+        } else {
+            $action = 'healthy'
+            $reason = ('heartbeat fresh age={0}s <= {1}s pid={2} loop={3} phase={4} busy={5} progressAge={6}s' -f `
+                $hb.ageSec, $tol, $hb.pid, $hb.loop, $hb.phase, $busyText, $progText)
+        }
     }
 } else {
     # No heartbeat file at all.
@@ -360,12 +485,26 @@ $alertObject = [ordered]@{
         phase    = $hb.phase
         version  = $hb.version
         error    = $hb.error
+        busy     = $hb.busy
+        busySec  = $hb.busySec
+        progressTs     = $hb.progressTs
+        progressAgeSec = $progressAge
+        phaseStartedAt = $hb.phaseStartedAt
+        writer    = $hb.writer
+        writerPid = $hb.writerPid
+        mainLoop  = $hb.mainLoop
     }
     supervisorProcesses = @($procs | ForEach-Object { [ordered]@{ pid = [int]$_.ProcessId; commandLine = [string]$_.CommandLine } })
     action               = $action
     reason               = $reason
     stale                = $stale
     maxAgeSec            = $MaxAgeSec
+    busyMaxAgeSec        = $BusyMaxAgeSec
+    toleranceSec         = $tol
+    phaseBase            = $phaseBase
+    longPhase            = $longPhase
+    progressAgeSec       = $progressAge
+    logAgeSec            = $logAge
     restartsLastHour     = $restartsLastHour
     restartsInState      = @($state.restarts)
     lastFatal            = (Read-JsonFile $fatalJson)
@@ -497,6 +636,13 @@ $result = [ordered]@{
     reason          = $reason
     stale           = $stale
     dryRun          = [bool]$DryRun
+    maxAgeSec       = $MaxAgeSec
+    busyMaxAgeSec   = $BusyMaxAgeSec
+    toleranceSec    = $tol
+    phaseBase       = $phaseBase
+    longPhase       = $longPhase
+    progressAgeSec  = $progressAge
+    logAgeSec       = $logAge
     heartbeat       = $alertObject.heartbeat
     task            = $task
     supervisorPids  = @($procs | ForEach-Object { [int]$_.ProcessId })

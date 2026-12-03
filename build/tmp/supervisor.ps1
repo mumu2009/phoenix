@@ -37,7 +37,16 @@ param(
     [switch]$NoCoder,
     [switch]$LogHealthy,
     [switch]$SelfTest8B,
-    [switch]$SelfTestFatal
+    [switch]$SelfTestFatal,
+    # ---- 2026-12-04 watchdog false-positive fix ---------------------------
+    [int]$HeartbeatEverySec = 5,    # independent writer cadence
+    [switch]$NoHeartbeatWriter,     # fall back to main-loop-only beats
+    [int]$EvalMaxSec = 900,         # hard cap for one MMLU eval child
+    # verification-only hooks (never enabled by the production task command line)
+    [int]$SelfTestBlockSec = 0,     # simulate a blocking call (writer still beats)
+    [int]$SelfTestAgeSec = 0,       # pretend the last main-loop progress was N s ago
+    [int]$SelfTestEvalSec = 0,      # run Invoke-BoundedCommand against a sleeping child
+    [string]$SelfTestPhase = 'mmlu'
 )
 # v10.1 SILENT-EXIT FIX (2026-11-30 incident, doc/v10.1/supervisor_silent_exit_20261130.md)
 # --------------------------------------------------------------------------------
@@ -60,15 +69,47 @@ param(
 # non-terminating errors, and a global 'Stop' would change production
 # behaviour.  Only terminating errors can end the process; those are covered
 # by the trap + try/catch.
+#
+# v10.1 WATCHDOG FALSE-POSITIVE FIX (2026-12-04 incident,
+# doc/v10.1/watchdog_false_positive_20261204.md)
+# --------------------------------------------------------------------------------
+# 2026-12-04 01:08:29: the 1-minute watchdog restart a HEALTHY supervisor
+# (pid 19740) because its heartbeat said "STALE age=137s > 120s phase=mmlu".
+# The heartbeat was published only by the main loop thread, and the MMLU phase
+# calls a python eval SYNCHRONOUSLY with no beat in between (line "& $pythonExe
+# ... mmlu_subset_eval.py"), so any eval longer than 120 s looked like a wedge.
+# The restart reset the training loop (training.log round 7110 -> 1).
+# This version makes the beat independent of the main loop:
+#   1. a BACKGROUND job rewrites supervisor_heartbeat.json every
+#      HeartbeatEverySec (default 5 s) from shared state
+#      (supervisor_state.json: phase/busy/last-progress), so a blocked call
+#      cannot stall the beat;
+#   2. the beat carries busy + progressAgeSec, so the watchdog can still tell a
+#      busy-but-progressing supervisor from a genuinely wedged one (the writer
+#      can never mask a dead main loop);
+#   3. the MMLU call is now bounded and polled (Invoke-BoundedCommand): it beats
+#      every 5 s while the eval runs and kills the child at EvalMaxSec (900 s)
+#      instead of blocking forever;
+#   4. the main loop keeps publishing its own beat as a fallback, so a failed
+#      writer only degrades the beat to the old (loop-rate) behaviour.
 $Manage8B = -not $No8B
 $ManageCoder = -not $NoCoder
 $ErrorActionPreference = 'Continue'
-$script:SupVersion = 'v10.1-silentexit-20261130'
+$script:SupVersion = 'v10.1-fpfix-20261204'
 $script:SupStartedAt = Get-Date
 $script:Loop = 0
 $script:LogCount = 0
 $script:LogWarnAt = @{}
 $script:HeartbeatCount = 0
+# ---- shared state published to the independent heartbeat writer ------------
+$script:PhaseNow = 'startup'
+$script:PhaseStartedAt = Get-Date
+$script:BusyActive = $false
+$script:BusySince = $null
+$script:ProgressAt = Get-Date
+$script:ProgressLabel = 'startup'
+$script:HbWriterJob = $null
+$script:HbWriterMode = 'off'
 
 # ---- bootstrap: resolve repo + run dir BEFORE anything can throw unlogged --
 # If even this fails there is no log destination, so it must be loud on stderr
@@ -225,40 +266,356 @@ trap {
     exit 90
 }
 
-# ---- heartbeat: written every loop and inside every long wait --------------
+# ---- heartbeat: independent background writer + main-loop fallback --------
+# doc/v10.1/watchdog_false_positive_20261204.md
+# The main loop writes supervisor_state.json (phase, busy lease, last-progress
+# timestamp) and one beat of its own.  A separate Start-Job process rewrites
+# supervisor_heartbeat.json every HeartbeatEverySec from that state, so a
+# synchronous call that blocks the main loop (the MMLU python eval, a slow
+# llama batch, a gdb capture) can no longer make the supervisor look wedged.
+# busy + progressAgeSec are published so the watchdog can still tell "busy and
+# progressing" from "wedged while the writer keeps beating" - the writer can
+# never mask a dead main loop.
+$script:StateFile = Join-Path $runDir 'supervisor_state.json'
+
+function Write-SupState {
+    # Shared state for the background writer.  Best effort ONLY: a failed state
+    # write must never end the supervisor (the main loop still beats itself).
+    $now = Get-Date
+    $busySec = 0
+    if ($script:BusySince) {
+        try { $busySec = [int]($now - $script:BusySince).TotalSeconds } catch { $busySec = 0 }
+        if ($busySec -lt 0) { $busySec = 0 }
+    }
+    $st = [ordered]@{
+        schema            = 'phoenix.supervisor.state.v1'
+        ts                = $now.ToString('o')
+        updatedUnix       = ([DateTimeOffset]$now).ToUnixTimeSeconds()
+        pid               = $PID
+        loop              = $script:Loop
+        phase             = $script:PhaseNow
+        phaseStartedUnix  = ([DateTimeOffset]$script:PhaseStartedAt).ToUnixTimeSeconds()
+        busy              = [bool]$script:BusyActive
+        busySec           = $busySec
+        progressUnix      = ([DateTimeOffset]$script:ProgressAt).ToUnixTimeSeconds()
+        progressLabel     = $script:ProgressLabel
+        version           = $script:SupVersion
+        gwPort            = $script:gwPort
+        heartbeatEverySec = $HeartbeatEverySec
+    }
+    $text = ''
+    try { $text = $st | ConvertTo-Json -Compress } catch { return }
+    $tmp = $script:StateFile + '.' + $PID + '.tmp'
+    for ($i = 0; $i -lt 3; $i++) {
+        try {
+            Set-Content -LiteralPath $tmp -Value $text -Encoding utf8 -ErrorAction Stop
+            Move-Item -LiteralPath $tmp -Destination $script:StateFile -Force -ErrorAction Stop
+            return
+        } catch { Start-Sleep -Milliseconds 30 }
+    }
+}
+
+function Set-SupPhase {
+    # Declare what the main loop is about to do so the background writer keeps
+    # publishing it while the loop is blocked inside the call.
+    param([string]$Phase, [string]$Label = '', [switch]$Busy, [switch]$NotBusy)
+    $now = Get-Date
+    if ($Phase -and $Phase -ne $script:PhaseNow) {
+        $script:PhaseNow = $Phase
+        $script:PhaseStartedAt = $now
+    }
+    if ($Busy -and -not $script:BusyActive) { $script:BusySince = $now }
+    if ($Busy) { $script:BusyActive = $true }
+    if ($NotBusy) { $script:BusyActive = $false; $script:BusySince = $null }
+    if ($Label) { $script:ProgressLabel = $Label }
+    $script:ProgressAt = $now
+    Write-SupState
+}
+
 function Write-Heartbeat {
     param([string]$Phase = '')
     $script:HeartbeatCount = $script:HeartbeatCount + 1
     $now = Get-Date
+    if ($Phase) {
+        if ($Phase -ne $script:PhaseNow) { $script:PhaseNow = $Phase; $script:PhaseStartedAt = $now }
+        $script:ProgressAt = $now
+        $script:ProgressLabel = $Phase
+    }
+    $busySec = 0
+    if ($script:BusySince) {
+        try { $busySec = [int]($now - $script:BusySince).TotalSeconds } catch { $busySec = 0 }
+        if ($busySec -lt 0) { $busySec = 0 }
+    }
+    # A main-loop beat IS progress: refresh the shared state first so the
+    # background writer cannot publish a stale progress timestamp.
+    Write-SupState
     $hb = [ordered]@{
-        schema       = 'phoenix.supervisor.heartbeat.v1'
-        ts           = $now.ToString('o')
-        tsUnix       = ([DateTimeOffset]$now).ToUnixTimeSeconds()
-        pid          = $PID
-        loop         = $script:Loop
-        phase        = $Phase
-        beat         = $script:HeartbeatCount
-        startedAt    = $script:SupStartedAt.ToString('o')
-        uptimeSec    = [int]($now - $script:SupStartedAt).TotalSeconds
-        version      = $script:SupVersion
-        repo         = $repo
-        script       = $PSCommandPath
-        gwPort       = $script:gwPort
-        logCount     = $script:LogCount
+        schema         = 'phoenix.supervisor.heartbeat.v1'
+        ts             = $now.ToString('o')
+        tsUnix         = ([DateTimeOffset]$now).ToUnixTimeSeconds()
+        pid            = $PID
+        loop           = $script:Loop
+        phase          = $Phase
+        beat           = $script:HeartbeatCount
+        startedAt      = $script:SupStartedAt.ToString('o')
+        uptimeSec      = [int]($now - $script:SupStartedAt).TotalSeconds
+        version        = $script:SupVersion
+        repo           = $repo
+        script         = $PSCommandPath
+        gwPort         = $script:gwPort
+        logCount       = $script:LogCount
+        phaseStartedAt = $script:PhaseStartedAt.ToString('o')
+        busy           = [bool]$script:BusyActive
+        busySec        = $busySec
+        progressTs     = $script:ProgressAt.ToString('o')
+        progressAgeSec = 0
+        writer         = 'main'
+        writerPid      = $PID
+        mainLoop       = $true
     }
     $text = ''
     try { $text = $hb | ConvertTo-Json -Compress } catch {}
     if (-not $text) { $text = '{"schema":"phoenix.supervisor.heartbeat.v1","pid":' + $PID + ',"loop":' + $script:Loop + '}' }
-    $tmp = $heartbeatFile + '.tmp'
+    # Two writers share this file (main loop + background job): retry a lost
+    # replace race instead of treating it as a fatal heartbeat failure.
+    $tmp = $heartbeatFile + '.' + $PID + '.main.tmp'
+    $lastErr = $null
+    for ($i = 0; $i -lt 5; $i++) {
+        try {
+            Set-Content -LiteralPath $tmp -Value $text -Encoding utf8 -ErrorAction Stop
+            Move-Item -LiteralPath $tmp -Destination $heartbeatFile -Force -ErrorAction Stop
+            return
+        } catch {
+            $lastErr = $_
+            Start-Sleep -Milliseconds 50
+        }
+    }
+    # Liveness cannot be published => fatal (loud), never stall silently.
+    Write-FatalRecord -ErrorRecord $lastErr -Origin 'heartbeat' -Code 95
+    exit 95
+}
+
+function Start-HeartbeatWriter {
+    param([string]$Why = 'startup')
+    if ($NoHeartbeatWriter) {
+        $script:HbWriterMode = 'disabled'
+        if ($Why -eq 'startup') { Log 'background heartbeat writer DISABLED (-NoHeartbeatWriter): the beat depends on the main loop again' }
+        return $false
+    }
     try {
-        Set-Content -LiteralPath $tmp -Value $text -Encoding utf8 -ErrorAction Stop
-        Move-Item -LiteralPath $tmp -Destination $heartbeatFile -Force -ErrorAction Stop
+        $script:HbWriterJob = Start-Job -Name ('phoenix-hb-' + $PID) -ArgumentList @(
+            [int]$PID,
+            [string]$heartbeatFile,
+            [string]$script:StateFile,
+            [string]$script:SupStartedAt.ToString('o'),
+            [string]$script:SupVersion,
+            [string]$repo,
+            [string]$PSCommandPath,
+            [int]$HeartbeatEverySec
+        ) -ScriptBlock {
+            param($SupPid, $HbFile, $StateFile, $StartedAtIso, $Version, $RepoPath, $ScriptPath, $IntervalSec)
+            # Independent heartbeat writer.  Self-contained on purpose: it has
+            # its own runspace, must not trust the main loop to be responsive,
+            # and must exit as soon as its parent is gone (no orphan writer).
+            if (-not $IntervalSec -or $IntervalSec -lt 1) { $IntervalSec = 5 }
+            $startDto = [DateTimeOffset]::Parse($StartedAtIso)
+            $epoch = [DateTimeOffset]'1970-01-01T00:00:00Z'
+            $beat = 0
+            $tmp = $HbFile + '.' + $SupPid + '.bg.tmp'
+            $lastGood = $null
+            $stateFails = 0
+            while ($true) {
+                try {
+                    if ($null -eq (Get-Process -Id $SupPid -ErrorAction SilentlyContinue)) { return }
+                } catch { return }
+                $st = $null
+                try {
+                    if (Test-Path -LiteralPath $StateFile) {
+                        $st = Get-Content -LiteralPath $StateFile -Raw -ErrorAction Stop | ConvertFrom-Json
+                    }
+                } catch { $st = $null }
+                if ($st) {
+                    $lastGood = $st
+                    $stateFails = 0
+                } else {
+                    # A failed read must NOT fake progress: reuse the last good
+                    # state so progressAge keeps growing (an unreadable state
+                    # file is logged, not turned into progressAge=0).
+                    $stateFails = $stateFails + 1
+                    $st = $lastGood
+                }
+                $now = Get-Date
+                $beat = $beat + 1
+                $phase = ''
+                $loop = 0
+                $busy = $false
+                $progressAge = $null
+                $progressTs = $null
+                $phaseStartedAt = $null
+                $gwPort = 0
+                if ($st) {
+                    try { if ($st.phase) { $phase = [string]$st.phase } } catch {}
+                    try { if ($null -ne $st.loop) { $loop = [int]$st.loop } } catch {}
+                    try { if ($st.busy) { $busy = [bool]$st.busy } } catch {}
+                    try { if ($st.gwPort) { $gwPort = [int]$st.gwPort } } catch {}
+                    try {
+                        if ($st.progressUnix) {
+                            $p = $epoch.AddSeconds([int64]$st.progressUnix).LocalDateTime
+                            $progressTs = $p.ToString('o')
+                            $progressAge = [int]($now - $p).TotalSeconds
+                        }
+                    } catch {}
+                    try {
+                        if ($st.phaseStartedUnix) {
+                            $phaseStartedAt = $epoch.AddSeconds([int64]$st.phaseStartedUnix).LocalDateTime.ToString('o')
+                        }
+                    } catch {}
+                }
+                if ($progressAge -ne $null -and $progressAge -lt 0) { $progressAge = 0 }
+                $uptime = 0
+                try { $uptime = [int]($now.ToUniversalTime() - $startDto.UtcDateTime).TotalSeconds } catch {}
+                $hb = [ordered]@{
+                    schema         = 'phoenix.supervisor.heartbeat.v1'
+                    ts             = $now.ToString('o')
+                    tsUnix         = ([DateTimeOffset]$now).ToUnixTimeSeconds()
+                    pid            = $SupPid
+                    loop           = $loop
+                    phase          = $phase
+                    beat           = $beat
+                    startedAt      = $StartedAtIso
+                    uptimeSec      = $uptime
+                    version        = $Version
+                    repo           = $RepoPath
+                    script         = $ScriptPath
+                    gwPort         = $gwPort
+                    logCount       = 0
+                    phaseStartedAt = $phaseStartedAt
+                    busy           = $busy
+                    busySec        = 0
+                    progressTs     = $progressTs
+                    progressAgeSec = $progressAge
+                    writer         = 'background'
+                    writerPid      = $PID
+                    mainLoop       = $false
+                }
+                $text = ''
+                try { $text = $hb | ConvertTo-Json -Compress } catch { $text = '' }
+                if ($text) {
+                    for ($i = 0; $i -lt 4; $i++) {
+                        try {
+                            Set-Content -LiteralPath $tmp -Value $text -Encoding utf8 -ErrorAction Stop
+                            Move-Item -LiteralPath $tmp -Destination $HbFile -Force -ErrorAction Stop
+                            break
+                        } catch { Start-Sleep -Milliseconds 60 }
+                    }
+                }
+                Start-Sleep -Seconds $IntervalSec
+            }
+        }
+        $script:HbWriterMode = 'background'
+        if ($Why -eq 'startup') { Log ('background heartbeat writer started (every {0}s, job={1})' -f $HeartbeatEverySec, $script:HbWriterJob.Id) }
+        return $true
     } catch {
-        # Liveness cannot be published => treat as fatal (loud), never stall silently.
-        Write-FatalRecord -ErrorRecord $_ -Origin 'heartbeat' -Code 95
-        exit 95
+        $script:HbWriterJob = $null
+        $script:HbWriterMode = 'failed'
+        Log ("background heartbeat writer FAILED to start: {0} (falling back to main-loop beats)" -f $_.Exception.Message)
+        return $false
     }
 }
+
+function Confirm-HeartbeatWriter {
+    # Called once per loop (~30 s): restart the writer if it died, so a failed
+    # job degrades to the old beat rate instead of silently losing the beat.
+    if ($NoHeartbeatWriter) { return }
+    $j = $script:HbWriterJob
+    if (-not $j) { [void](Start-HeartbeatWriter -Why 'recover'); return }
+    $state = 'Unknown'
+    # NOTE: PSRemotingJob (Start-Job) has NO Refresh() method - calling it throws
+    # and would make this function recreate the writer on every loop.  State is
+    # maintained by the job machinery; just read it.
+    try { $state = [string]$j.State } catch { $state = 'Unknown' }
+    if ($state -eq 'Running' -or $state -eq 'NotStarted') { return }
+    Log ("heartbeat writer job state={0} -> restarting it" -f $state)
+    try { Remove-Job -Job $j -Force -ErrorAction SilentlyContinue } catch {}
+    $script:HbWriterJob = $null
+    if (-not (Start-HeartbeatWriter -Why 'recover')) {
+        Log 'heartbeat writer unavailable: main-loop beats only (watchdog remains phase-aware)'
+    }
+}
+
+function Stop-HeartbeatWriter {
+    $j = $script:HbWriterJob
+    if (-not $j) { return }
+    $script:HbWriterJob = $null
+    try { Stop-Job -Job $j -ErrorAction SilentlyContinue } catch {}
+    try { Remove-Job -Job $j -Force -ErrorAction SilentlyContinue } catch {}
+}
+
+function Invoke-BoundedCommand {
+    # Run ONE external command with a hard time cap while the heartbeat keeps
+    # being published.  This replaces the old unbounded
+    #   $out = & $pythonExe $mmluScript --n 40 2>&1 | Out-String
+    # which blocked the only heartbeat publisher for the whole MMLU eval (the
+    # 2026-12-04 false restart).
+    param(
+        [string]$FilePath,
+        [string[]]$Arguments,
+        [int]$MaxSec,
+        [string]$Phase = 'eval',
+        [string]$Tag = 'eval'
+    )
+    $result = [pscustomobject]@{ text = ''; exitCode = $null; timedOut = $false; error = ''; sec = 0 }
+    $tmpDir = Join-Path $runDir 'eval_tmp'
+    try { if (-not (Test-Path -LiteralPath $tmpDir)) { New-Item -ItemType Directory -Force -Path $tmpDir -ErrorAction Stop | Out-Null } } catch {}
+    $stamp = Get-Date -Format 'yyyyMMdd_HHmmss_fff'
+    $outFile = Join-Path $tmpDir ("{0}_{1}.out" -f $Tag, $stamp)
+    $errFile = $outFile + '.err'
+    $argLine = (@($Arguments) | ForEach-Object {
+        $a = [string]$_
+        if ($a -match '[\s"]') { '"' + ($a -replace '"', '\"') + '"' } else { $a }
+    }) -join ' '
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    $p = $null
+    try {
+        $p = Start-Process -FilePath $FilePath -ArgumentList $argLine -WorkingDirectory $repo -WindowStyle Hidden -PassThru `
+            -RedirectStandardOutput $outFile -RedirectStandardError $errFile -ErrorAction Stop
+    } catch {
+        $result.error = $_.Exception.Message
+        Log ("[$Tag] start FAILED: " + $_.Exception.Message)
+        return $result
+    }
+    while ($true) {
+        $exited = $false
+        try { $p.Refresh(); $exited = [bool]$p.HasExited } catch { $exited = $true }
+        if ($exited) { break }
+        if ($sw.Elapsed.TotalSeconds -ge $MaxSec) { $result.timedOut = $true; break }
+        Start-SleepHeartbeat -Seconds 5 -Phase $Phase
+    }
+    if ($result.timedOut) {
+        try {
+            Stop-Process -Id $p.Id -Force -ErrorAction Stop
+            Log ("[{0}] exceeded {1}s -> killed pid={2}" -f $Tag, $MaxSec, $p.Id)
+        } catch {
+            Log ("[{0}] exceeded {1}s and kill FAILED: {2}" -f $Tag, $MaxSec, $_.Exception.Message)
+        }
+        Start-Sleep -Seconds 1
+    }
+    $sw.Stop()
+    $result.sec = [int]$sw.Elapsed.TotalSeconds
+    try { $result.exitCode = $p.ExitCode } catch {}
+    $text = ''
+    try { if (Test-Path -LiteralPath $outFile) { $text = [System.IO.File]::ReadAllText($outFile) } } catch {}
+    try {
+        if (Test-Path -LiteralPath $errFile) {
+            $err = [System.IO.File]::ReadAllText($errFile)
+            if ($err) { $text = $text + $err }
+        }
+    } catch {}
+    $result.text = $text
+    foreach ($f in @($outFile, $errFile)) { try { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue } catch {} }
+    return $result
+}
+
 function Start-SleepHeartbeat {
     # Sleep in <=5 s slices, refreshing the heartbeat so long health-check
     # restarts (60 s llama-server boots, 45 s gdb capture, ...) never look
@@ -330,6 +687,15 @@ if (-not $SelfTest8B) {
 }
 Write-Heartbeat 'startup'
 Log ('heartbeat published pid={0} path={1}' -f $PID, $heartbeatFile)
+# v10.1-fpfix: the beat is now published by an INDEPENDENT job process (see
+# Start-HeartbeatWriter).  Started only after the single-instance guard so a
+# duplicate instance can never publish a heartbeat with its own pid.
+Set-SupPhase -Phase 'startup' -Label 'writer-start'
+if (Start-HeartbeatWriter -Why 'startup') {
+    Log ('heartbeat writer mode=background every {0}s state={1}' -f $HeartbeatEverySec, $script:StateFile)
+} else {
+    Log 'heartbeat writer mode=main-loop-only (fallback)'
+}
 # Exit-code helper (same reason as the wrapper): PowerShell 5.1
 # Start-Process -RedirectStandard* returns a Process object with a null
 # ExitCode, but Start8B keeps the child's file redirection.  Hold our own
@@ -923,6 +1289,56 @@ if ($SelfTestFatal) {
     exit 0
 }
 
+# ---- blocked-call self-test (verification only; isolated copies) ----------
+# Reproduces the 2026-12-04 incident shape: the main loop enters a WORK phase
+# and then blocks for N seconds WITHOUT beating (exactly what the MMLU python
+# eval did).  The independent writer must keep the beat fresh.  With
+# -SelfTestAgeSec the last main-loop progress is backdated, which lets the
+# isolation harness prove the watchdog still catches a wedged main loop.
+# Never enabled by the production task command line (no switches there).
+if ($SelfTestBlockSec -gt 0 -or $SelfTestAgeSec -gt 0) {
+    Set-SupPhase -Phase $SelfTestPhase -Label 'selftest-block' -Busy
+    if ($SelfTestAgeSec -gt 0) {
+        $script:ProgressAt = (Get-Date).AddSeconds(-1 * $SelfTestAgeSec)
+        Write-SupState
+    }
+    Log ("selftest-block: phase={0} blockSec={1} agedProgressSec={2} writer={3} pid={4}" -f `
+        $SelfTestPhase, $SelfTestBlockSec, $SelfTestAgeSec, $script:HbWriterMode, $PID)
+    if ($SelfTestBlockSec -gt 0) {
+        # NO Write-Heartbeat here: this is the blocked call under test.
+        Start-Sleep -Seconds $SelfTestBlockSec
+    } else {
+        Start-Sleep -Seconds 2
+    }
+    # Verification: Confirm-HeartbeatWriter must KEEP a healthy writer job
+    # (regression guard: PSRemotingJob has no Refresh(), a bad liveness check
+    # used to recreate the writer on every loop).
+    $jobBefore = 0
+    if ($script:HbWriterJob) { $jobBefore = $script:HbWriterJob.Id }
+    Confirm-HeartbeatWriter
+    $jobAfter = 0
+    if ($script:HbWriterJob) { $jobAfter = $script:HbWriterJob.Id }
+    Log ("selftest-block: writer job before={0} afterConfirm={1} churn={2}" -f $jobBefore, $jobAfter, ($jobBefore -ne $jobAfter))
+    Log 'selftest-block: done'
+    exit 0
+}
+
+# ---- bounded-eval self-test (verification only; isolated copies) ----------
+# Exercises the exact MMLU code path (Invoke-BoundedCommand): a child that
+# sleeps SelfTestEvalSec must (a) leave the heartbeat advancing while it runs
+# and (b) be killed at -EvalMaxSec when it overruns.
+if ($SelfTestEvalSec -gt 0) {
+    Log ("selftest-eval: childSleepSec={0} evalMaxSec={1} writer={2}" -f $SelfTestEvalSec, $EvalMaxSec, $script:HbWriterMode)
+    Set-SupPhase -Phase 'mmlu' -Label 'selftest-eval' -Busy
+    $psExe = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+    $cmd = "Start-Sleep -Seconds $SelfTestEvalSec; Write-Output 'baseline mmlu subset: 30/40 = 0.7500'"
+    $enc = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($cmd))
+    $r = Invoke-BoundedCommand -FilePath $psExe -Arguments @('-NoProfile', '-EncodedCommand', $enc) -MaxSec $EvalMaxSec -Phase 'mmlu' -Tag 'selftest-eval'
+    $m = [regex]::Match([string]$r.text, 'baseline mmlu subset: (\d+)/(\d+) = ([\d\.]+)')
+    Log ("selftest-eval: sec={0} timedOut={1} matched={2} text={3}" -f $r.sec, $r.timedOut, $m.Success, (($r.text -replace '\s+', ' ').Trim()))
+    exit 0
+}
+
 # ---- probe-only mode (rehearsal / on-demand verification) ---------------
 if ($ProbeEverySec -gt 0) {
     Log "probe-only mode every ${ProbeEverySec}s (rehearsal; Manage8B=$Manage8B ManageCoder=$ManageCoder BootWatchdogSec=$BootWatchdogSec StallThreshold=$StallThreshold/$StallWindowSec s)"
@@ -972,16 +1388,30 @@ $item = 0
 while ($true) {
     $script:Loop = $script:Loop + 1
     $script:Phase = $phase
+    # v10.1-fpfix: keep the independent writer alive even if its job died.
+    Confirm-HeartbeatWriter
+    # Each iteration starts with NO busy lease: a lease is declared only around
+    # the work that needs one, so an aborted iteration can never leave a stale
+    # 900 s tolerance behind.
+    $script:BusyActive = $false
+    $script:BusySince = $null
     # Heartbeat FIRST, then work: a loop that wedges inside HealthCheck still
     # leaves a stale timestamp for the watchdog to act on.
     Write-Heartbeat ('loop:' + $phase)
     try {
         # follow the wrapper's rotated port
         Sync-GatewayPort
-        if ($item -eq 0 -or ($item % 5) -eq 0) { HealthCheck }
+        if ($item -eq 0 -or ($item % 5) -eq 0) {
+            # HealthCheck can run a 45 s gdb capture plus llama restarts: declare
+            # the busy lease so the watchdog tolerates it instead of guessing.
+            Set-SupPhase -Phase 'health' -Label 'healthcheck' -Busy
+            HealthCheck
+            Set-SupPhase -Phase ('loop:' + $phase) -Label 'healthcheck-done' -NotBusy
+        }
         switch ($phase) {
             'train' {
                 $round++
+                Set-SupPhase -Phase 'train' -Label ("train-round-$round") -Busy
                 # Backpressure + recycle: missions do not auto-complete (the
                 # 8B almost never emits {"done":true}), so keep at most 6
                 # Running and retire the oldest ones via /api/mission/report
@@ -1020,6 +1450,8 @@ while ($true) {
                     Invoke-RestMethod "$script:base/api/cognition/autonomy/loop" -Method POST -Headers (AuthHeaders) `
                         -ContentType 'application/json' -Body '{"action":"start"}' -TimeoutSec 20 | Out-Null
                 } catch {}
+                # Progress marker: mission bookkeeping is done, the loop is alive.
+                Write-Heartbeat 'train-step'
                 # Parallel chats (fill the remaining slots while the missions run).
                 $jobs = @()
                 $chatAuthHeaders = AuthHeaders
@@ -1050,22 +1482,34 @@ while ($true) {
                 } catch {
                     LogThrottled 'train-log' 300 "training.log append failed: $($_.Exception.Message)"
                 }
+                Set-SupPhase -Phase 'train' -Label ("train-round-$round-done") -NotBusy
                 if ($phaseDone -ge $trainItems) { Log "train phase complete ($phaseDone items)"; $phase = 'test'; $phaseDone = 0 }
             }
             'test' {
                 try {
+                    # v10.1-fpfix: the MMLU eval used to block the ONLY heartbeat
+                    # publisher for its whole run:
+                    #   $out = & $pythonExe $mmluScript --n $testItems 2>&1 | Out-String
+                    # It is now bounded + polled: the beat continues every 5 s and
+                    # a runaway eval is killed at EvalMaxSec instead of hanging.
+                    Set-SupPhase -Phase 'mmlu' -Label 'mmlu-eval' -Busy
                     Write-Heartbeat 'mmlu'
                     $pythonExe = Join-Path $repo 'Python314\python.exe'
                     $mmluScript = Join-Path $repo 'tools\mmlu_subset_eval.py'
-                    $out = & $pythonExe $mmluScript --n $testItems 2>&1 | Out-String
+                    if (-not (Test-Path -LiteralPath $pythonExe)) { Log ("mmlu skipped: python not found at {0}" -f $pythonExe) }
+                    $eval = Invoke-BoundedCommand -FilePath $pythonExe -Arguments @($mmluScript, '--n', "$testItems") -MaxSec $EvalMaxSec -Phase 'mmlu' -Tag 'mmlu'
                     Write-Heartbeat 'mmlu-done'
-                    $m = [regex]::Match([string]$out, 'baseline mmlu subset: (\d+)/(\d+) = ([\d\.]+)')
+                    if ($eval.timedOut) { Log ("mmlu eval TIMED OUT at ${EvalMaxSec}s -> child killed, supervisor continues") }
+                    if ($eval.error) { Log ("mmlu start failed: " + $eval.error) }
+                    $out = [string]$eval.text
+                    $m = [regex]::Match($out, 'baseline mmlu subset: (\d+)/(\d+) = ([\d\.]+)')
                     if ($m.Success) {
                         $rec = @{ ts = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'); correct = [int]$m.Groups[1].Value; total = [int]$m.Groups[2].Value; score = [double]$m.Groups[3].Value } | ConvertTo-Json -Compress
                         Add-Content -LiteralPath $mmluHist -Value $rec -Encoding utf8
-                        Log "mmlu $($m.Value)"
-                    } else { Log 'mmlu parse failed' }
+                        Log "mmlu $($m.Value) (evalSec=$($eval.sec) timedOut=$($eval.timedOut))"
+                    } else { Log ("mmlu parse failed (evalSec={0} timedOut={1})" -f $eval.sec, $eval.timedOut) }
                 } catch { Log "mmlu err: $($_.Exception.GetType().FullName): $($_.Exception.Message)" }
+                finally { Set-SupPhase -Phase 'test' -Label 'mmlu-done' -NotBusy }
                 $phaseDone++
                 $item++
                 if ($phaseDone -ge 1) { $phase = 'train'; $phaseDone = 0 }
@@ -1083,4 +1527,9 @@ while ($true) {
     # path) is recorded with type/stack/position, then exits 90.
     Write-FatalRecord -ErrorRecord $_ -Origin 'main' -Code 90
     exit 90
+} finally {
+    # Stop the independent heartbeat writer with the supervisor.  (It also
+    # self-terminates within one interval if the parent pid disappears, but an
+    # explicit stop keeps the process table clean on an orderly exit.)
+    Stop-HeartbeatWriter
 }
