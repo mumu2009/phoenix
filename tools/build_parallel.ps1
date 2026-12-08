@@ -457,7 +457,25 @@ if ($Mode -eq 'baseline') {
                 $t.Proc.WaitForExit()
                 $t.Start.Stop()
                 $t.Seconds = $t.Start.Elapsed.TotalSeconds
-                try { $t.Exit = $t.Proc.ExitCode; $t.Cpu = $t.Proc.CPU } catch { $t.Exit = 1 }
+                # Read the exit code and CPU separately. Two failure modes were seen on
+                # 2026-12-08: (a) a short-lived ccache-hit process makes $t.Proc.CPU throw,
+                # which the old combined try/catch turned into ExitCode=1; (b) some PS
+                # builds return $null from .ExitCode even after WaitForExit, and
+                # $null -ne 0 marked every successful TU as failed. Fall back to the
+                # object file existing (and no compiler error line) when ExitCode is null.
+                $ec = $null
+                try { $ec = $t.Proc.ExitCode } catch { $ec = $null }
+                if ($null -eq $ec) {
+                    $objOk = (Test-Path $t.Obj)
+                    $errHasError = $false
+                    $errPath = $t.Obj + '.err.log'
+                    if (Test-Path $errPath) {
+                        try { $errHasError = [bool](Select-String -Path $errPath -Pattern 'error:|fatal error' -Quiet) } catch { $errHasError = $false }
+                    }
+                    $ec = if ($objOk -and -not $errHasError) { 0 } else { 1 }
+                }
+                $t.Exit = [int]$ec
+                try { $t.Cpu = $t.Proc.CPU } catch { $t.Cpu = 0 }
                 Set-Content -Path ($t.Obj + '.sig') -Value ($sigBase + '|' + $t.Rel) -Encoding ascii
                 $done++
                 if ($t.Cpu -gt 0) { $cpuSeconds += $t.Cpu }
