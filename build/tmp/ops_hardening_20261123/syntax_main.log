@@ -1,2 +1,2 @@
-SYNTAX_EXIT=0 elapsed_sec=30.6 command=g++ -fsyntax-only main.cpp
+﻿SYNTAX_EXIT=0 elapsed_sec=28 command=g++ -fsyntax-only main.cpp
 

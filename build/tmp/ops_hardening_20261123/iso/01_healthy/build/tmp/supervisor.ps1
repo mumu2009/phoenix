@@ -67,6 +67,7 @@ $script:stallActionPid = 0
 $script:stallActions = 0
 $script:bootActionPid = 0
 $script:bootActions = 0
+$script:bootArmedPid = 0
 $script:lastDownLoggedPid = -1
 $script:childFirstSeen = @{}
 
@@ -320,6 +321,10 @@ function Check-Gateway {
     $childAlive = $false
     if ($childPid -gt 0) {
         $childAlive = $null -ne (Get-Process -Id $childPid -ErrorAction SilentlyContinue)
+    }
+    if ($childAlive -and $script:bootArmedPid -ne $childPid) {
+        $script:bootArmedPid = $childPid
+        Log "boot watchdog armed pid=$childPid port=$($script:gwPort) bootWatchdogSec=$BootWatchdogSec (recycles only if no listener by deadline)"
     }
     $portUp = GwPortUp $script:gwPort
     if (-not $portUp) {

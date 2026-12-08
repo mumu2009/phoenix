@@ -1,9 +1,0 @@
-{
-  "mode": "native-env",
-  "shards": 8,
-  "wall_seconds": 7.12,
-  "tests": 271,
-  "failed": 0,
-  "shard_max_exit": 0,
-  "run_dir": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\w_buildspeed\\gtest_shards_20261122_001850"
-}

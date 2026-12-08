@@ -16,6 +16,9 @@
 #   04 three stalls       - exactly one stall-action recycle
 #   05 port rotation      - wrapper re-picks a free port when the base is held
 #   06 8B gone log        - parent-side death log with the real exit code
+#   07 unset args         - PRODUCTION PATH: AI_GATEWAY_ARGS unset => empty
+#                           ArgumentList must still spawn + health + arm the
+#                           boot watchdog (2026-11-23 activation failure)
 param(
     [string]$RepoRoot = 'E:\079\v6.0Alixander\phoenix'
 )
@@ -97,7 +100,15 @@ function New-Case([string]$Name) {
 }
 function Set-CaseEnv([string]$Iso, [int]$Port, [int]$WrapperBootSec, [string]$FakeArgs) {
     $env:AI_GATEWAY_EXE = Join-Path $Iso 'fake_gateway.exe'
-    $env:AI_GATEWAY_ARGS = $FakeArgs
+    # An empty $FakeArgs means UNSET, which is the production path: no
+    # AI_GATEWAY_ARGS -> the wrapper's $exeArgs is an empty array.  Windows
+    # PowerShell 5.1 rejects an empty -ArgumentList (2026-11-23 failure), so
+    # this branch must be exercised, not skipped.
+    if ($FakeArgs) {
+        $env:AI_GATEWAY_ARGS = $FakeArgs
+    } else {
+        Remove-Item Env:AI_GATEWAY_ARGS -ErrorAction SilentlyContinue
+    }
     $env:AI_WRAPPER_PORT_BASE = "$Port"
     $env:AI_WRAPPER_PORT_MAX = "$($Port + 20)"
     $env:AI_WRAPPER_BOOT_WATCHDOG_SEC = "$WrapperBootSec"
@@ -467,6 +478,78 @@ function Case-8BDeathLog {
     return $r
 }
 
+function Case-UnsetArgs {
+    # 07: THE PRODUCTION PATH.  AI_GATEWAY_ARGS is UNSET (production default),
+    # so the wrapper's $exeArgs is the EMPTY array.  Windows PowerShell 5.1
+    # rejects an empty -ArgumentList - exactly the 2026-11-23 activation
+    # failure.  The fixed wrapper must splat WITHOUT ArgumentList and still
+    # spawn the child, get health on the chosen port, and arm the boot watchdog.
+    $r = New-Result '07_unset_args_production_path'
+    $port = 5470
+    $iso = New-Case '07_unset_args_production_path'
+    Set-CaseEnv $iso $port 60 ''      # '' => remove AI_GATEWAY_ARGS (unset)
+    $rd = Join-Path $iso 'runtime_store\long_run'
+    $envArgsPresent = ($null -ne $env:AI_GATEWAY_ARGS)
+    $sup = Start-Sup $iso $port 'unsetargs' 60 3
+    $r.pids['supervisor'] = $sup.Id
+    $spawned = Wait-For { ((Get-Log (Join-Path $rd 'gateway_loop.log')) -match 'gateway started pid=\d+') } 25
+    $child1 = 0
+    $chosen = 0
+    $watchdogSec = 0
+    if (Test-Path (Join-Path $rd 'gateway_child.json')) {
+        try {
+            $j = Get-Content (Join-Path $rd 'gateway_child.json') -Raw | ConvertFrom-Json
+            $child1 = [int]$j.pid
+            $chosen = [int]$j.port
+            $watchdogSec = [int]$j.bootWatchdogSec
+        } catch {}
+    }
+    $healthy = Wait-For { ((Get-Log (Join-Path $rd 'supervisor.log')) -match 'gateway healthy pid=') } 25
+    $armedWrap = Wait-For { ((Get-Log (Join-Path $rd 'gateway_loop.log')) -match 'boot watchdog armed pid=') } 5
+    $armedSup = Wait-For { ((Get-Log (Join-Path $rd 'supervisor.log')) -match 'boot watchdog armed pid=') } 5
+    # End-to-end health on the wrapper's CHOSEN port (not the base port).
+    $httpOk = $false
+    $httpCode = 0
+    if ($chosen -gt 0) {
+        try {
+            $resp = Invoke-WebRequest "http://127.0.0.1:$chosen/api/mission/status" -Headers @{Authorization='Bearer local-verify'} -TimeoutSec 5 -UseBasicParsing
+            $httpCode = [int]$resp.StatusCode
+            $httpOk = ($httpCode -eq 200)
+        } catch { $httpOk = $false }
+    }
+    Start-Sleep -Seconds 5
+    $child2 = 0
+    if (Test-Path (Join-Path $rd 'gateway_child.json')) {
+        try { $child2 = [int](Get-Content (Join-Path $rd 'gateway_child.json') -Raw | ConvertFrom-Json).pid } catch {}
+    }
+    $portTxt = (Get-Content (Join-Path $rd 'port.txt') -Raw -ErrorAction SilentlyContinue).Trim()
+    Stop-Case $iso $sup
+    Save-Evidence $iso '07_unset_args_production_path'
+    $supLog = Get-Log (Join-Path $rd 'supervisor.log')
+    $loopLog = Get-Log (Join-Path $rd 'gateway_loop.log')
+    $argErr = Count-Regex $loopLog 'ArgumentList|Cannot validate argument|wrapper exception'
+    $r.pids['gatewayChildFirst'] = $child1
+    $r.pids['gatewayChildLast'] = $child2
+    $r.ports['chosen'] = $chosen
+    $r.counts['healthyProbes'] = Count-Regex $supLog 'gateway healthy pid='
+    $r.counts['argListErrors'] = $argErr
+    $r.counts['bootWatchdogSec'] = $watchdogSec
+    $r.notes += "AI_GATEWAY_ARGS unset=$(-not $envArgsPresent) child=$child1 port=$chosen"
+    Add-Check $r 'AI_GATEWAY_ARGS was unset (failing production case)' (-not $envArgsPresent) ("envSet=" + $envArgsPresent)
+    Add-Check $r 'wrapper spawned the child with no args' ($spawned -and $child1 -gt 0) ("spawned=$spawned child=$child1")
+    Add-Check $r 'NO empty-ArgumentList error' ($argErr -eq 0) ("matches=" + $argErr)
+    Add-Check $r 'gateway became healthy' ($healthy -and $r.counts['healthyProbes'] -ge 1) ("probes=" + $r.counts['healthyProbes'])
+    Add-Check $r 'health 200 on the chosen port' $httpOk ("port=$chosen http=$httpCode")
+    Add-Check $r 'port.txt matches chosen port' ("$portTxt" -eq "$chosen") ("portTxt=$portTxt chosen=$chosen")
+    Add-Check $r 'boot watchdog armed (wrapper log)' $armedWrap 'wrapper boot watchdog armed line'
+    Add-Check $r 'boot watchdog armed (supervisor log)' $armedSup 'supervisor boot watchdog armed line'
+    Add-Check $r 'child state records the watchdog window' ($watchdogSec -eq 60) ("bootWatchdogSec=$watchdogSec")
+    Add-Check $r 'child pid stable (no respawn/recycle)' ($child1 -gt 0 -and $child1 -eq $child2) ("first=$child1 last=$child2")
+    $r.finishedAt = (Get-Date -Format o)
+    $r.pass = ($r.checks | Where-Object { -not $_.ok }).Count -eq 0
+    return $r
+}
+
 # ------------------------------- main ------------------------------------
 HLog '=== rehearsal start ==='
 # Clear leftovers from an interrupted previous rehearsal: ONLY processes whose
@@ -503,6 +586,8 @@ try {
     Assert-ProdIntact 'after 05'
     $all += Case-8BDeathLog
     Assert-ProdIntact 'after 06'
+    $all += Case-UnsetArgs
+    Assert-ProdIntact 'after 07'
 } catch {
     HLog "REHEARSAL EXCEPTION: $($_.Exception.Message)"
     $all += [ordered]@{ case = '99_exception'; pass = $false; notes = @($_.Exception.Message); finishedAt = (Get-Date -Format o) }

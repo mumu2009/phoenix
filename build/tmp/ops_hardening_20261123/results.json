@@ -1,332 +1,423 @@
-{
-  "generatedAt": "2026-11-23T22:40:41.8260129+08:00",
-  "repo": "E:\\079\\v6.0Alixander\\phoenix",
-  "production": {
-    "gatewayPid5096": 32168,
-    "eightBPid8082": 13148,
-    "coderPid8093": 30268,
-    "phoenixMainPids": [
-      "17480",
-      "32168",
-      "33472",
-      "38668",
-      "40316"
-    ]
-  },
-  "cases": [
-    {
-      "case": "01_healthy",
-      "startedAt": "2026-11-23T22:38:51.0923362+08:00",
-      "finishedAt": "2026-11-23T22:39:11.5935159+08:00",
-      "pass": true,
-      "checks": [
-        {
-          "name": "healthy probe observed",
-          "ok": true,
-          "detail": "healthy lines=6"
-        },
-        {
-          "name": "at least 5 healthy probes",
-          "ok": true,
-          "detail": "probes=6"
-        },
-        {
-          "name": "child pid stable (no recycle)",
-          "ok": true,
-          "detail": "first=22088 last=22088"
-        },
-        {
-          "name": "no STALL lines",
-          "ok": true,
-          "detail": "stall=0"
-        },
-        {
-          "name": "no recycle request",
-          "ok": true,
-          "detail": "requests=0"
-        },
-        {
-          "name": "no wrapper recycle",
-          "ok": true,
-          "detail": "accepted=0 killOwn=0"
-        },
-        {
-          "name": "no gdb capture",
-          "ok": true,
-          "detail": "stacks=0"
-        }
-      ],
-      "evidence": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\ops_hardening_20261123\\evidence\\01_healthy",
-      "pids": {
-        "gatewayChildLast": 22088,
-        "supervisor": 36228,
-        "gatewayChildFirst": 22088
-      },
-      "ports": {
-        "chosen": 5420
-      },
-      "counts": {
-        "recycleRequests": 0,
-        "healthyProbes": 6,
-        "wrapperKillOwn": 0,
-        "wrapperRecycles": 0,
-        "stallLines": 0
-      },
-      "notes": []
-    },
-    {
-      "case": "02_single_slow_probe",
-      "startedAt": "2026-11-23T22:39:14.0815332+08:00",
-      "finishedAt": "2026-11-23T22:39:30.3327810+08:00",
-      "pass": true,
-      "checks": [
-        {
-          "name": "gateway became healthy first",
-          "ok": true,
-          "detail": "healthy probe before slow window"
-        },
-        {
-          "name": "single slow probe observed",
-          "ok": true,
-          "detail": "stall=1"
-        },
-        {
-          "name": "exactly one consecutive STALL (consume-once)",
-          "ok": true,
-          "detail": "stall=1"
-        },
-        {
-          "name": "recovery logged",
-          "ok": true,
-          "detail": "recovered=1"
-        },
-        {
-          "name": "NO recycle request",
-          "ok": true,
-          "detail": "requests=0"
-        },
-        {
-          "name": "NO stall action",
-          "ok": true,
-          "detail": "actions=0"
-        },
-        {
-          "name": "NO wrapper recycle",
-          "ok": true,
-          "detail": "accepted=0"
-        },
-        {
-          "name": "child pid unchanged",
-          "ok": true,
-          "detail": "first=32148 last=32148"
-        },
-        {
-          "name": "no gdb capture",
-          "ok": true,
-          "detail": "stacks=0"
-        }
-      ],
-      "evidence": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\ops_hardening_20261123\\evidence\\02_single_slow_probe",
-      "pids": {
-        "gatewayChildLast": 32148,
-        "supervisor": 9528,
-        "gatewayChildFirst": 32148
-      },
-      "ports": {},
-      "counts": {
-        "wrapperRecycles": 0,
-        "recycleRequests": 0,
-        "stallLines": 1,
-        "stallActions": 0,
-        "recoveredLines": 1
-      },
-      "notes": []
-    },
-    {
-      "case": "03_boot_watchdog_noport",
-      "startedAt": "2026-11-23T22:39:32.3308363+08:00",
-      "finishedAt": "2026-11-23T22:39:58.6352781+08:00",
-      "pass": true,
-      "checks": [
-        {
-          "name": "supervisor boot watchdog fired",
-          "ok": true,
-          "detail": "boot-watchdog lines=2"
-        },
-        {
-          "name": "one boot-watchdog recycle request",
-          "ok": true,
-          "detail": "requests=1"
-        },
-        {
-          "name": "wrapper accepted the recycle",
-          "ok": true,
-          "detail": "accepted=1"
-        },
-        {
-          "name": "wrapper respawned a new child",
-          "ok": true,
-          "detail": "firstPid=33820 newPid=38080"
-        },
-        {
-          "name": "gdb stack captured to stacks\\",
-          "ok": true,
-          "detail": "files=1 chars=2381"
-        },
-        {
-          "name": "stack contains gdb output",
-          "ok": true,
-          "detail": "thread backtrace or gdb path recorded"
-        }
-      ],
-      "evidence": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\ops_hardening_20261123\\evidence\\03_boot_watchdog_noport",
-      "pids": {
-        "gatewayChildRespawn": 38080,
-        "supervisor": 34884,
-        "gatewayChildFirst": 33820
-      },
-      "ports": {},
-      "counts": {
-        "wrapperAccepted": 1,
-        "stackChars": 2381,
-        "bootRecycleRequests": 1,
-        "bootWatchdogLines": 2,
-        "stackFiles": 1
-      },
-      "notes": [
-        "boot-watchdog recycle requested at 2026-11-23T22:39:48.7666786+08:00"
-      ]
-    },
-    {
-      "case": "04_three_stalls",
-      "startedAt": "2026-11-23T22:40:00.3382560+08:00",
-      "finishedAt": "2026-11-23T22:40:19.8008146+08:00",
-      "pass": true,
-      "checks": [
-        {
-          "name": "three STALL probes observed",
-          "ok": true,
-          "detail": "stall=3"
-        },
-        {
-          "name": "exactly one stall-action",
-          "ok": true,
-          "detail": "actions=1"
-        },
-        {
-          "name": "exactly one recycle request",
-          "ok": true,
-          "detail": "requests=1"
-        },
-        {
-          "name": "exactly one wrapper recycle",
-          "ok": true,
-          "detail": "accepted=1 killOwn=1"
-        },
-        {
-          "name": "gdb stack captured for the stall",
-          "ok": true,
-          "detail": "files=1"
-        }
-      ],
-      "evidence": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\ops_hardening_20261123\\evidence\\04_three_stalls",
-      "pids": {
-        "supervisor": 15468,
-        "gatewayChild": 532
-      },
-      "ports": {},
-      "counts": {
-        "stallLines": 3,
-        "wrapperKillOwn": 1,
-        "wrapperAccepted": 1,
-        "stallActions": 1,
-        "stallRecycleRequests": 1,
-        "stallStacks": 1
-      },
-      "notes": []
-    },
-    {
-      "case": "05_port_rotation",
-      "startedAt": "2026-11-23T22:40:21.4683535+08:00",
-      "finishedAt": "2026-11-23T22:40:34.1702220+08:00",
-      "pass": true,
-      "checks": [
-        {
-          "name": "wrapper started a child",
-          "ok": true,
-          "detail": "ready=True chosen=5461"
-        },
-        {
-          "name": "chosen port differs from held base",
-          "ok": true,
-          "detail": "base=5460 chosen=5461"
-        },
-        {
-          "name": "port.txt matches chosen port",
-          "ok": true,
-          "detail": "portTxt=5461 chosen=5461"
-        },
-        {
-          "name": "rotation logged",
-          "ok": true,
-          "detail": "picked=5461"
-        }
-      ],
-      "evidence": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\ops_hardening_20261123\\evidence\\05_port_rotation",
-      "pids": {
-        "supervisor": 36484
-      },
-      "ports": {
-        "chosen": 5461,
-        "baseHeld": 5460,
-        "portTxt": "5461"
-      },
-      "counts": {
-        "pickedLines": 1
-      },
-      "notes": []
-    },
-    {
-      "case": "06_8b_gone_log",
-      "startedAt": "2026-11-23T22:40:36.0421107+08:00",
-      "finishedAt": "2026-11-23T22:40:40.3129073+08:00",
-      "pass": true,
-      "checks": [
-        {
-          "name": "supervisor self-test exited",
-          "ok": true,
-          "detail": "selftest exit"
-        },
-        {
-          "name": "parent-side 8B gone line present",
-          "ok": true,
-          "detail": "lines=1"
-        },
-        {
-          "name": "exit code 3 recorded",
-          "ok": true,
-          "detail": "exitCode=3"
-        },
-        {
-          "name": "no-crash-line path recorded",
-          "ok": true,
-          "detail": "lines=1"
-        }
-      ],
-      "evidence": "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\ops_hardening_20261123\\evidence\\06_8b_gone_log",
-      "pids": {
-        "selftestSupervisor": 19460,
-        "eightBDummy": 0
-      },
-      "ports": {},
-      "counts": {
-        "noCrashLines": 1,
-        "goneLines": 1
-      },
-      "notes": [
-        "death log line: 8B gone pid=27096 exitCode=3"
-      ]
-    }
-  ],
-  "allPass": true
+﻿{
+    "generatedAt":  "2026-11-23T23:09:34.0953105+08:00",
+    "repo":  "E:\\079\\v6.0Alixander\\phoenix",
+    "production":  {
+                       "gatewayPid5096":  25496,
+                       "eightBPid8082":  13148,
+                       "coderPid8093":  30268,
+                       "phoenixMainPids":  [
+                                               "25496",
+                                               "33472",
+                                               "38668",
+                                               "40316",
+                                               "41760"
+                                           ]
+                   },
+    "cases":  [
+                  {
+                      "case":  "01_healthy",
+                      "startedAt":  "2026-11-23T23:07:25.0766402+08:00",
+                      "finishedAt":  "2026-11-23T23:07:44.2805813+08:00",
+                      "pass":  true,
+                      "checks":  [
+                                     {
+                                         "name":  "healthy probe observed",
+                                         "ok":  true,
+                                         "detail":  "healthy lines=6"
+                                     },
+                                     {
+                                         "name":  "at least 5 healthy probes",
+                                         "ok":  true,
+                                         "detail":  "probes=6"
+                                     },
+                                     {
+                                         "name":  "child pid stable (no recycle)",
+                                         "ok":  true,
+                                         "detail":  "first=40268 last=40268"
+                                     },
+                                     {
+                                         "name":  "no STALL lines",
+                                         "ok":  true,
+                                         "detail":  "stall=0"
+                                     },
+                                     {
+                                         "name":  "no recycle request",
+                                         "ok":  true,
+                                         "detail":  "requests=0"
+                                     },
+                                     {
+                                         "name":  "no wrapper recycle",
+                                         "ok":  true,
+                                         "detail":  "accepted=0 killOwn=0"
+                                     },
+                                     {
+                                         "name":  "no gdb capture",
+                                         "ok":  true,
+                                         "detail":  "stacks=0"
+                                     }
+                                 ],
+                      "evidence":  "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\ops_hardening_20261123\\evidence\\01_healthy",
+                      "pids":  {
+                                   "supervisor":  23668,
+                                   "gatewayChildLast":  40268,
+                                   "gatewayChildFirst":  40268
+                               },
+                      "ports":  {
+                                    "chosen":  5420
+                                },
+                      "counts":  {
+                                     "wrapperRecycles":  0,
+                                     "stallLines":  0,
+                                     "healthyProbes":  6,
+                                     "wrapperKillOwn":  0,
+                                     "recycleRequests":  0
+                                 },
+                      "notes":  [
+
+                                ]
+                  },
+                  {
+                      "case":  "02_single_slow_probe",
+                      "startedAt":  "2026-11-23T23:07:46.0310648+08:00",
+                      "finishedAt":  "2026-11-23T23:08:03.5256860+08:00",
+                      "pass":  true,
+                      "checks":  [
+                                     {
+                                         "name":  "gateway became healthy first",
+                                         "ok":  true,
+                                         "detail":  "healthy probe before slow window"
+                                     },
+                                     {
+                                         "name":  "single slow probe observed",
+                                         "ok":  true,
+                                         "detail":  "stall=1"
+                                     },
+                                     {
+                                         "name":  "exactly one consecutive STALL (consume-once)",
+                                         "ok":  true,
+                                         "detail":  "stall=1"
+                                     },
+                                     {
+                                         "name":  "recovery logged",
+                                         "ok":  true,
+                                         "detail":  "recovered=1"
+                                     },
+                                     {
+                                         "name":  "NO recycle request",
+                                         "ok":  true,
+                                         "detail":  "requests=0"
+                                     },
+                                     {
+                                         "name":  "NO stall action",
+                                         "ok":  true,
+                                         "detail":  "actions=0"
+                                     },
+                                     {
+                                         "name":  "NO wrapper recycle",
+                                         "ok":  true,
+                                         "detail":  "accepted=0"
+                                     },
+                                     {
+                                         "name":  "child pid unchanged",
+                                         "ok":  true,
+                                         "detail":  "first=29612 last=29612"
+                                     },
+                                     {
+                                         "name":  "no gdb capture",
+                                         "ok":  true,
+                                         "detail":  "stacks=0"
+                                     }
+                                 ],
+                      "evidence":  "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\ops_hardening_20261123\\evidence\\02_single_slow_probe",
+                      "pids":  {
+                                   "supervisor":  41284,
+                                   "gatewayChildLast":  29612,
+                                   "gatewayChildFirst":  29612
+                               },
+                      "ports":  {
+
+                                },
+                      "counts":  {
+                                     "wrapperRecycles":  0,
+                                     "stallLines":  1,
+                                     "stallActions":  0,
+                                     "recoveredLines":  1,
+                                     "recycleRequests":  0
+                                 },
+                      "notes":  [
+
+                                ]
+                  },
+                  {
+                      "case":  "03_boot_watchdog_noport",
+                      "startedAt":  "2026-11-23T23:08:05.3313252+08:00",
+                      "finishedAt":  "2026-11-23T23:08:32.1916121+08:00",
+                      "pass":  true,
+                      "checks":  [
+                                     {
+                                         "name":  "supervisor boot watchdog fired",
+                                         "ok":  true,
+                                         "detail":  "boot-watchdog lines=2"
+                                     },
+                                     {
+                                         "name":  "one boot-watchdog recycle request",
+                                         "ok":  true,
+                                         "detail":  "requests=1"
+                                     },
+                                     {
+                                         "name":  "wrapper accepted the recycle",
+                                         "ok":  true,
+                                         "detail":  "accepted=1"
+                                     },
+                                     {
+                                         "name":  "wrapper respawned a new child",
+                                         "ok":  true,
+                                         "detail":  "firstPid=2796 newPid=36764"
+                                     },
+                                     {
+                                         "name":  "gdb stack captured to stacks\\",
+                                         "ok":  true,
+                                         "detail":  "files=1 chars=2369"
+                                     },
+                                     {
+                                         "name":  "stack contains gdb output",
+                                         "ok":  true,
+                                         "detail":  "thread backtrace or gdb path recorded"
+                                     }
+                                 ],
+                      "evidence":  "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\ops_hardening_20261123\\evidence\\03_boot_watchdog_noport",
+                      "pids":  {
+                                   "gatewayChildRespawn":  36764,
+                                   "supervisor":  33272,
+                                   "gatewayChildFirst":  2796
+                               },
+                      "ports":  {
+
+                                },
+                      "counts":  {
+                                     "stackChars":  2369,
+                                     "stackFiles":  1,
+                                     "wrapperAccepted":  1,
+                                     "bootRecycleRequests":  1,
+                                     "bootWatchdogLines":  2
+                                 },
+                      "notes":  [
+                                    "boot-watchdog recycle requested at 2026-11-23T23:08:21.6237518+08:00"
+                                ]
+                  },
+                  {
+                      "case":  "04_three_stalls",
+                      "startedAt":  "2026-11-23T23:08:34.1408669+08:00",
+                      "finishedAt":  "2026-11-23T23:08:53.6310715+08:00",
+                      "pass":  true,
+                      "checks":  [
+                                     {
+                                         "name":  "three STALL probes observed",
+                                         "ok":  true,
+                                         "detail":  "stall=3"
+                                     },
+                                     {
+                                         "name":  "exactly one stall-action",
+                                         "ok":  true,
+                                         "detail":  "actions=1"
+                                     },
+                                     {
+                                         "name":  "exactly one recycle request",
+                                         "ok":  true,
+                                         "detail":  "requests=1"
+                                     },
+                                     {
+                                         "name":  "exactly one wrapper recycle",
+                                         "ok":  true,
+                                         "detail":  "accepted=1 killOwn=1"
+                                     },
+                                     {
+                                         "name":  "gdb stack captured for the stall",
+                                         "ok":  true,
+                                         "detail":  "files=1"
+                                     }
+                                 ],
+                      "evidence":  "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\ops_hardening_20261123\\evidence\\04_three_stalls",
+                      "pids":  {
+                                   "gatewayChild":  18388,
+                                   "supervisor":  12208
+                               },
+                      "ports":  {
+
+                                },
+                      "counts":  {
+                                     "stallRecycleRequests":  1,
+                                     "wrapperAccepted":  1,
+                                     "stallLines":  3,
+                                     "stallStacks":  1,
+                                     "stallActions":  1,
+                                     "wrapperKillOwn":  1
+                                 },
+                      "notes":  [
+
+                                ]
+                  },
+                  {
+                      "case":  "05_port_rotation",
+                      "startedAt":  "2026-11-23T23:08:55.5203369+08:00",
+                      "finishedAt":  "2026-11-23T23:09:08.6611676+08:00",
+                      "pass":  true,
+                      "checks":  [
+                                     {
+                                         "name":  "wrapper started a child",
+                                         "ok":  true,
+                                         "detail":  "ready=True chosen=5461"
+                                     },
+                                     {
+                                         "name":  "chosen port differs from held base",
+                                         "ok":  true,
+                                         "detail":  "base=5460 chosen=5461"
+                                     },
+                                     {
+                                         "name":  "port.txt matches chosen port",
+                                         "ok":  true,
+                                         "detail":  "portTxt=5461 chosen=5461"
+                                     },
+                                     {
+                                         "name":  "rotation logged",
+                                         "ok":  true,
+                                         "detail":  "picked=5461"
+                                     }
+                                 ],
+                      "evidence":  "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\ops_hardening_20261123\\evidence\\05_port_rotation",
+                      "pids":  {
+                                   "supervisor":  40544
+                               },
+                      "ports":  {
+                                    "chosen":  5461,
+                                    "portTxt":  "5461",
+                                    "baseHeld":  5460
+                                },
+                      "counts":  {
+                                     "pickedLines":  1
+                                 },
+                      "notes":  [
+
+                                ]
+                  },
+                  {
+                      "case":  "06_8b_gone_log",
+                      "startedAt":  "2026-11-23T23:09:10.6111705+08:00",
+                      "finishedAt":  "2026-11-23T23:09:15.2178468+08:00",
+                      "pass":  true,
+                      "checks":  [
+                                     {
+                                         "name":  "supervisor self-test exited",
+                                         "ok":  true,
+                                         "detail":  "selftest exit"
+                                     },
+                                     {
+                                         "name":  "parent-side 8B gone line present",
+                                         "ok":  true,
+                                         "detail":  "lines=1"
+                                     },
+                                     {
+                                         "name":  "exit code 3 recorded",
+                                         "ok":  true,
+                                         "detail":  "exitCode=3"
+                                     },
+                                     {
+                                         "name":  "no-crash-line path recorded",
+                                         "ok":  true,
+                                         "detail":  "lines=1"
+                                     }
+                                 ],
+                      "evidence":  "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\ops_hardening_20261123\\evidence\\06_8b_gone_log",
+                      "pids":  {
+                                   "eightBDummy":  0,
+                                   "selftestSupervisor":  34984
+                               },
+                      "ports":  {
+
+                                },
+                      "counts":  {
+                                     "noCrashLines":  1,
+                                     "goneLines":  1
+                                 },
+                      "notes":  [
+                                    "death log line: 8B gone pid=41256 exitCode=3"
+                                ]
+                  },
+                  {
+                      "case":  "07_unset_args_production_path",
+                      "startedAt":  "2026-11-23T23:09:17.0974065+08:00",
+                      "finishedAt":  "2026-11-23T23:09:32.2587596+08:00",
+                      "pass":  true,
+                      "checks":  [
+                                     {
+                                         "name":  "AI_GATEWAY_ARGS was unset (failing production case)",
+                                         "ok":  true,
+                                         "detail":  "envSet=False"
+                                     },
+                                     {
+                                         "name":  "wrapper spawned the child with no args",
+                                         "ok":  true,
+                                         "detail":  "spawned=True child=31728"
+                                     },
+                                     {
+                                         "name":  "NO empty-ArgumentList error",
+                                         "ok":  true,
+                                         "detail":  "matches=0"
+                                     },
+                                     {
+                                         "name":  "gateway became healthy",
+                                         "ok":  true,
+                                         "detail":  "probes=3"
+                                     },
+                                     {
+                                         "name":  "health 200 on the chosen port",
+                                         "ok":  true,
+                                         "detail":  "port=5470 http=200"
+                                     },
+                                     {
+                                         "name":  "port.txt matches chosen port",
+                                         "ok":  true,
+                                         "detail":  "portTxt=5470 chosen=5470"
+                                     },
+                                     {
+                                         "name":  "boot watchdog armed (wrapper log)",
+                                         "ok":  true,
+                                         "detail":  "wrapper boot watchdog armed line"
+                                     },
+                                     {
+                                         "name":  "boot watchdog armed (supervisor log)",
+                                         "ok":  true,
+                                         "detail":  "supervisor boot watchdog armed line"
+                                     },
+                                     {
+                                         "name":  "child state records the watchdog window",
+                                         "ok":  true,
+                                         "detail":  "bootWatchdogSec=60"
+                                     },
+                                     {
+                                         "name":  "child pid stable (no respawn/recycle)",
+                                         "ok":  true,
+                                         "detail":  "first=31728 last=31728"
+                                     }
+                                 ],
+                      "evidence":  "E:\\079\\v6.0Alixander\\phoenix\\build\\tmp\\ops_hardening_20261123\\evidence\\07_unset_args_production_path",
+                      "pids":  {
+                                   "supervisor":  32440,
+                                   "gatewayChildLast":  31728,
+                                   "gatewayChildFirst":  31728
+                               },
+                      "ports":  {
+                                    "chosen":  5470
+                                },
+                      "counts":  {
+                                     "bootWatchdogSec":  60,
+                                     "healthyProbes":  3,
+                                     "argListErrors":  0
+                                 },
+                      "notes":  [
+                                    "AI_GATEWAY_ARGS unset=True child=31728 port=5470"
+                                ]
+                  }
+              ],
+    "allPass":  true
 }

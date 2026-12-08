@@ -64,3 +64,85 @@
 2026-11-23 22:40:41.893    [PASS] parent-side 8B gone line present :: lines=1
 2026-11-23 22:40:41.894    [PASS] exit code 3 recorded :: exitCode=3
 2026-11-23 22:40:41.895    [PASS] no-crash-line path recorded :: lines=1
+2026-11-23 23:07:21.364 [safety] production snapshot: :5096 pid=25496 :8082 pid=13148 :8093 pid=30268 phoenix_main pids=25496,33472,38668,40316,41760
+2026-11-23 23:07:21.422 === rehearsal start ===
+2026-11-23 23:07:22.002 [prep] stale isolated processes stopped=0
+2026-11-23 23:07:25.063 [safety] production intact at before 01 (gateway=25496 8B=13148 coder=30268)
+2026-11-23 23:07:42.187 [stop] E:\079\v6.0Alixander\phoenix\build\tmp\ops_hardening_20261123\iso\01_healthy
+2026-11-23 23:07:42.933 [stop] wrapper pid=10748 (verified isolated command line)
+2026-11-23 23:07:43.405 [stop] child pid=40268 from gateway_child.json
+2026-11-23 23:07:46.016 [safety] production intact at after 01 (gateway=25496 8B=13148 coder=30268)
+2026-11-23 23:08:01.596 [stop] E:\079\v6.0Alixander\phoenix\build\tmp\ops_hardening_20261123\iso\02_single_slow_probe
+2026-11-23 23:08:02.259 [stop] wrapper pid=38520 (verified isolated command line)
+2026-11-23 23:08:02.722 [stop] child pid=29612 from gateway_child.json
+2026-11-23 23:08:05.313 [safety] production intact at after 02 (gateway=25496 8B=13148 coder=30268)
+2026-11-23 23:08:30.246 [stop] E:\079\v6.0Alixander\phoenix\build\tmp\ops_hardening_20261123\iso\03_boot_watchdog_noport
+2026-11-23 23:08:30.912 [stop] wrapper pid=37892 (verified isolated command line)
+2026-11-23 23:08:31.388 [stop] child pid=36764 from gateway_child.json
+2026-11-23 23:08:34.123 [safety] production intact at after 03 (gateway=25496 8B=13148 coder=30268)
+2026-11-23 23:08:51.778 [stop] E:\079\v6.0Alixander\phoenix\build\tmp\ops_hardening_20261123\iso\04_three_stalls
+2026-11-23 23:08:52.436 [stop] wrapper pid=31940 (verified isolated command line)
+2026-11-23 23:08:55.504 [safety] production intact at after 04 (gateway=25496 8B=13148 coder=30268)
+2026-11-23 23:09:06.422 [stop] E:\079\v6.0Alixander\phoenix\build\tmp\ops_hardening_20261123\iso\05_port_rotation
+2026-11-23 23:09:07.124 [stop] wrapper pid=32052 (verified isolated command line)
+2026-11-23 23:09:07.580 [stop] child pid=40200 from gateway_child.json
+2026-11-23 23:09:07.832 [stop] leftover fake child pid=40200 (isolated dir match)
+2026-11-23 23:09:10.595 [safety] production intact at after 05 (gateway=25496 8B=13148 coder=30268)
+2026-11-23 23:09:17.078 [safety] production intact at after 06 (gateway=25496 8B=13148 coder=30268)
+2026-11-23 23:09:30.299 [stop] E:\079\v6.0Alixander\phoenix\build\tmp\ops_hardening_20261123\iso\07_unset_args_production_path
+2026-11-23 23:09:30.966 [stop] wrapper pid=24900 (verified isolated command line)
+2026-11-23 23:09:31.431 [stop] child pid=31728 from gateway_child.json
+2026-11-23 23:09:34.093 [safety] production intact at after 07 (gateway=25496 8B=13148 coder=30268)
+2026-11-23 23:09:34.151 === rehearsal end: allPass=True cases=7 ===
+2026-11-23 23:09:34.160 CASE 01_healthy pass=True
+2026-11-23 23:09:34.179    [PASS] healthy probe observed :: healthy lines=6
+2026-11-23 23:09:34.181    [PASS] at least 5 healthy probes :: probes=6
+2026-11-23 23:09:34.184    [PASS] child pid stable (no recycle) :: first=40268 last=40268
+2026-11-23 23:09:34.186    [PASS] no STALL lines :: stall=0
+2026-11-23 23:09:34.188    [PASS] no recycle request :: requests=0
+2026-11-23 23:09:34.190    [PASS] no wrapper recycle :: accepted=0 killOwn=0
+2026-11-23 23:09:34.192    [PASS] no gdb capture :: stacks=0
+2026-11-23 23:09:34.194 CASE 02_single_slow_probe pass=True
+2026-11-23 23:09:34.196    [PASS] gateway became healthy first :: healthy probe before slow window
+2026-11-23 23:09:34.198    [PASS] single slow probe observed :: stall=1
+2026-11-23 23:09:34.200    [PASS] exactly one consecutive STALL (consume-once) :: stall=1
+2026-11-23 23:09:34.202    [PASS] recovery logged :: recovered=1
+2026-11-23 23:09:34.204    [PASS] NO recycle request :: requests=0
+2026-11-23 23:09:34.206    [PASS] NO stall action :: actions=0
+2026-11-23 23:09:34.208    [PASS] NO wrapper recycle :: accepted=0
+2026-11-23 23:09:34.209    [PASS] child pid unchanged :: first=29612 last=29612
+2026-11-23 23:09:34.211    [PASS] no gdb capture :: stacks=0
+2026-11-23 23:09:34.213 CASE 03_boot_watchdog_noport pass=True
+2026-11-23 23:09:34.216    [PASS] supervisor boot watchdog fired :: boot-watchdog lines=2
+2026-11-23 23:09:34.220    [PASS] one boot-watchdog recycle request :: requests=1
+2026-11-23 23:09:34.223    [PASS] wrapper accepted the recycle :: accepted=1
+2026-11-23 23:09:34.227    [PASS] wrapper respawned a new child :: firstPid=2796 newPid=36764
+2026-11-23 23:09:34.230    [PASS] gdb stack captured to stacks\ :: files=1 chars=2369
+2026-11-23 23:09:34.234    [PASS] stack contains gdb output :: thread backtrace or gdb path recorded
+2026-11-23 23:09:34.237 CASE 04_three_stalls pass=True
+2026-11-23 23:09:34.241    [PASS] three STALL probes observed :: stall=3
+2026-11-23 23:09:34.244    [PASS] exactly one stall-action :: actions=1
+2026-11-23 23:09:34.247    [PASS] exactly one recycle request :: requests=1
+2026-11-23 23:09:34.250    [PASS] exactly one wrapper recycle :: accepted=1 killOwn=1
+2026-11-23 23:09:34.253    [PASS] gdb stack captured for the stall :: files=1
+2026-11-23 23:09:34.255 CASE 05_port_rotation pass=True
+2026-11-23 23:09:34.258    [PASS] wrapper started a child :: ready=True chosen=5461
+2026-11-23 23:09:34.261    [PASS] chosen port differs from held base :: base=5460 chosen=5461
+2026-11-23 23:09:34.265    [PASS] port.txt matches chosen port :: portTxt=5461 chosen=5461
+2026-11-23 23:09:34.268    [PASS] rotation logged :: picked=5461
+2026-11-23 23:09:34.270 CASE 06_8b_gone_log pass=True
+2026-11-23 23:09:34.272    [PASS] supervisor self-test exited :: selftest exit
+2026-11-23 23:09:34.275    [PASS] parent-side 8B gone line present :: lines=1
+2026-11-23 23:09:34.277    [PASS] exit code 3 recorded :: exitCode=3
+2026-11-23 23:09:34.279    [PASS] no-crash-line path recorded :: lines=1
+2026-11-23 23:09:34.281 CASE 07_unset_args_production_path pass=True
+2026-11-23 23:09:34.282    [PASS] AI_GATEWAY_ARGS was unset (failing production case) :: envSet=False
+2026-11-23 23:09:34.284    [PASS] wrapper spawned the child with no args :: spawned=True child=31728
+2026-11-23 23:09:34.286    [PASS] NO empty-ArgumentList error :: matches=0
+2026-11-23 23:09:34.288    [PASS] gateway became healthy :: probes=3
+2026-11-23 23:09:34.290    [PASS] health 200 on the chosen port :: port=5470 http=200
+2026-11-23 23:09:34.291    [PASS] port.txt matches chosen port :: portTxt=5470 chosen=5470
+2026-11-23 23:09:34.293    [PASS] boot watchdog armed (wrapper log) :: wrapper boot watchdog armed line
+2026-11-23 23:09:34.295    [PASS] boot watchdog armed (supervisor log) :: supervisor boot watchdog armed line
+2026-11-23 23:09:34.297    [PASS] child state records the watchdog window :: bootWatchdogSec=60
+2026-11-23 23:09:34.299    [PASS] child pid stable (no respawn/recycle) :: first=31728 last=31728

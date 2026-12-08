@@ -30,6 +30,13 @@ from warm_onnx_encoder import WarmOnnxEncoder  # noqa: E402
 
 LOCK = threading.Lock()
 
+SERVICE_VERSION = "v10.1-warm-20261201"
+# Bounded request/response bodies: an image decoder output is ~0.6 MB and the
+# largest shipped encoder input ~0.8 MB; 64 MB is a hard stop against a bad
+# client/frame, not a normal path.
+MAX_REQUEST_BYTES = int(os.environ.get("AI_WARM_ONNX_MAX_REQUEST_BYTES",
+                                       str(64 * 1024 * 1024)))
+
 
 def make_handler(encoder, state):
     class Handler(BaseHTTPRequestHandler):
@@ -46,6 +53,26 @@ def make_handler(encoder, state):
             self.end_headers()
             self.wfile.write(body)
 
+        def _send_floats(self, r):
+            """Binary float32-LE response for the C++ seam.
+
+            Headers carry the metadata the JSON path carries; the body is the
+            raw `array` exactly as session.run produced it.  Keeping the tensor
+            binary is what makes the seam bit-identical and cheap for large
+            decoder outputs (no float list round-trip).
+            """
+            body = np.ascontiguousarray(r["array"], dtype="<f4").tobytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/octet-stream")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("X-Ok", "1")
+            self.send_header("X-Provider", str(r.get("provider", "")))
+            self.send_header("X-Run-Ms", str(r.get("runMs", "")))
+            self.send_header("X-Session-Load-Ms", str(r.get("sessionLoadMs", "")))
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.wfile.write(body)
+
         def do_GET(self):  # noqa: N802
             if self.path.split("?")[0] == "/health":
                 sess_loaded = bool(encoder._sessions)
@@ -55,8 +82,10 @@ def make_handler(encoder, state):
                     provider = next(iter(encoder._sessions.values())).get_providers()[0]
                 self._send(200, {
                     "ok": True,
+                    "version": SERVICE_VERSION,
                     "pid": os.getpid(),
                     "model": state.get("model"),
+                    "models": sorted(encoder._sessions.keys()),
                     "loaded": sess_loaded,
                     "sessionLoadMs": None if load_ms is None else round(load_ms, 2),
                     "provider": provider,
@@ -71,6 +100,11 @@ def make_handler(encoder, state):
                 return
             try:
                 length = int(self.headers.get("Content-Length", "0"))
+                if length <= 0 or length > MAX_REQUEST_BYTES:
+                    self._send(413, {"ok": False,
+                                     "error": "request body %d outside 1..%d"
+                                              % (length, MAX_REQUEST_BYTES)})
+                    return
                 raw = self.rfile.read(length)
                 req = json.loads(raw.decode("utf-8"))
                 model = req.get("model") or state.get("model")
@@ -80,14 +114,24 @@ def make_handler(encoder, state):
                 shape = [int(x) for x in req["input_shape"]]
                 in_bytes = base64.b64decode(req["input_b64"])
                 floats = np.frombuffer(in_bytes, dtype="<f4")
+                want_binary = str(req.get("response", "json")).lower() in (
+                    "f32le", "binary", "octet-stream")
                 with LOCK:
-                    r = encoder.run(model, req["input_name"], shape, floats,
-                                    req["output_name"],
-                                    [int(x) for x in req["output_shape"]])
+                    if want_binary:
+                        r = encoder.run_array(model, req["input_name"], shape,
+                                              floats, req["output_name"],
+                                              [int(x) for x in req["output_shape"]])
+                    else:
+                        r = encoder.run(model, req["input_name"], shape, floats,
+                                        req["output_name"],
+                                        [int(x) for x in req["output_shape"]])
                 if not r.get("ok"):
                     self._send(400, r)
                     return
-                self._send(200, r)
+                if want_binary:
+                    self._send_floats(r)
+                else:
+                    self._send(200, r)
             except Exception as exc:  # noqa: BLE001
                 self._send(500, {"ok": False, "error": "%s: %s"
                                  % (type(exc).__name__, exc)})

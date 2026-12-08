@@ -1,7 +1,8 @@
-﻿2026-11-23 22:40:03 wrapper starting (all modules enabled) exe=E:\079\v6.0Alixander\phoenix\build\tmp\ops_hardening_20261123\iso\04_three_stalls\fake_gateway.exe bootWatchdogSec=120
-2026-11-23 22:40:04 picked port 5450
-2026-11-23 22:40:06 gateway started pid=532 port=5450
-2026-11-23 22:40:17 recycle.request accepted reason=stall-action targetPid=532 requestedBy=supervisor:15468 detail=3 consecutive STALL probes in 5s latencyMs=1005
-2026-11-23 22:40:17 recycle (supervisor:stall-action): stopping OWN child pid=532 (never by image name)
-2026-11-23 22:40:17 own child pid=532 terminated
-2026-11-23 22:40:17 gateway pid=532 exited exitCode=-1 afterSec=10 port=5450 reason=supervisor:stall-action
+﻿2026-11-23 23:08:37 wrapper starting (all modules enabled) exe=E:\079\v6.0Alixander\phoenix\build\tmp\ops_hardening_20261123\iso\04_three_stalls\fake_gateway.exe bootWatchdogSec=120
+2026-11-23 23:08:38 picked port 5450
+2026-11-23 23:08:40 gateway started pid=18388 port=5450
+2026-11-23 23:08:40 boot watchdog armed pid=18388 port=5450 watchdogSec=120 deadline=23:10:40 (kills own child only if not healthy by deadline)
+2026-11-23 23:08:50 recycle.request accepted reason=stall-action targetPid=18388 requestedBy=supervisor:12208 detail=3 consecutive STALL probes in 5s latencyMs=1013
+2026-11-23 23:08:50 recycle (supervisor:stall-action): stopping OWN child pid=18388 (never by image name)
+2026-11-23 23:08:50 own child pid=18388 terminated
+2026-11-23 23:08:50 gateway pid=18388 exited exitCode=-1 afterSec=10 port=5450 reason=supervisor:stall-action

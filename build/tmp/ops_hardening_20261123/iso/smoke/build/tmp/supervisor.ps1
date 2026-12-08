@@ -67,6 +67,7 @@ $script:stallActionPid = 0
 $script:stallActions = 0
 $script:bootActionPid = 0
 $script:bootActions = 0
+$script:bootArmedPid = 0
 $script:lastDownLoggedPid = -1
 $script:childFirstSeen = @{}
 
@@ -84,8 +85,30 @@ if (-not $SelfTest8B) {
 function Log($m) {
     Add-Content -Path $supLog -Value ((Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + ' ' + $m) -Encoding utf8
 }
-function Probe($url) {
-    try { $r = Invoke-RestMethod $url -TimeoutSec 6; return "$r" -ne '' } catch { return $false }
+# Exit-code helper (same reason as the wrapper): PowerShell 5.1
+# Start-Process -RedirectStandard* returns a Process object with a null
+# ExitCode, but Start8B keeps the child's file redirection.  Hold our own
+# process handle by pid and read GetExitCodeProcess after exit.
+$script:exitCodeHelper = $false
+try {
+    Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class PhoenixProcHandle {
+  [DllImport("kernel32.dll", SetLastError = true)]
+  public static extern IntPtr OpenProcess(uint dwDesiredAccess, bool bInheritHandle, uint dwProcessId);
+  [DllImport("kernel32.dll", SetLastError = true)]
+  public static extern bool GetExitCodeProcess(IntPtr hProcess, out int lpExitCode);
+  [DllImport("kernel32.dll", SetLastError = true)]
+  public static extern bool CloseHandle(IntPtr hObject);
+}
+'@
+    $script:exitCodeHelper = $true
+} catch {
+    Log "exit-code helper unavailable: $($_.Exception.Message) (8B exit codes will be 'unavailable')"
+}
+$script:eightBHandle = [IntPtr]::Zero
+function Probe($url) {    try { $r = Invoke-RestMethod $url -TimeoutSec 6; return "$r" -ne '' } catch { return $false }
 }
 function GwPortUp {
     param([int]$Port)
@@ -127,8 +150,26 @@ function Get-WrapperProcess {
         $_.CommandLine.IndexOf($wrapperPath, [System.StringComparison]::OrdinalIgnoreCase) -ge 0
     })
 }
+$script:wrapperPid = 0
 function WrapperRunning {
-    return ((Get-WrapperProcess).Count -gt 0)
+    # CIM enumeration can lag a just-started powershell; remember the pid we
+    # started (and the wrapper's own gateway_wrapper.pid) so the supervisor
+    # never spawns a duplicate wrapper.
+    if ($script:wrapperPid -gt 0 -and (Get-Process -Id $script:wrapperPid -ErrorAction SilentlyContinue)) { return $true }
+    $hits = Get-WrapperProcess
+    if ($hits.Count -gt 0) {
+        $script:wrapperPid = [int]$hits[0].ProcessId
+        return $true
+    }
+    $pidFile = Join-Path $runDir 'gateway_wrapper.pid'
+    if (Test-Path $pidFile) {
+        $raw = (Get-Content -LiteralPath $pidFile -Raw -ErrorAction SilentlyContinue).Trim()
+        if ($raw -match '^\d+$' -and (Get-Process -Id ([int]$raw) -ErrorAction SilentlyContinue)) {
+            $script:wrapperPid = [int]$raw
+            return $true
+        }
+    }
+    return $false
 }
 function Read-WrapperChild {
     if (Test-Path $childFile) {
@@ -281,6 +322,10 @@ function Check-Gateway {
     if ($childPid -gt 0) {
         $childAlive = $null -ne (Get-Process -Id $childPid -ErrorAction SilentlyContinue)
     }
+    if ($childAlive -and $script:bootArmedPid -ne $childPid) {
+        $script:bootArmedPid = $childPid
+        Log "boot watchdog armed pid=$childPid port=$($script:gwPort) bootWatchdogSec=$BootWatchdogSec (recycles only if no listener by deadline)"
+    }
     $portUp = GwPortUp $script:gwPort
     if (-not $portUp) {
         # No listener: either still booting or dead.  A single probe never
@@ -351,15 +396,22 @@ function Start8B {
         try { $script:eightBProcess.Dispose() } catch {}
         $script:eightBProcess = $null
     }
+    if ($script:eightBHandle -ne [IntPtr]::Zero -and $script:exitCodeHelper) {
+        try { [PhoenixProcHandle]::CloseHandle($script:eightBHandle) | Out-Null } catch {}
+        $script:eightBHandle = [IntPtr]::Zero
+    }
     $p = Start-Process -FilePath (Join-Path $repo 'outsides\llamacpp\build-cuda\bin\Release\llama-server.exe') `
         -ArgumentList @('-m', (Join-Path $repo 'GGUF_models\blobs\sha256-667b0c1932bc6ffc593ed1d03f895bf2dc8dc6df21db3042284a6f4416b06a29'), '--host','127.0.0.1','--port','8082','--ctx-size','2048','--parallel','3','--threads','8','--n-gpu-layers','99') `
         -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $runDir '8b.log') -RedirectStandardError (Join-Path $runDir '8b.err.log')
     if ($p) {
-        # Keep the Process object alive (do NOT Dispose): ExitCode is only
-        # readable while the handle is held - that is the parent-side death log.
+        # Keep the Process object alive (do NOT Dispose) and hold our own
+        # process handle: with redirection, Process.ExitCode is null in PS 5.1.
         $script:eightBProcess = $p
         $script:eightBPid = $p.Id
         $script:eightBStartedAt = Get-Date
+        if ($script:exitCodeHelper) {
+            try { $script:eightBHandle = [PhoenixProcHandle]::OpenProcess(0x1000, $false, [uint32]$p.Id) } catch {}
+        }
         Log "8B started pid=$($p.Id)"
     }
 }
@@ -381,6 +433,7 @@ function StartGw {
     $wrapperPath = Join-Path $repo 'build\tmp\gateway_loop.ps1'
     $argLine = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "{0}"' -f $wrapperPath
     $p = Start-Process -FilePath 'powershell' -ArgumentList $argLine -WindowStyle Hidden -PassThru
+    if ($p) { $script:wrapperPid = $p.Id }
     Log "gateway wrapper started pid=$($p.Id)"
     if ($p) { $p.Dispose() }
 }
@@ -406,8 +459,17 @@ function Check8BDeath {
     $exited = $false
     try { $p.Refresh(); $exited = $p.HasExited } catch { $exited = $false }
     if (-not $exited) { return }
-    $code = 'unknown'
-    try { $code = $p.ExitCode } catch { $code = 'unavailable' }
+    $code = 'unavailable'
+    if ($script:exitCodeHelper -and $script:eightBHandle -ne [IntPtr]::Zero) {
+        $rawCode = 0
+        try {
+            if ([PhoenixProcHandle]::GetExitCodeProcess($script:eightBHandle, [ref]$rawCode)) { $code = [int]$rawCode }
+        } catch {}
+        try { [PhoenixProcHandle]::CloseHandle($script:eightBHandle) | Out-Null } catch {}
+        $script:eightBHandle = [IntPtr]::Zero
+    } else {
+        try { if ($null -ne $p.ExitCode) { $code = [int]$p.ExitCode } } catch {}
+    }
     $uptime = ''
     if ($script:eightBStartedAt) { $uptime = ' uptimeSec=' + [int]((Get-Date) - $script:eightBStartedAt).TotalSeconds }
     $crash = Get-8BCrashLine
@@ -467,15 +529,23 @@ function AssignMission($id, $goal) {
 }
 
 # ---- parent-side 8B self-test (ops verification; never touches :8082) -----
+# Mirrors Start8B exactly, including the file redirection (the case where
+# Process.ExitCode is null on PowerShell 5.1 - the whole point of the helper).
 if ($SelfTest8B) {
     Log 'selftest-8b: starting dummy child that exits 3 with no crash line'
-    $dummy = Start-Process -FilePath 'powershell' -ArgumentList '-NoProfile -Command "Start-Sleep -Milliseconds 300; exit 3"' -WindowStyle Hidden -PassThru
+    $dummy = Start-Process -FilePath 'powershell' -ArgumentList '-NoProfile -Command "Start-Sleep -Milliseconds 300; exit 3"' -WindowStyle Hidden -PassThru `
+        -RedirectStandardOutput (Join-Path $runDir '8b.selftest.log') -RedirectStandardError (Join-Path $runDir '8b.selftest.err.log')
+    $dummyId = $dummy.Id
     $script:eightBProcess = $dummy
-    $script:eightBPid = $dummy.Id
+    $script:eightBPid = $dummyId
     $script:eightBStartedAt = Get-Date
+    $script:eightBHandle = [IntPtr]::Zero
+    if ($script:exitCodeHelper) {
+        try { $script:eightBHandle = [PhoenixProcHandle]::OpenProcess(0x1000, $false, [uint32]$dummyId) } catch {}
+    }
     Start-Sleep -Seconds 3
     Check8BDeath
-    Log "selftest-8b: done (pid=$($dummy.Id)); expected an '8B gone ... exitCode=3 (no crash line ...)' line above"
+    Log "selftest-8b: done (pid=$dummyId); expected an '8B gone ... exitCode=3 (no crash line ...)' line above"
     Write-Output "selftest-8b log=$supLog"
     exit 0
 }

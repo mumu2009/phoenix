@@ -581,9 +581,11 @@ The prototype already exists and is measured (`build/tmp/util_20261125/`, docume
    against **live free**; a refusal **does not retry and does not shrink the guard** — it degrades
    to the class's CPU fallback or idles. Idling is a first-class outcome.
 3. **Priorities are strict** (`RSI 100 > W2/W3 80 > W1 60 > W7 40 > W5 20`); the GPU-capable
-   weights are absolute shares of GPU wall-time (`0.40/0.25/0.15/0.12/0.08`, sum **0.52**), so
-   **48 % of the card stays free for the owner's own use** — a free box is still somebody's
-   desktop.
+   weights are absolute shares of GPU wall-time.  **Shipped default (2026-12-01):**
+   `rsi 0.68 / w7 0.17` = GPU weight sum **0.85** (`doc/v10.1/arch_experiments_20261127.md` §3,
+   util mean 86.65 %).  The original plan's `0.40/0.25/0.15/0.12/0.08` (sum **0.52**) is the
+   historical run-A demo baseline; at 0.85 ~15 % of the card still stays free for the owner's
+   own use.
 4. **Lease vs slice** is chosen by the guard, not by preference: on 8 GB and on the local 6 GB the
    answer is always `lease`; on 12 GB W2/W3 and W1 get slices, W7/RSI still lease.
 
@@ -612,10 +614,10 @@ on the 5070 is to reproduce the *shape*, not the number.
 |---|---|---|
 | 1. baseline (quiet, 8B idle) | `python sampler.py --seconds 100 --out results\baseline.jsonl` | mean util recorded (expect 1–12 %); histogram in the summary JSON |
 | 2. TDR window before | `Get-WinEvent -FilterHashtable @{LogName='System'; Id=153,4101; StartTime=(Get-Date).AddHours(-24)}` | 0 rows |
-| 3. scheduled window (90 s) | the `demo.py` lease loop at 0.3–0.5 req/s, weights 0.52 | **mean util > 50 %** |
+| 3. scheduled window (90 s) | the `demo.py` lease loop at 0.3–0.5 req/s, shipped weights 0.85 (run A used 0.52) | **mean util > 50 %** |
 | 4. same window | `nvidia-smi --query-gpu=memory.used` sampled | VRAM max ≤ baseline + **64 MiB** (any real jump is a new allocation ⇒ stop) |
 | 5. TDR window after + `/health` | sampler summary + the same `Get-WinEvent` | **0 TDR**, 0 health failures, `/health` p95 ≤ 1.2× baseline |
-| 6. honest attribution | GPU-s delivered ÷ window vs the 0.52 weight sum | agree within ±3 pp |
+| 6. honest attribution | GPU-s delivered ÷ window vs the shipped 0.85 weight sum | agree within ±3 pp |
 
 **Two honest caveats, pre-registered.**
 
@@ -1195,8 +1197,9 @@ negative control — those are the three ways this sprint could produce a confid
 3. **Other tenants are invisible in `nvidia-smi` attribution on WDDM.** A browser with hardware
    acceleration or a game will move util and free VRAM; the sampler records the process table
    every 5th tick for exactly this. Ask the owner what was running before calling a window dirty.
-4. **Don't fight the owner for the card.** The scheduler's 0.52 weight sum deliberately leaves
-   ~48 % headroom; a sprint that makes the owner's machine unusable is a sprint that gets killed.
+4. **Don't fight the owner for the card.** The scheduler's shipped 0.85 GPU weight sum leaves
+   ~15 % headroom (the historical 0.52 table left ~48 %); a sprint that makes the owner's machine
+   unusable is a sprint that gets killed.
 5. **Electricity is cheap, attention is not.** Prefer overnight runs; do not ask a human to watch
    a 4 h extraction.
 

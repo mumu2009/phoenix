@@ -190,13 +190,19 @@ CHUNK = 16000
 CONCEPT = 64
 
 
-def load_wav(path: str, n: int = CHUNK) -> np.ndarray:
-    """Load the first n samples of a WAV file and normalize to [-1, 1]."""
+def load_wav(path: str, n: int = CHUNK, mode: str = "center", rng=None) -> np.ndarray:
+    """Load an n-sample window of a WAV file and normalize to [-1, 1].
+
+    The default is the CENTRE window (canonical since 2026-12-01).  The old
+    behaviour kept the first n samples, which for FSC (mean 2.39 s) discarded
+    the command; see doc/v10.1/encoder_decoder_v3_20261201.md section 1.
+    mode: "center" (default) | "random" (training) | "first" (legacy).
+    """
     with wave.open(path, "rb") as w:
         ch = w.getnchannels()
         sw = w.getsampwidth()
         fr = w.getframerate()
-        frames = w.readframes(n)
+        frames = w.readframes(w.getnframes())   # whole file, cropped below
 
     if sw == 2:
         arr = np.frombuffer(frames, dtype=np.int16).astype(np.float32) / 32768.0
@@ -205,12 +211,21 @@ def load_wav(path: str, n: int = CHUNK) -> np.ndarray:
     else:
         raise ValueError(f"unsupported sample width {sw} in {path}")
 
-    if len(arr) < n:
-        arr = np.pad(arr, (0, n - len(arr)))
-    arr = arr[:n]
-
     if ch > 1:
         arr = arr.reshape(-1, ch).mean(axis=1)
+
+    if len(arr) < n:
+        arr = np.pad(arr, (0, n - len(arr)))
+    elif mode == "first":
+        arr = arr[:n]
+    elif mode == "random":
+        start = int(rng.integers(0, len(arr) - n + 1)) if rng is not None else 0
+        arr = arr[start:start + n]
+    elif mode == "center":
+        start = (len(arr) - n) // 2
+        arr = arr[start:start + n]
+    else:
+        raise ValueError(f"unknown crop mode {mode!r}")
 
     peak = float(np.max(np.abs(arr)))
     if peak > 1e-8:

@@ -1,2 +1,0 @@
-[SQLiteEmotionStorage] WAL pragma: database is locked
-[SQLiteEmotionStorage] WAL unavailable (fs/limits); using rollback journal with busy_timeout=5000ms

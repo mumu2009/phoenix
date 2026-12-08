@@ -51,6 +51,47 @@ try {
     L "wrapper mutex setup failed (continuing): $($_.Exception.Message)"
 }
 
+# Publish the wrapper pid: the supervisor uses it to recognise a just-started
+# wrapper before CIM enumeration catches up (no duplicate wrappers), and ops
+# can see which process owns the gateway child.
+Set-Content -Path (Join-Path $runDir 'gateway_wrapper.pid') -Value $PID -Encoding ascii
+
+# Exit-code helper.  PowerShell 5.1's Start-Process -RedirectStandard* returns
+# a Process object WITHOUT a usable ExitCode (verified: null for both natural
+# and killed exits), but the child's own file redirection is what keeps it safe
+# when this wrapper dies (no undrained pipe).  So: keep Start-Process, and hold
+# our OWN process handle opened by pid; GetExitCodeProcess on that handle gives
+# the real code after exit.
+$script:exitCodeHelper = $false
+try {
+    Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class PhoenixProcHandle {
+  [DllImport("kernel32.dll", SetLastError = true)]
+  public static extern IntPtr OpenProcess(uint dwDesiredAccess, bool bInheritHandle, uint dwProcessId);
+  [DllImport("kernel32.dll", SetLastError = true)]
+  public static extern bool GetExitCodeProcess(IntPtr hProcess, out int lpExitCode);
+  [DllImport("kernel32.dll", SetLastError = true)]
+  public static extern bool CloseHandle(IntPtr hObject);
+}
+'@
+    $script:exitCodeHelper = $true
+} catch {
+    L "exit-code helper unavailable: $($_.Exception.Message) (exit codes will be 'unavailable')"
+}
+function Get-ChildExitCode {
+    param($Proc, [IntPtr]$Handle)
+    if ($null -ne $Handle -and $Handle -ne [IntPtr]::Zero -and $script:exitCodeHelper) {
+        $code = 0
+        try {
+            if ([PhoenixProcHandle]::GetExitCodeProcess($Handle, [ref]$code)) { return [int]$code }
+        } catch {}
+    }
+    try { if ($null -ne $Proc.ExitCode) { return [int]$Proc.ExitCode } } catch {}
+    return 'unavailable'
+}
+
 function PickPort {
     for ($p = $portBase; $p -lt $portMax; $p++) {
         $busy = Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue
@@ -153,14 +194,22 @@ while ($true) {
         $env:CONTROLLER_PORT = "$port"
         L "picked port $port"
         Start-Sleep -Seconds 2
-        $p = Start-Process -FilePath $exePath -ArgumentList $exeArgs -WindowStyle Hidden -PassThru `
-            -RedirectStandardOutput (Join-Path $runDir 'gateway.log') -RedirectStandardError (Join-Path $runDir 'gateway.err.log')
+        $spArgs = @{ FilePath = $exePath; WindowStyle = 'Hidden'; PassThru = $true
+                     RedirectStandardOutput = (Join-Path $runDir 'gateway.log')
+                     RedirectStandardError  = (Join-Path $runDir 'gateway.err.log') }
+        if ($exeArgs -and $exeArgs.Count -gt 0) { $spArgs['ArgumentList'] = $exeArgs }
+        $p = Start-Process @spArgs
         $born = Get-Date
         L "gateway started pid=$($p.Id) port=$port"
         Write-ChildState -ChildPid $p.Id -Born $born
+        $childHandle = [IntPtr]::Zero
+        if ($script:exitCodeHelper) {
+            try { $childHandle = [PhoenixProcHandle]::OpenProcess(0x1000, $false, [uint32]$p.Id) } catch {}
+        }
         $healthySeen = $false
         $failStreak = 0
         $bootDeadline = $born.AddSeconds($bootWatchdogSec)
+        L "boot watchdog armed pid=$($p.Id) port=$port watchdogSec=$bootWatchdogSec deadline=$($bootDeadline.ToString('HH:mm:ss')) (kills own child only if not healthy by deadline)"
         $recycleReason = ''
         while (-not $p.HasExited) {
             if (Test-Path $recycleFile) {
@@ -220,8 +269,10 @@ while ($true) {
             }
         }
         try { $p.WaitForExit(5000) | Out-Null } catch {}
-        $exitCode = 'unknown'
-        try { if ($p.HasExited) { $exitCode = $p.ExitCode } } catch {}
+        $exitCode = Get-ChildExitCode -Proc $p -Handle $childHandle
+        if ($script:exitCodeHelper -and $childHandle -ne [IntPtr]::Zero) {
+            try { [PhoenixProcHandle]::CloseHandle($childHandle) | Out-Null } catch {}
+        }
         $afterSec = [int](((Get-Date) - $born).TotalSeconds)
         $why = 'self-exit'
         if ($recycleReason) { $why = $recycleReason }

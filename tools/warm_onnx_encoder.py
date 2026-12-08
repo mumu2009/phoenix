@@ -141,6 +141,42 @@ class WarmOnnxEncoder:
             r["array"] = np.asarray(r.pop("floats"), np.float32)
         return r
 
+    def run_array(self, model, input_name, input_shape, input_floats,
+                  output_name, output_shape):
+        """v10.1 maintenance: same semantics as run(), but the output stays a
+        numpy float32 array (no JSON float list).  This is the binary-response
+        path used by the C++ seam in onnx_warm_client.hpp, so an image decoder
+        output (150,528 floats) costs one raw write instead of a 2 MB list."""
+        sess, load_ms = self.session(model)
+        arr = np.asarray(input_floats, np.float32)
+        expected_in = _prod(input_shape)
+        if arr.size != expected_in:
+            return {"ok": False,
+                    "error": "input size mismatch: expected %d floats, got %d"
+                             % (expected_in, arr.size)}
+        arr = arr.reshape(tuple(int(x) for x in input_shape))
+        t0 = time.perf_counter()
+        try:
+            with self._lock:
+                outs = sess.run([output_name], {input_name: arr})
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "inference failed: %s" % exc}
+        run_ms = (time.perf_counter() - t0) * 1000.0
+        out = np.asarray(outs[0], np.float32).reshape(-1)
+        expected_out = _prod(output_shape)
+        if out.size != expected_out:
+            return {"ok": False,
+                    "error": "output size mismatch: expected %d floats, got %d"
+                             % (expected_out, out.size)}
+        self.requests += 1
+        return {
+            "ok": True,
+            "provider": sess.get_providers()[0],
+            "array": out,
+            "runMs": round(run_ms, 3),
+            "sessionLoadMs": round(load_ms, 3),
+        }
+
     # ------------------------------------------------------- image preprocess
     @staticmethod
     def preprocess_image_bytes(data, res=DEFAULT_RES):

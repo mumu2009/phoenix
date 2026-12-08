@@ -404,6 +404,18 @@ The isolated gate implementation lives in
 the shipped `inference_unit_pipeline.hpp`; selftest PASS). To ship it, the
 following minimal hunks are required. None is applied to the production tree.
 
+> **Applied 2026-11-25 (isolated sidecar verification; production not
+> restarted):** the five fixes (fail-closed, adaptive slot budget, in-product
+> producer gates with `rowsDiversityShortfall`, short-ask/module-off row
+> retention, status counters) are implemented in `phoenix_ui_status.hpp`,
+> `row_producer_gates.hpp`, `module_overrides/llama_split_backend_client.cpp`,
+> `112_section_before_contexthint.inc`, `frontend_server.cpp` and verified on
+> sidecar `phoenix_rowsfix.exe` (sha256 `6F2862CF…`) with gateway/CPU units at
+> 512x/51xx. See `doc/v10.1/rows_loss_fix_20261125.md` for the diff, before/after
+> logs, results (a-d PASS, golden 39/39) and the one-build+one-restart
+> maintenance-window activation. The hunks below are kept as the original
+> proposal; the shipped code is in the files listed above.
+
 ### 4.1 `phoenix_ui_status.hpp` — the counters (the `window5` payload)
 
 ```diff

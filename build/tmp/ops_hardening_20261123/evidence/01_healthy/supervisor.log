@@ -1,9 +1,10 @@
-﻿2026-11-23 22:38:52 probe-only mode every 1s (rehearsal; Manage8B=False ManageCoder=False BootWatchdogSec=120 StallThreshold=3/600 s)
-2026-11-23 22:38:53 gateway wrapper started pid=33868
-2026-11-23 22:38:55 gateway port DOWN pid=0 ageSec=unknown -> boot watch (recycle only after 120s)
-2026-11-23 22:39:00 gateway healthy pid=22088 port=5420 probeMs=146
-2026-11-23 22:39:02 gateway healthy pid=22088 port=5420 probeMs=3
-2026-11-23 22:39:03 gateway healthy pid=22088 port=5420 probeMs=2
-2026-11-23 22:39:05 gateway healthy pid=22088 port=5420 probeMs=2
-2026-11-23 22:39:07 gateway healthy pid=22088 port=5420 probeMs=2
-2026-11-23 22:39:08 gateway healthy pid=22088 port=5420 probeMs=2
+﻿2026-11-23 23:07:26 probe-only mode every 1s (rehearsal; Manage8B=False ManageCoder=False BootWatchdogSec=120 StallThreshold=3/600 s)
+2026-11-23 23:07:27 gateway wrapper started pid=10748
+2026-11-23 23:07:29 gateway port DOWN pid=0 ageSec=unknown -> boot watch (recycle only after 120s)
+2026-11-23 23:07:32 boot watchdog armed pid=40268 port=5420 bootWatchdogSec=120 (recycles only if no listener by deadline)
+2026-11-23 23:07:32 gateway healthy pid=40268 port=5420 probeMs=134
+2026-11-23 23:07:34 gateway healthy pid=40268 port=5420 probeMs=2
+2026-11-23 23:07:36 gateway healthy pid=40268 port=5420 probeMs=2
+2026-11-23 23:07:38 gateway healthy pid=40268 port=5420 probeMs=2
+2026-11-23 23:07:39 gateway healthy pid=40268 port=5420 probeMs=2
+2026-11-23 23:07:41 gateway healthy pid=40268 port=5420 probeMs=1

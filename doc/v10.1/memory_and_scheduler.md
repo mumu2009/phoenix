@@ -253,16 +253,27 @@ credit proportionality (11/11 pass).
 
 | prio | class | mode | declared VRAM | GPU weight | window | CPU threads | GPU unit |
 |---:|---|---|---:|---:|---|---:|---:|
-| 100 | **RSI drill** | lease | 0 (resident) | **0.40** | 24 h | 8 | 1.1 s |
+| 100 | **RSI drill** | lease | 0 (resident) | **0.68** | 24 h | 8 | 1.1 s |
 | 80 | **W2/W3 training** | slice | 2048 MiB | **0.25** | 20:00–08:00 | 6 | 8.0 s |
 | 60 | **W1 extraction** | slice | 512 MiB | **0.15** | 18:00–08:00 | 4 | 2.0 s |
-| 40 | **W7 RAG** | lease | 0 (resident) | **0.12** | 24 h | 2 | 3.0 s |
+| 40 | **W7 RAG** | lease | 0 (resident) | **0.17** | 24 h | 2 | 3.0 s |
 | 20 | **W5 bench** | cpu | 0 | **0.08** | 22:00–06:00 | 2 | 1.5 s |
 
 Priorities are strict (a higher class preempts at unit boundaries); weights are **absolute
-shares of GPU wall-time**, so the sum of GPU-capable weights (0.52 in the demo) deliberately
-leaves ~48 % headroom for production bursts. CPU classes get thread budgets instead of GPU
-slices and run concurrently, because they do not contend for the card.
+shares of GPU wall-time**.  The **shipped default (2026-12-01) is a GPU weight sum of 0.85**
+(RSI 0.68 + W7 0.17), which leaves ~15 % headroom; the historical 0.52 table (0.40 / 0.12) is
+kept only for the run-A demo in §5.  CPU classes get thread budgets instead of GPU slices and
+run concurrently, because they do not contend for the card.
+
+### 4.1.1 Shipped default: 0.85 (T3.1 PASS)
+
+`build/tmp/util_20261125/scheduler.py` now ships `rsi=0.68 / w7=0.17`; `selftest` asserts the
+0.85 sum (11/11).  The measured gate is `doc/v10.1/arch_experiments_20261127.md` §3
+(2026-11-27, same 90 s lease workload): util mean **86.65 %**, **79.04 GPU-s = 87.8 %** of the
+window, health p95 **25.3 ms**, VRAM max **+21 MiB**, **0 TDR**, production pids unchanged.  The
+old 53.76 % at 0.52 was deliberate headroom encoded in the weight table, not a hardware ceiling.
+This is the **rental** scheduler prototype: it has no production effect (no production process
+reads these weights).
 
 ### 4.2 Per-tier class caps
 
@@ -343,6 +354,10 @@ allocation.
 
 ## 5. Measured demo (isolated, 6 classes concurrently)
 
+> Historical run-A/B tables below were measured with the **0.52** weight table.  The shipped
+> **0.85** default is measured separately in `arch_experiments_20261127.md` §3 (§4.1.1 above):
+> util mean **86.65 %**, **79.04 GPU-s**, health p95 **25.3 ms**, **0 TDR**.
+
 ### 5.1 Run A — quiet production (the clean before/after)
 
 Phases: CPU control 12 s → baseline 60 s → scheduled demo 90 s → after 45 s. All six classes
@@ -366,7 +381,7 @@ fallback (4 threads), W5 small-LLM decode on the RAM model, and the host data jo
 | health failures | 0 | **0** | 0 |
 
 **Scheduled GPU service:** 27 units, **49.01 GPU-s** = 54.5 % of the 90 s window, against a
-declared GPU-weight sum of 0.52 (46.8 s expected). Prefill 34.79 s (**71.0 %**) / decode
+declared GPU-weight sum of 0.52 for this historical run A (46.8 s expected). Prefill 34.79 s (**71.0 %**) / decode
 14.22 s (29.0 %).
 
 | class | units | GPU-s | weight quota | delivered / quota | prompt tok | gen tok | mean wall | queue p95 |
@@ -375,7 +390,8 @@ declared GPU-weight sum of 0.52 (46.8 s expected). Prefill 34.79 s (**71.0 %**) 
 | W7 RAG | 3 | 12.44 | 10.8 | 115.2 % | 1029 | 72 | 4149.1 ms | 5.1 ms |
 
 RSI delivered its 40 % share to within 1.6 %; W7 overshot its 12 % share by one 4.1 s unit
-(granularity, not a scheduling error). The 3.0 s longest idle is the deliberate headroom
+(granularity, not a scheduling error) — both are shares of the historical 0.52 table; the
+shipped table is 0.68 / 0.17. The 3.0 s longest idle is the deliberate headroom
 that keeps 48 % of the card available to production.
 
 **Non-GPU classes (all ran concurrently, none blocked):**
@@ -413,8 +429,8 @@ the *busy-card branch* of the design, not as before/after:
 | CPU job (6 threads) | control 28.44 GFLOPS | **18.30 GFLOPS** (28-thread contention) | — |
 
 What it proves: under a card that is already 62 % busy the scheduler **still admitted its
-weighted share** (58.5 % of the window in GPU-seconds, matching the 0.52 weight sum plus unit
-granularity) and it did so by **queueing on the resident model (p95 13.4 s) instead of
+weighted share** (58.5 % of the window in GPU-seconds, matching the historical 0.52 weight sum
+plus unit granularity) and it did so by **queueing on the resident model (p95 13.4 s) instead of
 allocating**, with VRAM flat and zero TDR/health failures. What it does not prove: a clean
 marginal lift, because the baseline was not quiet. Run A is the headline.
 
@@ -505,8 +521,9 @@ prefill on 4 threads. Measured VRAM-model cost: **5858 MiB** at ctx 2048 × 3 (`
 3. **Can a second model get VRAM?** No: **109 MiB free vs 512 MiB minimum slice**; the guard
    refuses it, and it must.
 4. **What should be done instead?** One model **in VRAM, leased**, one model **in RAM**
-   (`-ngl 0`, 0 MiB VRAM, 15.5 tok/s), and weighted time slices over the lease: measured
-   **1.5 % → 53.8 % mean GPU-busy (+52.3 pp)** with no TDR.
+   (`-ngl 0`, 0 MiB VRAM, 15.5 tok/s), and weighted time slices over the lease: run A at the
+   historical 0.52 table measured **1.5 % → 53.8 % mean GPU-busy (+52.3 pp)** with no TDR; the
+   shipped **0.85** default measures **86.65 %** (T3.1, §4.1.1).
 5. **Does the tier matter?** Yes: 8 GB only fits a 512 MiB slice beside the 8B; **12 GB is the
    smallest tier where W2/W3, W1 and the 8B can coexist**; 24 GB fits everything.
 6. **What must never happen?** A managed-memory or "just fits" allocation on the production

@@ -1,1 +1,0 @@
-Can't attach to process 22652 (error 87): ��������

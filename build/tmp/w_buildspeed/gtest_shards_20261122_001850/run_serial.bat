@@ -1,4 +1,0 @@
-@echo off
-cd /d "E:\079\v6.0Alixander\phoenix"
-"E:\079\v6.0Alixander\phoenix\build\tmp\w_buildspeed\gtest.parallel.exe" --gtest_color=no --gtest_output=json:"E:\079\v6.0Alixander\phoenix\build\tmp\w_buildspeed\gtest_shards_20261122_001850\serial.json" --gtest_filter="*Autonomy*:*Mission*:*Study*:*Population*:*Summon*:*Memetic*:*TinyExpert*:*Expert*" > "E:\079\v6.0Alixander\phoenix\build\tmp\w_buildspeed\gtest_shards_20261122_001850\serial.log" 2>&1
-exit /b %errorlevel%

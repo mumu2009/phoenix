@@ -194,8 +194,11 @@ while ($true) {
         $env:CONTROLLER_PORT = "$port"
         L "picked port $port"
         Start-Sleep -Seconds 2
-        $p = Start-Process -FilePath $exePath -ArgumentList $exeArgs -WindowStyle Hidden -PassThru `
-            -RedirectStandardOutput (Join-Path $runDir 'gateway.log') -RedirectStandardError (Join-Path $runDir 'gateway.err.log')
+        $spArgs = @{ FilePath = $exePath; WindowStyle = 'Hidden'; PassThru = $true
+                     RedirectStandardOutput = (Join-Path $runDir 'gateway.log')
+                     RedirectStandardError  = (Join-Path $runDir 'gateway.err.log') }
+        if ($exeArgs -and $exeArgs.Count -gt 0) { $spArgs['ArgumentList'] = $exeArgs }
+        $p = Start-Process @spArgs
         $born = Get-Date
         L "gateway started pid=$($p.Id) port=$port"
         Write-ChildState -ChildPid $p.Id -Born $born
@@ -206,6 +209,7 @@ while ($true) {
         $healthySeen = $false
         $failStreak = 0
         $bootDeadline = $born.AddSeconds($bootWatchdogSec)
+        L "boot watchdog armed pid=$($p.Id) port=$port watchdogSec=$bootWatchdogSec deadline=$($bootDeadline.ToString('HH:mm:ss')) (kills own child only if not healthy by deadline)"
         $recycleReason = ''
         while (-not $p.HasExited) {
             if (Test-Path $recycleFile) {

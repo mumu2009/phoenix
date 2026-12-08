@@ -1,7 +1,8 @@
-﻿2026-11-23 22:39:33 probe-only mode every 1s (rehearsal; Manage8B=False ManageCoder=False BootWatchdogSec=8 StallThreshold=3/600 s)
-2026-11-23 22:39:34 gateway wrapper started pid=17484
-2026-11-23 22:39:36 gateway port DOWN pid=0 ageSec=unknown -> boot watch (recycle only after 8s)
-2026-11-23 22:39:40 gateway port DOWN pid=33820 ageSec=1 -> boot watch (recycle only after 8s)
-2026-11-23 22:39:47 [boot-watchdog] port 5440 has no listener ageSec=8 after 'gateway started pid=33820' (>8s) -> gdb capture E:\079\v6.0Alixander\phoenix\build\tmp\ops_hardening_20261123\iso\03_boot_watchdog_noport\runtime_store\long_run\stacks\boot_20261123_223947_pid33820.txt
-2026-11-23 22:39:48 [recycle-request] reason=boot-watchdog targetPid=33820 port=5440 detail=no listener on port 5440 8s after gateway start
-2026-11-23 22:39:48 [boot-watchdog] wrapper recycle requested pid=33820 (stack=E:\079\v6.0Alixander\phoenix\build\tmp\ops_hardening_20261123\iso\03_boot_watchdog_noport\runtime_store\long_run\stacks\boot_20261123_223947_pid33820.txt)
+﻿2026-11-23 23:08:06 probe-only mode every 1s (rehearsal; Manage8B=False ManageCoder=False BootWatchdogSec=8 StallThreshold=3/600 s)
+2026-11-23 23:08:07 gateway wrapper started pid=37892
+2026-11-23 23:08:09 gateway port DOWN pid=0 ageSec=unknown -> boot watch (recycle only after 8s)
+2026-11-23 23:08:12 boot watchdog armed pid=2796 port=5440 bootWatchdogSec=8 (recycles only if no listener by deadline)
+2026-11-23 23:08:13 gateway port DOWN pid=2796 ageSec=1 -> boot watch (recycle only after 8s)
+2026-11-23 23:08:20 [boot-watchdog] port 5440 has no listener ageSec=8 after 'gateway started pid=2796' (>8s) -> gdb capture E:\079\v6.0Alixander\phoenix\build\tmp\ops_hardening_20261123\iso\03_boot_watchdog_noport\runtime_store\long_run\stacks\boot_20261123_230820_pid2796.txt
+2026-11-23 23:08:21 [recycle-request] reason=boot-watchdog targetPid=2796 port=5440 detail=no listener on port 5440 8s after gateway start
+2026-11-23 23:08:21 [boot-watchdog] wrapper recycle requested pid=2796 (stack=E:\079\v6.0Alixander\phoenix\build\tmp\ops_hardening_20261123\iso\03_boot_watchdog_noport\runtime_store\long_run\stacks\boot_20261123_230820_pid2796.txt)

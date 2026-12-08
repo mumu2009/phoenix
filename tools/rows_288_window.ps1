@@ -538,14 +538,32 @@ if ($ledgerRows.Count -gt 0 -and -not $Resume) {
 
 Note ('=== rows-288 window start reps={0} arms={1} units_pending={2} budget={3}min hardstop={4}min ===' -f $Reps, ($armList -join ','), $existing.Count, $Minutes, $HardStopMin)
 
-# stage the rig once: a verbatim copy of run_arm.ps1 with only `$root` rewritten
+# stage the rig once: a copy of run_arm.ps1 with the repo root pinned and the
+# arm dir flattened by one level (see below)
 $stageDir = Join-Path $WorkDir 'rig'
 if (-not (Test-Path -LiteralPath $stageDir)) { New-Item -ItemType Directory -Force -Path $stageDir | Out-Null }
 $stagedRunner = Join-Path $stageDir 'run_arm.ps1'
 $srcText = Get-Content -LiteralPath $rigRunner -Raw -Encoding utf8
-$patched = [regex]::Replace($srcText, "(?m)^\s*\$root\s*=\s*'[^']*'\s*$", ('$root = ' + "'" + $root + "'"))
+# NOTE 2026-12-01: the pattern must be a single-quoted PowerShell string; a
+# double-quoted one interpolates $root into the regex ("...\E:\079\..." is an
+# invalid escape).  The replacement escapes '$' so .NET writes '$root' literally.
+$rootPattern = '(?m)^[ \t]*\$root[ \t]*=[ \t]*''[^'']*''[ \t]*$'
+$rootReplacement = ('$root = ' + "'" + $root + "'").Replace('$', '$$')
+$patched = [regex]::Replace($srcText, $rootPattern, $rootReplacement)
+$rootChanged = ($patched -ne $srcText)
+# NOTE 2026-12-01: the shipped gateway resolves config/phoenix.json by walking
+# at most 6 ancestors of its exe/cwd.  The rig's own `runs/<ARM>-r<rep>` layout
+# is 5 deep under the repo, so it reaches the root; this tool's per-chunk iso
+# dir added a 6th level and the gateway aborted ("Phoenix config not found").
+# Drop the `runs` level in the STAGED COPY only (the frozen rig is untouched),
+# keeping one iso dir per chunk so mission sets still never collide.
+$armDirFrom = '$armDir = Join-Path $iso "runs\$armName"'
+$armDirTo = '$armDir = Join-Path $iso $armName'
+$armDirChanged = $patched.Contains($armDirFrom)
+if ($armDirChanged) { $patched = $patched.Replace($armDirFrom, $armDirTo) }
 $patchedCount = 0
-if ($patched -ne $srcText) { $patchedCount = 1 }
+if ($rootChanged) { $patchedCount++ }
+if ($armDirChanged) { $patchedCount++ }
 Write-Utf8All -Path $stagedRunner -Text $patched
 $srcSha = (Get-FileHash -LiteralPath $rigRunner -Algorithm SHA256).Hash
 $stagedSha = (Get-FileHash -LiteralPath $stagedRunner -Algorithm SHA256).Hash
@@ -555,13 +573,15 @@ $stageInfo = [pscustomobject]@{
     staged = $stagedRunner
     source_sha256 = $srcSha
     staged_sha256 = $stagedSha
-    substitution = 'rewrote the single $root = ''...'' line to the resolved repo root'
+    substitution = 'pinned $root to the resolved repo root and dropped the runs\ level from $armDir so the gateway root search reaches the repo; per-chunk iso dirs are unchanged'
     substitutions = $patchedCount
+    root_rewritten = $rootChanged
+    arm_dir_flattened = $armDirChanged
     staged_at = (Get-Date).ToUniversalTime().ToString('o')
 }
 Write-Utf8All -Path (Join-Path $stageDir 'stage.json') -Text ($stageInfo | ConvertTo-Json -Depth 10)
-if ($patchedCount -eq 0) { Note 'staged run_arm.ps1 has no $root literal to rewrite (already parameterized?)' 'WARN' }
-else { Note ('staged run_arm.ps1: sha {0} -> {1}' -f $srcSha.Substring(0, 12), $stagedSha.Substring(0, 12)) }
+if ($patchedCount -eq 0) { Note 'staged run_arm.ps1 needed no substitution (already parameterized?)' 'WARN' }
+else { Note ('staged run_arm.ps1: sha {0} -> {1} (root_rewritten={2}, arm_dir_flattened={3})' -f $srcSha.Substring(0, 12), $stagedSha.Substring(0, 12), $rootChanged, $armDirChanged) }
 
 $sw = [Diagnostics.Stopwatch]::StartNew()
 $hardStopSec = $HardStopMin * 60
@@ -575,7 +595,36 @@ foreach ($u in $pending) {
     if ($MaxUnits -gt 0 -and $ran -ge $MaxUnits) { Note ('MaxUnits={0} reached' -f $MaxUnits); break }
     if (($elapsed + ($estPerUnitMin * 60)) -gt $hardStopSec) { Note ('not enough time for another unit ({0:F0}s left, {1} min needed); stopping cleanly' -f ($hardStopSec - $elapsed), $estPerUnitMin); break }
 
-    $isoName = 'rows_288_window\iso-' + $u.chunk
+    # NOTE 2026-12-01: fail-closed cleanup of this bank's OWN leftover gateway.
+    # A gateway that stalls in the mission plugin-offer stage can survive the
+    # rig's Stop-Process; the next unit's /api/health check would then attach to
+    # that OLD instance and never run.  Kill every phoenix_rel.exe under this
+    # work dir only (production is phoenix_main.exe on other ports, never
+    # touched) and wait for $Port to be free; refuse if a foreign process holds it.
+    for ($cleanTry = 0; $cleanTry -lt 6; $cleanTry++) {
+        $leftover = @(Get-Process -Name phoenix_rel -ErrorAction SilentlyContinue | Where-Object {
+                $_.Path -and $_.Path.StartsWith($WorkDir, [StringComparison]::OrdinalIgnoreCase)
+            })
+        foreach ($lp in $leftover) { try { Stop-Process -Id $lp.Id -Force -ErrorAction Stop } catch { } }
+        $holders = @(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique)
+        foreach ($hp in $holders) {
+            $hproc = Get-Process -Id $hp -ErrorAction SilentlyContinue
+            if ($hproc -and $hproc.Path -and $hproc.Path.StartsWith($WorkDir, [StringComparison]::OrdinalIgnoreCase)) {
+                try { Stop-Process -Id $hp -Force -ErrorAction Stop } catch { }
+            }
+        }
+        if ($leftover.Count -eq 0 -and $holders.Count -eq 0) { break }
+        Start-Sleep -Seconds 2
+    }
+    if (@(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue).Count -gt 0) {
+        Note ('port {0} still held before unit {1} rep{2} chunk{3} by a non-bank process; refusing to attach' -f $Port, $u.arm, $u.rep, $u.chunk) 'ERROR'
+        break
+    }
+
+    # derive the rig's iso name from this work dir (default work dir keeps the
+    # documented 'rows_288_window\iso-<k>' name; a separate smoke work dir no
+    # longer writes into the bank's iso tree)
+    $isoName = (Split-Path -Leaf $WorkDir) + '\iso-' + $u.chunk
     $isoDir = Join-Path $WorkDir ('iso-' + $u.chunk)
     if (-not (Test-Path -LiteralPath $isoDir)) { New-Item -ItemType Directory -Force -Path $isoDir | Out-Null }
     $chunkMissions = @($missions | Where-Object { $u.missions -contains [string]$_.id })
@@ -605,12 +654,24 @@ foreach ($u in $pending) {
         '-TargetTicks', ([string]$TargetTicks), '-TimeoutMin', ([string]$timeoutMin),
         '-IsoName', ('"' + $isoName + '"'), '-ServerUrl', $ServerUrl, '-Profile', $Profile
     ) -join ' '
-    $p = Start-Process -FilePath $shell -ArgumentList $unitArgs -WorkingDirectory $root -PassThru -WindowStyle Hidden
+    # capture the unit shell's own stdout/stderr so a run_arm exception is not lost
+    $unitLogDir = Join-Path $WorkDir 'logs'
+    if (-not (Test-Path -LiteralPath $unitLogDir)) { New-Item -ItemType Directory -Force -Path $unitLogDir | Out-Null }
+    $unitOut = Join-Path $unitLogDir ('unit-' + $u.arm + '-r' + $u.rep + '-c' + $u.chunk + '.out.log')
+    $unitErr = Join-Path $unitLogDir ('unit-' + $u.arm + '-r' + $u.rep + '-c' + $u.chunk + '.err.log')
+    $p = Start-Process -FilePath $shell -ArgumentList $unitArgs -WorkingDirectory $root -PassThru -WindowStyle Hidden -RedirectStandardOutput $unitOut -RedirectStandardError $unitErr
     $p.WaitForExit()
     $exit = $p.ExitCode
     $sec = [math]::Round(((Get-Date) - $t0).TotalSeconds, 1)
-    $armDir = Join-Path $isoDir ('runs\' + $u.arm + '-r' + $u.rep)
+    # The staged runner is flattened by one level (see the stage block) so the
+    # gateway's 6-ancestor config search still reaches the repo root.
+    $armDir = Join-Path $isoDir ($u.arm + '-r' + $u.rep)
     $verify = Read-JsonFile -Path (Join-Path $armDir 'arm_verify.json')
+    # NOTE 2026-12-01: Start-Process with redirected stdio can leave ExitCode
+    # null in Windows PowerShell 5.1.  The rig's arm_verify.valid is the
+    # authoritative gate (it checks ticks, delivery, crash, assignments); only
+    # fall back to it when the shell did not report a code.
+    if ($null -eq $exit) { $exit = if ($verify -and [bool]$verify.valid) { 0 } else { 1 } }
     $delivs = @(Read-JsonFile -Path (Join-Path $armDir 'deliverables.json'))
 
     $perMission = New-Object System.Collections.Generic.List[object]
@@ -647,10 +708,13 @@ foreach ($u in $pending) {
                 strict_bits = (($checks | ForEach-Object { $cv = [string]$_.value; if ($cv -and $text.ToLowerInvariant().Contains($cv.ToLowerInvariant())) { '1' } else { '0' } }) -join '')
             })
     }
-    $status = 'ok'
-    if ($exit -ne 0) { $status = 'failed' }
-    if ($null -eq $verify) { $status = 'failed' }
-    if ($status -ne 'ok') { $failures++ }
+    # NOTE 2026-12-01: must not be named $status: PowerShell is case-insensitive
+    # and $status would resolve to the [switch]$Status parameter.
+    $unitStatus = 'ok'
+    if ($exit -ne 0) { $unitStatus = 'failed' }
+    if ($null -eq $verify) { $unitStatus = 'failed' }
+    if ($verify -and -not [bool]$verify.valid) { $unitStatus = 'failed' }
+    if ($unitStatus -ne 'ok') { $failures++ }
 
     $row = [pscustomobject]@{
         schema = $schema
@@ -661,7 +725,7 @@ foreach ($u in $pending) {
         chunk = $u.chunk
         missions = $u.missions
         target_ticks = $TargetTicks
-        status = $status
+        status = $unitStatus
         exit = $exit
         sec = $sec
         iso = $isoDir
@@ -682,7 +746,7 @@ foreach ($u in $pending) {
     foreach ($pm in $perMission) { $got += $pm.strict_k }
     $tot = 0
     foreach ($pm in $perMission) { $tot += $pm.strict_n }
-    Note ('unit done arm={0} rep={1} chunk={2} status={3} exit={4} {5}s strict={6}/{7}' -f $u.arm, $u.rep, $u.chunk, $status, $exit, $sec, $got, $tot)
+    Note ('unit done arm={0} rep={1} chunk={2} status={3} exit={4} {5}s strict={6}/{7}' -f $u.arm, $u.rep, $u.chunk, $unitStatus, $exit, $sec, $got, $tot)
     # self-calibrate the per-mission-run estimate for the remaining units
     if ($u.missions.Count -gt 0) {
         $PerMissionSec = [math]::Round($sec / $u.missions.Count, 2)

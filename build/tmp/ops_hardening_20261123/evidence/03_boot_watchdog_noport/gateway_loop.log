@@ -1,9 +1,11 @@
-﻿2026-11-23 22:39:35 wrapper starting (all modules enabled) exe=E:\079\v6.0Alixander\phoenix\build\tmp\ops_hardening_20261123\iso\03_boot_watchdog_noport\fake_gateway.exe bootWatchdogSec=60
-2026-11-23 22:39:36 picked port 5440
-2026-11-23 22:39:38 gateway started pid=33820 port=5440
-2026-11-23 22:39:48 recycle.request accepted reason=boot-watchdog targetPid=33820 requestedBy=supervisor:34884 detail=no listener on port 5440 8s after gateway start
-2026-11-23 22:39:48 recycle (supervisor:boot-watchdog): stopping OWN child pid=33820 (never by image name)
-2026-11-23 22:39:48 own child pid=33820 terminated
-2026-11-23 22:39:48 gateway pid=33820 exited exitCode=-1 afterSec=10 port=5440 reason=supervisor:boot-watchdog
-2026-11-23 22:39:54 picked port 5440
-2026-11-23 22:39:56 gateway started pid=38080 port=5440
+﻿2026-11-23 23:08:08 wrapper starting (all modules enabled) exe=E:\079\v6.0Alixander\phoenix\build\tmp\ops_hardening_20261123\iso\03_boot_watchdog_noport\fake_gateway.exe bootWatchdogSec=60
+2026-11-23 23:08:10 picked port 5440
+2026-11-23 23:08:12 gateway started pid=2796 port=5440
+2026-11-23 23:08:12 boot watchdog armed pid=2796 port=5440 watchdogSec=60 deadline=23:09:12 (kills own child only if not healthy by deadline)
+2026-11-23 23:08:22 recycle.request accepted reason=boot-watchdog targetPid=2796 requestedBy=supervisor:33272 detail=no listener on port 5440 8s after gateway start
+2026-11-23 23:08:22 recycle (supervisor:boot-watchdog): stopping OWN child pid=2796 (never by image name)
+2026-11-23 23:08:22 own child pid=2796 terminated
+2026-11-23 23:08:22 gateway pid=2796 exited exitCode=-1 afterSec=10 port=5440 reason=supervisor:boot-watchdog
+2026-11-23 23:08:28 picked port 5440
+2026-11-23 23:08:30 gateway started pid=36764 port=5440
+2026-11-23 23:08:30 boot watchdog armed pid=36764 port=5440 watchdogSec=60 deadline=23:09:30 (kills own child only if not healthy by deadline)

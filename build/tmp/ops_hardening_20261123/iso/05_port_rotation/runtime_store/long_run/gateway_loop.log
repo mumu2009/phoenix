@@ -1,4 +1,5 @@
-﻿2026-11-23 22:40:24 wrapper starting (all modules enabled) exe=E:\079\v6.0Alixander\phoenix\build\tmp\ops_hardening_20261123\iso\05_port_rotation\fake_gateway.exe bootWatchdogSec=120
-2026-11-23 22:40:26 picked port 5461
-2026-11-23 22:40:29 gateway started pid=33084 port=5461
-2026-11-23 22:40:29 gateway healthy pid=33084 afterSec=0 port=5461
+﻿2026-11-23 23:08:58 wrapper starting (all modules enabled) exe=E:\079\v6.0Alixander\phoenix\build\tmp\ops_hardening_20261123\iso\05_port_rotation\fake_gateway.exe bootWatchdogSec=120
+2026-11-23 23:09:01 picked port 5461
+2026-11-23 23:09:03 gateway started pid=40200 port=5461
+2026-11-23 23:09:03 boot watchdog armed pid=40200 port=5461 watchdogSec=120 deadline=23:11:03 (kills own child only if not healthy by deadline)
+2026-11-23 23:09:03 gateway healthy pid=40200 afterSec=0 port=5461
