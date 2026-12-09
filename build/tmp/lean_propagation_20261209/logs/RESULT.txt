@@ -1,0 +1,13 @@
+Lean build result (run 2026-12-09)
+Command: lake clean; lake build
+Exit code: 0
+Result: Build completed successfully (4 jobs).
+Elapsed: 4.2 s
+Errors: 0
+Warnings: 13 (linter unused simp args / unused variable)
+
+Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
+elan 4.5.0 (36ddaff58 2026-11-30)
+
+Toolchain: leanprover/lean4 v4.36.0, windows tar.zst, SHA-256 8b910f5395fe13b70f2f662831e3fdbd523686e4ec999919927b1c18b505b696
