@@ -1,0 +1,86 @@
+{
+ "round": "reentry_lean_20261209",
+ "status": "complete",
+ "wall_clock_note": "CPU-only, one box, no production contact, no compile.bat, no git commit",
+ "doc": "E:/079/v6.0Alixander/phoenix/doc/v10.1/reentry_lean_20261209.md",
+ "part1_reentry_topic_probe": {
+  "target_rebuild": {
+   "weibo_rows": 283745,
+   "bili_rows": 108243,
+   "same_day_target_agreement": 1.0,
+   "same_day_base": {"weibo": 0.02470528115032864, "bili": 0.18099091858134014},
+   "re6_base": {"weibo": 0.02143656330841428, "bili": 0.15134579975387918},
+   "report_28_5pct_weibo_claim": "documentation error; artifact is 2.47%"
+  },
+  "topic_split": "sha256(topic) % 100 < 70 -> train (70/30, zero topic overlap)",
+  "weibo_same_day": {
+   "topic_ridge":  {"topics": 0.017358994246336246, "ci": [0.0116, 0.0234], "refit_ci": [0.0135, 0.0209]},
+   "topic_logit":  {"delta": 0.0148, "ci": [0.0089, 0.0208]},
+   "topic_gbm":    {"delta": 0.0097, "ci": [0.0032, 0.0174]},
+   "topicB_ridge": {"delta": 0.0081, "ci": [0.0013, 0.0154], "refit_ci": [0.0035, 0.0131]},
+   "topicB_logit": {"delta": 0.0049, "ci": [-0.0035, 0.0114]},
+   "topicB_gbm":   {"delta": 0.0126, "ci": [-0.0001, 0.0255]},
+   "dateW_ridge":  {"delta": 0.0182, "ci": [0.0143, 0.0222], "refit_ci": [0.0107, 0.0268]},
+   "dateB_ridge":  {"delta": 0.0127, "ci": [0.0090, 0.0168], "refit_ci": [0.0060, 0.0169]}
+  },
+  "weibo_re6": {
+   "topic_ridge":  {"delta": 0.0193, "ci": [0.0119, 0.0266], "refit_ci": [0.0148, 0.0250]},
+   "topic_logit":  {"delta": 0.0163, "ci": [0.0091, 0.0240]},
+   "topicB_ridge": {"delta": 0.0027, "ci": [-0.0072, 0.0114]},
+   "topicB_logit": {"delta": -0.0027, "ci": [-0.0115, 0.0067]}
+  },
+  "bili_same_day": {
+   "topic_ridge":  {"delta": 0.0045, "ci": [0.0021, 0.0068]},
+   "topic_logit":  {"delta": 0.0047, "ci": [0.0027, 0.0070]},
+   "topic_gbm":    {"delta": -0.0016, "ci": [-0.0047, 0.0012]},
+   "topicW_ridge": {"delta": 0.0007, "ci": [-0.0038, 0.0044]}
+  },
+  "topic_static_control": {
+   "content_width": 70,
+   "rank_content_full_table": 67,
+   "within_topic_content_rank": 0,
+   "max_within_topic_deviation": "<= 3e-15",
+   "max_abs_fitted_diff_with_without_content": 0.0,
+   "delta_auc_with_topic_intercepts": 0.0,
+   "test_topics_seen_in_train": {"weibo_dateW": 1326, "bili_dateW": 282}
+  },
+  "mechanism": "surface form dominates: weibo same-day C_surf +0.0122 vs C_ft +0.0038 (logistic); topic-mean oracle AUC 0.53 on 4.1% of rows"
+ },
+ "part2_lean": {
+  "toolchain": "lean4.36.0 + bundled Std, no mathlib",
+  "build": {"command": "lake build", "exit_code": 0, "result": "Build completed successfully (4 jobs)"},
+  "sorry": false,
+  "theorems": [
+   "content_coefficient_not_identified",
+   "fit_absorb",
+   "kernel_exact",
+   "kernel_contains_content_space",
+   "rank_deficiency_content",
+   "content_only_identified",
+   "bias_identity",
+   "bias_equals_z",
+   "bias_identity_true_model",
+   "bias_identity_true_model_noise_free"
+  ],
+  "log": "E:/079/v6.0Alixander/phoenix/build/tmp/lean_propagation_20261209/logs/lake_build_reentry.log"
+ },
+ "artifacts": {
+  "probe_json": "build/tmp/prop_accel_20261209/results/reentry_topic_probe.json",
+  "probe_md": "build/tmp/prop_accel_20261209/results/reentry_topic_probe.md",
+  "posthoc_json": "build/tmp/prop_accel_20261209/results/reentry_posthoc.json",
+  "scripts": ["p10_probe_check.py", "p10_reentry_topic.py", "p10_posthoc.py", "p10_render.py"],
+  "probe_log": "build/tmp/prop_accel_20261209/logs/p10_reentry_topic.log",
+  "lean_main": "build/tmp/lean_propagation_20261209/Main.lean",
+  "lean_check": "build/tmp/lean_propagation_20261209/CheckReentry.lean",
+  "lean_build_log": "build/tmp/lean_propagation_20261209/logs/lake_build_reentry.log",
+  "check_log": "build/tmp/lean_propagation_20261209/logs/check_reentry.log"
+ },
+ "cost": {"probe_s": 1489.2, "lean_build_s": 10, "posthoc_s": 40},
+ "reproduction": [
+  "E:/Anaconda/python.exe scripts/p10_probe_check.py",
+  "E:/Anaconda/python.exe scripts/p10_reentry_topic.py --boards weibo,bili --targets same_day,re6 --draws_test 300 --draws_refit 40",
+  "E:/Anaconda/python.exe scripts/p10_posthoc.py",
+  "E:/Anaconda/python.exe scripts/p10_render.py",
+  "cd build/tmp/lean_propagation_20261209 && lake build"
+ ]
+}

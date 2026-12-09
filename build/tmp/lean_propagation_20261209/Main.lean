@@ -446,3 +446,412 @@ theorem materiality_gate_independent_of_n
 
 end Propagation
 
+
+namespace Propagation
+
+/-! ## 5. Topic-static content: rank deficiency and non-identification
+
+  The re-entry probe (Part 1) fits a topic-static content block `C` jointly with
+  a history/platform block.  This section formalises why the content coefficient
+  cannot be identified once a free topic intercept is present, and what the
+  identifying normalisation buys.
+
+  Setup.  `n` observations, `k` topics, `p` content features.  Observation `i`
+  belongs to topic `s.topic i`.  The content of topic `t` on feature `j` is
+  `s.M t j`; because content is topic-static, the design block is
+
+      C i j = M (topic i) j ,
+
+  i.e. `C = D * M` where `D` is the `n x k` topic-dummy matrix.  The fitted
+  value of coefficients `(beta, gamma)` is
+
+      fit beta gamma i = beta (topic i) + sum_j M (topic i) j * gamma j
+                       = (D beta)_i + (C gamma)_i .
+
+  Everything is over `Rat`; no mathlib, no matrix library.  The finite sum is
+  defined by recursion on `Fin n`, exactly as the rest of this development.
+-/
+
+
+/-! ### 5.0 Finite sums over `Fin` -/
+
+/-- Sum of `g` over `Fin n`, by recursion (core has no `Finset.sum`). -/
+def vsum : (n : Nat) → (Fin n → Rat) → Rat
+  | 0, _ => 0
+  | n + 1, g => g 0 + vsum n (fun i => g i.succ)
+
+@[simp] theorem vsum_zero (n : Nat) :
+    vsum n (fun _ => (0 : Rat)) = 0 := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simp only [vsum, ih, Rat.add_zero]
+
+theorem vsum_congr (n : Nat) {a b : Fin n → Rat} (h : ∀ i, a i = b i) :
+    vsum n a = vsum n b := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+      have h' := ih (fun i => h i.succ)
+      simp only [vsum, h 0, h']
+
+theorem vsum_add (n : Nat) (a b : Fin n → Rat) :
+    vsum n (fun i => a i + b i) = vsum n a + vsum n b := by
+  induction n with
+  | zero => rw [vsum, vsum, vsum, Rat.add_zero]
+  | succ n ih =>
+      have ih' := ih (fun i => a i.succ) (fun i => b i.succ)
+      simp only [vsum, ih']
+      simp [Rat.add_assoc, Rat.add_comm, Rat.add_left_comm]
+
+theorem vsum_neg (n : Nat) (a : Fin n → Rat) :
+    vsum n (fun i => -a i) = -vsum n a := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+      have ih' := ih (fun i => a i.succ)
+      simp only [vsum, ih', Rat.neg_add]
+
+theorem vsum_sub (n : Nat) (a b : Fin n → Rat) :
+    vsum n (fun i => a i - b i) = vsum n a - vsum n b := by
+  have h : (fun i => a i - b i) = (fun i => a i + -b i) := by
+    funext i; rw [Rat.sub_eq_add_neg]
+  rw [h, vsum_add, vsum_neg, Rat.sub_eq_add_neg]
+
+/-! ### 5.1 Elementary `Rat` facts the core does not ship -/
+
+theorem rat_neg_inj {a b : Rat} (h : -a = -b) : a = b := by
+  have := congrArg (fun x => -x) h
+  simpa [Rat.neg_neg] using this
+
+theorem rat_zero_sub (a : Rat) : 0 - a = -a := by
+  rw [Rat.sub_eq_add_neg, Rat.zero_add]
+
+theorem rat_eq_neg_of_add_eq_zero {a b : Rat} (h : a + b = 0) : a = -b := by
+  have h2 : a + b - b = 0 - b := by rw [h]
+  rwa [Rat.add_sub_cancel, rat_zero_sub] at h2
+
+theorem rat_sub_eq_zero {a b : Rat} (h : a - b = 0) : a = b := by
+  have h2 : a - b + b = 0 + b := by rw [h]
+  rwa [Rat.sub_add_cancel, Rat.zero_add] at h2
+
+/-! ### 5.2 Topic-static content as `C = D M` -/
+
+/-- A topic-static content design: `topic i` is observation `i`'s topic,
+`M t j` is topic `t`'s value on content feature `j`. -/
+structure TopicStatic (n k p : Nat) where
+  topic : Fin n → Fin k
+  M : Fin k → Fin p → Rat
+
+/-- `absorb M gamma t = sum_j M t j * gamma j`, the topic-level content score. -/
+def absorb {n k p : Nat} (s : TopicStatic n k p) (γ : Fin p → Rat) : Fin k → Rat :=
+  fun t => vsum p (fun j => s.M t j * γ j)
+
+/-- The content block evaluated on observation `i`: `(C gamma)_i`. -/
+def content {n k p : Nat} (s : TopicStatic n k p) (γ : Fin p → Rat) (i : Fin n) : Rat :=
+  absorb s γ (s.topic i)
+
+/-- The fitted value `(D beta)_i + (C gamma)_i`. -/
+def fit {n k p : Nat} (s : TopicStatic n k p) (β : Fin k → Rat) (γ : Fin p → Rat)
+    (i : Fin n) : Rat :=
+  β (s.topic i) + content s γ i
+
+/-- Residual sum of squares of the coefficient pair `(beta, gamma)` on outcome `y`. -/
+def rss {n k p : Nat} (s : TopicStatic n k p) (y : Fin n → Rat)
+    (β : Fin k → Rat) (γ : Fin p → Rat) : Rat :=
+  vsum n (fun i => (y i - fit s β γ i) * (y i - fit s β γ i))
+
+theorem absorb_add {n k p : Nat} (s : TopicStatic n k p) (a b : Fin p → Rat) :
+    absorb s (fun j => a j + b j) = fun t => absorb s a t + absorb s b t := by
+  funext t
+  unfold absorb
+  have h : (fun j => s.M t j * (a j + b j)) =
+      (fun j => s.M t j * a j + s.M t j * b j) := by
+    funext j; rw [Rat.mul_add]
+  rw [h, vsum_add]
+
+theorem absorb_neg {n k p : Nat} (s : TopicStatic n k p) (a : Fin p → Rat) :
+    absorb s (fun j => -a j) = fun t => -absorb s a t := by
+  funext t
+  unfold absorb
+  have h : (fun j => s.M t j * -a j) = (fun j => -(s.M t j * a j)) := by
+    funext j; rw [Rat.mul_neg]
+  rw [h, vsum_neg]
+
+theorem absorb_sub {n k p : Nat} (s : TopicStatic n k p) (a b : Fin p → Rat) :
+    absorb s (fun j => a j - b j) = fun t => absorb s a t - absorb s b t := by
+  funext t
+  unfold absorb
+  have h : (fun j => s.M t j * (a j - b j)) =
+      (fun j => s.M t j * a j - s.M t j * b j) := by
+    funext j
+    rw [Rat.sub_eq_add_neg, Rat.mul_add, Rat.mul_neg, Rat.sub_eq_add_neg]
+  rw [h, vsum_sub]
+
+/-! ### 5.3 Constructive non-uniqueness (the rank-deficiency statement) -/
+
+/-- **The absorbing shift.**  Adding the topic-level content score `M gamma` to
+the topic intercept and setting the content coefficient to zero leaves every
+fitted value unchanged.  This is the constructive `D beta + C gamma =
+D (beta + M gamma)` identity. -/
+theorem fit_absorb {n k p : Nat} (s : TopicStatic n k p) (β : Fin k → Rat)
+    (γ : Fin p → Rat) (i : Fin n) :
+    fit s β γ i = fit s (fun t => β t + absorb s γ t) (fun _ => 0) i := by
+  unfold fit content
+  have h0 : absorb s (fun _ => (0 : Rat)) = fun _ => 0 := by
+    funext t
+    unfold absorb
+    simpa [Rat.mul_zero] using vsum_zero p
+  rw [h0, Rat.add_zero]
+
+/-- **Non-identification, for any outcome `y`.**  For every coefficient pair
+`(beta, gamma)` with `gamma != 0` there is a second, different pair
+`(beta + M gamma, 0)` with the same fitted values, hence the same residual sum
+of squares against *any* `y`.  The OLS coefficient on the content block is
+therefore not identified. -/
+theorem content_coefficient_not_identified {n k p : Nat} (s : TopicStatic n k p)
+    (β : Fin k → Rat) (γ : Fin p → Rat) (hγ : γ ≠ fun _ => 0) (y : Fin n → Rat) :
+    ∃ β' : Fin k → Rat,
+      (∀ i, fit s β γ i = fit s β' (fun _ => 0) i) ∧
+      (β, γ) ≠ (β', (fun _ => (0 : Rat))) ∧
+      rss s y β γ = rss s y β' (fun _ => (0 : Rat)) := by
+  refine ⟨fun t => β t + absorb s γ t, ?_, ?_, ?_⟩
+  · intro i; exact fit_absorb s β γ i
+  · intro h
+    apply hγ
+    simpa using congrArg Prod.snd h
+  · unfold rss
+    apply vsum_congr
+    intro i
+    exact congrArg (fun z => (y i - z) * (y i - z)) (fit_absorb s β γ i)
+
+/-! ### 5.4 The kernel is exactly the graph of `-M` (rank deficiency `p`) -/
+
+/-- Every topic is observed at least once, so the topic-dummy matrix has full
+column rank `k`. -/
+def AllObserved {n k p : Nat} (s : TopicStatic n k p) : Prop :=
+  ∀ t : Fin k, ∃ i : Fin n, s.topic i = t
+
+/-- **Exact kernel.**  If every topic is observed, the coefficient pairs that
+fit zero are exactly `(-M gamma, gamma)`.  The kernel is therefore the graph of
+the linear map `gamma |-> -M gamma`, an injective copy of `Rat^p`; with
+`rank(D) = k` this is the rank deficiency `p` of the design `[D C]`. -/
+theorem kernel_exact {n k p : Nat} (s : TopicStatic n k p) (hobs : AllObserved s)
+    (β : Fin k → Rat) (γ : Fin p → Rat) :
+    (∀ i, fit s β γ i = 0) ↔ β = fun t => -absorb s γ t := by
+  constructor
+  · intro h
+    funext t
+    obtain ⟨i, hi⟩ := hobs t
+    have hz := h i
+    unfold fit content at hz
+    rw [hi] at hz
+    exact rat_eq_neg_of_add_eq_zero hz
+  · intro hβ i
+    unfold fit content
+    have hb : β (s.topic i) = -absorb s γ (s.topic i) := congrFun hβ (s.topic i)
+    rw [hb, Rat.neg_add_cancel]
+
+/-- **The kernel contains a `p`-dimensional linear copy of content space.**
+`gamma |-> (-M gamma, gamma)` maps into the kernel and is injective in `gamma`
+(its second coordinate is `gamma`), so the design has at least `p` directions of
+rank deficiency; `kernel_exact` shows there are exactly `p` when every topic is
+observed. -/
+theorem kernel_contains_content_space {n k p : Nat} (s : TopicStatic n k p) :
+    (∀ γ : Fin p → Rat, ∀ i : Fin n, fit s (fun t => -absorb s γ t) γ i = 0) ∧
+    (∀ γ1 γ2 : Fin p → Rat,
+      (fun t => -absorb s γ1 t, γ1) = (fun t => -absorb s γ2 t, γ2) →
+      γ1 = γ2) := by
+  constructor
+  · intro γ i
+    unfold fit content
+    exact Rat.neg_add_cancel _
+  · intro γ1 γ2 h
+    exact congrArg Prod.snd h
+
+/-- **Normalisation `beta = 0` identifies `gamma`.**  With no topic intercept
+the fitted value is `(C gamma)_i`.  If the content block has trivial kernel
+(full column rank `p` -- the empirical condition), then equal fitted values
+force equal content coefficients: the estimator is unique. -/
+theorem content_only_identified {n k p : Nat} (s : TopicStatic n k p)
+    (hC : ∀ γ : Fin p → Rat, (∀ i, content s γ i = 0) → γ = fun _ => 0)
+    (γ1 γ2 : Fin p → Rat)
+    (h : ∀ i, fit s (fun _ => 0) γ1 i = fit s (fun _ => 0) γ2 i) :
+    γ1 = γ2 := by
+  have hzero : (fun j => γ1 j - γ2 j) = fun _ => 0 := by
+    apply hC
+    intro i
+    have hi := h i
+    unfold fit at hi
+    simp only [Rat.zero_add] at hi
+    have hsub : content s (fun j => γ1 j - γ2 j) i =
+        content s γ1 i - content s γ2 i := by
+      unfold content
+      exact congrFun (absorb_sub s γ1 γ2) (s.topic i)
+    rw [hsub, hi, Rat.sub_eq_add_neg, Rat.add_neg_cancel]
+  funext j
+  exact rat_sub_eq_zero (congrFun hzero j)
+
+/-! ## 6. The omitted-variable bias identity for the common mode
+
+  The report's bias identity is: if the true model is `y = r + a_t + b f + e`
+  and one regresses the *topic mean* of `y` on the content block instead of
+  controlling the common component, the omitted-variable bias equals the
+  content coefficient of `z = mean_T(a) + b * mean_T(f)`.
+
+  Formalised at the between-topic level: one observation per topic, content
+  vector `x : Fin p -> Rat`, outcome `y`.  `gammaOf y j` is the OLS slope of
+  outcome `y` on content feature `j`.  Because `lsum` is linear in the outcome
+  vector, `gamma (c + z) = gamma c + gamma z`, so the change in the content
+  coefficient between the raw regression (`c + z`) and the common-mode-removed
+  regression (`c`) is exactly `gamma z`.
+-/
+
+/-- A between-topic observation: content vector and outcome. -/
+structure TPoint (p : Nat) where
+  x : Fin p → Rat
+  y : Rat
+
+/-- `sum_i x_ij^2`. -/
+def tSxx (p : Nat) (d : List (TPoint p)) (j : Fin p) : Rat :=
+  lsum (d.map (fun o => o.x j * o.x j))
+
+/-- `sum_i x_ij * y_i`. -/
+def tSxy (p : Nat) (d : List (TPoint p)) (y : TPoint p → Rat) (j : Fin p) : Rat :=
+  lsum (d.map (fun o => o.x j * y o))
+
+/-- OLS slope of outcome `y` on each content feature, one feature at a time. -/
+def gammaOf (p : Nat) (d : List (TPoint p)) (y : TPoint p → Rat) : Fin p → Rat :=
+  fun j => tSxy p d y j / tSxx p d j
+
+theorem tlsum_add {p : Nat} (d : List (TPoint p)) (u v : TPoint p → Rat) :
+    lsum (d.map (fun o => u o + v o)) = lsum (d.map u) + lsum (d.map v) := by
+  induction d with
+  | nil => simp [Rat.add_zero]
+  | cons o d ih =>
+      simp only [List.map_cons, lsum_cons, ih]
+      simp [Rat.add_assoc, Rat.add_comm, Rat.add_left_comm]
+
+theorem tlsum_mul_left {p : Nat} (a : Rat) (d : List (TPoint p)) (u : TPoint p → Rat) :
+    lsum (d.map (fun o => a * u o)) = a * lsum (d.map u) := by
+  induction d with
+  | nil => simp
+  | cons o d ih =>
+      simp only [List.map_cons, lsum_cons, ih]
+      rw [Rat.mul_add]
+
+theorem tlsum_zero {p : Nat} (d : List (TPoint p)) :
+    lsum (d.map (fun _ => (0 : Rat))) = 0 := by
+  induction d with
+  | nil => rfl
+  | cons o d ih =>
+      simp only [List.map_cons, lsum_cons]
+      rw [ih, Rat.add_zero]
+
+theorem tSxy_add {p : Nat} (d : List (TPoint p)) (y1 y2 : TPoint p → Rat) (j : Fin p) :
+    tSxy p d (fun o => y1 o + y2 o) j = tSxy p d y1 j + tSxy p d y2 j := by
+  unfold tSxy
+  have h : (fun o => o.x j * (y1 o + y2 o)) =
+      (fun o => o.x j * y1 o + o.x j * y2 o) := by
+    funext o; rw [Rat.mul_add]
+  rw [h, tlsum_add]
+
+theorem tSxy_zero {p : Nat} (d : List (TPoint p)) (j : Fin p) :
+    tSxy p d (fun _ => 0) j = 0 := by
+  unfold tSxy
+  have h : (fun (o : TPoint p) => o.x j * (fun _ => (0 : Rat)) o) = (fun _ => (0 : Rat)) := by
+    funext o; rw [Rat.mul_zero]
+  rw [h, tlsum_zero]
+
+theorem gammaOf_add {p : Nat} (d : List (TPoint p)) (y1 y2 : TPoint p → Rat)
+    (h : ∀ j, tSxx p d j ≠ 0) :
+    gammaOf p d (fun o => y1 o + y2 o) =
+      fun j => gammaOf p d y1 j + gammaOf p d y2 j := by
+  funext j
+  unfold gammaOf
+  rw [tSxy_add]
+  have hd : tSxx p d j ≠ 0 := h j
+  calc (tSxy p d y1 j + tSxy p d y2 j) / tSxx p d j
+      = (tSxy p d y1 j + tSxy p d y2 j) * (tSxx p d j)⁻¹ := Rat.div_def _ _
+    _ = tSxy p d y1 j * (tSxx p d j)⁻¹ + tSxy p d y2 j * (tSxx p d j)⁻¹ :=
+        Rat.add_mul _ _ _
+    _ = tSxy p d y1 j / tSxx p d j + tSxy p d y2 j / tSxx p d j := by
+        rw [Rat.div_def, Rat.div_def]
+
+theorem gammaOf_zero {p : Nat} (d : List (TPoint p)) (h : ∀ j, tSxx p d j ≠ 0) :
+    gammaOf p d (fun _ => 0) = fun _ => 0 := by
+  funext j
+  unfold gammaOf
+  rw [tSxy_zero, Rat.div_def, Rat.zero_mul]
+
+/-- **Bias identity (vector form).**  With raw outcome `c + z` and
+common-mode-removed outcome `c`, the raw coefficient vector minus the removed
+one is exactly the coefficient vector of the contamination `z`.  The noise
+term `e` is shown separately: it contributes `gamma e`, which is zero under
+the mean-zero/orthogonality condition used in the report. -/
+theorem bias_identity {p : Nat} (d : List (TPoint p)) (c z e : TPoint p → Rat)
+    (h : ∀ j, tSxx p d j ≠ 0) :
+    gammaOf p d (fun o => (c o + z o) + e o) =
+      fun j => gammaOf p d c j + gammaOf p d z j + gammaOf p d e j := by
+  have h1 := gammaOf_add d c z h
+  have h2 := gammaOf_add d (fun o => c o + z o) e h
+  rw [h2, h1]
+
+/-- **The report's identity.**  `gamma_raw - gamma_cmr = gamma_z`. -/
+theorem bias_equals_z {p : Nat} (d : List (TPoint p)) (c z : TPoint p → Rat)
+    (h : ∀ j, tSxx p d j ≠ 0) :
+    (fun j => gammaOf p d (fun o => c o + z o) j - gammaOf p d c j) =
+      gammaOf p d z := by
+  funext j
+  have h1 := congrFun (gammaOf_add d c z h) j
+  rw [h1, Rat.add_comm (gammaOf p d c j) (gammaOf p d z j), Rat.add_sub_cancel]
+
+/-- **Bias identity for the true model `y = r + a_t + b f + e`.**  Here every
+observation is a topic, `a` and `f` are the topic's attendance means of the
+board level and the common factor, and `z = a + b * f` is the contamination.
+`c = r` is the part that is controlled in both specifications. -/
+theorem bias_identity_true_model {p : Nat} (d : List (TPoint p))
+    (r a f b e : TPoint p → Rat) (h : ∀ j, tSxx p d j ≠ 0) :
+    gammaOf p d (fun o => (r o + (a o + b o * f o)) + e o) =
+      fun j => gammaOf p d r j + gammaOf p d (fun o => a o + b o * f o) j
+        + gammaOf p d e j :=
+  bias_identity d r (fun o => a o + b o * f o) e h
+
+/-- Noise-free corollary of the true-model identity: the whole difference
+between the raw and common-mode-removed content coefficients is the content
+coefficient of `z = a + b * f`. -/
+theorem bias_identity_true_model_noise_free {p : Nat} (d : List (TPoint p))
+    (r a f b : TPoint p → Rat) (h : ∀ j, tSxx p d j ≠ 0) :
+    (fun j => gammaOf p d (fun o => r o + (a o + b o * f o)) j - gammaOf p d r j) =
+      gammaOf p d (fun o => a o + b o * f o) := by
+  have hb := bias_equals_z d r (fun o => a o + b o * f o) h
+  -- `bias_equals_z` is stated with `(c + z)`; the concrete model is
+  -- `r + (a + b f)`, definitionally the same term.
+  exact hb
+
+end Propagation
+
+namespace Propagation
+
+/-- **Rank deficiency, packaged.**  When every topic is observed, the kernel of
+`(beta, gamma) |-> D beta + C gamma` is exactly the graph of
+`gamma |-> -M gamma`: a subspace isomorphic to `Fin p -> Rat`, i.e. of
+dimension `p`, inside the `(k + p)`-dimensional coefficient space, while the
+topic-dummy matrix `D` has rank `k`.  Therefore `rank [D C] = k` and the rank
+deficiency of the design is exactly `p` (the width of the content block:
+`p = 70` in the re-entry design).  The `p` directions are independent because
+the map `gamma |-> (-M gamma, gamma)` is injective (read off the second
+coordinate). -/
+theorem rank_deficiency_content
+    {n k p : Nat} (s : TopicStatic n k p) (hobs : AllObserved s) :
+    (∀ (β : Fin k → Rat) (γ : Fin p → Rat),
+        (∀ i, fit s β γ i = 0) ↔ β = fun t => -absorb s γ t) ∧
+    (∀ γ : Fin p → Rat, ∀ i : Fin n,
+        fit s (fun t => -absorb s γ t) γ i = 0) ∧
+    (∀ γ1 γ2 : Fin p → Rat,
+        (fun t => -absorb s γ1 t, γ1) = (fun t => -absorb s γ2 t, γ2) →
+        γ1 = γ2) := by
+  refine ⟨kernel_exact s hobs, ?_, ?_⟩
+  · exact (kernel_contains_content_space s).1
+  · exact (kernel_contains_content_space s).2
+
+end Propagation

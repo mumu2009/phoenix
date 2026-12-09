@@ -1,0 +1,115 @@
+⚠ [2/4] Replayed Main
+warning: Main.lean:55:27: This simp argument is unused:
+  Rat.add_comm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Rat.add_assoc, Rat.add_left_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Main.lean:143:23: This simp argument is unused:
+  Rat.add_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Rat.mul_add, Rat.mul_assoc, Rat.mul_comm, rat_mul_left_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Main.lean:143:36: This simp argument is unused:
+  Rat.mul_assoc
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Rat.mul_add, Rat.add_mul, Rat.mul_comm, rat_mul_left_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Main.lean:143:51: This simp argument is unused:
+  Rat.mul_comm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Rat.mul_add, Rat.add_mul, Rat.mul_assoc, rat_mul_left_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Main.lean:154:23: This simp argument is unused:
+  Rat.add_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Rat.mul_add, Rat.mul_assoc, Rat.mul_comm, rat_mul_left_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Main.lean:154:36: This simp argument is unused:
+  Rat.mul_assoc
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Rat.mul_add, Rat.add_mul, Rat.mul_comm, rat_mul_left_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Main.lean:207:28: This simp argument is unused:
+  Rat.add_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [det, Rat.mul_add, Rat.mul_assoc, Rat.mul_comm, rat_mul_left_comm, Rat.sub_eq_add_neg, Rat.neg_add,
+    Rat.mul_neg, Rat.neg_mul, Rat.add_assoc, Rat.add_comm, Rat.add_left_comm, Rat.add_neg_cancel, Rat.zero_add]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Main.lean:209:6: This simp argument is unused:
+  Rat.neg_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [det, Rat.mul_add, Rat.add_mul, Rat.mul_assoc, Rat.mul_comm, rat_mul_left_comm, Rat.sub_eq_add_neg,
+    Rat.neg_add, Rat.mul_neg, Rat.add_assoc, Rat.add_comm, Rat.add_left_comm, Rat.add_neg_cancel, Rat.zero_add]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Main.lean:210:6: This simp argument is unused:
+  Rat.add_neg_cancel
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [det, Rat.mul_add, Rat.add_mul, Rat.mul_assoc, Rat.mul_comm, rat_mul_left_comm, Rat.sub_eq_add_neg,
+    Rat.neg_add, Rat.mul_neg, Rat.neg_mul, Rat.add_assoc, Rat.add_comm, Rat.add_left_comm, Rat.zero_add]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Main.lean:210:26: This simp argument is unused:
+  Rat.zero_add
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [det, Rat.mul_add, Rat.add_mul, Rat.mul_assoc, Rat.mul_comm, rat_mul_left_comm, Rat.sub_eq_add_neg,
+    Rat.neg_add, Rat.mul_neg, Rat.neg_mul, Rat.add_assoc, Rat.add_comm, Rat.add_left_comm, Rat.add_neg_cancel]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Main.lean:245:33: This simp argument is unused:
+  Rat.add_left_comm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [ar1Step, Rat.sub_eq_add_neg, Rat.add_mul, Rat.neg_mul, Rat.add_assoc, Rat.add_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Main.lean:310:41: Variable name `h0` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _h0
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Main.lean:504:27: This simp argument is unused:
+  Rat.add_comm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Rat.add_assoc, Rat.add_left_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Main.lean:603:4: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp [Rat.mul_zero]
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: Main.lean:732:27: This simp argument is unused:
+  Rat.add_comm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Rat.add_assoc, Rat.add_left_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Main.lean:780:54: Variable name `h` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _h
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+Build completed successfully (4 jobs).

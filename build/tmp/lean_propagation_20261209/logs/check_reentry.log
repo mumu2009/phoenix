@@ -1,0 +1,33 @@
+@content_coefficient_not_identified : ∀ {n k p : Nat} (s : TopicStatic n k p) (β : Fin k → Rat) (γ : Fin p → Rat),
+  (γ ≠ fun x => 0) →
+    ∀ (y : Fin n → Rat),
+      ∃ β',
+        (∀ (i : Fin n), fit s β γ i = fit s β' (fun x => 0) i) ∧
+          (β, γ) ≠ (β', fun x => 0) ∧ rss s y β γ = rss s y β' fun x => 0
+@fit_absorb : ∀ {n k p : Nat} (s : TopicStatic n k p) (β : Fin k → Rat) (γ : Fin p → Rat) (i : Fin n),
+  fit s β γ i = fit s (fun t => β t + absorb s γ t) (fun x => 0) i
+@kernel_exact : ∀ {n k p : Nat} (s : TopicStatic n k p),
+  AllObserved s → ∀ (β : Fin k → Rat) (γ : Fin p → Rat), (∀ (i : Fin n), fit s β γ i = 0) ↔ β = fun t => -absorb s γ t
+@kernel_contains_content_space : ∀ {n k p : Nat} (s : TopicStatic n k p),
+  (∀ (γ : Fin p → Rat) (i : Fin n), fit s (fun t => -absorb s γ t) γ i = 0) ∧
+    ∀ (γ1 γ2 : Fin p → Rat), (fun t => -absorb s γ1 t, γ1) = (fun t => -absorb s γ2 t, γ2) → γ1 = γ2
+@rank_deficiency_content : ∀ {n k p : Nat} (s : TopicStatic n k p),
+  AllObserved s →
+    (∀ (β : Fin k → Rat) (γ : Fin p → Rat), (∀ (i : Fin n), fit s β γ i = 0) ↔ β = fun t => -absorb s γ t) ∧
+      (∀ (γ : Fin p → Rat) (i : Fin n), fit s (fun t => -absorb s γ t) γ i = 0) ∧
+        ∀ (γ1 γ2 : Fin p → Rat), (fun t => -absorb s γ1 t, γ1) = (fun t => -absorb s γ2 t, γ2) → γ1 = γ2
+@content_only_identified : ∀ {n k p : Nat} (s : TopicStatic n k p),
+  (∀ (γ : Fin p → Rat), (∀ (i : Fin n), content s γ i = 0) → γ = fun x => 0) →
+    ∀ (γ1 γ2 : Fin p → Rat), (∀ (i : Fin n), fit s (fun x => 0) γ1 i = fit s (fun x => 0) γ2 i) → γ1 = γ2
+@bias_identity : ∀ {p : Nat} (d : List (TPoint p)) (c z e : TPoint p → Rat),
+  (∀ (j : Fin p), tSxx p d j ≠ 0) →
+    (gammaOf p d fun o => c o + z o + e o) = fun j => gammaOf p d c j + gammaOf p d z j + gammaOf p d e j
+@bias_equals_z : ∀ {p : Nat} (d : List (TPoint p)) (c z : TPoint p → Rat),
+  (∀ (j : Fin p), tSxx p d j ≠ 0) → (fun j => gammaOf p d (fun o => c o + z o) j - gammaOf p d c j) = gammaOf p d z
+@bias_identity_true_model : ∀ {p : Nat} (d : List (TPoint p)) (r a f b e : TPoint p → Rat),
+  (∀ (j : Fin p), tSxx p d j ≠ 0) →
+    (gammaOf p d fun o => r o + (a o + b o * f o) + e o) = fun j =>
+      gammaOf p d r j + gammaOf p d (fun o => a o + b o * f o) j + gammaOf p d e j
+@bias_identity_true_model_noise_free : ∀ {p : Nat} (d : List (TPoint p)) (r a f b : TPoint p → Rat),
+  (∀ (j : Fin p), tSxx p d j ≠ 0) →
+    (fun j => gammaOf p d (fun o => r o + (a o + b o * f o)) j - gammaOf p d r j) = gammaOf p d fun o => a o + b o * f o
