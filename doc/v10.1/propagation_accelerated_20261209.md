@@ -159,7 +159,7 @@ absence is visible rather than silently dropped.
 | `r_h` | `[ln v(t+h) − ln v(t)] / h`, both hours ≥ 10 minute snapshots, exactly h apart, `|r_h| ≤ clip` (2.0 for h∈{1,3}, 1.0 for h∈{6,12,24}) | rate regression |
 | `r_h_idio` | `r_h(t) − median_h(date, hour)` — the board common mode removed by the realised board median | rate regression |
 | `surv_h` | 1 if the topic still has an hour at `t+h` with ≥ 10 snapshots | survival (AUC) |
-| `reentry` | at-risk = last hour of a run leaving ≥ 3 h of calendar day; target = the topic comes back later the same day (28.5 % base rate Weibo, 19.2 % Bilibili) | re-entry (AUC) |
+| `reentry` | at-risk = last hour of a run leaving ≥ 3 h of calendar day; target = the topic comes back later the same day (**CORRECTED 2026-12-09: 2.47 % base rate Weibo `ext` / 2.64 % `same`; 18.10 % / 19.17 % Bilibili** — the earlier "28.5 % Weibo" sentence was a documentation error, see `reentry_lean_20261209.md`) | re-entry (AUC) |
 | `F` history (18) | `ln_heat, rank_mean, ln_rank, rank_min_so_far, rank_delta, j, ln_age, has_age, ln_heat_rel, prev_r1, prev_r1_missing, mean_r1_so_far, frac_pos_so_far, vol_r1, mom_k_rate, mom6_missing, n_min, is_first` | block 1 |
 | `P` platform (26) | 5 label flags + hour harmonics (2 orders) + day-of-week harmonics (2 orders) + category one-hot (top 12 by train frequency + other) | block 2 |
 | `C` content (70) | PCA-32 of the fastText char+bigram mean vector (basis fitted on regime-A topics only) + 38 surface/cue features | block 3 |
