@@ -1,0 +1,963 @@
+{
+ "round": "propagation_expanded_20261209",
+ "status": "complete",
+ "owner_priority": "memetics experiments",
+ "constraints_respected": {
+  "production_untouched": "gateway :44492 and supervisor :73556 were never contacted, restarted or probed; no service started",
+  "no_compile_bat": true,
+  "no_git_commit": true,
+  "cpu_only": true,
+  "wall_clock_budget_h": 4,
+  "cached_panel_reused": "build/tmp/prop_accel_20261209 hourly_raw/ reused; day-zips were NOT re-extracted (only the two NEW boards were read: LZY CSVs, okdata CSVs)"
+ },
+ "new_boards": {
+  "lzy": {
+   "snapshots": 1756,
+   "topic_hours": 40041,
+   "panel_rows": 20963,
+   "events": 3680,
+   "topics": 2739,
+   "dates": 27,
+   "pairs": {
+    "1": 15432,
+    "3": 10155,
+    "6": 5038,
+    "12": 668,
+    "24": 2
+   },
+   "reentry_rows": 12347,
+   "reentry_rate": 0.024864339515671824,
+   "coverage_rule": "n_min >= 2 of 3 snapshots per hour",
+   "sensitivity_minrun3_rows": 25847
+  },
+  "okdata": {
+   "rows": 3919,
+   "dates": 18,
+   "platforms": [
+    "weibo",
+    "douyin",
+    "xiaohongshu",
+    "bilibili",
+    "kuaishou"
+   ],
+   "cadence": "daily only",
+   "rate_pairs": 393,
+   "rate_identified": false,
+   "reentry_rows": 3124,
+   "conclusion": "daily cadence supports the re-entry propensity but not a 125-column rate model"
+  }
+ },
+ "content_extension": {
+  "new_topics": 3578,
+  "basis_verification": {
+   "n_common": 70930,
+   "n_sample": 4000,
+   "ft_component_corr_min": 0.9999999999999725,
+   "ft_component_corr_median": 0.9999999999999987,
+   "ft_component_corr_absmin": 0.9999999999999725,
+   "sign_flips": 0,
+   "surface_features_identical": true
+  }
+ },
+ "momentum_repair": {
+  "defect": "mom_k_rate built with heat_mean.shift(-6) = heat(t+6); corr(mom_k_rate, -6*r6) = 1.000 for j >= 6",
+  "repair": "mom6_bwd = same construction with shift(+6); corr with the past-6h rate = 1.000",
+  "panels_rebuilt": [
+   "weibo",
+   "bili",
+   "lzy",
+   "lzy_loose"
+  ],
+  "pre_existing_columns_changed": {
+   "weibo": {},
+   "bili": {},
+   "lzy": {},
+   "lzy_loose": {}
+  }
+ },
+ "grid": {
+  "cells": 128,
+  "per_board": {
+   "weibo": {
+    "cells": 32,
+    "secs": 1344.9
+   },
+   "bili": {
+    "cells": 32,
+    "secs": 530.1
+   },
+   "lzy": {
+    "cells": 28,
+    "secs": 43.3
+   },
+   "lzy_loose": {
+    "cells": 28,
+    "secs": 49.2
+   },
+   "okdata": {
+    "cells": 8,
+    "secs": 36.1
+   }
+  },
+  "alpha": 200.0,
+  "seed": 20261209,
+  "draws": {
+   "continuous": 300,
+   "headline": 500,
+   "binary": 100
+  }
+ },
+ "headline": {
+  "weibo_B_h1_raw": 0.3918997222535451,
+  "weibo_B_h6_raw": 0.8102372666649272,
+  "weibo_B_h12_raw": 0.7129746521520337,
+  "weibo_B_h1_idio": 0.15290520719067902,
+  "weibo_B_h6_idio": 0.305051722175099,
+  "bili_B_h1_raw": 0.2080077278667607,
+  "bili_B_h6_raw": 0.49406122022022836,
+  "lzy_B_h1_raw": 0.5897420718675677,
+  "lzy_B_h6_raw": 0.8661268474748143,
+  "h24_identified": false,
+  "content_delta_max_raw": 0.004969437983492919,
+  "content_delta_max_idio": 0.005925592257533752
+ },
+ "leak_audit": {
+  "weibo|ext|W|raw|h1": {
+   "leaky": 0.5627068122268318,
+   "clean": 0.5703265895702899,
+   "leak": -0.0076197773434580895,
+   "leak_ci": [
+    -0.008638739150832714,
+    -0.0065758914464480655
+   ],
+   "content_leaky": 0.0007060495982573745,
+   "content_clean": 0.0006277529499326695
+  },
+  "weibo|ext|W|idio|h1": {
+   "leaky": 0.33961768311976026,
+   "clean": 0.3394818012544293,
+   "leak": 0.0001358818653309779,
+   "leak_ci": [
+    5.557645375239561e-05,
+    0.00024170984984206163
+   ],
+   "content_leaky": 0.001221592311683617,
+   "content_clean": 0.0012361239683141845
+  },
+  "weibo|ext|W|surv|h1": {
+   "leaky": 0.9564574181284278,
+   "clean": 0.9561110796165433,
+   "leak": 0.00034633851188448084,
+   "leak_ci": [
+    -0.00033485090223503986,
+    0.0008153001745620195
+   ],
+   "content_leaky": -0.00012891343545928802,
+   "content_clean": -0.00013248325273640393
+  },
+  "weibo|ext|W|raw|h6": {
+   "leaky": 0.8964831099727728,
+   "clean": 0.8679383495295028,
+   "leak": 0.028544760443270034,
+   "leak_ci": [
+    0.02669441650142655,
+    0.03035048941302506
+   ],
+   "content_leaky": 0.0002783163024332458,
+   "content_clean": 0.0007213349638879318
+  },
+  "weibo|ext|W|idio|h6": {
+   "leaky": 0.37446198641695094,
+   "clean": 0.28652894627535763,
+   "leak": 0.08793304014159331,
+   "leak_ci": [
+    0.08262293306269254,
+    0.09202248863537701
+   ],
+   "content_leaky": 0.00291553437020442,
+   "content_clean": 0.0051654472115303385
+  },
+  "weibo|ext|W|surv|h6": {
+   "leaky": 0.9083637712951106,
+   "clean": 0.8955571161194581,
+   "leak": 0.012806655175652493,
+   "leak_ci": [
+    0.011807739699080447,
+    0.01388771882035996
+   ],
+   "content_leaky": 0.0011884666976526015,
+   "content_clean": 0.0010242540144042023
+  },
+  "weibo|ext|W|reentry|reentry": {
+   "leaky": 0.6969033383041969,
+   "clean": 0.6989276013832432,
+   "leak": -0.00202426307904624,
+   "leak_ci": [
+    -0.003388749092519036,
+    -0.001113060439583022
+   ],
+   "content_leaky": 0.018171663920444003,
+   "content_clean": 0.0178840728466374
+  },
+  "weibo|ext|B|raw|h1": {
+   "leaky": 0.3787298020670735,
+   "clean": 0.39163715324794446,
+   "leak": -0.01290735118087094,
+   "leak_ci": [
+    -0.014810967220726265,
+    -0.011198684178855004
+   ],
+   "content_leaky": 0.0010223970133809157,
+   "content_clean": 0.0010651793957733302
+  },
+  "weibo|ext|B|idio|h1": {
+   "leaky": 0.1523600801705144,
+   "clean": 0.151967477879851,
+   "leak": 0.0003926022906634019,
+   "leak_ci": [
+    0.00018296108166727666,
+    0.0006323942743901411
+   ],
+   "content_leaky": 0.0026559047765097876,
+   "content_clean": 0.0027114105017885803
+  },
+  "weibo|ext|B|surv|h1": {
+   "leaky": 0.9409497300965648,
+   "clean": 0.9402763034998725,
+   "leak": 0.0006734265966923392,
+   "leak_ci": [
+    0.00035440774301261356,
+    0.001036523609631057
+   ],
+   "content_leaky": -2.0598027658635942e-05,
+   "content_clean": -6.393508566571171e-06
+  },
+  "weibo|ext|B|raw|h6": {
+   "leaky": 0.8579446748408391,
+   "clean": 0.8097654100291578,
+   "leak": 0.04817926481168133,
+   "leak_ci": [
+    0.044001896333234126,
+    0.05278048959736507
+   ],
+   "content_leaky": 0.00047271155387706987,
+   "content_clean": 0.0012044214678235132
+  },
+  "weibo|ext|B|idio|h6": {
+   "leaky": 0.36952384275238004,
+   "clean": 0.3025576121954735,
+   "leak": 0.06696623055690654,
+   "leak_ci": [
+    0.05769124639260095,
+    0.0767288444199829
+   ],
+   "content_leaky": 0.0027491587874769463,
+   "content_clean": 0.004934969239713594
+  },
+  "weibo|ext|B|surv|h6": {
+   "leaky": 0.8841663467794084,
+   "clean": 0.868271409590343,
+   "leak": 0.015894937189065428,
+   "leak_ci": [
+    0.014864635241545196,
+    0.01726381263729663
+   ],
+   "content_leaky": 0.0011428484630667812,
+   "content_clean": 0.0012518019558310778
+  },
+  "weibo|ext|B|reentry|reentry": {
+   "leaky": 0.7706996555323955,
+   "clean": 0.7703003870158454,
+   "leak": 0.00039926851655014417,
+   "leak_ci": [
+    -0.0001532679995224412,
+    0.0016905642029644698
+   ],
+   "content_leaky": 0.012707817665077337,
+   "content_clean": 0.012255650303265142
+  },
+  "bili|ext|W|raw|h1": {
+   "leaky": 0.21981768869201335,
+   "clean": 0.21520710865659365,
+   "leak": 0.004610580035419698,
+   "leak_ci": [
+    0.00356599886988182,
+    0.0059185556361723
+   ],
+   "content_leaky": 0.00293927136535721,
+   "content_clean": 0.002943619395290198
+  },
+  "bili|ext|W|idio|h1": {
+   "leaky": 0.1870603454535772,
+   "clean": 0.18178744557955817,
+   "leak": 0.005272899874019021,
+   "leak_ci": [
+    0.0041428328611478275,
+    0.006711610445464041
+   ],
+   "content_leaky": 0.005049354797582728,
+   "content_clean": 0.005113057260952902
+  },
+  "bili|ext|W|surv|h1": {
+   "leaky": 0.8958081730570396,
+   "clean": 0.8958415581358472,
+   "leak": -3.338507880756847e-05,
+   "leak_ci": [
+    -0.0002338325565408972,
+    0.0002378342584750836
+   ],
+   "content_leaky": 0.00019385694519868935,
+   "content_clean": 0.0002001930552493203
+  },
+  "bili|ext|W|raw|h6": {
+   "leaky": 0.6929395627802546,
+   "clean": 0.49093246819380154,
+   "leak": 0.20200709458645305,
+   "leak_ci": [
+    0.19389818909049536,
+    0.2105741892673507
+   ],
+   "content_leaky": -0.00020531735295581388,
+   "content_clean": -0.00011405416691534498
+  },
+  "bili|ext|W|idio|h6": {
+   "leaky": 0.4965159388625182,
+   "clean": 0.29743208368680296,
+   "leak": 0.19908385517571525,
+   "leak_ci": [
+    0.1880777146392533,
+    0.20997276428737416
+   ],
+   "content_leaky": 0.0009562068688195868,
+   "content_clean": 0.0031209949706134665
+  },
+  "bili|ext|W|surv|h6": {
+   "leaky": 0.8280575609245399,
+   "clean": 0.821047246641151,
+   "leak": 0.00701031428338883,
+   "leak_ci": [
+    0.00639154292532223,
+    0.008278113088573555
+   ],
+   "content_leaky": 0.006636444205005199,
+   "content_clean": 0.006626566961979163
+  },
+  "bili|ext|W|reentry|reentry": {
+   "leaky": 0.6431855203384721,
+   "clean": 0.6431822523051655,
+   "leak": 3.2680333066359424e-06,
+   "leak_ci": [
+    -0.00046360664187717617,
+    0.0007081521496472148
+   ],
+   "content_leaky": 0.0044003093911452185,
+   "content_clean": 0.00443370440346369
+  },
+  "bili|ext|B|raw|h1": {
+   "leaky": 0.20967636199366602,
+   "clean": 0.20292360067419768,
+   "leak": 0.006752761319468337,
+   "leak_ci": [
+    0.003754070773353874,
+    0.010350155079567496
+   ],
+   "content_leaky": 0.004070928088928061,
+   "content_clean": 0.004117687632526068
+  },
+  "bili|ext|B|idio|h1": {
+   "leaky": 0.18250754166238536,
+   "clean": 0.17519686808648427,
+   "leak": 0.007310673575901094,
+   "leak_ci": [
+    0.003915360631032966,
+    0.010917931138204117
+   ],
+   "content_leaky": 0.004864531329667576,
+   "content_clean": 0.00491610316399993
+  },
+  "bili|ext|B|surv|h1": {
+   "leaky": 0.9067953915476598,
+   "clean": 0.9069092411525181,
+   "leak": -0.0001138496048583848,
+   "leak_ci": [
+    -0.00027189359620164724,
+    3.582309143118356e-05
+   ],
+   "content_leaky": 0.0007821876806175521,
+   "content_clean": 0.000768369600400165
+  },
+  "bili|ext|B|raw|h6": {
+   "leaky": 0.6990793471560347,
+   "clean": 0.49377953848546585,
+   "leak": 0.20529980867056885,
+   "leak_ci": [
+    0.1903790352057722,
+    0.21902151273948328
+   ],
+   "content_leaky": 0.0003803848152375,
+   "content_clean": 0.0009522618412244332
+  },
+  "bili|ext|B|idio|h6": {
+   "leaky": 0.5270257803505468,
+   "clean": 0.30842348289875776,
+   "leak": 0.21860229745178905,
+   "leak_ci": [
+    0.2020505679331496,
+    0.2374727161357417
+   ],
+   "content_leaky": 0.0007483462088391235,
+   "content_clean": 0.0024354714873182637
+  },
+  "bili|ext|B|surv|h6": {
+   "leaky": 0.8242877410878572,
+   "clean": 0.8187771119776781,
+   "leak": 0.005510629110179077,
+   "leak_ci": [
+    0.004197421268466406,
+    0.006910675593041358
+   ],
+   "content_leaky": 0.007906512059755788,
+   "content_clean": 0.007911690098885371
+  },
+  "bili|ext|B|reentry|reentry": {
+   "leaky": 0.6491377770159725,
+   "clean": 0.6492418450560653,
+   "leak": -0.00010406804009277515,
+   "leak_ci": [
+    -0.000626449679149696,
+    0.00042080346130911317
+   ],
+   "content_leaky": 0.008221488531203192,
+   "content_clean": 0.00815641766517572
+  },
+  "weibo|same|W|raw|h1": {
+   "leaky": 0.5649746307496484,
+   "clean": 0.5759582350886588,
+   "leak": -0.010983604339010467,
+   "leak_ci": [
+    -0.012057619171384157,
+    -0.009950533756212285
+   ],
+   "content_leaky": 0.0005447338452292394,
+   "content_clean": 0.0006023456161914353
+  },
+  "weibo|same|W|idio|h1": {
+   "leaky": 0.32656288407670764,
+   "clean": 0.3247672505440623,
+   "leak": 0.0017956335326453354,
+   "leak_ci": [
+    0.001382457720015881,
+    0.002226845039373895
+   ],
+   "content_leaky": 0.0011663030968369625,
+   "content_clean": 0.0013087533314862787
+  },
+  "weibo|same|W|surv|h1": {
+   "leaky": 0.9518735909432312,
+   "clean": 0.9522221105054394,
+   "leak": -0.0003485195622081605,
+   "leak_ci": [
+    -0.000702984019069991,
+    3.429754608427716e-05
+   ],
+   "content_leaky": -0.00010663356215800945,
+   "content_clean": -8.505832357286192e-05
+  },
+  "weibo|same|W|raw|h6": {
+   "leaky": 0.8694067207935894,
+   "clean": 0.7898921515268664,
+   "leak": 0.07951456926672296,
+   "leak_ci": [
+    0.07502208187777268,
+    0.08320008664933176
+   ],
+   "content_leaky": 0.0005027136329998072,
+   "content_clean": 0.002136268230528371
+  },
+  "weibo|same|W|idio|h6": {
+   "leaky": 0.39374951117233525,
+   "clean": 0.1983755092604882,
+   "leak": 0.19537400191184706,
+   "leak_ci": [
+    0.18122666800004497,
+    0.2073931711555592
+   ],
+   "content_leaky": 0.003676918320663747,
+   "content_clean": 0.0099587639060571
+  },
+  "weibo|same|W|surv|h6": {
+   "leaky": 0.9114966628336608,
+   "clean": 0.9126151038645833,
+   "leak": -0.0011184410309225123,
+   "leak_ci": [
+    -0.002362580174346998,
+    -0.00025869704925770854
+   ],
+   "content_leaky": 0.0008639738317045564,
+   "content_clean": 0.0008356220989191865
+  },
+  "weibo|same|W|reentry|reentry": {
+   "leaky": 0.6984654433113408,
+   "clean": 0.6898126191333417,
+   "leak": 0.008652824177999063,
+   "leak_ci": [
+    0.005769089203536101,
+    0.012592165428624999
+   ],
+   "content_leaky": 0.026797055970306016,
+   "content_clean": 0.02912008077591477
+  },
+  "weibo|same|B|raw|h1": {
+   "leaky": 0.40054438323658303,
+   "clean": 0.4151404957411925,
+   "leak": -0.01459611250460946,
+   "leak_ci": [
+    -0.016860233372521898,
+    -0.012407187527393213
+   ],
+   "content_leaky": 0.0005458070551663807,
+   "content_clean": 0.0006812970463034862
+  },
+  "weibo|same|B|idio|h1": {
+   "leaky": 0.15029878370706107,
+   "clean": 0.15208843088566693,
+   "leak": -0.0017896471786058576,
+   "leak_ci": [
+    -0.0025951777817132095,
+    -0.0010996027447385066
+   ],
+   "content_leaky": 0.002174887901415956,
+   "content_clean": 0.0020964925708184534
+  },
+  "weibo|same|B|surv|h1": {
+   "leaky": 0.9465599423593308,
+   "clean": 0.9471021567190454,
+   "leak": -0.0005422143597145768,
+   "leak_ci": [
+    -0.0009510525910712081,
+    -0.00014878409035222232
+   ],
+   "content_leaky": -6.893784571515571e-05,
+   "content_clean": -4.6605465349180974e-05
+  },
+  "weibo|same|B|raw|h6": {
+   "leaky": 0.8491732606533045,
+   "clean": 0.771503077685094,
+   "leak": 0.07767018296821049,
+   "leak_ci": [
+    0.07084972647378578,
+    0.08470711796540455
+   ],
+   "content_leaky": 0.0006383812778714137,
+   "content_clean": 0.0010906859163604121
+  },
+  "weibo|same|B|idio|h6": {
+   "leaky": 0.3469949205872631,
+   "clean": 0.22770742238159147,
+   "leak": 0.11928749820567164,
+   "leak_ci": [
+    0.10338131001492576,
+    0.13658634024203975
+   ],
+   "content_leaky": 0.005274241694500192,
+   "content_clean": 0.007033393276850375
+  },
+  "weibo|same|B|surv|h6": {
+   "leaky": 0.8884902567510513,
+   "clean": 0.8912999427514535,
+   "leak": -0.0028096860004022117,
+   "leak_ci": [
+    -0.0039005132398339886,
+    -0.0016312366512150375
+   ],
+   "content_leaky": 0.0007438302803726149,
+   "content_clean": 0.0005744049538195517
+  },
+  "weibo|same|B|reentry|reentry": {
+   "leaky": 0.7499184987852758,
+   "clean": 0.7527148166138734,
+   "leak": -0.002796317828597572,
+   "leak_ci": [
+    -0.0076018937047792725,
+    0.0018590833902991542
+   ],
+   "content_leaky": 0.01954578271083074,
+   "content_clean": 0.023539360218462146
+  }
+ },
+ "gbm": {
+  "cells": 111,
+  "secs": 3427.8,
+  "files": [
+   "gbm_expand.json",
+   "gbm_raw.json",
+   "gbm_raw2.json"
+  ]
+ },
+ "docs": {
+  "expanded": "E:\\079\\v6.0Alixander\\phoenix\\doc\\v10.1\\propagation_expanded_20261209.md",
+  "leak_audit": "E:\\079\\v6.0Alixander\\phoenix\\doc\\v10.1\\propagation_leak_audit_20261209.md"
+ },
+ "reproduction": [
+  "E:/Anaconda/python.exe scripts/p12_extract_lzy_okdata.py",
+  "E:/Anaconda/python.exe scripts/p13_panel_expand.py",
+  "E:/Anaconda/python.exe scripts/p13b_content_expand.py",
+  "E:/Anaconda/python.exe scripts/p13c_fix_momentum.py",
+  "E:/Anaconda/python.exe scripts/p13d_same_momfix.py",
+  "set OMP_NUM_THREADS=1 && OPENBLAS_NUM_THREADS=1",
+  "E:/Anaconda/python.exe scripts/p18_leak_audit.py --boards weibo,bili --mode ext",
+  "E:/Anaconda/python.exe scripts/p18_leak_audit.py --boards weibo --mode same",
+  "E:/Anaconda/python.exe scripts/p14_grid_expand.py --boards weibo,bili,lzy,okdata",
+  "E:/Anaconda/python.exe scripts/p14_grid_expand.py --boards lzy_loose",
+  "E:/Anaconda/python.exe scripts/p15_gbm.py --boards weibo,bili,lzy,okdata",
+  "E:/Anaconda/python.exe scripts/p16_transfer.py",
+  "E:/Anaconda/python.exe scripts/p21_probe_length.py",
+  "E:/Anaconda/python.exe scripts/p17_render.py",
+  "E:/Anaconda/python.exe scripts/p19_render_leak.py",
+  "E:/Anaconda/python.exe scripts/p20_write_leak_doc.py",
+  "E:/Anaconda/python.exe scripts/p22_write_expanded_doc.py"
+ ],
+ "frozen_inputs_untouched": [
+  "build/tmp/hourly_prop_20261201/** (read only)",
+  "E:/phx_data/memetics_20261201/** (read only)",
+  "gateway :44492 / supervisor :73556 (never contacted)"
+ ],
+ "artifacts": {
+  "panel/panel_bili.parquet": {
+   "bytes": 25706541,
+   "sha256": "ae2c1d268bec1aaa55c2988638c78f89c47b5e93ef8d479ad071a6521eced993"
+  },
+  "panel/panel_bili_ext.parquet": {
+   "bytes": 31116168,
+   "sha256": "2fc0c6f1c307a5cd37db04a80922eb3831d2137f1a043561a8cc7d48025404ae"
+  },
+  "panel/panel_lzy_ext.parquet": {
+   "bytes": 2321845,
+   "sha256": "293bdf1882893c700030de005881e47345353c6b93ef43bfbd510e02b7f4ab7a"
+  },
+  "panel/panel_lzy_ext_minrun3.parquet": {
+   "bytes": 2719119,
+   "sha256": "21441ff302e3c963c91ae97cdd0d1e309f67d89537660e1ce9c808dace359e0f"
+  },
+  "panel/panel_stats_accel.json": {
+   "bytes": 4019,
+   "sha256": "d510f85c9befac0feab21fc520552c855108a44555c59ba558504914387cf5f2"
+  },
+  "panel/panel_stats_accel_all.json": {
+   "bytes": 7668,
+   "sha256": "a9b396dd2df6cbaa5f701778c0ca1e1251012398cf3b9f907d30db4ee2f91253"
+  },
+  "panel/panel_stats_lzy.json": {
+   "bytes": 3871,
+   "sha256": "8d19c043476dc3e5df32532451382b4df92437f559290b3a10f5f44b24cf4124"
+  },
+  "panel/panel_weibo.parquet": {
+   "bytes": 69948552,
+   "sha256": "b25d75ecaf348ff9e90d0b2b0823fc2bda02fda3a66b5f6e8f648f4923486fc8"
+  },
+  "panel/panel_weibo_ext.parquet": {
+   "bytes": 82193800,
+   "sha256": "db6891bb432b20e6965fea2fd7c013b5ca46192cfd04cd42e5182117a9a9732d"
+  },
+  "panel/reentry_bili.parquet": {
+   "bytes": 6079778,
+   "sha256": "deb6ed05cbb052ef7364ba861b362fb6d2e4b90767c6014ffcb5019639a8e7c3"
+  },
+  "panel/reentry_bili_ext.parquet": {
+   "bytes": 5927569,
+   "sha256": "ec5d97a08bf0b35aff52d94afae376f8e9df33fb94e1ff0a5fda69a0530cd828"
+  },
+  "panel/reentry_lzy_ext.parquet": {
+   "bytes": 863919,
+   "sha256": "1ea2a573ce0c792584b7bcff88e33c6eb1215f0e343771937e742bc9891a3c31"
+  },
+  "panel/reentry_lzy_ext_minrun3.parquet": {
+   "bytes": 863919,
+   "sha256": "1ea2a573ce0c792584b7bcff88e33c6eb1215f0e343771937e742bc9891a3c31"
+  },
+  "panel/reentry_weibo.parquet": {
+   "bytes": 24604484,
+   "sha256": "c01fc83bc63d72f2156f7814e1d616806140a165b1ffa4c72af45a548cb50382"
+  },
+  "panel/reentry_weibo_ext.parquet": {
+   "bytes": 24089537,
+   "sha256": "abe5279aa2f48bc2cc52aed9871fe4a98d9f0ad636b2b1c1b5a82e54811515df"
+  },
+  "panel/topic_content_expanded.parquet": {
+   "bytes": 76448404,
+   "sha256": "3bb9aff1fc49b98815c72baa4dffc99aa8f7dddbe0a8e135c17db3a1c2da486f"
+  },
+  "panel/topic_content_full.parquet": {
+   "bytes": 75873424,
+   "sha256": "8245202e1677778740c41f2f8ea00f2701d3fc3dee823f8aecfa6d1b2d15ca5f"
+  },
+  "results/alpha1_check.json": {
+   "bytes": 1959,
+   "sha256": "5cbf953710bd536b2869d1590abd9adc795f2339864e02cf1989c643bf3bac07"
+  },
+  "results/alpha_sensitivity.json": {
+   "bytes": 6633,
+   "sha256": "2052b6911a72a3b25d8214eb4bdcdb15af8ff63a228391ab05b17282e96a8527"
+  },
+  "results/factor_test.json": {
+   "bytes": 7350,
+   "sha256": "1ffd2382281c98d840adf5f5de7a1aa8199cf436bfe1bc36029180e4ce208bb7"
+  },
+  "results/gbm_check.json": {
+   "bytes": 1565,
+   "sha256": "c090c18f459b576ddc0eec8e73770aa40d961393009cd2365177f7c70aa29328"
+  },
+  "results/gbm_expand.json": {
+   "bytes": 61123,
+   "sha256": "51187aee1bf7f7a6ff1ba0059ff220c51ff9666ebc39ebc26395c4750f85581e"
+  },
+  "results/gbm_leak.json": {
+   "bytes": 2369,
+   "sha256": "2bb2d16e67670df1464226af4eb554a478b066186e3c22c68078a1be76535892"
+  },
+  "results/gbm_raw.json": {
+   "bytes": 36593,
+   "sha256": "cba280c4de938f97b3d950c2e031cb9800c91c42deaa6599bec9233d5531c0d5"
+  },
+  "results/gbm_raw2.json": {
+   "bytes": 14235,
+   "sha256": "b3c07ebf8534d0cce9233cd505629ae1cf20a71827b93d6961ac8a37caf8c129"
+  },
+  "results/grid_cells_ext.json": {
+   "bytes": 60798,
+   "sha256": "085b4028ba64d5606f95927ad553d5e267eac38cc9b32f633c9ec689b7b6de4b"
+  },
+  "results/grid_cells_ext_a200.json": {
+   "bytes": 63183,
+   "sha256": "68850bb7f0d490fc728a2bc892da9b2b88039cb9cbd1a79df542dc703bd78ef5"
+  },
+  "results/grid_cells_same.json": {
+   "bytes": 26374,
+   "sha256": "33ceadd69ecf6e1c6035ab9bb6907133d51ded9bb9880a821e9e98893181624a"
+  },
+  "results/grid_cells_same_a200.json": {
+   "bytes": 27436,
+   "sha256": "3f038e10d60f2420c96846bd4821a32e15531e89546fedf50579ab9c72fd592b"
+  },
+  "results/grid_expand.json": {
+   "bytes": 946426,
+   "sha256": "5b4b2096e04f9b36fc341afbe6ff878c4a1fecbe2d15d9ff8cc4979bcdf1bb73"
+  },
+  "results/grid_expand_bili.json": {
+   "bytes": 322024,
+   "sha256": "d11c9d34ba05617acaceeab5a70c7ea3a2f13c6de51897efbed29286d060cb88"
+  },
+  "results/grid_expand_lzy.json": {
+   "bytes": 254720,
+   "sha256": "15cb195279d572ff4f54f0967af7a4692a6af17f23cde49c8ba4f515c7062f51"
+  },
+  "results/grid_expand_lzy_loose.json": {
+   "bytes": 255124,
+   "sha256": "9db82f9a1402a33f85b05a7d708496f33e8e7385ab9e5e3dbb86977ef25f483f"
+  },
+  "results/grid_expand_okdata.json": {
+   "bytes": 64038,
+   "sha256": "5e40f134d8d8219d8fa33e534473ea54babcefb021a11db3e97a0a833bae4545"
+  },
+  "results/grid_expand_weibo.json": {
+   "bytes": 306134,
+   "sha256": "7016eb6a977e12b75c646e93be06e9459d0b9f60cdc5a8e60bef88c2edc50e48"
+  },
+  "results/grid_timing_ext.json": {
+   "bytes": 9968,
+   "sha256": "e96f97778210ac7ce19aca2faa1294e6bf8743f82fcdfdf6176029b5c0e32ee0"
+  },
+  "results/grid_timing_ext_a200.json": {
+   "bytes": 9986,
+   "sha256": "c68b2915e117ceb01a76db72c7155e53bcf9d951182b009ac9b98cfe200c8e58"
+  },
+  "results/grid_timing_same.json": {
+   "bytes": 4199,
+   "sha256": "e1360700d19d8470fe2363327cdf44b30ecac0569c1a09ec5dbaf4faa460e2d2"
+  },
+  "results/grid_timing_same_a200.json": {
+   "bytes": 4217,
+   "sha256": "f6b122cc466f71e376c95b842b6d4e9bf76f8807f84edae3ac7f45e305ed789d"
+  },
+  "results/leak_audit_ext.json": {
+   "bytes": 27873,
+   "sha256": "11825ac556ecc73ce3cbcc95f37b949ceee1da20fbdb102c9530812d01e10dbb"
+  },
+  "results/leak_audit_ext_bili.json": {
+   "bytes": 27873,
+   "sha256": "11825ac556ecc73ce3cbcc95f37b949ceee1da20fbdb102c9530812d01e10dbb"
+  },
+  "results/leak_audit_ext_weibo.json": {
+   "bytes": 27933,
+   "sha256": "c3f46eb0a8c0782d477980e7184a4460c4e248fe717eb010315a001171b9bc5d"
+  },
+  "results/leak_audit_same.json": {
+   "bytes": 27718,
+   "sha256": "df5fff23a1ff9e4b95c7d362482dab40961187243376f060f4caf960b1635024"
+  },
+  "results/lzy_length_probe.json": {
+   "bytes": 14993,
+   "sha256": "d2dd3b7c936948c913da77fef49dce5d1cbf2054895e9c7f3e540689f8c2974c"
+  },
+  "results/reentry_posthoc.json": {
+   "bytes": 2418,
+   "sha256": "0e2bf5604ad575c0c230f24910bd7c6102770189f29fb4009b1b90c9de4c09f7"
+  },
+  "results/reentry_topic_probe.json": {
+   "bytes": 45501,
+   "sha256": "5b05d647af97eb1a5f47a65f1bedd3b4a3270c7a2ce4127854f21dd389d79cd2"
+  },
+  "results/reentry_topic_probe.md": {
+   "bytes": 8952,
+   "sha256": "8cdea1c32ae5f8c15b5074b262112f85136e54cc87ed5aa5aef4343e26472069"
+  },
+  "results/replication_oldpanel.json": {
+   "bytes": 6437,
+   "sha256": "57294592135b09eccfaaa809ebcf56eb459efd4487ac5976ac734d0985ab39cb"
+  },
+  "results/tables_accel.md": {
+   "bytes": 20064,
+   "sha256": "b6a27f382cb7cd4217281807f4a25eef3b4a7b73b91ff3d826101632a7abf531"
+  },
+  "results/tables_expand.md": {
+   "bytes": 38758,
+   "sha256": "8ebcc0760394e93249f7e5ae1167f12c6b5173498eef3a21a641c72ac0f69ec4"
+  },
+  "results/tables_leak.md": {
+   "bytes": 10564,
+   "sha256": "1a669243735e37eb73d4e5a2138a6ee2cf03ce26fd27f1eb4b2af318adc5ff85"
+  },
+  "results/transfer.json": {
+   "bytes": 51180,
+   "sha256": "67f90817b12805e331e077e1ec93032d7f2e82d908593a2d98c8d4eb6202960b"
+  },
+  "logs/p10_reentry_topic.log": {
+   "bytes": 7066,
+   "sha256": "0c1c11f108f234094af185e90840ee69242671263a825c720a440ddb92de8dbf"
+  },
+  "logs/p11_probe_lzy.json": {
+   "bytes": 1965,
+   "sha256": "fa940bda603ef6e66ad44feb5a58beff142dde584793a623dd0c8468af73a312"
+  },
+  "logs/p12_extract_lzy.json": {
+   "bytes": 512,
+   "sha256": "8ae80ef144fb156b3ed3c48c760ec9f09a5ab31264c2c3436ed89cb032f33e97"
+  },
+  "logs/p12_extract_okdata.json": {
+   "bytes": 724,
+   "sha256": "74172a028542a17ffd184a63ebe4b71fd35663f720717a1caff5e96b659ac8b6"
+  },
+  "logs/p13b_content_expand.json": {
+   "bytes": 547,
+   "sha256": "a7c37e1f873561707c65c26e6dd66a486594e577370483324270858e157ffd7b"
+  },
+  "logs/p13c_momfix.json": {
+   "bytes": 1122,
+   "sha256": "2ed51956eae97db977c02bf9ff7b13aa06b947ab95315e9254ad60ee20d481a1"
+  },
+  "logs/p13d_same_momfix.json": {
+   "bytes": 4140,
+   "sha256": "867f48aac7682abfc674c4f22516a1666d51094384d6b3566cb05c6ff40c298a"
+  },
+  "logs/p14_grid_expand.log": {
+   "bytes": 10791,
+   "sha256": "51bd799c541ce5db7a4ed7b6a5f12add05575137babc0e5146d20f4d279ea978"
+  },
+  "logs/p14_grid_lzy_loose.log": {
+   "bytes": 3078,
+   "sha256": "d03286e0ee706940e693dded9e98cc0609afee946afee3e256875bf148e2fb86"
+  },
+  "logs/p15_gbm.log": {
+   "bytes": 5378,
+   "sha256": "b5a9debd9b2b9905e3ae590c634bfd98e1b497dfa3bdda0f3f47e18d2366f475"
+  },
+  "logs/p18_leak_bili.log": {
+   "bytes": 1787,
+   "sha256": "58a146ad6335bcb361d2637f81fcea467eef48a2d4586abde1ce2d303d798eeb"
+  },
+  "logs/p18_leak_ext.log": {
+   "bytes": 409,
+   "sha256": "b0695efe32b838ae87590eb44963e1d5c8bd66b1391030fb31c6ab8de4943c4d"
+  },
+  "logs/p18_leak_same.log": {
+   "bytes": 1805,
+   "sha256": "a35a9198209b57197be8e976ba0254a56175b2593b16ccf07446e51a438834da"
+  },
+  "logs/p1_fast_bili.json": {
+   "bytes": 403,
+   "sha256": "c9f764ec4657e0a11d94bcf12ff68f28eae7e7659d5fc7623483a9b146868419"
+  },
+  "logs/p1_fast_console.log": {
+   "bytes": 1559,
+   "sha256": "17ca19e561c9b191c0fbaef25ef7be6639e4d21d293262762393d8cd9c5e071c"
+  },
+  "logs/p1_fast_weibo.json": {
+   "bytes": 409,
+   "sha256": "ffa21cf641b2813f38cea62bbe92abecd9cd0e70782035efc5128a6c1d8f772f"
+  },
+  "logs/p2_features.log": {
+   "bytes": 1523,
+   "sha256": "9bc61f75d78b86cd832bfb248de6c9f9f72bf5d0241b9e4a34438fc2504b4e58"
+  },
+  "logs/p2c_content.log": {
+   "bytes": 184,
+   "sha256": "2965264a7b876e5e9e3265ecf8b6192ed62d8ff99b6b532ef1045539e36898be"
+  },
+  "logs/p2c_content_stats.json": {
+   "bytes": 247,
+   "sha256": "3e307e1f1b7329ebae87299aecedbd36c64c30658b04f022758a9c9b0f913cd2"
+  },
+  "logs/p3_grid_ext.log": {
+   "bytes": 6682,
+   "sha256": "2d8a8f5064ab8b966ad8016bb4693ec7bd3aa3f4af583b42a4004843849da724"
+  },
+  "logs/p3_grid_ext_a200.log": {
+   "bytes": 6688,
+   "sha256": "b2f1084c5f2f062a233a8f9ef433cbd05cd70713d2e2ff1060b0b081fb1222ff"
+  },
+  "logs/p3_grid_same.log": {
+   "bytes": 2949,
+   "sha256": "64542d88db597f695e3c1422325b41de32529b6e11798fb35537b4d1a632c007"
+  },
+  "logs/p3_grid_same_a200.log": {
+   "bytes": 2966,
+   "sha256": "9eebe4ec76f5e1656f8efe113746a8605179098a5bea5cd64e0f5282066f9b35"
+  },
+  "logs/p4_factor.log": {
+   "bytes": 1195,
+   "sha256": "4c83d573b30b5e0c76679b97b600dc0ec16e5920aa13843aa87656c76296c90c"
+  },
+  "logs/p5_replicate.log": {
+   "bytes": 793,
+   "sha256": "61ca012c1fa10fe2e42bced41427eba0c4395d42aaa7b54008c29eeb2a04ce02"
+  },
+  "logs/p7_time_old.log": {
+   "bytes": 8033,
+   "sha256": "a0099d79eda2d724d270b4321cdce70e23295b4f7e5a30c4465af62004a6f519"
+  },
+  "logs/p8_alpha.log": {
+   "bytes": 860,
+   "sha256": "deb1e15053a9da85beb9a3bbfa242b008cfa5a964e6c2e1de3efaf2ad71914a2"
+  },
+  "logs/p9_gbm.log": {
+   "bytes": 276,
+   "sha256": "64572c0c4be80357e1d600b131239f58d7548accd23d61b50ca3909e0f5d6144"
+  },
+  "hourly_raw/bili.parquet": {
+   "bytes": 5661137,
+   "sha256": "5a885829e65436636d93c50a2df4b9a1e0156372804c78a02abc158bd5d95c49"
+  },
+  "hourly_raw/lzy.parquet": {
+   "bytes": 1408697,
+   "sha256": "a6808e5b8ff82d071447b557131017e68a5dc2382eae44624c102c066e572173"
+  },
+  "hourly_raw/weibo.parquet": {
+   "bytes": 54907663,
+   "sha256": "309c4cf24c65b293b18851418ae4d77dadbe2a795610848edd4cf3493d8a9434"
+  },
+  "daily_raw/okdata.parquet": {
+   "bytes": 134161,
+   "sha256": "9ee9c3fdda28e9d4d8020e1a4170283a77b0f51be4c3547d2f92a16681a2c4c2"
+  }
+ }
+}
