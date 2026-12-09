@@ -1,5 +1,40 @@
 # Hourly propagation-rate prediction from minute-level hot-search data
 
+## ERRATUM (2026-12-09) — 6 h figures withdrawn: forward-shift leak in `mom_k_rate`
+
+> **The 6 h R² figures in this document are inflated by a feature-engineering defect and must
+> not be quoted as published.** The momentum feature `mom_k_rate` was constructed with a
+> forward shift (`heat_mean.shift(-6)`), i.e. from the topic's heat six hours *ahead*. For runs
+> of at least six hours the column is algebraically minus six times the 6 h target itself
+> (correlation 1.000), so the history block was partly fitting the answer. Corrected leak-free
+> values (same rows, same estimator; frozen round's own α = 1 for the 1 h cell, α = 200
+> otherwise — audit table L6):
+
+| claim (frozen same-day panel, Weibo split B) | withdrawn (published) | **leak-free (corrected)** |
+|---|---|---|
+| 1 h raw R²(F+P) | 0.4044 | **0.4148** — quote **0.404 → 0.415** (the leak *understated* 1 h) |
+| 1 h idio R²(F+P) | 0.1503 | **0.1519** (unchanged) |
+| 6 h raw R²(F+P) | 0.8488 | **0.7714** — quote **0.849 → 0.771** |
+| 6 h idio R²(F+P) | 0.3464 | **0.2278** — quote **0.346 → 0.228** |
+
+> The Weibo within-regime (`W`) 6 h cells are withdrawn on the same grounds: leak-free 6 h raw
+> **0.790** (published 0.8699; audit L4 reproduction 0.8694 → 0.7899), 6 h idio **0.198**
+> (published 0.3984; audit reproduction 0.3937 → 0.1984). The 6 h row of the
+> no-clip sensitivity and the 6 h ridge-sensitivity sentence are withdrawn as well (see inline
+> marks). **The 1 h figures stand** — the leak-free value is slightly higher, so the published
+> 1 h number was conservative, not inflated. The content verdict (content adds no *material*
+> predictability to the rate: ΔR² ≤ 0.005) is unaffected, as are the re-entry AUC and its
+> +0.013 content increment, the survival *conclusion* (only a small 6 h AUC revision,
+> 0.8842 → 0.8683), and the board-common-factor decomposition.
+>
+> **Cause:** a forward shift in the `mom_k_rate` feature builder only; the targets, the panel
+> construction, the content table and `p4_factor.py` are clean. **Full audit, method and every
+> corrected cell:** [`propagation_leak_audit_20261209.md`](propagation_leak_audit_20261209.md)
+> §0–§4. The original text below is retained in place (no numbers deleted); inline
+> **[withdrawn — see erratum]** marks each claim superseded here.
+
+---
+
 **Round:** v10.1 research, 2026-12-01 (Asia/Shanghai)
 **Status:** experiment complete; analysis offline/CPU only. **No production code touched, no
 `compile.bat`, no `git commit`, no service started, no restart.** Nothing was written outside
@@ -15,8 +50,8 @@ propagation-rate prediction**, with a pre-registration hashed before any model w
 
 | question | answer | evidence |
 |---|---|---|
-| Is the hourly propagation **rate** predictable at all? | **Yes, substantially** — but most of it is the board's own cycle | R²(P+F) on the 1 h rate, 2026 out-of-regime test: **+0.4044** [+0.3867, +0.4196]; on the 6 h rate **+0.8488** [+0.8429, +0.8543] |
-| … how much of that is *topic-level* rather than board-wide? | 1 h: **0.150**; 6 h: **0.346** after removing the board-median cycle | R²(P+F) on the board-demeaned target, 2026 test |
+| Is the hourly propagation **rate** predictable at all? | **Yes, substantially** — but most of it is the board's own cycle | R²(P+F) on the 1 h rate, 2026 out-of-regime test: **+0.4044** [+0.3867, +0.4196]; on the 6 h rate **+0.8488** [+0.8429, +0.8543] **[withdrawn — see erratum: 6 h raw 0.771]** |
+| … how much of that is *topic-level* rather than board-wide? | 1 h: **0.150**; 6 h: **0.346** after removing the board-median cycle **[6 h withdrawn — see erratum: 0.228]** | R²(P+F) on the board-demeaned target, 2026 test |
 | Does **content** add anything beyond heat history? | **No on the main panel.** +0.0005 (1 h) and +0.0007 (6 h) out-of-regime, both CIs straddling 0; the separate 20-minute post test is +0.0023, still below materiality | ΔR²(P+F+C − P+F), paired cluster bootstrap, 1,000 draws |
 | Did the 2026 regime break hurt it? | Mildly: the 1 h R² keeps **71 %** of its within-regime value | 0.4048 / 0.5673 = 0.714 (pre-registered threshold 0.50) |
 | Does the model transfer to the second board (Bilibili)? | **Rank order yes, scale no** | ρ = +0.434 (transfer) vs +0.449 (Bilibili's own within-board ρ); raw R² = **−0.318** because the prediction scale is wrong; affine-optimal R² = ρ² = **0.189** vs 0.198 within-board |
@@ -47,7 +82,7 @@ so a content effect and "the algorithm showed it to 10× more people" remain the
 Reopen condition 2 asks for "per-event series at ≤ 1 h over ≥ 2 weeks (≥ 300 snapshots) → R²(6 h) CI
 lower bound > 0". The data now satisfies the precondition (≥ 300 minute snapshots for 78 topics on a
 single day alone; the panel has 107,873 valid 6 h pairs), and the test **passes**: the 6 h R² point
-is 0.849 with a CI lower bound far above 0. But the honest reading of that passage is different
+is 0.849 with a CI lower bound far above 0 **[the 0.849 is withdrawn — see erratum: leak-free 0.771]**. But the honest reading of that passage is different
 from the one the reopen condition anticipated — see §10.
 
 ---
@@ -197,7 +232,7 @@ Every gate is reported whether or not it passed. Verdict vocabulary was fixed in
 | **H2** content adds at 1 h | ΔR²(P+F+C − P+F) on `r1` | **+0.0005** [−0.0243, +0.0261] | CI lower > 0 **and** ≥ +0.005 | **FAIL — no content signal** |
 | **H3** content adds at 6 h | ΔR²(P+F+C − P+F) on `r6` | **+0.0007** [−0.0071, +0.0089] | same | **FAIL — no content signal** |
 | **H4** out-of-regime survival | R²_B / R²_W (P+F+C, `r1`) | **0.4048 / 0.5673 = 0.714** | ≥ 0.50 | **PASS — regime-stable** (absolute degradation −29 %, but above the gate) |
-| **H5** idiosyncratic rate learnable | R²(P+F) on `r1_idio` | **+0.1503** [+0.1366, +0.1640] | CI lower > 0 | **PASS — predictable, not substantial**; on `r6_idio` +0.3464 |
+| **H5** idiosyncratic rate learnable | R²(P+F) on `r1_idio` | **+0.1503** [+0.1366, +0.1640] | CI lower > 0 | **PASS — predictable, not substantial**; on `r6_idio` +0.3464 **[withdrawn — see erratum: 0.228]** |
 | **H6** transfers to Bilibili | weibo→bili rank-rate R² | **−0.3184** [−0.3387, −0.2993]; ρ +0.4344; ρ² = 0.1887 vs bili within-board 0.1976 | CI lower > 0 and ≥ 0.50 × within-board | **FAIL as stated** (raw R² negative); **rank-order transfer effectively complete** (ρ 0.434 vs 0.449 = 97 %; affine-optimal R² 0.189 vs 0.198 = 95 %) |
 | **H7** posts add early-6 h | ΔR²(history+posts − history), LZY | **+0.00230** [+0.00032, +0.00431] | CI lower > 0 | **PASS (narrowly)** yet **not material**: CI upper 0.0043 < +0.005, so the pre-registered vocabulary returns "no content signal"; 14,665 rows / 1,221 topics (§7.2) |
 | **H8** re-entry predictable | episode-level AUC, 2026 | **0.7730** [0.7620, 0.7845] | CI lower > 0.5 | **PASS** |
@@ -208,7 +243,7 @@ Every gate is reported whether or not it passed. Verdict vocabulary was fixed in
    **Yes. R² = 0.40 at 1 h and 0.85 at 6 h out-of-regime** on the raw platform heat rate, with the
    no-clip sensitivity at 0.4043 / 0.8419. But **63 % of the 1 h R² and 59 % of the 6 h R² is the
    board-wide common cycle**, not topic-level propagation: on the board-demeaned target the numbers
-   fall to **0.150 (1 h)** and **0.346 (6 h)**. The headline R² is a statement about the platform
+   fall to **0.150 (1 h)** and **0.346 (6 h)** **[6 h withdrawn — see erratum: 0.228]**. The headline R² is a statement about the platform
    heat display, not about memetic propagation.
 2. **Does content add anything beyond heat history?** **No.** +0.0005 on the 1 h rate and +0.0007 on
    the 6 h rate out-of-regime, with CIs that include zero and a *negative* point estimate for the
@@ -248,16 +283,18 @@ Full tables with dates/clusters, topic clusters, deciles and alphas are in
 
 ### 5.2 6 h rate `r6`
 
+**Withdrawn (2026-12-09):** every R² in this table is leak-inflated — see the erratum. Leak-free Weibo B: 6 h raw **0.771**, 6 h idio **0.228**; Weibo W: **0.790 / 0.198** (audit table L4). The table is kept as published for the record.
+
 | block | B: R² [95 % CI] | B: ρ | W: R² | W: ρ |
 |---|---|---|---|---|
 | persist-level | +0.0012 | — | +0.0021 | — |
 | M momentum+decay | +0.3407 [+0.3197, +0.3608] | +0.562 | +0.3695 | +0.580 |
 | F history | +0.8062 [+0.7986, +0.8131] | +0.911 | +0.8474 | +0.933 |
 | P platform | +0.6613 [+0.6444, +0.6755] | +0.806 | +0.7030 | +0.843 |
-| **P+F** | **+0.8488 [+0.8429, +0.8543]** | **+0.935** | **+0.8699** | **+0.943** |
+| **P+F** | **+0.8488 [+0.8429, +0.8543]** **[withdrawn — leak-free 0.771]** | **+0.935** | **+0.8699** **[withdrawn — leak-free 0.790]** | **+0.943** |
 | C content only | +0.0248 [+0.0183, +0.0316] | +0.147 | +0.0356 | +0.184 |
-| P+F+C | +0.8495 [+0.8434, +0.8552] | +0.935 | +0.8702 | +0.943 |
-| P+F+C_bl | +0.8492 [+0.8431, +0.8552] | +0.935 | +0.8703 | +0.943 |
+| P+F+C | +0.8495 [+0.8434, +0.8552] **[withdrawn]** | +0.935 | +0.8702 **[withdrawn]** | +0.943 |
+| P+F+C_bl | +0.8492 [+0.8431, +0.8552] **[withdrawn]** | +0.935 | +0.8703 **[withdrawn]** | +0.943 |
 | **P+F+C − P+F** | **+0.0007 [−0.0071, +0.0089]** | | **+0.0003 [−0.0068, +0.0070]** | |
 
 ### 5.3 Idiosyncratic target (board common mode removed) and sensitivities
@@ -266,15 +303,15 @@ Full tables with dates/clusters, topic clusters, deciles and alphas are in
 |---|---|---|---|---|
 | `r1_idio` | B | **+0.1503** [+0.1366, +0.1640] | +0.1524 | +0.0021 [−0.0187, +0.0216] |
 | `r1_idio` | W | +0.3294 [+0.3218, +0.3368] | +0.3304 | +0.0010 [−0.0091, +0.0122] |
-| `r6_idio` | B | **+0.3464** [+0.3215, +0.3716] | +0.3521 | +0.0057 [−0.0316, +0.0406] |
-| `r6_idio` | W | +0.3984 [+0.3844, +0.4132] | +0.4016 | +0.0032 [−0.0180, +0.0236] |
+| `r6_idio` | B | **+0.3464** [+0.3215, +0.3716] **[withdrawn — see erratum: 0.228]** | +0.3521 | +0.0057 [−0.0316, +0.0406] |
+| `r6_idio` | W | +0.3984 [+0.3844, +0.4132] **[withdrawn — leak-free 0.198]** | +0.4016 | +0.0032 [−0.0180, +0.0236] |
 
 **No-exclusion sensitivity** (drop the `|r|` clip; 359,130 train / 161,873 test rows on B):
-`r1` P+F **+0.4043**, ΔR²(content) **+0.0003**; `r6` P+F **+0.8419**, ΔR²(content) **+0.0007**.
+`r1` P+F **+0.4043**, ΔR²(content) **+0.0003**; `r6` P+F **+0.8419** **[6 h withdrawn — leak-inflated; not re-quoted]**, ΔR²(content) **+0.0007**.
 The clip is not doing any work.
 
 **Ridge α sensitivity** (P+F+C, single fit, no bootstrap): `r1` R² = 0.4048 / 0.4048 / 0.4049 and
-`r6` R² = 0.8495 / 0.8495 / 0.8495 at α = 0.1 / 1.0 / 10.0. Not a shrinkage artefact.
+`r6` R² = 0.8495 / 0.8495 / 0.8495 at α = 0.1 / 1.0 / 10.0 **[6 h withdrawn — leak-inflated]**. Not a shrinkage artefact.
 
 **Decomposition of the 1 h R².** Splitting the target into a board-common part `m_1` and an
 idiosyncratic part `r1 − m_1`, the P+F model explains 0.404 of the raw rate but only 0.150 of the
@@ -302,7 +339,7 @@ with AUC 0.842 out of regime. Decile reliability tables are in `report_tables.md
 | quantity | within regime (W) | out of regime (B) | ratio |
 |---|---|---|---|
 | R²(P+F+C), 1 h | 0.5673 | 0.4048 | **0.714** |
-| R²(P+F+C), 6 h | 0.8702 | 0.8495 | 0.976 |
+| R²(P+F+C), 6 h | 0.8702 | 0.8495 **[withdrawn — see erratum: leak-free B 0.7726 / W 0.7920]** | 0.976 |
 | ρ, 1 h | 0.772 | 0.692 | 0.897 |
 | calibration slope, 1 h | 1.009 | 0.849 | — |
 | R²(P+F) idiosyncratic, 1 h | 0.3294 | 0.1503 | **0.456** |
@@ -442,17 +479,23 @@ within-regime one, so this is not a regime artefact in the pessimistic direction
 
 ## 8. The 6 h number is real but read it carefully
 
-R² = 0.85 on `r6` is the largest number in this document and the easiest to misread. Three reasons
+> **Withdrawn (2026-12-09):** the 0.85 / 0.81 / 0.34 figures discussed in this section are all
+> leak-inflated by the `mom_k_rate` forward shift. The leak-free 6 h raw R² is **0.771** and the
+> leak-free 6 h idiosyncratic R² is **0.228**; the qualitative reading below (a smooth,
+> momentum/level-driven forecast of the platform heat display, not a memetics result) survives.
+> See the erratum at the top.
+
+R² = 0.85 on `r6` **[withdrawn — see erratum: 0.771]** is the largest number in this document and the easiest to misread. Three reasons
 it is not a memetics result:
 
 1. **It is a smoothed aggregate.** `r6` averages a 6-hour log change; its sd is 0.206 per hour, and
    adjacent windows overlap, so the process is far smoother than `r1`.
-2. **It is mostly momentum plus level.** The 6-feature M block alone gets 0.34, and the history block
-   F alone gets 0.81. The best single family of features is `ln_heat`, `mom_k_rate` and
+2. **It is mostly momentum plus level.** The 6-feature M block alone gets 0.34 **[withdrawn — leak-inflated]**, and the history block
+   F alone gets 0.81 **[withdrawn — leak-inflated]**. The best single family of features is `ln_heat`, `mom_k_rate` and
    `ln_heat_rel` — all "where is this topic in its own decay curve", i.e. the same momentum+decay
    mechanism the frozen line found on daily data.
-3. **Removing the board cycle drops it to 0.346.** On `r6_idio` the model gets 0.346 out of regime
-   and 0.398 within regime.
+3. **Removing the board cycle drops it to 0.346 [withdrawn — see erratum: 0.228].** On `r6_idio` the model gets 0.346 out of regime
+   and 0.398 within regime **[both withdrawn — leak-free 0.228 / 0.198]**.
 
 So: the frozen line's criterion "R²(6 h) CI lower bound > 0" is now unambiguously satisfied, but the
 thing that satisfies it is a **persistence/momentum forecast of the platform heat display**, not
@@ -513,8 +556,8 @@ cycle; the content contribution is not measurable without an exposure denominato
   time-varying post test (H7, repaired LZY) is +0.0023 R² [+0.0003, +0.0043] — detectable, but
   entirely below the +0.005 materiality bar, hence "no content signal" by the pre-registered
   vocabulary and not a usable predictor.
-* **Not** "R² = 0.85 for 6 h propagation". It is 0.85 for the *smoothed platform heat counter*, and
-  0.346 after removing the board cycle.
+* **Not** "R² = 0.85 for 6 h propagation" **[withdrawn — see erratum: leak-free 0.771]**. It is 0.85 for the *smoothed platform heat counter*, and
+  0.346 **[withdrawn — see erratum: 0.228]** after removing the board cycle.
 * **Not** "hourly propagation is 40 % predictable in a way that generalises across platforms".
   Rank order transfers to Bilibili, **scale does not** (raw R² −0.32).
 * **Not** "the LZY dataset gives 28 continuous days of post-level data". It gives a 27.5-day span /

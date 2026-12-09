@@ -1,5 +1,42 @@
 # Accelerated propagation research: fast panel, full grid, and the common-mode confound
 
+## ERRATUM (2026-12-09) — every 6 h R² withdrawn: forward-shift leak in `mom_k_rate`
+
+> **All 6 h R² values in this document (tables T3, T3b and the gradient-boosting check) are
+> inflated by a feature-engineering defect and must not be quoted as published.** The momentum
+> feature `mom_k_rate` was constructed with a forward shift (`heat_mean.shift(-6)`), i.e. from
+> the topic's heat six hours *ahead*. For runs of at least six hours the column is
+> algebraically minus six times the 6 h target itself (correlation 1.000), so the history block
+> was partly fitting the answer. Corrected, leak-free values (same rows, same estimators; audit
+> tables L0/L1/L4/L5):
+
+| panel / cell | withdrawn (published) | **leak-free (corrected)** |
+|---|---|---|
+| `ext` (chained) Weibo B, 1 h raw R²(F+P) | 0.3787 | **0.3916** (0.379 → 0.392; the leak *understated* 1 h) |
+| `ext` Weibo B, 6 h raw R²(F+P) | 0.8579 | **0.8098** (0.858 → 0.810) |
+| `ext` Weibo B, 6 h idio R²(F+P) | 0.3695 | **0.3026** (0.370 → 0.303) |
+| `ext` Weibo W, 6 h raw / idio | 0.8965 / 0.3745 | **0.8679 / 0.2865** |
+| `ext` Bilibili B, 6 h raw / idio | 0.6991 / 0.5270 | **0.4938 / 0.3084** |
+| `ext` Bilibili W, 6 h raw | 0.6929 | **0.4909** |
+| same-day T3b Weibo B, 6 h raw / idio | 0.8492 / 0.3470 | **0.7715 / 0.2277** (0.771 / 0.228) |
+| same-day T3b Weibo W, 6 h raw / idio | 0.8694 / 0.3937 | **0.7899 / 0.1984** |
+| GBM (HistGBR) Weibo B, 6 h raw / idio | 0.955 / 0.556 | **0.8407 / 0.3616** (0.841 / 0.362) |
+| 6 h survival AUC, Weibo B | 0.8842 | **0.8683** (minor revision) |
+
+> **Not withdrawn:** the 1 h cells (B 0.379 → 0.392; GBM 0.499 → 0.490, 0.244 → 0.226), the
+> 3 h cells (mildly affected in the same direction; see the audit), survival apart from the
+> small 6 h revision, same-day re-entry (AUC 0.771 / content ΔAUC +0.013), the content verdict
+> (content adds no *material* predictability to the rate; the repaired increment stays at or
+> below +0.006 R²) and the board-common-factor decomposition (§5), which uses `r1` only.
+>
+> **Cause:** a forward shift in the `mom_k_rate` feature builder only; targets, panel
+> construction, content table and `p4_factor.py` are clean. **Full audit, method and every
+> corrected cell:** [`propagation_leak_audit_20261209.md`](propagation_leak_audit_20261209.md)
+> §0–§4. The original text below is retained in place (no numbers deleted); inline
+> **[withdrawn — see erratum]** marks each 6 h / GBM 6 h claim superseded here.
+
+---
+
 **Round:** v10.1 research, 2026-12-09 (Asia/Shanghai)
 **Status:** experiments complete; analysis offline/CPU only. **No production code touched, no
 `compile.bat`, no `git commit`, no service started or restarted, no model downloaded, no data
@@ -9,7 +46,7 @@ re-downloaded.** Everything written lives under
 (pandas 2.2.3, numpy 2.1.3, scikit-learn 1.6.1). The 8B on `:8082` was **not** used.
 **Owner priority this round:** accelerate the propagation research and raise compute efficiency,
 while confirming or beating the frozen v10.1 numbers
-(`doc/v10.1/hourly_propagation_20261201.md`: 1 h R² 0.404, 6 h 0.849, idiosyncratic 0.150/0.346,
+(`doc/v10.1/hourly_propagation_20261201.md`: 1 h R² 0.404, 6 h 0.849 **[withdrawn — leak-free 0.771]**, idiosyncratic 0.150/0.346 **[6 h withdrawn — leak-free 0.228]**,
 content ΔR² +0.0005) and the data-volume result (120 days for a ±0.05 CI,
 `doc/v10.1/data_volume_convergence_20261204.md`).
 
@@ -21,7 +58,7 @@ content ΔR² +0.0005) and the data-volume result (120 days for a ±0.05 CI,
 |---|---|---|---|
 | 1 | Is the panel build fast enough to stop being the bottleneck? | **Yes — 53 s for both boards, 61.6 M minute records, one parquet per board** | 1.17 M records/s and 2.96 GB peak; row-for-row identical to the frozen extractor (1,136,273 / 470,866 topic-hours) |
 | 2 | Is the whole reproducible panel build cheaper? | **Yes — 145 s vs 212 s for the previous pipeline re-timed on the same box (1.46x), while producing 4–5x more derived data** | §6.2; 5 horizons instead of 2, survival + re-entry targets, 3x content coverage → ~4x cheaper per horizon; 172 s if both panel conventions are built |
-| 3 | Does the accelerated pipeline reproduce the frozen headline? | **Yes, to 3–4 decimals** | on the frozen panel: 1 h R²(F+P) **+0.4043** (published +0.4044), 6 h **+0.8492** (+0.8488), idio 1 h **+0.1503** (+0.1503), content ΔR² **+0.0005 / +0.0007** (+0.0005 / +0.0007) |
+| 3 | Does the accelerated pipeline reproduce the frozen headline? | **Yes, to 3–4 decimals** | on the frozen panel: 1 h R²(F+P) **+0.4043** (published +0.4044), 6 h **+0.8492** (+0.8488) **[6 h withdrawn — leak-inflated; leak-free 0.7715]**, idio 1 h **+0.1503** (+0.1503), content ΔR² **+0.0005 / +0.0007** (+0.0005 / +0.0007) |
 | 4 | Does the grid extend the frozen result? | **Yes — 5 horizons × 4 targets × 3 blocks × 2 splits × 2 boards = 64 cells** on the accelerated panel (+28 on the frozen convention) = 92 cells, all with date-cluster intervals | §4 |
 | 5 | Does content add anything beyond heat history? | **Not to the propagation rate.** The largest content increment on a raw heat rate at any horizon, board or split is **+0.0041 R²**, and at 12 h it is negative in three of four board×split cells; on the board-demeaned rate it tops out at **+0.0050** (Weibo 3 h, exactly the materiality bar). The one real content signal is **same-day re-entry, +0.013 to +0.018 AUC**, which is a between-topic propensity rather than a propagation effect | §4.4 |
 | 6 | Is the content coefficient identifiable? | **No, not in any specification that is honest about topic fixed effects.** Content is topic-static, so its design block is exactly collinear with the topic dummies (rank deficiency = 70). It is identified only under a no-topic-intercept normalisation, i.e. from between-topic variation — which is exactly where the board-factor loadings live | §5.2 |
@@ -32,7 +69,7 @@ content ΔR² +0.0005) and the data-volume result (120 days for a ±0.05 CI,
 **One-sentence verdict.** The panel is now cheap enough to rebuild in a minute and the grid is cheap
 enough to run 64 cells with paired cluster bootstrap in twenty minutes, which resolves what the
 frozen round could only report as a headline: the propagation *rate of the platform heat counter*
-is highly predictable (R² 0.379 at 1 h, 0.858 at 6 h out-of-regime, 0.152/0.370 on the board-demeaned
+is highly predictable (R² 0.379 at 1 h, **0.810 at 6 h leak-free** — published 0.858 is withdrawn, 0.152/0.303 on the board-demeaned
 target), the predictability is overwhelmingly board-common (60 of the 71 R² points at 1 h come from
 time effects plus one common factor), **content adds essentially nothing to the rate at any horizon**
 (at most +0.005 R², on the smallest-denominator target, and negative at 12 h) with one exception —
@@ -248,6 +285,8 @@ single-BLAS-thread. See §6.
 
 Metric is test R2 against the train mean for the two rate targets and AUC for the two binary targets. Blocks are nested: F = 18 history features, +P = 26 platform features (label flags, hour/day-of-week harmonics, category one-hot), +C = 70 topic-static content features. dR2 content is the paired difference F+P+C minus F+P on the same draws.
 
+**Withdrawn (2026-12-09):** every `horizon = 6` R2 row in T3 and T3b is leak-inflated by the `mom_k_rate` forward shift and is superseded by the erratum at the top of this document (leak-free values: audit tables L0/L1/L4). The rows are kept as published for the record and marked **[withdrawn]**.
+
 **weibo / split W** -- within-regime forward (train 2024-05..2024-12, test 2025-01..2025-07); test n = 174,555 rows, 212 dates, 93,110 topics.
 
 | horizon | target | metric | block F | block F+P | block F+P+C | dR2/dAUC content [95% CI] | n test | draws |
@@ -258,8 +297,8 @@ Metric is test R2 against the train mean for the two rate targets and AUC for th
 | 3 | raw | R2 | +0.5547 | +0.7622 | +0.7627 | +0.0005 [-0.0002, +0.0011] | 117,010 | 300 |
 | 3 | idio | R2 | +0.1926 | +0.2551 | +0.2567 | +0.0016 [-0.0001, +0.0030] | 117,010 | 300 |
 | 3 | surv | AUC | +0.8809 | +0.9057 | +0.9061 | +0.0005 [-0.0006, +0.0014] | 219,645 | 100 |
-| 6 | raw | R2 | +0.8158 | +0.8965 | +0.8968 | +0.0003 [-0.0002, +0.0007] | 58,457 | 300 |
-| 6 | idio | R2 | +0.3043 | +0.3745 | +0.3774 | +0.0029 [+0.0004, +0.0053] | 58,457 | 300 |
+| 6 | raw | R2 | +0.8158 | +0.8965 | +0.8968 | +0.0003 [-0.0002, +0.0007] | 58,457 | 300 **[withdrawn — leak-free 0.8679]** |
+| 6 | idio | R2 | +0.3043 | +0.3745 | +0.3774 | +0.0029 [+0.0004, +0.0053] | 58,457 | 300 **[withdrawn — leak-free 0.2865]** |
 | 6 | surv | AUC | +0.8517 | +0.9084 | +0.9096 | +0.0012 [+0.0004, +0.0019] | 219,645 | 100 |
 | 12 | raw | R2 | +0.4773 | +0.7829 | +0.7802 | -0.0027 [-0.0087, +0.0017] | 10,115 | 300 |
 | 12 | idio | R2 | +0.3501 | +0.4026 | +0.3908 | -0.0117 [-0.0268, -0.0003] | 10,115 | 300 |
@@ -279,8 +318,8 @@ Metric is test R2 against the train mean for the two rate targets and AUC for th
 | 3 | raw | R2 | +0.3993 | +0.6265 | +0.6278 | +0.0013 [+0.0004, +0.0021] | 105,978 | 300 |
 | 3 | idio | R2 | +0.2237 | +0.2737 | +0.2787 | +0.0050 [+0.0039, +0.0061] | 105,978 | 300 |
 | 3 | surv | AUC | +0.7338 | +0.8891 | +0.8897 | +0.0005 [-0.0001, +0.0011] | 221,255 | 100 |
-| 6 | raw | R2 | +0.6495 | +0.8579 | +0.8584 | +0.0005 [-0.0001, +0.0010] | 43,580 | 500 |
-| 6 | idio | R2 | +0.2230 | +0.3695 | +0.3723 | +0.0027 [+0.0003, +0.0049] | 43,580 | 500 |
+| 6 | raw | R2 | +0.6495 | +0.8579 | +0.8584 | +0.0005 [-0.0001, +0.0010] | 43,580 | 500 **[withdrawn — leak-free 0.8098]** |
+| 6 | idio | R2 | +0.2230 | +0.3695 | +0.3723 | +0.0027 [+0.0003, +0.0049] | 43,580 | 500 **[withdrawn — leak-free 0.3026]** |
 | 6 | surv | AUC | +0.7514 | +0.8842 | +0.8853 | +0.0011 [+0.0006, +0.0017] | 221,255 | 500 |
 | 12 | raw | R2 | +0.4337 | +0.7319 | +0.7348 | +0.0029 [-0.0023, +0.0090] | 5,206 | 300 |
 | 12 | idio | R2 | +0.1982 | +0.3175 | +0.3158 | -0.0018 [-0.0121, +0.0066] | 5,206 | 300 |
@@ -300,8 +339,8 @@ Metric is test R2 against the train mean for the two rate targets and AUC for th
 | 3 | raw | R2 | +0.3034 | +0.3812 | +0.3835 | +0.0022 [-0.0046, +0.0046] | 55,160 | 300 |
 | 3 | idio | R2 | +0.2589 | +0.2636 | +0.2689 | +0.0053 [-0.0062, +0.0078] | 55,160 | 300 |
 | 3 | surv | AUC | +0.8028 | +0.8262 | +0.8289 | +0.0027 [-0.0028, +0.0062] | 106,973 | 100 |
-| 6 | raw | R2 | +0.6428 | +0.6929 | +0.6927 | -0.0002 [-0.0019, +0.0010] | 34,741 | 300 |
-| 6 | idio | R2 | +0.4670 | +0.4965 | +0.4975 | +0.0010 [-0.0054, +0.0029] | 34,741 | 300 |
+| 6 | raw | R2 | +0.6428 | +0.6929 | +0.6927 | -0.0002 [-0.0019, +0.0010] | 34,741 | 300 **[withdrawn — leak-free 0.4909]** |
+| 6 | idio | R2 | +0.4670 | +0.4965 | +0.4975 | +0.0010 [-0.0054, +0.0029] | 34,741 | 300 **[withdrawn]** |
 | 6 | surv | AUC | +0.7686 | +0.8281 | +0.8347 | +0.0066 [+0.0026, +0.0100] | 106,973 | 100 |
 | 12 | raw | R2 | +0.5294 | +0.6226 | +0.6223 | -0.0003 [-0.0070, +0.0048] | 15,162 | 300 |
 | 12 | idio | R2 | +0.3801 | +0.3996 | +0.3974 | -0.0021 [-0.0100, +0.0040] | 15,162 | 300 |
@@ -321,8 +360,8 @@ Metric is test R2 against the train mean for the two rate targets and AUC for th
 | 3 | raw | R2 | +0.3157 | +0.3778 | +0.3818 | +0.0040 [+0.0012, +0.0068] | 13,383 | 300 |
 | 3 | idio | R2 | +0.2739 | +0.2754 | +0.2801 | +0.0048 [+0.0016, +0.0076] | 13,383 | 300 |
 | 3 | surv | AUC | +0.8071 | +0.8305 | +0.8347 | +0.0042 [+0.0007, +0.0072] | 24,448 | 100 |
-| 6 | raw | R2 | +0.6509 | +0.6991 | +0.6995 | +0.0004 [-0.0011, +0.0019] | 8,881 | 300 |
-| 6 | idio | R2 | +0.4980 | +0.5270 | +0.5278 | +0.0007 [-0.0018, +0.0032] | 8,881 | 300 |
+| 6 | raw | R2 | +0.6509 | +0.6991 | +0.6995 | +0.0004 [-0.0011, +0.0019] | 8,881 | 300 **[withdrawn — leak-free 0.4938]** |
+| 6 | idio | R2 | +0.4980 | +0.5270 | +0.5278 | +0.0007 [-0.0018, +0.0032] | 8,881 | 300 **[withdrawn — leak-free 0.3084]** |
 | 6 | surv | AUC | +0.7676 | +0.8243 | +0.8322 | +0.0079 [+0.0049, +0.0113] | 24,448 | 100 |
 | 12 | raw | R2 | +0.5535 | +0.6485 | +0.6462 | -0.0022 [-0.0122, +0.0064] | 4,134 | 300 |
 | 12 | idio | R2 | +0.4119 | +0.4365 | +0.4407 | +0.0042 [-0.0048, +0.0128] | 4,134 | 300 |
@@ -338,6 +377,8 @@ Cells with fewer than 2,000 test rows are shown as `n/a`: with a 114-column cont
 
 Same-day longest-run panel (the v10.1 convention). Included so the panel-convention sensitivity is visible: h = 12 / 24 have almost no support here by construction.
 
+**Withdrawn (2026-12-09):** every `horizon = 6` R2 row in this table is leak-inflated and superseded by the erratum at the top (leak-free: same-day Weibo B 6 h raw **0.7715**, idio **0.2277**; Weibo W 6 h raw **0.7899**, idio **0.1984**).
+
 **weibo / split W** -- within-regime forward (train 2024-05..2024-12, test 2025-01..2025-07); test n = 159,976 rows, 212 dates, 89,885 topics.
 
 | horizon | target | metric | block F | block F+P | block F+P+C | dR2/dAUC content [95% CI] | n test | draws |
@@ -348,8 +389,8 @@ Same-day longest-run panel (the v10.1 convention). Included so the panel-convent
 | 3 | raw | R2 | +0.6309 | +0.7779 | +0.7783 | +0.0004 [-0.0001, +0.0009] | 99,248 | 300 |
 | 3 | idio | R2 | +0.2123 | +0.2465 | +0.2482 | +0.0017 [-0.0000, +0.0030] | 99,248 | 300 |
 | 3 | surv | AUC | +0.8969 | +0.9080 | +0.9085 | +0.0005 [-0.0005, +0.0013] | 204,603 | 100 |
-| 6 | raw | R2 | +0.8436 | +0.8694 | +0.8699 | +0.0005 [-0.0002, +0.0011] | 38,204 | 300 |
-| 6 | idio | R2 | +0.3358 | +0.3937 | +0.3974 | +0.0037 [+0.0013, +0.0062] | 38,204 | 300 |
+| 6 | raw | R2 | +0.8436 | +0.8694 | +0.8699 | +0.0005 [-0.0002, +0.0011] | 38,204 | 300 **[withdrawn — leak-free 0.7899]** |
+| 6 | idio | R2 | +0.3358 | +0.3937 | +0.3974 | +0.0037 [+0.0013, +0.0062] | 38,204 | 300 **[withdrawn — leak-free 0.1984]** |
 | 6 | surv | AUC | +0.8774 | +0.9115 | +0.9124 | +0.0009 [-0.0001, +0.0018] | 204,603 | 100 |
 | 12 | raw | R2 | n/a | n/a | n/a | n/a (n test = 1,501, 201 dates: not identified) | 1,501 * | 300 |
 | 12 | idio | R2 | n/a | n/a | n/a | n/a (n test = 1,501, 201 dates: not identified) | 1,501 * | 300 |
@@ -367,8 +408,8 @@ Same-day longest-run panel (the v10.1 convention). Included so the panel-convent
 | 3 | raw | R2 | +0.5061 | +0.6824 | +0.6835 | +0.0010 [+0.0002, +0.0018] | 91,081 | 300 |
 | 3 | idio | R2 | +0.2152 | +0.2572 | +0.2620 | +0.0047 [+0.0037, +0.0059] | 91,081 | 300 |
 | 3 | surv | AUC | +0.8833 | +0.8976 | +0.8980 | +0.0004 [-0.0002, +0.0009] | 204,926 | 100 |
-| 6 | raw | R2 | +0.8036 | +0.8492 | +0.8498 | +0.0006 [+0.0000, +0.0013] | 28,409 | 500 |
-| 6 | idio | R2 | +0.2801 | +0.3470 | +0.3523 | +0.0053 [+0.0031, +0.0080] | 28,409 | 500 |
+| 6 | raw | R2 | +0.8036 | +0.8492 | +0.8498 | +0.0006 [+0.0000, +0.0013] | 28,409 | 500 **[withdrawn — leak-free 0.7715]** |
+| 6 | idio | R2 | +0.2801 | +0.3470 | +0.3523 | +0.0053 [+0.0031, +0.0080] | 28,409 | 500 **[withdrawn — leak-free 0.2277]** |
 | 6 | surv | AUC | +0.8430 | +0.8885 | +0.8892 | +0.0007 [+0.0001, +0.0013] | 204,926 | 500 |
 | 12 | raw | R2 | n/a | n/a | n/a | n/a (n test = 881, 162 dates: not identified) | 881 * | 300 |
 | 12 | idio | R2 | n/a | n/a | n/a | n/a (n test = 881, 162 dates: not identified) | 881 * | 300 |
@@ -381,14 +422,14 @@ Cells with fewer than 2,000 test rows are shown as `n/a`: with a 114-column cont
 ### 4.4 What the grid says
 
 1. **The frozen headline replicates and extends.** Out-of-regime Weibo R²(F+P) is **0.3787**
-   [+0.3609, +0.3964] at 1 h and **0.8579** [+0.8516, +0.8643] at 6 h on the accelerated panel
-   (0.4044 / 0.8488 on the frozen panel and frozen convention — §5.5; the difference is the extra
+   [+0.3609, +0.3964] at 1 h and **0.8579** [+0.8516, +0.8643] at 6 h **[6 h withdrawn — see erratum: leak-free 0.8098; quote 0.858 → 0.810]** on the accelerated panel
+   (0.4044 / 0.8488 **[6 h withdrawn — leak-free 0.771]** on the frozen panel and frozen convention — §5.5; the difference is the extra
    cross-midnight pairs and second runs that the `ext` panel keeps, plus the stabilised ridge, §4.5).
-   The decay with horizon is steep at first and then flattens: 0.379 → 0.627 → 0.858 for 1/3/6 h,
+   The decay with horizon is steep at first and then flattens: 0.379 → 0.627 → 0.858 **[6 h withdrawn — leak-free 0.810]** for 1/3/6 h,
    0.732 at 12 h, no identified estimate at 24 h.
 2. **Two thirds of the 1 h R² is board-common.** On the board-demeaned target the same model gets
-   **0.1524** [+0.1376, +0.1681] at 1 h and **0.3695** [+0.3492, +0.3914] at 6 h — the frozen
-   0.1503 / 0.3464 reproduces.
+   **0.1524** [+0.1376, +0.1681] at 1 h and **0.3695** [+0.3492, +0.3914] at 6 h **[6 h withdrawn — leak-free 0.3026]** — the frozen
+   0.1503 / 0.3464 reproduces **[6 h idio withdrawn — leak-free 0.228]**.
 3. **On the raw heat rate, content adds almost nothing at any horizon.** The paired increment is
    +0.0010 at 1 h, +0.0013 at 3 h, +0.0005 at 6 h, +0.0029 at 12 h (Weibo B, CI includes 0) and at
    most +0.0041 anywhere (Bilibili B, 1 h) — below the +0.005 bar in every raw-rate cell. At 12 h it
@@ -447,12 +488,14 @@ cells were re-estimated with `HistGradientBoostingRegressor` (120 iterations, 31
 |---|---|---|---|---|---|
 | B, 1 h, raw | 0.379 | **0.499** | 0.380 | 0.498 | **−0.0012** |
 | B, 1 h, idio | 0.152 | **0.244** | 0.155 | 0.245 | +0.0004 |
-| B, 6 h, raw | 0.858 | **0.955** | 0.858 | 0.955 | +0.0002 |
-| B, 6 h, idio | 0.370 | **0.556** | 0.372 | 0.559 | +0.0023 |
+| B, 6 h, raw | 0.858 | **0.955** **[withdrawn — leak-free 0.841]** | 0.858 | 0.955 **[withdrawn]** | +0.0002 |
+| B, 6 h, idio | 0.370 | **0.556** **[withdrawn — leak-free 0.362]** | 0.372 | 0.559 **[withdrawn]** | +0.0023 |
+
+**Withdrawn (2026-12-09):** the two 6 h GBM cells are leak-inflated — leak-free GBM 6 h raw **0.841**, 6 h idio **0.362** (audit table L5). The 1 h cells stand.
 
 Two conclusions. First, **the propagation rate is substantially more predictable than the linear
-headline suggests** — a GBM reaches R² 0.50 at 1 h and 0.96 at 6 h out-of-regime, and the
-idiosyncratic target roughly doubles (0.24 / 0.56). The frozen 0.404/0.849 are ridge-conditional
+headline suggests** — a GBM reaches R² 0.50 at 1 h and 0.84 at 6 h **[withdrawn value 0.96 — see erratum]** out-of-regime, and the
+idiosyncratic target roughly doubles at 1 h (0.24) and is **0.362 (leak-free; 0.556 was withdrawn)** at 6 h. The frozen 0.404/0.849 are ridge-conditional
 lower bounds, not ceilings. Second, **the content verdict does not depend on the learner**: under a
 tree model the content increment is still between −0.0012 and +0.0023, i.e. absent. Copy is not
 where the remaining predictability lives.
@@ -588,11 +631,13 @@ splits, feature blocks and content table, 1,000 draws:
 | cell | published R²(F+P) | reproduced | published ΔR² content | reproduced [95 % CI] |
 |---|---|---|---|---|
 | B, raw, 1 h | +0.4044 [+0.3867, +0.4196] | **+0.4043** [+0.3832, +0.4216] | +0.0005 [−0.0243, +0.0261] | +0.0005 [−0.0019, +0.0011] |
-| B, raw, 6 h | +0.8488 [+0.8429, +0.8543] | **+0.8492** [+0.8426, +0.8553] | +0.0007 [−0.0071, +0.0089] | +0.0007 [−0.0000, +0.0013] |
+| B, raw, 6 h | +0.8488 [+0.8429, +0.8543] **[withdrawn — leaky; leak-free 0.7715]** | **+0.8492** [+0.8426, +0.8553] **[withdrawn — leaky reproduction]** | +0.0007 [−0.0071, +0.0089] | +0.0007 [−0.0000, +0.0013] |
 | W, raw, 1 h | +0.5669 | **+0.5670** [+0.5567, +0.5758] | +0.0004 [−0.0112, +0.0134] | +0.0005 [+0.0000, +0.0009] |
-| W, raw, 6 h | +0.8699 | **+0.8702** [+0.8650, +0.8751] | +0.0003 [−0.0068, +0.0070] | +0.0005 [−0.0214, +0.0011] |
+| W, raw, 6 h | +0.8699 **[withdrawn — leaky; leak-free 0.7899]** | **+0.8702** [+0.8650, +0.8751] **[withdrawn — leaky reproduction]** | +0.0003 [−0.0068, +0.0070] | +0.0005 [−0.0214, +0.0011] |
 | B, idio, 1 h | +0.1503 [+0.1366, +0.1640] | **+0.1503** [+0.1346, +0.1645] | +0.0021 [−0.0187, +0.0216] | +0.0021 [+0.0011, +0.0028] |
-| B, idio, 6 h | +0.3464 | **+0.3466** [+0.3193, +0.3711] | — | +0.0056 [+0.0028, +0.0080] |
+| B, idio, 6 h | +0.3464 **[withdrawn — leaky; leak-free 0.2277]** | **+0.3466** [+0.3193, +0.3711] **[withdrawn — leaky reproduction]** | — | +0.0056 [+0.0028, +0.0080] |
+
+**Withdrawn (2026-12-09):** the three 6 h rows above reproduce the *leaky* feature and therefore validate that the estimator reproduces the leaky published numbers — they are not leak-free claims. Leak-free 6 h values are in the erratum and audit tables L4/L6.
 
 Point estimates reproduce to 3–4 decimals, which validates the estimator, the feature blocks and the
 bootstrap machinery. The content-increment intervals are much tighter than the published ones; the
@@ -689,8 +734,8 @@ Everything ran on one 14-core box while unrelated production jobs were active; n
 ## 7. What this changes for the frozen line and the Lean line
 
 1. **The reopen-2 answer stands and is stronger than reported.** The hourly rate is predictable
-   (ridge R² 0.379 at 1 h, 0.858 at 6 h out-of-regime; **GBM 0.499 / 0.955**), the idiosyncratic part
-   is predictable but smaller (0.152 / 0.370 ridge, 0.244 / 0.556 GBM), and the predictability is
+   (ridge R² 0.379 at 1 h, **0.810 at 6 h leak-free** — the published 0.858 is withdrawn; **GBM 0.499 / 0.841**), the idiosyncratic part
+   is predictable but smaller (0.152 / **0.303** ridge leak-free, 0.244 / **0.362** GBM; the published 0.370 / 0.556 are withdrawn), and the predictability is
    board-common.
 2. **The content question is closed for the rate, and re-opened in one place for a different
    target.** At five horizons, two boards, two splits and four targets the content block never adds

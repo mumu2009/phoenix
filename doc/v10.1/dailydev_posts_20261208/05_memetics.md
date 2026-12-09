@@ -23,9 +23,9 @@ This finally satisfies the "per-event <= 1 hour series" condition we had been mi
 
 ## Results
 
-**Propagation rate is predictable.** With heat-history features, 1 h growth R^2 = **0.404** and 6 h R^2 = **0.849** on a true out-of-regime split (train 2024-05..2025-07, test 2026-05..2026-10).
+**Propagation rate is predictable.** With heat-history features, 1 h growth R^2 = **0.404** (leak-free 0.415) and 6 h R^2 = **0.771** (leak-free) on a true out-of-regime split (train 2024-05..2025-07, test 2026-05..2026-10).
 
-But ~63% of that is the board's own diurnal cycle. After removing the common mode: **0.150 / 0.346** - still real, much smaller.
+But ~63% of that is the board's own diurnal cycle. After removing the common mode: **0.150 / 0.228** (6 h leak-free; the pre-correction 0.346 was leak-inflated) - still real, much smaller.
 
 **Content adds nothing.** Adding text embeddings and form features to the history model: dR^2 = **+0.0005** at 1 h, +0.0007 at 6 h. On the 20-minute posts dataset, the interval excludes a material effect (+0.0023, above zero but below our 0.005 bar).
 
@@ -42,3 +42,7 @@ Every accessible dataset gives us a **heat/ranking score**, never impressions. S
 Honest conclusion: memes look like a platform phenomenon in this data. Content is not the lever; exposure is, and we do not have it yet.
 
 Code and reports: Phoenix research line (local-first AI runtime), all datasets licence-clear.
+
+## Correction (2026-12-09)
+
+**Correction.** Our propagation panels used a momentum feature that was accidentally computed from the topic's heat six hours in the *future*, which makes the 6-hour predictability number partly tautological. The defect is now fixed and the 6-hour results are revised downward: out-of-regime Weibo R² 0.849 → 0.771 on the frozen panel and 0.858 → 0.810 on the extended panel, Bilibili 0.699 → 0.494, and the gradient-boosted 6 h figure 0.955 → 0.841; the 1-hour numbers are unchanged (0.404 → 0.415) and the conclusion that topic text adds nothing material to the propagation rate is unaffected.
