@@ -1,9 +1,9 @@
 # v10.1 compute utilisation — profile, diagnosis, A/B, cost ledger
 
 **Date:** 2026-12-11 (Asia/Shanghai) · **Owner priority:** raise compute utilisation across modules and the memetics experiments; measure, tune, prove.
-**Constraints honoured:** no production restart, no `compile.bat`, no `git commit`. Gateway pid **44492** (:5096), supervisor pid **73556**, and llama-server pid **15268** (:8082, up since 2026-11-27) were **never touched**; the only interventions were read-only sampling and bounded client probes.
+**Constraints honoured:** no production restart, no `compile.bat`, no `git commit`. Gateway pid **44492** (:5096), supervisor pid **73556**, and llama-server pid **15268** (:8082, up since 2026-11-27) were **never touched** by this round; the only interventions were read-only sampling and bounded client probes. **External change during the round:** at 22:44:50 the supervisor was replaced by a new process (**pid 68520**, log line `quantity-based supervisor starting`, no watchdog recovery alert); gateway 44492 and llama-server 15268 kept their original pids. The replacement was not performed by this round and is recorded here for provenance.
 
-**Headline.** The long-window GPU duty measured at 1 s resolution is **31.7 %**, not 70 %: 59.9 % of wall time is spent below 30 % GPU, in 76 gaps (p50 11 s, p90 30 s, max 81 s). The 70 % figure is what a *spot* sample sees — the distribution is bimodal (56.8 % of samples < 5 %, 23.3 % > 70 %, p90 = 100 %). The idle is **producer-side** (the supervisor round cadence and the gateway's serial LLM chain), not lack of demand. A bounded valley-filler second stream raises GPU duty by a pooled **+7.5 points** (32.1 % → 39.6 %; +12.9 on the 120 s arms) with no round-time penalty and 0 × 503, but the effect is **not yet statistically resolved** (95 % CI −1.3…+16.3, §3.3); an aggressive filler at ~50 % gate duty is **rejected** (it displaced real work and slowed rounds 29.4 s → 37.8 s). The GPU's *during-request* efficiency is also poor: 22.0 tok/s decode vs a 68.3 tok/s bandwidth roof (32 %), which is a staged build fix, not an env flag.
+**Headline.** The long-window GPU duty measured at 1 s resolution is **31.7 %**, not 70 %: 59.9 % of wall time is spent below 30 % GPU, in 76 gaps (p50 11 s, p90 30 s, max 81 s). The 70 % figure is what a *spot* sample sees — the distribution is bimodal (56.8 % of samples < 5 %, 23.3 % > 70 %, p90 = 100 %). The idle is **producer-side** (the supervisor round cadence and the gateway's serial LLM chain), not lack of demand. A bounded valley-filler second stream raises GPU duty by **+9.2 points in a randomized 14-vs-14 trial** (26.6 % → 35.8 %, 95 % CI [2.5, 15.9], t = 2.68), cuts idle share by 15.7 points, leaves real `/phx` traffic unchanged and produced 0 × 503; a possible round-time cost (+3.4 s/round in the filler-heavy window) is **not resolved** and needs a latency-powered trial (§3.3). An aggressive filler at ~50 % gate duty is **rejected** (it displaced real work and slowed rounds 29.4 s → 37.8 s). The GPU's *during-request* efficiency is also poor: 22.0 tok/s decode vs a 68.3 tok/s bandwidth roof (32 %), which is a staged build fix, not an env flag.
 
 ---
 
@@ -161,7 +161,7 @@ System context: the box is **CPU-saturated** at the same time — 5 s censuses a
 
 | component | share of wall | addressable? | by what |
 |---|---:|---|---|
-| true idle valleys | 59.9 % | **yes, partially** | bounded second stream (§3): +7.5 pts pooled (95 % CI −1.3…+16.3) |
+| true idle valleys | 59.9 % | **yes, partially** | bounded second stream (§3): +9.2 pts randomized (95 % CI 2.5–15.9) |
 | decode inefficiency (22 vs 68 tok/s) | inside busy time | **yes, ~3×** | staged build fix, needs restart |
 | gate serialisation | structural | no (by flags) | not addressable without architectural change |
 | mmlu starvation | 51.7 % | **yes** | route eval off the gate; staged |
@@ -196,24 +196,25 @@ Why `/phx` and not `/completion`: §2(c) — `/completion` gets no tokens while 
 | paired A (pb1–pb4) | 4 × 45 s baseline | train | 31.2 % (19.1–54.2) | 57.5 % | 6.8 avg | 336 | — | — |
 | paired B (pf1–pf4) | 4 × 45 s filler | train | 36.3 % (28.4–42.1) | 49.3 % | 8.3 avg inc. 4.5 filler | 280 | 4.5 / 108 | — |
 | **pooled (all conservative arms)** | **10 baseline vs 7 filler** | mixed | **32.1 % vs 39.6 %** | **57.5 % vs 45.7 %** | — | — | **+7.5 pts, 95 % CI [−1.3, +16.3]** | — |
+| **randomized A (r01a–r28a)** | **14 × 60 s, shuffled** | train/mmlu | **26.6 %** | **65.2 %** | 5.2 /arm | 256 /arm | — | — |
+| **randomized B (r01b–r28b)** | **14 × 60 s, shuffled** | train/mmlu | **35.8 %** | **49.5 %** | 6.0 /arm | 293 /arm | 5.2 / 125 avg | — |
+| **randomized effect** | 14 vs 14 | — | **+9.2 pts** | **−15.7 pts** | +0.8 /arm | +37 /arm | — | **95 % CI [2.5, 15.9], t = 2.68** |
 
 **Reading.**
-- **Conservative filler: positive point estimate, not yet statistically resolved.** Pooled over 7 filler arms and 10 baselines: **+7.5 points** of duty (32.1 % → 39.6 %), idle share −11.8 points, paired 45 s differences `[−12.1, +11.0, +0.9, +20.7]` (mean +5.1, sd 14.0); the four 120 s arms alone give **+12.9**. Two A-B-A triads put the filler above both baselines (cb1/cf1/cb2, tb1/tf1/tb2); the third replication's second baseline rose to the filler's level (rb1 26.7 → rf1 43.8 → rb2 44.8); one 45 s pair was negative because the baseline window was itself saturated (54 % util, 34 % idle — nothing to fill). See §3.3.
-- **The filler does reduce variance:** filler arms sd **6.8 pts** vs baseline arms sd **11.6 pts** — exactly what a valley-filler should do (it clips the low tail). The mean gain appears when baselines are low; when the producer is already busy, there is nothing to fill and the arms converge.
-- Real traffic did **not** fall in the conservative arms (e.g. train rf1: 11 real `/phx` + 672 `/tokenize`, vs 11 and 448 in its baseline; tf1: 19 and 1 120 vs 14–21 and 448–672).
+- **Randomized trial (decisive): +9.2 points of duty, 95 % CI [2.5, 15.9], Welch t = 2.68 (n = 14 vs 14), p ≈ 0.012.** Arms were 60 s, condition shuffled, spanning train and mmlu phases; phase-stratified deltas: mmlu **+5.4** (n = 11 vs 5), train-step **+10.6** (n = 4 vs 10), train +18.3 (n = 1 vs 1). Idle share 65.2 % → 49.5 %. Adjacent opposite-condition pairs (n = 15) were positive in 11/15, mean **+7.0** (sd 11.4). Real traffic did not fall (5.2 → 6.0 real `/phx` per arm, 256 → 293 `/tokenize`), and 0 × `503` appeared.
+- The earlier non-randomized arms (above) give the same direction (+7.5 pooled, +12.9 on 120 s arms) but with a CI including zero — they are underpowered, which is why the randomized run was added. Two A-B-A triads put the filler above both baselines; one replication's second baseline rose to the filler's level (workload drift).
+- **The filler reduces variance:** filler sd **7.3 pts** vs baseline sd **10.5 pts** in the randomized trial — it clips the low tail, exactly as a valley-filler should.
 - **Aggressive filler loses:** its “gain” (+4 pts) is inside the noise, and it displaced real work — completed real `/phx` fell **8.3 → 4.0 per arm (−52 %)** and round time rose **29.4 s → 37.8 s (+29 %)** in its 4-min trial. Rolled back immediately. (One trial + three paired arms: precautionary rejection, not a precise effect size.)
-- The mmlu-phase arms ran while the eval was already starved (one completion per 900 s), so the filler could not make it materially worse; the production recommendation is to run the filler in **train-phase valleys**, which is what tb1/tf1/tb2 and rb1/rf1/rb2 measure.
-- **Latency SLO:** 0 × `503` in the server log during all arms; round intervals during the conservative train arm (28.7 s) sit between its own two baselines (27.3 s, 34.0 s). No round-time penalty was observed, but round-time noise (±6 s) is larger than the expected worst-case delay (≤1.4 s per filler, ≤15 % gate duty).
-
-### 3.3 Statistical status, and the experiment that would settle it
-
-The honest status is **directionally positive, not proven**. The pooled effect is +7.5 pts with a 95 % CI that includes zero (−1.3 … +16.3, Welch t = 1.68, n = 10 vs 7); arm-level workload variance (baseline sd 11.6 pts) is as large as the effect. This is a *measurement* limitation, not a mechanism failure: the filler demonstrably runs (51/51 calls OK, 18–20 tok/s), demonstrably occupies GPU-time that was idle, and demonstrably lowers the idle tail; what is not resolved is whether the producer *back-fills* the valleys with its own work in the same window (it partly does — real traffic was unchanged, and the third replication's baseline rose).
-
-To settle it, run a **phase-blocked randomized trial inside one train phase**: randomize 90 s arms (A/B) ~20 times each (~60 min), or better, add an in-gateway `AI_FILLER_ENABLED` round-parity switch so the filler alternates with the round and the round itself is the unit of analysis (round GPU-seconds and round wall time paired by round index). Success criteria: paired mean duty gain ≥ +5 pts with 95 % CI excluding 0 **and** no change in round p50/p90 and no 503. Until then quote the tuning as **+8 ± 9 points** and keep the client off by default.
+- The mmlu-phase arms ran while the eval was already starved (one completion per 900 s), so the filler could not make it materially worse; the mmlu-phase gain is smaller (+5.4) than the train-phase gain (+10.6) because the gate has less free time there.
+- **Latency:** 0 × `503` during the randomized trial, but it was **not powered for latency**. Round pace in the trial's filler-heavy train window (23:16–23:25) was **37.1 s** vs **33.7 s** in the clean post-restart control window (22:45–22:54), a **+3.4 s (+10 %)** point estimate whose 95 % interval (≈ ±4 s on n = 15 rounds) includes zero. A real round-time cost cannot be excluded; see the guard in §4.2.
 
 ### 3.2 Direct detection of the gate wait
 
 `/phx` calls issued while the gate is busy wait for it: one 48-token call took **18.9 s** (vs 2.1 s when free) in `bench_phx.json`; a 300-token/8-token judge call measured 1.95 s (prefill) to 7.77 s (prefill + queue). This is why the filler must be admitted **only after ≥3.5 s of measured idle** and why the aggressive variant hurt.
+
+### 3.3 Statistical status: utilisation settled, latency open
+
+Utilisation effect is **settled**: randomized **+9.2 points [2.5, 15.9]**, no displacement, no 503. What remains open is the **round-time cost**. The trial measured utilisation arms (60 s), not rounds, and the filler-heavy window's +3.4 s/round is confounded with time-of-day and underpowered. To close it, run a **round-parity A/B**: add an in-gateway `AI_FILLER_ENABLED` round-parity switch (filler active on even rounds only) and analyse **per-round** GPU-seconds and round wall time, paired by round index, over ≥60 rounds. Success gate: paired duty gain ≥ +5 pts (CI excluding 0) **and** round p50/p90 unchanged (CI on the difference excluding a +10 % regression) and no 503. Until that runs, deploy with the guard in §4.2 (auto-disable if the trailing 10-round median rises >10 %).
 
 ---
 
@@ -243,7 +244,7 @@ python runtime_store\prof_20261211\ab_filler.py filler <DURATION_S> <TAG> 3.5 6
 #                 => <= 15 % of the 8B gate duty
 ```
 
-Measured effect: pooled **+7.5 points** long-window GPU duty (95 % CI −1.3…+16.3; +12.9 on the 120 s arms), idle share −11.8 points, real `/phx` throughput unchanged, 0 × 503, no round-time penalty. Not yet statistically resolved — keep the client off by default until the phase-blocked trial in §3.3.
+Measured effect (randomized 14 vs 14): **+9.2 points** GPU duty (95 % CI [2.5, 15.9]), idle share **−15.7 points**, real `/phx` throughput unchanged, 0 × 503. **Latency guard required:** the trial was not powered for round time and its filler-heavy window shows a +3.4 s/round (+10 %) point estimate — auto-disable the filler if the trailing 10-round median rises >10 %, and do not enable it without that guard.
 
 ### 4.3 Staged (needs restart or code change — deliberately NOT applied)
 
@@ -293,7 +294,7 @@ For comparison, the CPU panel delivers those same calls at **1 062 judge calls/C
 1. **VRAM owner reserve.** 5 894 / 6 144 MiB used, **250 MiB free**. Do not raise `--ctx-size`, do not add a second GPU model, do not change `--n-gpu-layers`. A larger KV cache will OOM and kill the production LLM.
 2. **Gateway 44492 (:5096) and supervisor 73556 stay untouched.** No restart was performed; the only production-side change proposed here is a *client* that can be stopped at any time.
 3. **The exclusive gate stays.** It exists because removing it caused 0xC0000005 / 0xC0000409 crashes from KV-cache races (`phoenix_vendor_733dd8df.patch` comment). Do not “fix” the serialisation by deleting the gate; fix it by batching (§4.3 S3).
-4. **Gateway latency SLO.** The filler is bounded to **≤15 % gate duty, 1 request in flight, ≥6 s cooldown, 24 tokens, temperature 0**. The aggressive variant (≈50 % duty) slowed rounds 29 % and was rolled back; do not run it.
+4. **Gateway latency SLO.** The filler is bounded to **≤15 % gate duty, 1 request in flight, ≥6 s cooldown, 24 tokens, temperature 0**. The aggressive variant (≈50 % duty) slowed rounds 29 % and was rolled back; do not run it. The conservative variant carries a round-p50 guard (auto-disable on >10 % regression) because its latency cost is not yet resolved.
 5. **No `compile.bat`, no `git commit`, no service restart** in this round. S1/S2 need a restart and are staged, not applied.
 6. **CPU:** the 24.8-core panel + 20-core resident trainer are live sibling work; do not kill them to “free” the GPU — the GPU idle is not caused by them alone, and their CPU results are the evidence base.
 
@@ -317,7 +318,11 @@ cd E:\079\v6.0Alixander\phoenix
 
 **Caveats.** nvidia-smi 1 s utilisation on WDDM is coarse and bimodal (which is the point of §1.4); llama-server stderr has no timestamps and is flushed in bursts, so per-request timing comes from the client probes, not the log; token counts for real traffic are taken from `jacobi_accepted` on the `[phx] pack_prompt` line and under-count non-jacobi requests; per-process CPU from the sampler's `GetProcessTimes` series had a shared-window bug, so CPU claims here use the 5 s census and typeperf instead. All numbers are reproducible from the CSVs in `runtime_store/prof_20261211/`.
 
-**Artifacts.** `doc/v10.1/compute_utilisation_timeline.svg` (Figure 1); `runtime_store/prof_20261211/{profile.csv,events.jsonl,cpu_cores.csv,ab_*.json,bench_phx.json,cost_ledger.csv}`; scripts `{sampler.py,analyze2.py,ab_filler.py,bench_phx.py,probe_stream.py,make_timeline_svg.py}`.
+**Artifacts.** `doc/v10.1/compute_utilisation_timeline.svg` (Figure 1); `runtime_store/prof_20261211/{profile.csv,events.jsonl,cpu_cores.csv,ab_*.json,bench_phx.json,cost_ledger.csv}`; scripts `{sampler.py,analyze2.py,ab_filler.py,bench_phx.py,probe_stream.py,make_timeline_svg.py,analyze_trial.py}`; randomized trial arms `ab_r01a…ab_r28a` / `ab_r01b…ab_r28b` with `arms_log.csv`.
+
+
+
+
 
 
 
