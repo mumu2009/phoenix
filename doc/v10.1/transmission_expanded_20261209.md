@@ -122,7 +122,7 @@ The cross-family rows at T=0.7/1.2 are excluded here so that the temperature con
 | S15@1.0 | 14.73 [7.55, 51.17] | 16.54 | 537 | — |
 | S15@1.2 | 15.04 [13.38, 17.19] | 25.85 | 2,000 | 0.629 |
 | S15@1.5 | 13.57 [12.13, 15.27] | 28.87 | 2,000 | 0.602 |
-| S05@0.0 | 1984.65 [885.14, 8247.06] | 788.49 | 2,000 | 0.987 |
+| S05@0.0 | 1984.65† [885.14, 8247.06] | 788.49 | 2,000 | 0.987 |
 | S05@0.3 | 153.80 [93.04, 360.30] | 117.10 | 2,000 | 0.953 |
 | S05@0.7 | 14.83 [12.31, 18.63] | 19.61 | 2,000 | 0.686 |
 | S05@1.0 | 9.61 [8.19, 11.53] | 15.22 | 2,000 | 0.559 |
@@ -136,6 +136,8 @@ The cross-family rows at T=0.7/1.2 are excluded here so that the temperature con
 | MX@1.5 | 9.02 [8.12, 10.04] | 16.73 | 2,000 | 0.501 |
 | XF@0.7 | 9.02 [7.28, 11.63] | 14.80 | 1,500 | — |
 | XF@1.2 | 7.11 [5.85, 8.88] | 13.22 | 1,405 | — |
+
+† **S05@0.0 is not an infinite copyist — it is a lower bound.** The 8-generation window cannot resolve this cell (the frozen estimator right-censors it at H = 500; the exponential fit above gives 1,984.65). Re-scored with the frozen kind-aware `keep_value` matcher on the same 250 seeds, Qwen2.5-0.5B is finite at every T > 0 and only the T = 0.0 cell is censored: **H = 14.8 at T = 0.7** in the 250-seed run, against **135.8** in the 20-seed panel run (a 9× replicate gap, both with the uniform matcher). Treat every H > 20 as a lower bound and quote the refit ([`decay_family_refit_20261211.md`](decay_family_refit_20261211.md) §1.4/§3.3) for any model-specific claim, not an `∞`/copyist label.
 
 ### Per decile
 
@@ -407,12 +409,14 @@ The base run's same-model arms (5 generations, per-seed 0.5B/1.5B stratum) are i
 
 | arm | base retention half-life (5 gens) | expansion retention half-life (8 gens) |
 |---|---|---|
-| C3|qwen1.5b (T=0.0) | 159.4 | 161.68 [102.87, 277.45] |
-| C1|qwen1.5b (T=0.7) | 16.1 | 21.75 [18.99, 25.14] |
-| C4|qwen1.5b (T=1.2) | 10.9 | 15.04 [13.38, 17.19] |
-| C3|qwen0.5b (T=0.0) | 323.5 | 1984.65 [885.14, 8247.06] |
-| C1|qwen0.5b (T=0.7) | 12.1 | 14.83 [12.31, 18.63] |
-| C4|qwen0.5b (T=1.2) | 6.5 | 8.67 [7.31, 10.51] |
+| C3\|qwen1.5b (T=0.0) | 159.4 | 161.68 [102.87, 277.45] |
+| C1\|qwen1.5b (T=0.7) | 16.1 | 21.75 [18.99, 25.14] |
+| C4\|qwen1.5b (T=1.2) | 10.9 | 15.04 [13.38, 17.19] |
+| C3\|qwen0.5b (T=0.0) | 323.5 | 1984.65† [885.14, 8247.06] |
+| C1\|qwen0.5b (T=0.7) | 12.1 | 14.83 [12.31, 18.63] |
+| C4\|qwen0.5b (T=1.2) | 6.5 | 8.67 [7.31, 10.51] |
+
+† Right-censored lower bound, not an infinite copyist — see the note under the temperature × composition table in §4.
 
 Every base (5-generation) half-life is shorter than the corresponding 8-generation estimate, which is the expected signature of decay that slows with generation (non-exponential); the ordering across temperatures and models is preserved (0.5B faster than 1.5B at T≥0.7, much slower at T=0.0), so the comparison is directional, not an equality test.
 

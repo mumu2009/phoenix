@@ -3,6 +3,11 @@
 **Run id:** `memetics_formulas_20261211`.  **Report date:** 2026-12-11.  **Artifact dir:** `build/tmp/memetics_formulas_20261211/`.
 **Owner directive:** use deep learning / symbolic regression to *discover formulas* for the memetics results.  CPU only, no production restart, no `compile.bat`, no git commit, wall clock ≤ 4 h, partial results written early.
 
+> **NOTE (2026-12-12) — the pooled constants are composition-pooled and not transportable.**
+> `H(T) = 8.76 + 105·e^(−3.375·T)` (F1) is a **composition-pooled** fit over the 0.5B/1.5B same-model and mixed chains of one 250-seed design; it is not a model-specific law and must not be quoted as one. The family/size refit over both ledgers ([`decay_family_refit_20261211.md`](decay_family_refit_20261211.md)) supersedes it for any model-specific claim:
+> `H(T, family, params) = exp(m_f + 2.636·log10(params/0.36)) · (1.91 + 84.1·e^(−6.153·T))`,
+> with family multipliers at 0.36 B relative to Llama-3.2: **Qwen2.5 3.75, SmolLM2 0.27, TinyLlama 0.38**, and pooled breakpoint **T\* = 0.50 [0.30, 0.70]**. The refit keeps the functional family (floor + exponential) but not the constants; quote the refit for any model-specific claim.
+
 **Nothing was re-run.**  Every number below is a *refit* or a *derived fit* over data that already exists on disk:
 
 | input | what it is | used for |
@@ -17,7 +22,7 @@
 
 | # | formula | status |
 |---|---|---|
-| **F1** | `H(T) = 8.76 + 105.0 · exp(−3.375 · T)` — retention half-life vs temperature (generations) | **validated** (log-space R² = 0.988, leave-one-temperature-out RMSE 0.253; all three parameters' 95 % CIs are bounded away from the degenerate values). See §4.3. |
+| **F1** | `H(T) = 8.76 + 105.0 · exp(−3.375 · T)` — retention half-life vs temperature (generations) | **validated** (log-space R² = 0.988, leave-one-temperature-out RMSE 0.253; all three parameters' 95 % CIs are bounded away from the degenerate values). **Composition-pooled only — not transportable to a specific model**; see the NOTE above and `decay_family_refit_20261211.md`. See §4.3. |
 | **F2** | `H(T, C) = m_C · (8.76 + 105.0 · exp(−3.375 · T))`, `m_S15 = 1.34`, `m_S05 = 1.71`, `m_MX = 0.70`, `m_XF = 0.57` | **validated as a first-order composition factor** on S15, S05 and MX (all three CIs exclude 1); `XF` has only 2 temperatures, so its multiplier is **descriptive only**. See §4.4. |
 | **F3** | position bias: `logit P(first_slot) = 1.689 − 3.181·[Qwen2.5-0.5B] − 3.731·[Qwen2.5-1.5B] + prompt terms` (SmolLM2-360M and `strict` as reference, letter format) | **validated** as a *model-level fixed effect* (§5.2): implied `P(first_slot)` 0.844 / 0.184 / 0.115, observed marginals 0.877 / 0.267 / 0.184. A single monotone size law is **rejected** (ΔAIC = +1,828 against the model fixed effects). |
 | **F4** | `accuracy = 0.4974` (constant); `accuracy = 0.4938 − 0.0147 · log₁₀(params)` | **validated as a null result**: accuracy has **no size slope** (95 % CI [−0.037, +0.009] per decade, which excludes any change larger than 2.3 points across 0.36B → 1.54B), and no temperature or prompt effect at the 0.05 level.  `format` is not identified (the numeric arm returns a score, not a choice). §5.3–5.4. |

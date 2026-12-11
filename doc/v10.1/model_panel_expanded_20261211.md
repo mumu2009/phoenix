@@ -2,6 +2,16 @@
 
 **Round:** v10.1 memetics, 2026-12-11 (Asia/Shanghai). **Status:** run complete as recorded below; pool, prompts, re-entry frame and transmission prompt are the frozen v10.1 instruments. **Constraints honoured:** CPU only, no production restart (gateway 44492 / supervisor 73556 untouched), no `compile.bat`, no `git commit`, no queueing on the production 8B at `:8082`, wall clock inside the 8 h cap, checkpoint every 250 calls. Artifacts under `phoenix/build/tmp/panel_expanded_20261211/`.
 
+> ## ERRATUM (2026-12-12)
+>
+> **The half-life table in §5 was computed with the wrong retention matcher; its numbers are withdrawn and replaced.** The panel analyser (`pn_analyze.tx_table`) scored a value as retained if its literal was a plain substring of the output (`literal in text`), not with the frozen kind-aware `keep_value` matcher (`build/tmp/ai_memetics_20261205/scripts/tx_analyze.py`). It scored a date written `2026年6月7日` as *lost* and matched the rank digit inside the heat number as *kept*, which biases both the level and the shape of every curve (mean retention bias **+0.226** for Qwen2.5-1.5B). The corrected table (§5, current) re-scores the **same cached ledgers** with the uniform matcher and the frozen estimator.
+>
+> - **Qwen2.5-1.5B, T=0.7: H = 38.4** generations (was 28.47 in the withdrawn table).
+> - **Qwen2.5-0.5B, T=0.7: H = 135.8, finite — not ∞.** The withdrawn `∞` came from the plain matcher flattening the curve and from the slope estimator returning ∞ when the fitted slope crosses zero.
+> - **The same 0.5B cell, same seeds and weights, gives H = 14.8 on 250 seeds and H = 135.8 on 20 seeds — a 9× run-to-run gap.** Both are computed with the uniform matcher, so the gap is the identifiability limit of an 8-generation window, not a matcher artefact.
+> - **Every H > 20 in this document is a lower bound** on the true half-life; `≥500*` marks right-censored cells (no detectable decay in the window).
+> - Full reanalysis, corrected cell table and the family/size refit: [`decay_family_refit_20261211.md`](decay_family_refit_20261211.md) §1.4–§1.5, §3.3 and `build/tmp/decay_family_refit_20261211/results/cell_halflives.csv`.
+
 ## 0. Headline
 
 | # | question | answer |
@@ -11,7 +21,7 @@
 | 3 | Did the judges beat chance on real 6 h survival? | accuracy range **0.496-0.549** (chance 0.5); see §3.1 |
 | 4 | Position / length bias | pooled position bias -0.080; length bias 0.016 per 10 chars (§3.2) |
 | 5 | Re-entry content signal | per-model AUC in §4; **no model beats a history-only learner** (mean ΔAUC -0.018, every CI includes 0) |
-| 6 | Same-model transmission half-life | 8.28 (median of finite; range 1.90-28.47) generations at T=0.7; full table §5 |
+| 6 | Same-model transmission half-life | **9.75** (median of the 6 finite cells; range 0.85-135.81) generations at T=0.7 — **corrected**; the 7B is censored (H ≥ 500) and excluded from the median; old value 8.28 / range 1.90-28.47 **[withdrawn]**. All H > 20 are lower bounds; full table §5 |
 | 7 | Which effects are universal? | **0/4** declared sign effects replicate in sign across every model with CI excluding 0; **1/4** clear the 70 % majority bar (§6) |
 
 ## 1. Panel
@@ -203,26 +213,78 @@ Per-board AUC:
 | SmolLM2-360M | lzy | 113 | 0.425 | 0.523 |
 | SmolLM2-360M | weibo | 117 | 0.393 | 0.510 |
 
-## 5. Same-model transmission chains
+## 5. Same-model transmission chains (corrected)
 
-| model | temperature | n_seeds | n_calls | retention_g1 | retention_g5 | retention_g8 | hl | hl_CI | verbatim | out_len |
+**Corrected 2026-12-12** with the frozen `keep_value` matcher on the same cached panel ledger (see ERRATUM). Retention and verbatim are from `build/tmp/decay_family_refit_20261211/results/tx_cells_merged.csv`; H from `results/cell_halflives.csv`, with the 95 % seed-cluster bootstrap interval recomputed from the cached per-seed matrices (`results/panel_cell_halflives_ci.csv`, 300 draws).
+
+| model | temperature | n_seeds | n_calls | retention_g1 | retention_g5 | retention_g8 | H | H_95%_CI | verbatim |
+|---|---|---|---|---|---|---|---|---|---|
+| Llama-3.2-1B | 0.000 | 10 | 80 | 1.000 | 1.000 | 1.000 | ≥500* | — | 0.988 |
+| Llama-3.2-1B | 0.700 | 10 | 80 | 0.900 | 0.625 | 0.600 | 12.09 | [7.01, 26.91] | 0.600 |
+| Llama-3.2-1B | 1.200 | 10 | 80 | 0.825 | 0.375 | 0.275 | 4.73 | [3.21, 8.42] | 0.188 |
+| Llama-3.2-1B | 1.500 | 10 | 80 | 0.725 | 0.350 | 0.275 | 5.09 | [2.94, 9.09] | 0.188 |
+| Qwen2.5-0.5B | 0.000 | 20 | 91 | 0.975 | 1.000 | 1.000 | ≥500* | — | 0.890 |
+| Qwen2.5-0.5B | 0.700 | 20 | 91 | 0.950 | 0.900 | 0.900 | 135.81† | — (LB) | 0.747 |
+| Qwen2.5-0.5B | 1.200 | 20 | 91 | 0.975 | 0.800 | 0.800 | 42.93† | — (LB) | 0.527 |
+| Qwen2.5-0.5B | 1.500 | 20 | 91 | 0.912 | 0.650 | 0.450 | 6.56 | [2.69, 21.34] | 0.385 |
+| Qwen2.5-1.5B | 0.000 | 10 | 80 | 0.975 | 0.975 | 0.975 | ≥500* | — | 0.838 |
+| Qwen2.5-1.5B | 0.700 | 10 | 80 | 0.950 | 0.825 | 0.825 | 38.38† | — (LB) | 0.537 |
+| Qwen2.5-1.5B | 1.200 | 10 | 80 | 0.950 | 0.750 | 0.725 | 17.84 | [9.71, 47.14] | 0.188 |
+| Qwen2.5-1.5B | 1.500 | 10 | 80 | 0.925 | 0.750 | 0.775 | 27.93† | — (LB) | 0.300 |
+| Qwen2.5-7B | 0.000 | 4 | 32 | 1.000 | 1.000 | 1.000 | ≥500* | — | 0.875 |
+| Qwen2.5-7B | 0.700 | 4 | 32 | 1.000 | 1.000 | 1.000 | ≥500* | — | 0.750 |
+| Qwen2.5-7B | 1.200 | 4 | 32 | 1.000 | 1.000 | 1.000 | ≥500* | — | 0.781 |
+| Qwen2.5-7B | 1.500 | 4 | 32 | 1.000 | 1.000 | 1.000 | ≥500* | — | 0.812 |
+| SmolLM2-1.7B | 0.000 | 10 | 80 | 0.650 | 0.550 | 0.550 | 49.79† | — (LB) | 0.787 |
+| SmolLM2-1.7B | 0.700 | 10 | 80 | 0.550 | 0.325 | 0.275 | 7.42 | [3.15, 22.07] | 0.575 |
+| SmolLM2-1.7B | 1.200 | 10 | 80 | 0.475 | 0.175 | 0.100 | 3.63 | [1.58, 6.44] | 0.412 |
+| SmolLM2-1.7B | 1.500 | 10 | 80 | 0.625 | 0.200 | 0.175 | 4.14 | [2.09, 9.18] | 0.325 |
+| SmolLM2-360M | 0.000 | 10 | 80 | 0.400 | 0.300 | 0.250 | 9.38 | [3.93, 36.49] | 0.625 |
+| SmolLM2-360M | 0.700 | 10 | 80 | 0.250 | 0.150 | 0.000 | 0.85 | [0.68, 1.55] | 0.362 |
+| SmolLM2-360M | 1.200 | 10 | 80 | 0.150 | 0.000 | 0.000 | 0.88 | [0.77, 1.51] | 0.175 |
+| SmolLM2-360M | 1.500 | 10 | 80 | 0.250 | 0.000 | 0.000 | 0.97 | [0.88, 1.61] | 0.287 |
+| TinyLlama-1.1B | 0.000 | 10 | 80 | 0.600 | 0.600 | 0.600 | ≥500* | — | 0.863 |
+| TinyLlama-1.1B | 0.700 | 10 | 80 | 0.450 | 0.125 | 0.025 | 1.70 | [0.67, 3.27] | 0.163 |
+| TinyLlama-1.1B | 1.200 | 10 | 80 | 0.450 | 0.000 | 0.025 | 1.30 | [0.64, 24.47] | 0.000 |
+| TinyLlama-1.1B | 1.500 | 10 | 80 | 0.500 | 0.050 | 0.050 | 2.00 | [0.62, 4.78] | 0.050 |
+
+
+Retention = fraction of the seed's four checkable values (topic, rank, heat, date) still present after g generations under the **frozen kind-aware `keep_value` matcher** (a date written `2026年6月7日` counts for `2026-06-07`; heat commas are optional; a rank requires a `第N名`-like context). Half-life = `−ln2 / slope` from an OLS fit of log retention on generations 1-8, retention clipped at 1e-3, right-censored at H = 500. CI = seed-cluster bootstrap (300 draws) over the cached per-seed matrices; `— (LB)` means no usable interval because **H > 20 is a lower bound on an 8-generation window**. `*` = right-censored at H ≥ 500; `†` = H > 20, lower bound. `verbatim` = exact copy of the previous generation's text. Each model is both generator and receiver, so every row is a same-model chain.
+
+Retention by generation at T=0.7 (corrected):
+
+| model | 1.0 | 2.0 | 3.0 | 4.0 | 5.0 | 6.0 | 7.0 | 8.0 |
+|---|---|---|---|---|---|---|---|---|
+| Llama-3.2-1B | 0.900 | 0.800 | 0.700 | 0.675 | 0.625 | 0.600 | 0.600 | 0.600 |
+| Qwen2.5-0.5B | 0.950 | 0.909 | 0.900 | 0.900 | 0.900 | 0.900 | 0.900 | 0.900 |
+| Qwen2.5-1.5B | 0.950 | 0.875 | 0.875 | 0.875 | 0.825 | 0.825 | 0.825 | 0.825 |
+| Qwen2.5-7B | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
+| SmolLM2-1.7B | 0.550 | 0.400 | 0.400 | 0.325 | 0.325 | 0.275 | 0.275 | 0.275 |
+| SmolLM2-360M | 0.250 | 0.200 | 0.175 | 0.150 | 0.150 | 0.050 | 0.000 | 0.000 |
+| TinyLlama-1.1B | 0.450 | 0.350 | 0.250 | 0.225 | 0.125 | 0.075 | 0.050 | 0.025 |
+
+### 5.1 [withdrawn] Original §5 table (plain-substring matcher; do not use)
+
+Kept only as an audit trail. Every H and retention value below is **[withdrawn]**; the plain matcher scored Chinese-format dates as lost and rank digits inside the heat number as kept. Use the corrected table above.
+
+| model | temperature | n_seeds | n_calls | retention_g1 | retention_g5 | retention_g8 | hl [withdrawn] | hl_CI [withdrawn] | verbatim | out_len |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Llama-3.2-1B | 0.000 | 10 | 80 | 1.000 | 1.000 | 1.000 | ∞ | n/a | 0.988 | 39.650 |
+| Llama-3.2-1B | 0.000 | 10 | 80 | 1.000 | 1.000 | 1.000 | ∞ [withdrawn] | n/a | 0.988 | 39.650 |
 | Llama-3.2-1B | 0.700 | 10 | 80 | 0.875 | 0.575 | 0.550 | 10.53 | [4.98, 31.16] | 0.600 | 33.525 |
 | Llama-3.2-1B | 1.200 | 10 | 80 | 0.825 | 0.325 | 0.250 | 4.36 | [2.86, 7.39] | 0.188 | 41.175 |
 | Llama-3.2-1B | 1.500 | 10 | 80 | 0.700 | 0.325 | 0.300 | 5.99 | [3.73, 9.82] | 0.188 | 36.425 |
-| Qwen2.5-0.5B | 0.000 | 20 | 91 | 0.850 | 1.000 | 1.000 | ∞ | n/a | 0.890 | 40.154 |
-| Qwen2.5-0.5B | 0.700 | 20 | 91 | 0.825 | 0.900 | 0.875 | ∞ | n/a | 0.747 | 39.022 |
+| Qwen2.5-0.5B | 0.000 | 20 | 91 | 0.850 | 1.000 | 1.000 | ∞ [withdrawn] | n/a | 0.890 | 40.154 |
+| Qwen2.5-0.5B | 0.700 | 20 | 91 | 0.825 | 0.900 | 0.875 | ∞ [withdrawn] | n/a | 0.747 | 39.022 |
 | Qwen2.5-0.5B | 1.200 | 20 | 91 | 0.850 | 0.800 | 0.800 | 232.02 | [22.70, 533.16] | 0.527 | 40.033 |
 | Qwen2.5-0.5B | 1.500 | 20 | 91 | 0.775 | 0.650 | 0.425 | 6.93 | [5.87, 48.68] | 0.385 | 39.615 |
-| Qwen2.5-1.5B | 0.000 | 10 | 80 | 0.725 | 0.725 | 0.725 | ∞ | n/a | 0.838 | 39.112 |
+| Qwen2.5-1.5B | 0.000 | 10 | 80 | 0.725 | 0.725 | 0.725 | ∞ [withdrawn] | n/a | 0.838 | 39.112 |
 | Qwen2.5-1.5B | 0.700 | 10 | 80 | 0.725 | 0.600 | 0.600 | 28.47 | [11.82, 237.03] | 0.537 | 39.675 |
 | Qwen2.5-1.5B | 1.200 | 10 | 80 | 0.675 | 0.550 | 0.500 | 19.30 | [8.61, 144.39] | 0.188 | 38.312 |
 | Qwen2.5-1.5B | 1.500 | 10 | 80 | 0.725 | 0.575 | 0.575 | 23.42 | [11.42, 81.72] | 0.300 | 38.013 |
-| Qwen2.5-7B | 0.000 | 4 | 32 | 1.000 | 1.000 | 1.000 | ∞ | n/a | 0.875 | 38.000 |
-| Qwen2.5-7B | 0.700 | 4 | 32 | 1.000 | 1.000 | 1.000 | ∞ | n/a | 0.750 | 37.938 |
-| Qwen2.5-7B | 1.200 | 4 | 32 | 1.000 | 1.000 | 1.000 | ∞ | n/a | 0.781 | 38.562 |
-| Qwen2.5-7B | 1.500 | 4 | 32 | 1.000 | 1.000 | 1.000 | ∞ | n/a | 0.812 | 38.406 |
+| Qwen2.5-7B | 0.000 | 4 | 32 | 1.000 | 1.000 | 1.000 | ∞ [withdrawn] | n/a | 0.875 | 38.000 |
+| Qwen2.5-7B | 0.700 | 4 | 32 | 1.000 | 1.000 | 1.000 | ∞ [withdrawn] | n/a | 0.750 | 37.938 |
+| Qwen2.5-7B | 1.200 | 4 | 32 | 1.000 | 1.000 | 1.000 | ∞ [withdrawn] | n/a | 0.781 | 38.562 |
+| Qwen2.5-7B | 1.500 | 4 | 32 | 1.000 | 1.000 | 1.000 | ∞ [withdrawn] | n/a | 0.812 | 38.406 |
 | SmolLM2-1.7B | 0.000 | 10 | 80 | 0.675 | 0.575 | 0.600 | 95.19 | [18.29, 741.12] | 0.787 | 35.300 |
 | SmolLM2-1.7B | 0.700 | 10 | 80 | 0.550 | 0.350 | 0.300 | 8.28 | [4.43, 24.97] | 0.575 | 35.862 |
 | SmolLM2-1.7B | 1.200 | 10 | 80 | 0.475 | 0.200 | 0.125 | 4.05 | [2.35, 7.30] | 0.412 | 39.638 |
@@ -231,15 +293,12 @@ Per-board AUC:
 | SmolLM2-360M | 0.700 | 10 | 80 | 0.275 | 0.175 | 0.025 | 1.90 | [0.72, 5.19] | 0.362 | 32.025 |
 | SmolLM2-360M | 1.200 | 10 | 80 | 0.175 | 0.025 | 0.000 | 0.95 | [0.77, 1.51] | 0.175 | 48.638 |
 | SmolLM2-360M | 1.500 | 10 | 80 | 0.250 | 0.000 | 0.000 | 0.78 | [0.69, 1.55] | 0.287 | 33.737 |
-| TinyLlama-1.1B | 0.000 | 10 | 80 | 0.625 | 0.625 | 0.625 | ∞ | n/a | 0.863 | 38.100 |
+| TinyLlama-1.1B | 0.000 | 10 | 80 | 0.625 | 0.625 | 0.625 | ∞ [withdrawn] | n/a | 0.863 | 38.100 |
 | TinyLlama-1.1B | 0.700 | 10 | 80 | 0.450 | 0.125 | 0.050 | 2.06 | [0.86, 3.86] | 0.163 | 49.737 |
 | TinyLlama-1.1B | 1.200 | 10 | 80 | 0.450 | 0.050 | 0.025 | 1.86 | [0.66, 3.76] | 0.000 | 108.900 |
 | TinyLlama-1.1B | 1.500 | 10 | 80 | 0.525 | 0.050 | 0.050 | 1.90 | [0.61, 4.41] | 0.050 | 50.000 |
 
-
-Retention = fraction of the seed's four checkable values (topic, rank, heat, date) still present verbatim after g generations. Half-life = τ·ln2 from a log-linear fit of retention on generation 1-8; CI = seed-cluster bootstrap (300 draws). `verbatim` = exact copy of the previous generation's text. Each model is both generator and receiver, so every row is a same-model chain.
-
-Retention by generation at T=0.7:
+[withdrawn] retention by generation at T=0.7 (plain-substring matcher):
 
 | model | 1.0 | 2.0 | 3.0 | 4.0 | 5.0 | 6.0 | 7.0 | 8.0 |
 |---|---|---|---|---|---|---|---|---|
@@ -267,16 +326,16 @@ Per-model values and CIs:
 
 | model | accuracy_vs_chance | length_bias_10ch | position_bias | reentry_delta_vs_history | tx_half_life_T0.7 |
 |---|---|---|---|---|---|
-| Llama-3.2-1B | 0.000 | 0.141 | -0.065 | -0.065 | 10.530 |
-| Qwen2.5-0.5B | 0.000 | 0.000 | -0.500 | -0.043 | inf |
-| Qwen2.5-1.5B | -0.004 | -0.030 | -0.427 | -0.060 | 28.470 |
-| Qwen2.5-7B | 0.049 | -0.000 | -0.068 | 0.153 | inf |
-| SmolLM2-1.7B | 0.000 | 0.000 | 0.500 | -0.055 | 8.283 |
-| SmolLM2-360M | 0.000 | 0.000 | 0.500 | -0.038 | 1.896 |
-| TinyLlama-1.1B | 0.002 | 0.000 | -0.500 |  | 2.059 |
+| Llama-3.2-1B | 0.000 | 0.141 | -0.065 | -0.065 | 12.090 |
+| Qwen2.5-0.5B | 0.000 | 0.000 | -0.500 | -0.043 | 135.810† |
+| Qwen2.5-1.5B | -0.004 | -0.030 | -0.427 | -0.060 | 38.380† |
+| Qwen2.5-7B | 0.049 | -0.000 | -0.068 | 0.153 | ≥500* |
+| SmolLM2-1.7B | 0.000 | 0.000 | 0.500 | -0.055 | 7.420 |
+| SmolLM2-360M | 0.000 | 0.000 | 0.500 | -0.038 | 0.850 |
+| TinyLlama-1.1B | 0.002 | 0.000 | -0.500 |  | 1.700 |
 
 
-CI per cell is in `results/universality.csv`.
+CI per cell is in `results/universality.csv`. **The `tx_half_life_T0.7` column was corrected on 2026-12-12** with the frozen matcher (see ERRATUM): the previously printed values (`inf` for Qwen2.5-0.5B and 7B, 28.470, 10.530, 8.283, 1.896, 2.059) are **[withdrawn]**; `†` = H > 20, lower bound; `*` = right-censored at H ≥ 500.
 
 ## 7. Batching / efficiency note
 
@@ -309,7 +368,7 @@ Killing a lane's supervisor did not kill its `pn_run.py` child on Windows; the o
 
 2. **Phi-3.5-mini and Llama-3.2-3B are measured exclusions**, not failures: both load and parse, but decode at 0.46 / 1.03 tok/s on this CPU build.
 
-3. **Transmission seeds are 4-20 per model, not 250.** 250 × 4 temperatures × 8 generations is 8,000 calls per model; at the measured decode rates this is 6-20 h for the panel. Seed counts are reported; CIs are seed-cluster bootstraps and are correspondingly wide for the large models.
+3. **Transmission seeds are 4-20 per model, not 250.** 250 × 4 temperatures × 8 generations is 8,000 calls per model; at the measured decode rates this is 6-20 h for the panel. Seed counts are reported; CIs are seed-cluster bootstraps and are correspondingly wide for the large models. The 7B's four cells rest on 4 seeds each and support only a censored lower bound (H ≥ 500). **Every half-life in §5 with H > 20 is a lower bound**: the same Qwen2.5-0.5B T=0.7 cell gives H = 14.8 on 250 seeds and 135.8 on 20 seeds — a 9× gap — so an 8-generation window cannot resolve the flattest cells.
 
 4. **Re-entry target** is the 6 h return rebuilt from the frozen hourly panel; the stored frame's own `reentry` column is same-day and is kept only as a cross-check. The sample is class-balanced, so AUC is not the population prevalence.
 
@@ -318,6 +377,8 @@ Killing a lane's supervisor did not kill its `pn_run.py` child on Windows; the o
 6. **Production coexistence.** `meme_cond_resident.py` (production) used 16-24 of 56 threads throughout, and the production MMLU/ONNX services ran in bursts; the call rates quoted here are under that load, not idle-box numbers.
 
 7. The judge factorial's pooled variance decomposition is on the observed incidence (partial cells), not a complete model×prompt×format population.
+
+8. **The original §5 half-lives used the wrong retention matcher and are withdrawn** (ERRATUM and §5.1). Use the corrected §5 table and [`decay_family_refit_20261211.md`](decay_family_refit_20261211.md) for any half-life claim; no other number in this document depends on the retention matcher.
 
 ## 9. Artifacts
 
