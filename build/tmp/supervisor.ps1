@@ -1384,10 +1384,10 @@ $phaseDone = 0
 $round = 0
 $trainItems = 60
 # 2026-12-11: the 40-item MMLU phase was 51.7% of wall time and had produced ZERO scores since
-# 2026-12-08 (178 consecutive timeout cycles, 14.1 GPU-hours wasted) because the eval queues behind
-# the exclusive /phx gate. Drop to 8 items so the bounded eval can finish inside the gate windows;
-# restore 40 only after S1/S2 (graph fix + mmlu off the exclusive gate).
-$testItems = 8
+# 2026-12-08 (178 consecutive timeout cycles, 14.1 GPU-hours wasted); even 8 items still timed out at
+# 900 s because the eval queues behind the exclusive /phx gate. Disabled (0) until S2 routes MMLU off
+# the gate; then restore 40 and remove the guard in the 'test' phase.
+$testItems = 0
 $item = 0
 while ($true) {
     $script:Loop = $script:Loop + 1
@@ -1490,6 +1490,14 @@ while ($true) {
                 if ($phaseDone -ge $trainItems) { Log "train phase complete ($phaseDone items)"; $phase = 'test'; $phaseDone = 0 }
             }
             'test' {
+                if ($testItems -le 0) {
+                    # 2026-12-11: even 8 items timed out at 900 s (zero scores since 12-08) because the
+                    # eval queues behind the exclusive /phx gate. Disabled until S2 routes MMLU off the
+                    # gate; set $testItems back to 40 (and remove this guard) after S2.
+                    Log 'mmlu disabled (testItems=0; re-enable after S2 routes mmlu off the exclusive gate)'
+                    $phase = 'train'; $phaseDone = 0
+                    break
+                }
                 try {
                     # v10.1-fpfix: the MMLU eval used to block the ONLY heartbeat
                     # publisher for its whole run:
