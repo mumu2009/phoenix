@@ -1383,7 +1383,11 @@ $phase = 'train'
 $phaseDone = 0
 $round = 0
 $trainItems = 60
-$testItems = 40
+# 2026-12-11: the 40-item MMLU phase was 51.7% of wall time and had produced ZERO scores since
+# 2026-12-08 (178 consecutive timeout cycles, 14.1 GPU-hours wasted) because the eval queues behind
+# the exclusive /phx gate. Drop to 8 items so the bounded eval can finish inside the gate windows;
+# restore 40 only after S1/S2 (graph fix + mmlu off the exclusive gate).
+$testItems = 8
 $item = 0
 while ($true) {
     $script:Loop = $script:Loop + 1
