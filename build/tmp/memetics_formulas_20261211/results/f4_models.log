@@ -1,0 +1,42 @@
+cells=511 boards={'bili': 247, 'weibo': 243, 'lzy': 21} slices=19
+  [random 0] inv_h=+0.0805 exp_h=+0.0833 ols=+0.6189 gbm=+0.9077 mlp=+0.8096 sr=+0.7131 sr_compact=+0.3057  (139s)
+      SR[1e-05,(1, 4),mse]: sqrt(mul(mul(0.383, sqrt(add(X0, mul(exp(X11), mul(mul(0.383, add(X11, sqrt(sqrt(mul(mul(0.383, add(X0, X11)), mul(mul(sqrt(X11), sqrt(sqrt(mul(exp(X11), mul(mul(0.383, add(X11, sqrt(mul(mul(sqrt(mul(add(X0, X11), X11)), sqrt(mul(add(X0, X11), X11))), X11)))), sqrt(X11)))))), X11)))))), sqrt(X11)))))), sqrt(add(X3, mul(exp(X11), X11)))))
+      SR_COMPACT: sqrt(log(sqrt(sqrt(sqrt(log(sqrt(sqrt(X11))))))))
+  [random 1] inv_h=+0.0901 exp_h=+0.0942 ols=+0.5812 gbm=+0.8750 mlp=+0.8967 sr=+0.7180 sr_compact=+0.6595  (290s)
+      SR[0.0001,(1, 4),mse]: add(mul(log(sqrt(X3)), mul(sqrt(exp(-0.824)), sub(sqrt(mul(X11, log(sqrt(sqrt(mul(X11, log(sqrt(exp(sqrt(mul(X11, log(sub(X6, X3))))))))))))), X11))), log(add(sqrt(X11), div(sqrt(1.558), X0))))
+      SR_COMPACT: sqrt(mul(exp(sub(X11, 1.551)), add(sqrt(mul(add(X11, X0), exp(sub(mul(sqrt(X8), exp(sub(mul(add(X11, X0), sqrt(X4)), 1.551))), 1.551)))), X11)))
+  [random 2] inv_h=+0.0750 exp_h=+0.0778 ols=+0.4611 gbm=+0.8814 mlp=+0.8709 sr=+0.6745 sr_compact=+0.6926  (431s)
+      SR[1e-05,(1, 4),mse]: sqrt(mul(X8, exp(sub(mul(sqrt(exp(sub(exp(X1), div(sqrt(mul(0.347, exp(sub(add(X11, sqrt(mul(X8, sub(mul(sqrt(exp(sub(exp(X1), div(sqrt(mul(0.347, exp(exp(sub(mul(sqrt(exp(sub(exp(X1), div(sqrt(mul(0.347, exp(sub(add(X11, sqrt(mul(X8, exp(mul(X8, exp(sub(mul(X11, sqrt(sub(mul(exp(X1), X11), exp(exp(X1))))), exp(X1)))))))), exp(X1))))), X11)))), X11), exp(X1)))))), X11)))), X11), exp(X1))))), exp(X1))))), X11)))), X11), exp(X1)))))
+      SR_COMPACT: mul(mul(sqrt(log(add(0.650, -1.925))), exp(X11)), sqrt(sqrt(sqrt(mul(div(mul(mul(mul(mul(X11, sub(add(X1, -0.460), X0)), mul(sqrt(log(add(sqrt(mul(mul(X11, sub(add(X1, -0.460), X0)), div(mul(mul(mul(mul(X11, sub(add(X1, -0.460), X0)), mul(sqrt(log(add(log(add(0.650, -1.925)), -1.925))), exp(X11))), X3), exp(-0.800)), X1))), -1.925))), exp(X11))), X3), exp(-0.800)), X1), X3)))))
+  [grouped 0] inv_h=-0.0349 exp_h=-0.0169 ols=-0.3622 gbm=+0.6099 mlp=-0.3253 sr=-0.3594 sr_compact=-1.4711  (556s)
+      SR[0.0001,(1, 4),mse]: log(sqrt(exp(add(sqrt(add(div(X3, exp(add(exp(add(log(sub(log(X2), add(X1, X11))), add(sqrt(add(div(X3, exp(add(add(X1, X11), X3))), X11)), X11))), X11))), X11)), X11))))
+      SR_COMPACT: add(0.042, mul(sqrt(add(X7, exp(add(add(X2, -1.349), -1.349)))), mul(sqrt(X8), mul(sqrt(add(add(exp(add(X2, -1.349)), X11), X0)), mul(exp(mul(-0.465, X3)), add(X3, X11))))))
+  [grouped 1] inv_h=+0.0192 exp_h=+0.0254 ols=+0.1202 gbm=+0.8207 mlp=+0.5098 sr=-0.1490 sr_compact=+0.5747  (670s)
+      SR[1e-05,(1, 4),mse]: mul(0.898, sqrt(X10))
+      SR_COMPACT: sqrt(mul(exp(X11), mul(X8, mul(sqrt(X11), sqrt(mul(exp(X2), mul(mul(add(X7, X0), mul(X8, sqrt(mul(sqrt(mul(sqrt(sub(0.376, X2)), sqrt(X9))), mul(sqrt(mul(sqrt(mul(log(X11), log(add(0.883, X6)))), mul(sqrt(X11), mul(X8, add(X3, X11))))), mul(X8, add(X3, X11))))))), sub(0.376, X2))))))))
+  [grouped 2] inv_h=-0.1282 exp_h=-0.1195 ols=-1.0630 gbm=+0.5926 mlp=+0.0052 sr=-4.2485 sr_compact=-4.7127  (795s)
+      SR[1e-05,(1, 4),mse]: add(0.070, X11)
+      SR_COMPACT: X11
+
+== random split: held-out R2, mean over 3 repeats ==
+  constant   -0.0029 sd=0.0033 [-0.0076,-0.0003]
+  inv_h      +0.0819 sd=0.0062 [+0.0750,+0.0901]
+  exp_h      +0.0851 sd=0.0068 [+0.0778,+0.0942]
+  ols        +0.5537 sd=0.0673 [+0.4611,+0.6189]
+  gbm        +0.8880 sd=0.0141 [+0.8750,+0.9077]
+  mlp        +0.8591 sd=0.0365 [+0.8096,+0.8967]
+  sr         +0.7019 sd=0.0195 [+0.6745,+0.7180]
+  sr_compact +0.5526 sd=0.1751 [+0.3057,+0.6926]
+  gaps: {'gbm_minus_sr': 0.1862, 'mlp_minus_sr': 0.1572, 'ols_minus_sr': -0.1481, 'compact_minus_best_baseline': 0.4675, 'gbm_minus_compact': 0.3354, 'sr_minus_best_baseline': 0.6167}
+
+== grouped split: held-out R2, mean over 3 repeats ==
+  constant   -0.1835 sd=0.1145 [-0.3379,-0.0640]
+  inv_h      -0.0480 sd=0.0609 [-0.1282,+0.0192]
+  exp_h      -0.0370 sd=0.0609 [-0.1195,+0.0254]
+  ols        -0.4350 sd=0.4858 [-1.0630,+0.1202]
+  gbm        +0.6744 sd=0.1037 [+0.5926,+0.8207]
+  mlp        +0.0632 sd=0.3434 [-0.3253,+0.5098]
+  sr         -1.5856 sd=1.8849 [-4.2485,-0.1490]
+  sr_compact -1.8697 sd=2.1769 [-4.7127,+0.5747]
+  gaps: {'gbm_minus_sr': 2.26, 'mlp_minus_sr': 1.6488, 'ols_minus_sr': 1.1506, 'compact_minus_best_baseline': -1.8327, 'gbm_minus_compact': 2.5441, 'sr_minus_best_baseline': -1.5486}
+saved (795s)

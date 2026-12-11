@@ -1,0 +1,43 @@
+calls=23996 valid=19469 (0.811) pairs=713
+  position  M0_const           k=1 dev= 26677.85 aic= 26679.85 mean_p=0.4368
+  position  M1_prompt_format   k=5 dev= 25099.10 aic= 25109.10 mean_p=0.4368
+  position  M2_plus_logN       k=6 dev= 21989.57 aic= 22001.57 mean_p=0.4368
+  position  M3_plus_modelFE    k=7 dev= 18159.99 aic= 18173.99 mean_p=0.4368
+  position  M4_plus_T          k=6 dev= 25097.66 aic= 25109.66 mean_p=0.4368
+  position  M5_full            k=7 dev= 21988.60 aic= 22002.60 mean_p=0.4368
+  position  M6_modelFE_T       k=8 dev= 18159.62 aic= 18175.62 mean_p=0.4368
+  accuracy  M0_const           k=1 dev= 26989.24 aic= 26991.24 mean_p=0.4974
+  accuracy  M1_prompt_format   k=5 dev= 26989.03 aic= 26999.03 mean_p=0.4974
+  accuracy  M2_plus_logN       k=6 dev= 26988.11 aic= 27000.11 mean_p=0.4974
+  accuracy  M3_plus_modelFE    k=7 dev= 26987.83 aic= 27001.83 mean_p=0.4974
+  accuracy  M4_plus_T          k=6 dev= 26988.86 aic= 27000.86 mean_p=0.4974
+  accuracy  M5_full            k=7 dev= 26987.95 aic= 27001.95 mean_p=0.4974
+  accuracy  M6_modelFE_T       k=8 dev= 26987.67 aic= 27003.67 mean_p=0.4974
+
+best: {'position': 'M3_plus_modelFE', 'accuracy': 'M0_const'}
+  boot 200/1000 (9s)
+  boot 400/1000 (18s)
+  boot 600/1000 (27s)
+  boot 800/1000 (36s)
+  boot 1000/1000 (44s)
+
+== per model ==
+  smollm2-360m   log10N=-0.441 n= 5969 first_slot=0.877 pos_bias=+0.754 acc=0.5019
+  qwen25-0.5b    log10N=-0.306 n= 9404 first_slot=0.267 pos_bias=-0.465 acc=0.4970
+  qwen25-1.5b    log10N=+0.188 n= 4096 first_slot=0.184 pos_bias=-0.631 acc=0.4917
+
+== best position model ==
+  const                  +1.6891 ci=[1.5803994572687003, 1.793401106180406]
+  fmt                    +0.0000 ci=[0.0, 0.0]
+  model_qwen25-0.5b      -3.1814 ci=[-3.3311999964964647, -3.029120937905889]
+  model_qwen25-1.5b      -3.7312 ci=[-3.9197507838921792, -3.5501580100911285]
+  prompt_rationale       +0.7996 ci=[0.6674630259621963, 0.9316055201294499]
+  prompt_short           +1.5396 ci=[1.4255524230336734, 1.6620862027629673]
+  prompt_fewshot4        +0.0498 ci=[-0.0673557346797217, 0.1696467308041819]
+  logN slope (M2): -4.6650 ci=[-5.133859275808118, -4.253507661697035] marginal=-0.9039
+
+== best accuracy model ==
+  const                  -0.0104 ci=[-0.028602350174844818, 0.008363512168626143]
+  logN slope (M2): -0.0614 ci=[-0.15673577081661524, 0.033107440675139405] marginal=-0.0153
+  acc = +0.4938 + -0.0147*log10(params)  a_ci=[-0.037343806936504007, 0.00853321995938073]
+saved (46s)

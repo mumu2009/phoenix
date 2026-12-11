@@ -1,0 +1,21 @@
+{
+ "n_cells": 511,
+ "boards": [
+  "bili",
+  "lzy",
+  "weibo"
+ ],
+ "horizons": [
+  1,
+  3,
+  6,
+  12
+ ],
+ "hour_bins": 4,
+ "alpha": 200.0,
+ "min_cell_test": 200,
+ "min_cell_train": 200,
+ "block_leak_free": "F_common + mom6_bwd + F_mommiss + P_cat + P_lab + P_hour + P_dow",
+ "leaky_column": "mom_k_rate (NOT used anywhere in this table)",
+ "secs": 37.3
+}
