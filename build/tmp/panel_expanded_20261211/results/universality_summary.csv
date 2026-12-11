@@ -1,0 +1,5 @@
+effect,models,ci_excl0,positive,negative,universal,majority,pooled_mean
+accuracy_vs_chance,7,0,0,0,False,False,0.006700471232970692
+length_bias_10ch,7,2,1,1,False,False,0.01579887423305964
+position_bias,7,7,2,5,False,True,-0.07998125691343357
+reentry_delta_vs_history,6,0,0,0,False,False,-0.01813582430536222
