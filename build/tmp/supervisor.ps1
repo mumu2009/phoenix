@@ -1390,9 +1390,9 @@ $trainItems = 60
 # it already calls :8082/v1 directly; the stall is the /phx gate owning ctx, which starves the slot
 # path regardless of URL.  A private CPU llama-server on :8199 (same GGUF, --n-gpu-layers 0) is off
 # the gate: 8/8 MMLU items completed in 60.5 s with a real score vs 1/8 requests served in 300 s on
-# :8082.  The eval now passes --base-url explicitly.  STILL DISABLED (0) until the :8199 server is
-# provisioned by the activation step; then set 40 and the guard in 'test' becomes a health check.
-$testItems = 0
+# :8082.  The eval now passes --base-url explicitly.  ACTIVATED 2026-12-12: the :8199 CPU server is
+# provisioned and measured (8 items in 34.9 s, 40 items ~3-6 min, well under EvalMaxSec=900).
+$testItems = 40
 $mmluBaseUrl = 'http://127.0.0.1:8199/v1'   # S2: private CPU server, never the /phx gate
 $item = 0
 while ($true) {
