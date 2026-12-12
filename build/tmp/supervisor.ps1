@@ -1385,9 +1385,15 @@ $round = 0
 $trainItems = 60
 # 2026-12-11: the 40-item MMLU phase was 51.7% of wall time and had produced ZERO scores since
 # 2026-12-08 (178 consecutive timeout cycles, 14.1 GPU-hours wasted); even 8 items still timed out at
-# 900 s because the eval queues behind the exclusive /phx gate. Disabled (0) until S2 routes MMLU off
-# the gate; then restore 40 and remove the guard in the 'test' phase.
+# 900 s because the eval queues behind the exclusive /phx gate.
+# 2026-12-12 (S2, doc/v10.1/decode_mmlu_route_20261212.md): the eval's URL was never the gateway -
+# it already calls :8082/v1 directly; the stall is the /phx gate owning ctx, which starves the slot
+# path regardless of URL.  A private CPU llama-server on :8199 (same GGUF, --n-gpu-layers 0) is off
+# the gate: 8/8 MMLU items completed in 60.5 s with a real score vs 1/8 requests served in 300 s on
+# :8082.  The eval now passes --base-url explicitly.  STILL DISABLED (0) until the :8199 server is
+# provisioned by the activation step; then set 40 and the guard in 'test' becomes a health check.
 $testItems = 0
+$mmluBaseUrl = 'http://127.0.0.1:8199/v1'   # S2: private CPU server, never the /phx gate
 $item = 0
 while ($true) {
     $script:Loop = $script:Loop + 1
@@ -1491,10 +1497,12 @@ while ($true) {
             }
             'test' {
                 if ($testItems -le 0) {
-                    # 2026-12-11: even 8 items timed out at 900 s (zero scores since 12-08) because the
-                    # eval queues behind the exclusive /phx gate. Disabled until S2 routes MMLU off the
-                    # gate; set $testItems back to 40 (and remove this guard) after S2.
-                    Log 'mmlu disabled (testItems=0; re-enable after S2 routes mmlu off the exclusive gate)'
+                    # STILL DISABLED.  S2 is evidence-complete (doc/v10.1/decode_mmlu_route_20261212.md):
+                    # :8082 is already the direct server URL and is still starved by the /phx gate,
+                    # while the :8199 CPU server completes 8/8 items in 60.5 s.  Enabling requires the
+                    # :8199 CPU llama-server to be provisioned first (activation step in the doc);
+                    # then set $testItems back to 40 and this guard becomes the health check below.
+                    Log 'mmlu disabled (testItems=0; S2 evidence done, enable after :8199 CPU server is provisioned)'
                     $phase = 'train'; $phaseDone = 0
                     break
                 }
@@ -1504,22 +1512,32 @@ while ($true) {
                     #   $out = & $pythonExe $mmluScript --n $testItems 2>&1 | Out-String
                     # It is now bounded + polled: the beat continues every 5 s and
                     # a runaway eval is killed at EvalMaxSec instead of hanging.
-                    Set-SupPhase -Phase 'mmlu' -Label 'mmlu-eval' -Busy
-                    Write-Heartbeat 'mmlu'
+                    # S2 (2026-12-12): the eval is pointed at the private CPU server
+                    # explicitly and only runs when that server is healthy.  The old
+                    # default (:8082/v1) is the same GPU server that owns the /phx
+                    # gate, so it starved: 0/3 requests in 40 s each, 1 request in
+                    # 300 s.  :8199 has no /phx traffic and completed 8 items in 60.5 s.
                     $pythonExe = Join-Path $repo 'Python314\python.exe'
                     $mmluScript = Join-Path $repo 'tools\mmlu_subset_eval.py'
-                    if (-not (Test-Path -LiteralPath $pythonExe)) { Log ("mmlu skipped: python not found at {0}" -f $pythonExe) }
-                    $eval = Invoke-BoundedCommand -FilePath $pythonExe -Arguments @($mmluScript, '--n', "$testItems") -MaxSec $EvalMaxSec -Phase 'mmlu' -Tag 'mmlu'
-                    Write-Heartbeat 'mmlu-done'
-                    if ($eval.timedOut) { Log ("mmlu eval TIMED OUT at ${EvalMaxSec}s -> child killed, supervisor continues") }
-                    if ($eval.error) { Log ("mmlu start failed: " + $eval.error) }
-                    $out = [string]$eval.text
-                    $m = [regex]::Match($out, 'baseline mmlu subset: (\d+)/(\d+) = ([\d\.]+)')
-                    if ($m.Success) {
-                        $rec = @{ ts = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'); correct = [int]$m.Groups[1].Value; total = [int]$m.Groups[2].Value; score = [double]$m.Groups[3].Value } | ConvertTo-Json -Compress
-                        Add-Content -LiteralPath $mmluHist -Value $rec -Encoding utf8
-                        Log "mmlu $($m.Value) (evalSec=$($eval.sec) timedOut=$($eval.timedOut))"
-                    } else { Log ("mmlu parse failed (evalSec={0} timedOut={1})" -f $eval.sec, $eval.timedOut) }
+                    $mmluHealth = ($mmluBaseUrl -replace '/v1$', '/health')
+                    if (-not (Probe $mmluHealth)) {
+                        Log ("mmlu skipped: S2 CPU server not healthy at {0} (start llama-server --port 8199 first)" -f $mmluHealth)
+                    } else {
+                        Set-SupPhase -Phase 'mmlu' -Label 'mmlu-eval' -Busy
+                        Write-Heartbeat 'mmlu'
+                        if (-not (Test-Path -LiteralPath $pythonExe)) { Log ("mmlu skipped: python not found at {0}" -f $pythonExe) }
+                        $eval = Invoke-BoundedCommand -FilePath $pythonExe -Arguments @($mmluScript, '--n', "$testItems", '--base-url', $mmluBaseUrl) -MaxSec $EvalMaxSec -Phase 'mmlu' -Tag 'mmlu'
+                        Write-Heartbeat 'mmlu-done'
+                        if ($eval.timedOut) { Log ("mmlu eval TIMED OUT at ${EvalMaxSec}s -> child killed, supervisor continues") }
+                        if ($eval.error) { Log ("mmlu start failed: " + $eval.error) }
+                        $out = [string]$eval.text
+                        $m = [regex]::Match($out, 'baseline mmlu subset: (\d+)/(\d+) = ([\d\.]+)')
+                        if ($m.Success) {
+                            $rec = @{ ts = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'); correct = [int]$m.Groups[1].Value; total = [int]$m.Groups[2].Value; score = [double]$m.Groups[3].Value } | ConvertTo-Json -Compress
+                            Add-Content -LiteralPath $mmluHist -Value $rec -Encoding utf8
+                            Log "mmlu $($m.Value) (evalSec=$($eval.sec) timedOut=$($eval.timedOut) url=$mmluBaseUrl)"
+                        } else { Log ("mmlu parse failed (evalSec={0} timedOut={1})" -f $eval.sec, $eval.timedOut) }
+                    }
                 } catch { Log "mmlu err: $($_.Exception.GetType().FullName): $($_.Exception.Message)" }
                 finally { Set-SupPhase -Phase 'test' -Label 'mmlu-done' -NotBusy }
                 $phaseDone++

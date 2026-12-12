@@ -1,0 +1,1366 @@
+diff --git a/examples/server/server.cpp b/examples/server/server.cpp
+index 809bfe0e..126db220 100644
+--- a/examples/server/server.cpp
++++ b/examples/server/server.cpp
+@@ -18,12 +18,17 @@
+ #include "index.html.gz.hpp"
+ #include "loading.html.hpp"
+ 
++#include <algorithm>
+ #include <atomic>
+ #include <chrono>
++#include <cmath>
+ #include <condition_variable>
+ #include <cstddef>
++#include <cstdlib>
++#include <cstring>
+ #include <cinttypes>
+ #include <deque>
++#include <random>
+ #include <memory>
+ #include <mutex>
+ #include <signal.h>
+@@ -1801,6 +1806,136 @@ struct server_context {
+ 
+     server_metrics metrics;
+ 
++    // Guards direct (non-queued) use of `ctx` from the Phoenix enc/infer/dec
++    // split endpoints (see handle_phx_enc/handle_phx_infer/handle_phx_dec
++    // below). These endpoints bypass the normal slot/task-queue machinery
++    // for simplicity, so this mutex is the only thing preventing them from
++    // racing with the main update_slots() loop's own llama_decode() calls.
++    // Intended for offline pipeline/debugging use, not high-concurrency
++    // production traffic; run the server with a single concurrent client
++    // when exercising these endpoints alongside normal completions.
++    std::mutex phx_mutex;
++
++    /* PHOENIX_EXCLUSIVE_GATE (v10.2, process_token crash fix)
++       ------------------------------------------------------------------
++       phx_mutex above only serialises the /phx handlers among THEMSELVES; it
++       does not stop update_slots()/process_token() from decoding on the same
++       llama_context at the same time.  Two decoders on one context corrupt the
++       logits/output buffers: Windows minidumps showed 0xC0000005 inside
++       llama-server.exe and (most often) an abort from a llama.cpp assertion,
++       reported by WER as 0xC0000409 / faulting module ucrtbase.dll / offset
++       0x7286e (ucrtbase's fail-fast path - it is NOT a process_token symbol).
++
++       The gate below gives the /phx request exclusive ownership of `ctx`:
++         * the slot loop parks at the top of every update_slots() pass while
++           phx_exclusive is set (it never decodes or clears the KV cache then);
++         * a /phx handler waits until the loop is outside a pass and no slot is
++           processing (bounded), then sets phx_exclusive for the WHOLE request
++           (the per-step phx_mutex alone was the original bug - a second request
++           could interleave between two llama_phx_* calls and clear the KV cache
++           the first one was still using). */
++    std::mutex phx_gate_mutex;
++    std::condition_variable phx_gate_cv;
++    bool phx_exclusive = false;          // guarded by phx_gate_mutex
++    bool phx_slot_loop_in_pass = false;  // guarded by phx_gate_mutex
++    int  phx_active_slots = 0;           // guarded by phx_gate_mutex
++
++    /* Telemetry for the gate (v10.2).  Every /phx request that has to wait and
++       every 503 is accounted for, so an operator can tell "the split path is
++       queued behind completions" from "the process is hung" without a debugger:
++         acq        requests that got the context
++         waited     requests that had to wait at all
++         max_wait   worst observed wait (ms)
++         denied     503s (deadline expired before the context was free)
++       The bounded log line is emitted on a wait >= 1000 ms, on a denial, and
++       every 64 acquisitions; it is a handful of writes per minute at most. */
++    std::atomic<uint64_t> phx_gate_acq{0};
++    std::atomic<uint64_t> phx_gate_waited{0};
++    std::atomic<uint64_t> phx_gate_denied{0};
++    std::atomic<uint64_t> phx_gate_max_wait_ms{0};
++    std::atomic<uint64_t> phx_gate_wait_total_ms{0};
++
++    /* Controlled bypass for the single-variable experiment and for debugging
++       only: PHOENIX_PHX_GATE=0 makes /phx take no ownership at all, which
++       restores the pre-gate (racy) behaviour - it exists so an arm can prove
++       what the gate itself does, NOT as a production knob.  Default on. */
++    bool phx_gate_enabled() const {
++        static const bool enabled = []() {
++            const char * env = std::getenv("PHOENIX_PHX_GATE");
++            return !(env != nullptr && env[0] == '0' && env[1] == '\0');
++        }();
++        return enabled;
++    }
++
++    void phx_gate_telemetry(const char * what, uint64_t wait_ms, bool denied) {
++        const uint64_t acq    = phx_gate_acq.load(std::memory_order_relaxed);
++        const uint64_t waited = phx_gate_waited.load(std::memory_order_relaxed);
++        const uint64_t deny   = phx_gate_denied.load(std::memory_order_relaxed);
++        const uint64_t maxw   = phx_gate_max_wait_ms.load(std::memory_order_relaxed);
++        const uint64_t totw   = phx_gate_wait_total_ms.load(std::memory_order_relaxed);
++        if (!denied && wait_ms < 1000 && (acq % 64) != 0) return;
++        fprintf(stderr,
++                "[phx-gate] %s acq=%" PRIu64 " waited=%" PRIu64
++                " denied=%" PRIu64 " wait_ms=%" PRIu64
++                " max_wait_ms=%" PRIu64 " avg_wait_ms=%" PRIu64 "\n",
++                what, acq, waited, deny, wait_ms, maxw, waited ? (totw / waited) : 0);
++        fflush(stderr);
++    }
++
++    /* Take exclusive ownership of `ctx` for one /phx request.  Waits (bounded)
++       for the slot loop to be idle.  Returns false when the deadline expires:
++       the caller answers 503 / ERROR_TYPE_UNAVAILABLE instead of racing. */
++    bool phx_acquire_exclusive(int timeout_ms) {
++        if (!phx_gate_enabled()) {
++            fprintf(stderr, "[phx-gate] BYPASS PHOENIX_PHX_GATE=0 (racy pre-gate behaviour)\n");
++            fflush(stderr);
++            return true;
++        }
++        const auto start = std::chrono::steady_clock::now();
++        auto ms_since = [&start]() -> uint64_t {
++            return (uint64_t)std::chrono::duration_cast<std::chrono::milliseconds>(
++                       std::chrono::steady_clock::now() - start)
++                .count();
++        };
++        bool waited = false;
++        {
++            std::unique_lock<std::mutex> gate(phx_gate_mutex);
++            const auto deadline = start + std::chrono::milliseconds(timeout_ms);
++            while (phx_exclusive || phx_slot_loop_in_pass || phx_active_slots > 0) {
++                waited = true;
++                if (std::chrono::steady_clock::now() >= deadline) {
++                    const uint64_t waited_ms = ms_since();
++                    phx_gate_denied.fetch_add(1, std::memory_order_relaxed);
++                    if (waited_ms > phx_gate_max_wait_ms.load(std::memory_order_relaxed))
++                        phx_gate_max_wait_ms.store(waited_ms, std::memory_order_relaxed);
++                    phx_gate_telemetry("deny", waited_ms, true);
++                    return false;
++                }
++                phx_gate_cv.wait_for(gate, std::chrono::milliseconds(10));
++            }
++            phx_exclusive = true;
++        }
++        const uint64_t waited_ms = ms_since();
++        if (waited) {
++            phx_gate_waited.fetch_add(1, std::memory_order_relaxed);
++            phx_gate_wait_total_ms.fetch_add(waited_ms, std::memory_order_relaxed);
++            if (waited_ms > phx_gate_max_wait_ms.load(std::memory_order_relaxed))
++                phx_gate_max_wait_ms.store(waited_ms, std::memory_order_relaxed);
++        }
++        phx_gate_acq.fetch_add(1, std::memory_order_relaxed);
++        phx_gate_telemetry("acquire", waited_ms, false);
++        return true;
++    }
++
++    void phx_release_exclusive() {
++        if (!phx_gate_enabled()) return;  /* bypass: never took ownership */
++        {
++            std::lock_guard<std::mutex> gate(phx_gate_mutex);
++            phx_exclusive = false;
++        }
++        phx_gate_cv.notify_all();
++    }
++
+     // Necessary similarity of prompt for slot selection
+     float slot_prompt_similarity = 0.0f;
+ 
+@@ -2762,6 +2897,35 @@ struct server_context {
+     }
+ 
+     void update_slots() {
++        /* PHOENIX_EXCLUSIVE_GATE: park the slot loop while a /phx request owns
++           the shared llama_context, and publish whether this pass is running /
++           how many slots are still processing so a /phx handler can wait for a
++           safe moment.  The RAII scope covers every return path of this
++           function, including the all-idle early return that clears the KV
++           cache. */
++        struct SlotPassGate {
++            server_context * self;
++            explicit SlotPassGate(server_context * s) : self(s) {
++                std::unique_lock<std::mutex> gate(self->phx_gate_mutex);
++                while (self->phx_exclusive) {
++                    self->phx_gate_cv.wait_for(gate, std::chrono::milliseconds(20));
++                }
++                self->phx_slot_loop_in_pass = true;
++            }
++            ~SlotPassGate() {
++                int active = 0;
++                for (const auto & slot : self->slots) {
++                    if (slot.is_processing()) ++active;
++                }
++                {
++                    std::lock_guard<std::mutex> gate(self->phx_gate_mutex);
++                    self->phx_slot_loop_in_pass = false;
++                    self->phx_active_slots = active;
++                }
++                self->phx_gate_cv.notify_all();
++            }
++        } slot_pass_gate(this);
++
+         // check if all slots are idle
+         {
+             bool all_idle = true;
+@@ -4121,6 +4285,858 @@ int main(int argc, char ** argv) {
+         res_ok(res, data);
+     };
+ 
++    // ------------------------------------------------------------------
++    // Phoenix enc / infer / dec split endpoints.
++    //
++    // These expose the llama_phx_encode()/llama_phx_infer()/llama_phx_decode()
++    // C API (see include/llama.h) added for splitting llama3.1-8b into three
++    // conceptual pieces:
++    //   POST /phx/enc   tokens         -> hidden states
++    //   POST /phx/infer hidden states  -> hidden states (full transformer body)
++    //   POST /phx/dec   hidden states  -> logits
++    //
++    // Intentionally implemented as direct synchronous calls into ctx_server.ctx
++    // (protected by ctx_server.phx_mutex) rather than through the slot/task
++    // queue, since these are meant for offline pipeline experimentation
++    // (e.g. running enc/infer/dec on different machines or processes) rather
++    // than high-throughput concurrent serving. Do not mix heavy concurrent
++    // /completion traffic with these endpoints.
++    // ------------------------------------------------------------------
++
++    const auto handle_phx_enc = [&ctx_server, &res_error, &res_ok](const httplib::Request & req, httplib::Response & res) {
++        /* PHOENIX_EXCLUSIVE_GATE: the whole request owns `ctx`; the slot loop is
++           parked and concurrent completions wait (then 503 on the deadline). */
++        if (!ctx_server.phx_acquire_exclusive(30000)) {
++            res_error(res, format_error_response(
++                "phx endpoint busy: llama completion slots are processing; retry later",
++                ERROR_TYPE_UNAVAILABLE));
++            return;
++        }
++        struct PhxExclusiveRelease {
++            server_context & s;
++            ~PhxExclusiveRelease() { s.phx_release_exclusive(); }
++        } phx_exclusive_release{ctx_server};
++        const json body = json::parse(req.body);
++
++        llama_tokens tokens;
++        if (body.contains("tokens")) {
++            tokens = body.at("tokens").get<llama_tokens>();
++        } else if (body.contains("content")) {
++            const bool add_special = json_value(body, "add_special", true);
++            tokens = tokenize_mixed(ctx_server.vocab, body.at("content"), add_special, true);
++        } else {
++            res_error(res, format_error_response("\"tokens\" or \"content\" must be provided", ERROR_TYPE_INVALID_REQUEST));
++            return;
++        }
++
++        if (tokens.empty()) {
++            res_error(res, format_error_response("no tokens to encode", ERROR_TYPE_INVALID_REQUEST));
++            return;
++        }
++
++        const int32_t n_embd = llama_model_n_embd(ctx_server.model);
++        std::vector<float> hidden((size_t) tokens.size() * n_embd);
++
++        int32_t ret;
++        {
++            std::lock_guard<std::mutex> lock(ctx_server.phx_mutex);
++            ret = llama_phx_encode(ctx_server.ctx, tokens.data(), (int32_t) tokens.size(), hidden.data());
++        }
++
++        if (ret != 0) {
++            res_error(res, format_error_response("llama_phx_encode failed", ERROR_TYPE_SERVER));
++            return;
++        }
++
++        json hidden_json = json::array();
++        for (size_t i = 0; i < tokens.size(); i++) {
++            hidden_json.push_back(std::vector<float>(hidden.begin() + i * n_embd, hidden.begin() + (i + 1) * n_embd));
++        }
++
++        res_ok(res, json{
++            {"n_tokens", tokens.size()},
++            {"n_embd",   n_embd},
++            {"tokens",   tokens},
++            {"hidden",   hidden_json},
++        });
++    };
++
++    const auto handle_phx_infer = [&ctx_server, &res_error, &res_ok](const httplib::Request & req, httplib::Response & res) {
++        /* PHOENIX_EXCLUSIVE_GATE: see handle_phx_enc. */
++        if (!ctx_server.phx_acquire_exclusive(30000)) {
++            res_error(res, format_error_response(
++                "phx endpoint busy: llama completion slots are processing; retry later",
++                ERROR_TYPE_UNAVAILABLE));
++            return;
++        }
++        struct PhxExclusiveRelease {
++            server_context & s;
++            ~PhxExclusiveRelease() { s.phx_release_exclusive(); }
++        } phx_exclusive_release{ctx_server};
++        const json body = json::parse(req.body);
++
++        if (!body.contains("hidden") || !body.at("hidden").is_array() || body.at("hidden").empty()) {
++            res_error(res, format_error_response("\"hidden\" (array of n_embd-length float rows) must be provided", ERROR_TYPE_INVALID_REQUEST));
++            return;
++        }
++
++        const int32_t n_embd   = llama_model_n_embd(ctx_server.model);
++        const json  & rows     = body.at("hidden");
++        const int32_t n_tokens = (int32_t) rows.size();
++
++        std::vector<float> hidden_in((size_t) n_tokens * n_embd);
++        for (int32_t i = 0; i < n_tokens; i++) {
++            const std::vector<float> row = rows[i].get<std::vector<float>>();
++            if ((int32_t) row.size() != n_embd) {
++                res_error(res, format_error_response("each \"hidden\" row must have n_embd floats", ERROR_TYPE_INVALID_REQUEST));
++                return;
++            }
++            std::copy(row.begin(), row.end(), hidden_in.begin() + (size_t) i * n_embd);
++        }
++
++        std::vector<llama_pos> positions;
++        const llama_pos * positions_ptr = nullptr;
++        if (body.contains("positions")) {
++            positions = body.at("positions").get<std::vector<llama_pos>>();
++            if ((int32_t) positions.size() != n_tokens) {
++                res_error(res, format_error_response("\"positions\" must have the same length as \"hidden\"", ERROR_TYPE_INVALID_REQUEST));
++                return;
++            }
++            positions_ptr = positions.data();
++        }
++
++        std::vector<float> hidden_out((size_t) n_tokens * n_embd);
++
++        int32_t ret;
++        {
++            std::lock_guard<std::mutex> lock(ctx_server.phx_mutex);
++            ret = llama_phx_infer(ctx_server.ctx, hidden_in.data(), n_tokens, positions_ptr, hidden_out.data());
++        }
++
++        if (ret != 0) {
++            res_error(res, format_error_response("llama_phx_infer failed", ERROR_TYPE_SERVER));
++            return;
++        }
++
++        json hidden_json = json::array();
++        for (int32_t i = 0; i < n_tokens; i++) {
++            hidden_json.push_back(std::vector<float>(hidden_out.begin() + i * n_embd, hidden_out.begin() + (i + 1) * n_embd));
++        }
++
++        res_ok(res, json{
++            {"n_tokens", n_tokens},
++            {"n_embd",   n_embd},
++            {"hidden",   hidden_json},
++        });
++    };
++
++    const auto handle_phx_dec = [&ctx_server, &res_error, &res_ok](const httplib::Request & req, httplib::Response & res) {
++        /* PHOENIX_EXCLUSIVE_GATE: see handle_phx_enc. */
++        if (!ctx_server.phx_acquire_exclusive(30000)) {
++            res_error(res, format_error_response(
++                "phx endpoint busy: llama completion slots are processing; retry later",
++                ERROR_TYPE_UNAVAILABLE));
++            return;
++        }
++        struct PhxExclusiveRelease {
++            server_context & s;
++            ~PhxExclusiveRelease() { s.phx_release_exclusive(); }
++        } phx_exclusive_release{ctx_server};
++        const json body = json::parse(req.body);
++
++        if (!body.contains("hidden") || !body.at("hidden").is_array() || body.at("hidden").empty()) {
++            res_error(res, format_error_response("\"hidden\" (array of n_embd-length float rows) must be provided", ERROR_TYPE_INVALID_REQUEST));
++            return;
++        }
++
++        const int32_t n_embd   = llama_model_n_embd(ctx_server.model);
++        const int32_t n_vocab  = llama_vocab_n_tokens(ctx_server.vocab);
++        const json  & rows     = body.at("hidden");
++        const int32_t n_tokens = (int32_t) rows.size();
++
++        std::vector<float> hidden_in((size_t) n_tokens * n_embd);
++        for (int32_t i = 0; i < n_tokens; i++) {
++            const std::vector<float> row = rows[i].get<std::vector<float>>();
++            if ((int32_t) row.size() != n_embd) {
++                res_error(res, format_error_response("each \"hidden\" row must have n_embd floats", ERROR_TYPE_INVALID_REQUEST));
++                return;
++            }
++            std::copy(row.begin(), row.end(), hidden_in.begin() + (size_t) i * n_embd);
++        }
++
++        const bool with_logits = json_value(body, "with_logits", false);
++
++        std::vector<float> logits((size_t) n_tokens * n_vocab);
++
++        int32_t ret;
++        {
++            std::lock_guard<std::mutex> lock(ctx_server.phx_mutex);
++            ret = llama_phx_decode(ctx_server.ctx, hidden_in.data(), n_tokens, logits.data());
++        }
++
++        if (ret != 0) {
++            res_error(res, format_error_response("llama_phx_decode failed", ERROR_TYPE_SERVER));
++            return;
++        }
++
++        json tokens_json = json::array();
++        for (int32_t i = 0; i < n_tokens; i++) {
++            const float * row = logits.data() + (size_t) i * n_vocab;
++            int32_t best = 0;
++            for (int32_t v = 1; v < n_vocab; v++) {
++                if (row[v] > row[best]) {
++                    best = v;
++                }
++            }
++            tokens_json.push_back({
++                {"token", best},
++                {"piece", common_token_to_piece(ctx_server.ctx, best)},
++            });
++        }
++
++        json data{
++            {"n_tokens", n_tokens},
++            {"n_vocab",  n_vocab},
++            {"tokens",   tokens_json},
++        };
++
++        if (with_logits) {
++            json logits_json = json::array();
++            for (int32_t i = 0; i < n_tokens; i++) {
++                logits_json.push_back(std::vector<float>(logits.begin() + i * n_vocab, logits.begin() + (i + 1) * n_vocab));
++            }
++            data["logits"] = logits_json;
++        }
++
++        res_ok(res, data);
++    };
++
++    // ------------------------------------------------------------------
++    // /phx/generate: server-side token-in-token-out generation.
++    //
++    // Encapsulates the autoregressive loop (dec -> sample -> enc -> infer)
++    // so that the client only sees:
++    //   enc(prompt) -> /phx/generate (inference) -> modality-specific dec
++    // The endpoint accepts prompt as content/tokens/hidden and returns the
++    // generated token ids and (optionally) the per-step unit queries and
++    // a detokenized text string.
++    // ------------------------------------------------------------------
++
++    const auto handle_phx_generate = [&ctx_server, &res_error, &res_ok](const httplib::Request & req, httplib::Response & res) {
++        /* PHOENIX_EXCLUSIVE_GATE: a /phx/generate call can run for minutes; it
++           owns `ctx` for the whole loop so the slot loop cannot decode, and no
++           other /phx request can clear the KV cache it is using.  Requests that
++           cannot obtain ownership within 30 s receive 503. */
++        if (!ctx_server.phx_acquire_exclusive(30000)) {
++            res_error(res, format_error_response(
++                "phx endpoint busy: llama completion slots are processing; retry later",
++                ERROR_TYPE_UNAVAILABLE));
++            return;
++        }
++        struct PhxExclusiveRelease {
++            server_context & s;
++            ~PhxExclusiveRelease() { s.phx_release_exclusive(); }
++        } phx_exclusive_release{ctx_server};
++        const json body = json::parse(req.body);
++
++        const int32_t n_embd = llama_model_n_embd(ctx_server.model);
++        const int32_t n_vocab = llama_vocab_n_tokens(ctx_server.vocab);
++        const int32_t n_ctx  = llama_n_ctx(ctx_server.ctx);
++
++        const int32_t max_tokens = json_value(body, "max_tokens", 16);
++        if (max_tokens < 1) {
++            res_error(res, format_error_response("\"max_tokens\" must be >= 1", ERROR_TYPE_INVALID_REQUEST));
++            return;
++        }
++        if (max_tokens > n_ctx) {
++            res_error(res, format_error_response("\"max_tokens\" exceeds context size", ERROR_TYPE_INVALID_REQUEST));
++            return;
++        }
++
++        const float temperature = json_value(body, "temperature", 0.8f);
++        const float top_p       = json_value(body, "top_p", 0.95f);
++        const uint32_t seed     = json_value(body, "seed", (uint32_t) 0);
++        const bool return_hidden = json_value(body, "return_hidden", true);
++        const bool decode_text   = json_value(body, "decode_text", true);
++        /* PHOENIX_PHX_FUSED_STEP=1: when the caller does NOT need the per-token
++           hidden state, replace the per-token enc -> infer -> dec chain (3
++           llama_decode calls, and 2 graphs that skip inp_out_ids) with ONE
++           stock llama_decode(token) that returns the logits directly.  The
++           logits are mathematically identical (same final norm + lm_head on the
++           same last-layer hidden state) and the request stops burning two
++           phantom KV cells per generated token.  Default off: the sidecar
++           behaves exactly like the production binary until the env var is set. */
++        const bool phx_fused_step = !return_hidden && [] {
++            const char * e = std::getenv("PHOENIX_PHX_FUSED_STEP");
++            return e != nullptr && e[0] == '1';
++        }();
++
++        std::vector<llama_token> stop_token_ids;
++        if (body.contains("stop_token_ids") && body.at("stop_token_ids").is_array()) {
++            stop_token_ids = body.at("stop_token_ids").get<std::vector<llama_token>>();
++        }
++        const llama_token eos = llama_vocab_eos(ctx_server.vocab);
++        if (eos >= 0) {
++            stop_token_ids.push_back(eos);
++        }
++
++        // --- encode prompt into hidden states ---
++        int32_t n_prompt_tokens = 0;
++        int32_t context_units_used = 0;   // PHOENIX: unit rows injected as extra positions
++        int32_t context_units_skipped = 0;
++        std::vector<float> prompt_hidden;
++
++        if (body.contains("hidden")) {
++            const json & rows = body.at("hidden");
++            n_prompt_tokens = (int32_t) rows.size();
++            if (n_prompt_tokens == 0) {
++                res_error(res, format_error_response("\"hidden\" must not be empty", ERROR_TYPE_INVALID_REQUEST));
++                return;
++            }
++            prompt_hidden.resize((size_t) n_prompt_tokens * n_embd);
++            for (int32_t i = 0; i < n_prompt_tokens; i++) {
++                const std::vector<float> row = rows[i].get<std::vector<float>>();
++                if ((int32_t) row.size() != n_embd) {
++                    res_error(res, format_error_response("each \"hidden\" row must have n_embd floats", ERROR_TYPE_INVALID_REQUEST));
++                    return;
++                }
++                std::copy(row.begin(), row.end(), prompt_hidden.begin() + (size_t) i * n_embd);
++            }
++        } else if (body.contains("tokens")) {
++            const llama_tokens tokens = body.at("tokens").get<llama_tokens>();
++            n_prompt_tokens = (int32_t) tokens.size();
++            if (n_prompt_tokens == 0) {
++                res_error(res, format_error_response("\"tokens\" must not be empty", ERROR_TYPE_INVALID_REQUEST));
++                return;
++            }
++            prompt_hidden.resize((size_t) n_prompt_tokens * n_embd);
++            int32_t ret;
++            {
++                std::lock_guard<std::mutex> lock(ctx_server.phx_mutex);
++                ret = llama_phx_encode(ctx_server.ctx, tokens.data(), n_prompt_tokens, prompt_hidden.data());
++            }
++            if (ret != 0) {
++                res_error(res, format_error_response("llama_phx_encode failed", ERROR_TYPE_SERVER));
++                return;
++            }
++        } else if (body.contains("content")) {
++            const bool add_special = json_value(body, "add_special", true);
++            const llama_tokens tokens = tokenize_mixed(ctx_server.vocab, body.at("content"), add_special, true);
++            n_prompt_tokens = (int32_t) tokens.size();
++            if (n_prompt_tokens == 0) {
++                res_error(res, format_error_response("no tokens to encode", ERROR_TYPE_INVALID_REQUEST));
++                return;
++            }
++            prompt_hidden.resize((size_t) n_prompt_tokens * n_embd);
++            int32_t ret;
++            {
++                std::lock_guard<std::mutex> lock(ctx_server.phx_mutex);
++                ret = llama_phx_encode(ctx_server.ctx, tokens.data(), n_prompt_tokens, prompt_hidden.data());
++            }
++            if (ret != 0) {
++                res_error(res, format_error_response("llama_phx_encode failed", ERROR_TYPE_SERVER));
++                return;
++            }
++        } else {
++            res_error(res, format_error_response("\"hidden\", \"tokens\" or \"content\" must be provided", ERROR_TYPE_INVALID_REQUEST));
++            return;
++        }
++
++        /* PHOENIX_CONTEXT_UNITS: unit-query rows are a second tokenizer stream.
++           The gateway's trained projectors (matrix artifacts = n_embd rows) emit
++           one row per "soft token".  Same shape as UnitQueryIO JSON:
++             "context_units": [ { "modality": "...", "rows": [[f32 x n_embd], ...] }, ... ]
++           memory_units / gnn_units are accepted with the same loop.  Rows whose
++           width != n_embd are skipped (128-d A4 rows need a trained projector).
++           The whole prompt (units + text) + generated tokens must fit n_ctx.
++
++           PHOENIX_UNIT_POSITION: the "unit_position" request field selects where
++           the rows are merged into the hidden stream.
++             "instruction_head" (default, and any unknown value) = PREPEND:
++                 [ units..., text... ]  -- text tip stays last.
++             "tip" / "append_before_tip" = APPEND BEFORE THE GENERATION TIP:
++                 [ text..., units..., text_tip ]  -- unit rows sit immediately
++                 before the generation position and the final text hidden row is
++                 repeated as the tip.  This mirrors the offline A2 rig's
++                 [text_hidden, unit_rows, text_hidden[-1]] construction; it costs
++                 one extra position (the repeated tip) and the request reports
++                 unit_tip_repeated=1.
++           Default is byte-for-byte the old prepend behaviour. */
++        std::string unit_position_used = "instruction_head";
++        int32_t unit_tip_repeated = 0;
++        int32_t unit_position_units = 0;
++        {
++            std::string unit_position = "instruction_head";
++            if (body.contains("unit_position") && body.at("unit_position").is_string()) {
++                unit_position = body.at("unit_position").get<std::string>();
++            }
++            const bool append_before_tip =
++                (unit_position == "tip" || unit_position == "append_before_tip");
++            unit_position_used = append_before_tip ? "tip" : "instruction_head";
++            const char * unit_keys[] = {"context_units", "memory_units", "gnn_units"};
++            std::vector<float> unit_rows;
++            for (const char * key : unit_keys) {
++                if (!body.contains(key) || !body.at(key).is_array()) {
++                    continue;
++                }
++                for (const auto & u : body.at(key)) {
++                    if (!u.is_object() || !u.contains("rows") || !u.at("rows").is_array()) {
++                        continue;
++                    }
++                    for (const auto & row : u.at("rows")) {
++                        if (!row.is_array() || (int32_t) row.size() != n_embd) {
++                            context_units_skipped++;
++                            continue;
++                        }
++                        for (const auto & v : row) {
++                            unit_rows.push_back((float) v.get<double>());
++                        }
++                        context_units_used++;
++                    }
++                }
++            }
++            unit_position_units = context_units_used;
++            if (context_units_used > 0) {
++                const int32_t extra = append_before_tip ? 1 : 0; /* repeated text tip */
++                if ((int64_t) context_units_used + extra + n_prompt_tokens + max_tokens > (int64_t) n_ctx) {
++                    res_error(res, format_error_response(
++                        "context_units do not fit the context budget",
++                        ERROR_TYPE_INVALID_REQUEST));
++                    return;
++                }
++                const size_t unit_floats = (size_t) context_units_used * (size_t) n_embd;
++                if (!append_before_tip) {
++                    std::vector<float> merged(unit_floats + prompt_hidden.size());
++                    std::copy(unit_rows.begin(), unit_rows.end(), merged.begin());
++                    std::copy(prompt_hidden.begin(), prompt_hidden.end(),
++                              merged.begin() + unit_floats);
++                    prompt_hidden.swap(merged);
++                } else {
++                    /* [ text..., units..., text_tip ] */
++                    std::vector<float> merged(prompt_hidden.size() + unit_floats + (size_t) n_embd);
++                    float * dst = merged.data();
++                    std::copy(prompt_hidden.begin(), prompt_hidden.end(), dst);
++                    dst += prompt_hidden.size();
++                    std::copy(unit_rows.begin(), unit_rows.end(), dst);
++                    dst += unit_floats;
++                    const float * tip = prompt_hidden.data() + (size_t)(n_prompt_tokens - 1) * n_embd;
++                    std::copy(tip, tip + n_embd, dst);
++                    prompt_hidden.swap(merged);
++                    unit_tip_repeated = 1;
++                }
++                n_prompt_tokens += context_units_used + extra;
++            }
++        }
++        fprintf(stderr, "[phx] unit_position=%s units=%d tip_repeated=%d\n",
++                unit_position_used.c_str(), unit_position_units, unit_tip_repeated);
++        fflush(stderr);
++
++        /* PHOENIX_PHX_PACK_JACOBI
++           pack_prompt blends earlier hidden rows toward their group mean
++           (group_n / ngram_merge) and leaves the last ngram_protect_last
++           rows raw so the causal tip stays put. parallel_mode=jacobi with
++           n_parallel>1 samples the window head at the request temperature
++           and self-drafts the rest by argmax. speculative=1 compares an
++           in-process argmax draft to the temperature sample (accept when
++           they match, reject when they differ) and counts those drafts.
++           Empty draftModel does not start a second server and does not
++           call /health. Immediate repeats are not drafted. */
++        const bool pack_prompt = json_value(body, "pack_prompt", false);
++        int group_n = 1;
++        if (body.contains("group_n")) group_n = json_value(body, "group_n", 1);
++        else if (body.contains("ngram_merge")) group_n = json_value(body, "ngram_merge", 1);
++        if (group_n < 1) group_n = 1;
++        if (group_n > 3) group_n = 3;
++        int protect_last = json_value(body, "ngram_protect_last", 16);
++        if (protect_last < 1) protect_last = 1;
++        int n_parallel = json_value(body, "n_parallel", 1);
++        if (n_parallel < 1) n_parallel = 1;
++        if (n_parallel > 8) n_parallel = 8;
++        std::string parallel_mode;
++        if (body.contains("parallel_mode") && body.at("parallel_mode").is_string())
++            parallel_mode = body.at("parallel_mode").get<std::string>();
++        const bool speculative = json_value(body, "speculative", false) || parallel_mode == "speculative";
++        const bool jacobi = n_parallel > 1 &&
++            (parallel_mode == "jacobi" || parallel_mode == "speculative" || speculative);
++        const float pack_alpha = pack_prompt ? 0.15f : 0.f;
++        int packed_groups = 0;
++        float pack_l2 = 0.f;
++        if (pack_prompt && group_n >= 2 && n_prompt_tokens > protect_last) {
++            const int head = n_prompt_tokens - protect_last;
++            std::vector<float> saved_row(n_embd);
++            bool saved = false;
++            for (int i = 0; i + group_n <= head; i += group_n) {
++                std::vector<float> mean(n_embd, 0.f);
++                for (int k = 0; k < group_n; ++k) {
++                    const float * row = prompt_hidden.data() + (size_t)(i + k) * n_embd;
++                    for (int d = 0; d < n_embd; ++d) mean[d] += row[d];
++                }
++                const float inv = 1.f / (float) group_n;
++                for (float & v : mean) v *= inv;
++                for (int k = 0; k < group_n; ++k) {
++                    float * row = prompt_hidden.data() + (size_t)(i + k) * n_embd;
++                    if (!saved && k == 0) {
++                        std::copy(row, row + n_embd, saved_row.begin());
++                        saved = true;
++                    }
++                    for (int d = 0; d < n_embd; ++d)
++                        row[d] = (1.f - pack_alpha) * row[d] + pack_alpha * mean[d];
++                }
++                packed_groups++;
++            }
++            if (saved) {
++                const float * row = prompt_hidden.data();
++                double acc = 0.0;
++                for (int d = 0; d < n_embd; ++d) {
++                    const double diff = (double) row[d] - (double) saved_row[d];
++                    acc += diff * diff;
++                }
++                pack_l2 = (float) std::sqrt(acc);
++            }
++        }
++
++        // --- prime KV cache with prompt (fresh cache every request) ---
++        std::vector<llama_pos> prompt_positions(n_prompt_tokens);
++        for (int32_t i = 0; i < n_prompt_tokens; i++) {
++            prompt_positions[i] = i;
++        }
++
++        std::vector<float> prompt_out((size_t) n_prompt_tokens * n_embd);
++        int32_t ret;
++        {
++            std::lock_guard<std::mutex> lock(ctx_server.phx_mutex);
++            llama_kv_cache_clear(ctx_server.ctx);
++            ret = llama_phx_infer(ctx_server.ctx, prompt_hidden.data(), n_prompt_tokens, prompt_positions.data(), prompt_out.data());
++        }
++        if (ret != 0) {
++            res_error(res, format_error_response("llama_phx_infer (prompt) failed", ERROR_TYPE_SERVER));
++            return;
++        }
++
++        // --- sampling setup ---
++        std::mt19937 rng(seed != 0 ? (unsigned) seed : std::random_device{}());
++
++        auto sample_logit = [&rng](const float * logits, int32_t n_vocab, float temp, float p_top) -> llama_token {
++            if (n_vocab <= 0) return -1;
++
++            // Greedy (temperature == 0) -> argmax over the raw logits.
++            if (temp <= 1e-6f) {
++                llama_token best = 0;
++                for (int32_t i = 1; i < n_vocab; ++i) {
++                    if (logits[i] > logits[best]) best = i;
++                }
++                return best;
++            }
++
++            // Apply temperature and softmax.
++            float max_logit = *std::max_element(logits, logits + n_vocab);
++            std::vector<std::pair<double, llama_token>> probs;
++            probs.reserve(n_vocab);
++            double sum = 0.0;
++            for (llama_token i = 0; i < n_vocab; ++i) {
++                double p = std::exp(((double) logits[i] - (double) max_logit) / (double) temp);
++                if (!std::isfinite(p)) p = 0.0;
++                sum += p;
++                probs.emplace_back(p, i);
++            }
++            if (sum <= 0.0 || !std::isfinite(sum)) {
++                llama_token best = 0;
++                for (int32_t i = 1; i < n_vocab; ++i) {
++                    if (logits[i] > logits[best]) best = i;
++                }
++                return best;
++            }
++            for (auto & pr : probs) pr.first /= sum;
++
++            // Top-p (nucleus) filtering.
++            float clamped_top_p = std::clamp(p_top, 0.0f, 1.0f);
++            if (clamped_top_p <= 0.0f) clamped_top_p = 1.0f;
++            std::sort(probs.begin(), probs.end(),
++                      [](const auto & a, const auto & b) { return a.first > b.first; });
++            double cum = 0.0;
++            size_t keep = probs.size();
++            for (size_t i = 0; i < probs.size(); ++i) {
++                cum += probs[i].first;
++                if (cum >= clamped_top_p) {
++                    keep = i + 1;
++                    break;
++                }
++            }
++            probs.resize(keep);
++
++            // Renormalize and sample.
++            double psum = 0.0;
++            for (const auto & pr : probs) psum += pr.first;
++            if (psum > 0.0) {
++                for (auto & pr : probs) pr.first /= psum;
++            }
++            std::uniform_real_distribution<double> dist(0.0, 1.0);
++            double r = dist(rng);
++            cum = 0.0;
++            for (const auto & pr : probs) {
++                cum += pr.first;
++                if (r <= cum) return pr.second;
++            }
++            return probs.back().second;
++        };
++
++        std::vector<llama_token> generated_tokens;
++        std::vector<std::vector<float>> generated_hidden;
++        generated_tokens.reserve(max_tokens);
++        if (return_hidden) {
++            generated_hidden.reserve(max_tokens);
++        }
++
++        std::vector<float> last_hidden(n_embd);
++        std::copy(prompt_out.begin() + (size_t)(n_prompt_tokens - 1) * n_embd,
++                  prompt_out.begin() + (size_t) n_prompt_tokens * n_embd,
++                  last_hidden.begin());
++
++        std::vector<float> logits((size_t) n_vocab);
++        std::vector<float> embd(n_embd);
++        std::vector<float> infer_out(n_embd);
++        std::vector<llama_pos> gen_pos(1);
++
++        int jacobi_accepted = 0;
++        int jacobi_rounds = 0;
++        int jacobi_rejected = 0;
++        int speculative_draft = 0;
++        int speculative_accepted = 0;
++        int speculative_rejected = 0;
++        std::vector<llama_token> prompt_token_ids;
++        if (body.contains("content") && body.at("content").is_string()) {
++            const bool add_special = json_value(body, "add_special", true);
++            prompt_token_ids = tokenize_mixed(ctx_server.vocab, body.at("content").get<std::string>(), add_special, true);
++        } else if (body.contains("tokens") && body.at("tokens").is_array()) {
++            prompt_token_ids = body.at("tokens").get<llama_tokens>();
++        }
++        {
++            const llama_token bos = llama_vocab_bos(ctx_server.vocab);
++            if (bos >= 0 && !prompt_token_ids.empty() && prompt_token_ids.front() == bos)
++                prompt_token_ids.erase(prompt_token_ids.begin());
++        }
++        auto is_stop = [&](llama_token tok) {
++            return std::find(stop_token_ids.begin(), stop_token_ids.end(), tok) != stop_token_ids.end();
++        };
++        /* Jacobi still drafts, but a suffix that replays the prompt prefix
++           after an answer token is not committed. That keeps the window
++           from echoing the user sentence. */
++        auto replays_prompt = [&](llama_token next) -> bool {
++            if (prompt_token_ids.empty() || generated_tokens.empty()) return false;
++            std::vector<llama_token> seq = generated_tokens;
++            seq.push_back(next);
++            size_t best = 0;
++            const size_t max_len = std::min(seq.size(), prompt_token_ids.size());
++            for (size_t len = 1; len <= max_len; ++len) {
++                bool ok = true;
++                for (size_t k = 0; k < len; ++k) {
++                    if (seq[seq.size() - len + k] != prompt_token_ids[k]) {
++                        ok = false;
++                        break;
++                    }
++                }
++                if (ok) best = len;
++            }
++            if (best < 1 || seq.size() <= best) return false;
++            const size_t head = std::min<size_t>(4, prompt_token_ids.size());
++            for (size_t i = 0; i < seq.size() - best; ++i) {
++                bool in_head = false;
++                for (size_t k = 0; k < head; ++k) {
++                    if (seq[i] == prompt_token_ids[k]) {
++                        in_head = true;
++                        break;
++                    }
++                }
++                if (!in_head) return true;
++            }
++            return false;
++        };
++        auto repeats_earlier = [&](llama_token next) -> bool {
++            if (generated_tokens.size() < 6) return false;
++            std::vector<llama_token> seq = generated_tokens;
++            seq.push_back(next);
++            const size_t n = 4;
++            if (seq.size() < n + 4) return false;
++            for (size_t i = 0; i + n <= seq.size() - n; ++i) {
++                bool match = true;
++                for (size_t k = 0; k < n; ++k) {
++                    if (seq[i + k] != seq[seq.size() - n + k]) {
++                        match = false;
++                        break;
++                    }
++                }
++                if (match) return true;
++            }
++            return false;
++        };
++        auto repeating = [&]() {
++            const size_t n = generated_tokens.size();
++            if (n < 4) return false;
++            return generated_tokens[n - 1] == generated_tokens[n - 2] &&
++                   generated_tokens[n - 2] == generated_tokens[n - 3] &&
++                   generated_tokens[n - 3] == generated_tokens[n - 4];
++        };
++        {
++            std::lock_guard<std::mutex> lock(ctx_server.phx_mutex);
++            bool phx_have_logits = false;   // fused step: logits already in `logits`
++            auto commit_tok = [&](llama_token tok) -> bool {
++                generated_tokens.push_back(tok);
++                if (return_hidden) {
++                    generated_hidden.push_back(last_hidden);
++                }
++                gen_pos[0] = n_prompt_tokens + (int32_t) generated_tokens.size() - 1;
++                if (phx_fused_step) {
++                    // One llama_decode per token: token -> embedding -> 32 layers
++                    // -> final norm + lm_head.  Same math as enc(tok)->infer->dec,
++                    // without the two extra graphs/synchronisations per token.
++                    struct llama_batch fb = llama_batch_init(1, 0, 1);
++                    fb.n_tokens    = 1;
++                    fb.token[0]    = tok;
++                    fb.pos[0]      = gen_pos[0];
++                    fb.n_seq_id[0] = 1;
++                    fb.seq_id[0][0] = 0;
++                    fb.logits[0]   = 1;
++                    const int32_t ret = llama_decode(ctx_server.ctx, fb);
++                    llama_batch_free(fb);
++                    if (ret != 0) return false;
++                    const float * lg = llama_get_logits(ctx_server.ctx);
++                    if (lg == nullptr) return false;
++                    std::copy(lg, lg + n_vocab, logits.begin());
++                    return true;
++                }
++                if (llama_phx_encode(ctx_server.ctx, &tok, 1, embd.data()) != 0) return false;
++                if (llama_phx_infer(ctx_server.ctx, embd.data(), 1, gen_pos.data(), infer_out.data()) != 0) return false;
++                std::copy(infer_out.begin(), infer_out.begin() + n_embd, last_hidden.begin());
++                return true;
++            };
++            for (int32_t step = 0; step < max_tokens; ) {
++                int32_t dec_ret = 0;
++                if (!phx_have_logits) {
++                    dec_ret = llama_phx_decode(ctx_server.ctx, last_hidden.data(), 1, logits.data());
++                    if (dec_ret != 0) {
++                        res_error(res, format_error_response("llama_phx_decode failed", ERROR_TYPE_SERVER));
++                        return;
++                    }
++                }
++                phx_have_logits = false;
++
++                const llama_token tok = sample_logit(logits.data(), n_vocab, temperature, top_p);
++                if (speculative) {
++                    llama_token draft = 0;
++                    for (int32_t i = 1; i < n_vocab; ++i) {
++                        if (logits[i] > logits[draft]) draft = i;
++                    }
++                    speculative_draft++;
++                    if (draft == tok) speculative_accepted++;
++                    else speculative_rejected++;
++                }
++                if (is_stop(tok)) break;
++                if (replays_prompt(tok) || repeats_earlier(tok)) {
++                    jacobi_rejected++;
++                    break;
++                }
++                if (!commit_tok(tok)) {
++                    res_error(res, format_error_response("llama_phx step failed", ERROR_TYPE_SERVER));
++                    return;
++                }
++                if (phx_fused_step) phx_have_logits = true;
++                step++;
++                if (repeating()) break;
++
++                if (jacobi) {
++                    jacobi_rounds++;
++                    jacobi_accepted++;
++                    llama_token prev = tok;
++                    int guard = 1;
++                    while (guard < n_parallel && step < max_tokens) {
++                        if (!phx_fused_step) {
++                            dec_ret = llama_phx_decode(ctx_server.ctx, last_hidden.data(), 1, logits.data());
++                            if (dec_ret != 0) {
++                                res_error(res, format_error_response("llama_phx_decode failed", ERROR_TYPE_SERVER));
++                                return;
++                            }
++                        }
++                        llama_token greedy = 0;
++                        for (int32_t i = 1; i < n_vocab; ++i) {
++                            if (logits[i] > logits[greedy]) greedy = i;
++                        }
++                        if (speculative) speculative_draft++;
++                        if (is_stop(greedy) || greedy == prev) {
++                            if (speculative) speculative_rejected++;
++                            break;
++                        }
++                        if (replays_prompt(greedy) || repeats_earlier(greedy)) {
++                            jacobi_rejected++;
++                            if (speculative) speculative_rejected++;
++                            break;
++                        }
++                        if (!commit_tok(greedy)) {
++                            res_error(res, format_error_response("llama_phx step failed", ERROR_TYPE_SERVER));
++                            return;
++                        }
++                        if (phx_fused_step) phx_have_logits = true;
++                        prev = greedy;
++                        step++;
++                        guard++;
++                        jacobi_accepted++;
++                        if (speculative) speculative_accepted++;
++                        if (repeating()) break;
++                    }
++                    if (repeating()) break;
++                }
++            }
++        }
++
++        fprintf(stderr,
++                "[phx] pack_prompt=%d group_n=%d packed_groups=%d pack_l2=%.6f protect=%d parallel_mode=%s n_parallel=%d speculative=%d jacobi=%d fused_step=%d jacobi_rounds=%d jacobi_accepted=%d jacobi_rejected=%d speculative_draft=%d speculative_accepted=%d speculative_rejected=%d\n",
++                pack_prompt ? 1 : 0, group_n, packed_groups, pack_l2, protect_last,
++                parallel_mode.c_str(), n_parallel, speculative ? 1 : 0, jacobi ? 1 : 0,
++                phx_fused_step ? 1 : 0,
++                jacobi_rounds, jacobi_accepted, jacobi_rejected,
++                speculative_draft, speculative_accepted, speculative_rejected);
++        fflush(stderr);
++
++        json data = json{
++            {"n_tokens", (int) generated_tokens.size()},
++            {"tokens",   generated_tokens},
++            {"pack_prompt", pack_prompt},
++            {"group_n", group_n},
++            {"packed_groups", packed_groups},
++            {"pack_l2", pack_l2},
++            {"parallel_mode", parallel_mode},
++            {"n_parallel", n_parallel},
++            {"speculative", speculative},
++            {"jacobi_rounds", jacobi_rounds},
++            {"jacobi_accepted", jacobi_accepted},
++            {"jacobi_rejected", jacobi_rejected},
++            {"speculative_draft", speculative_draft},
++            {"speculative_accepted", speculative_accepted},
++            {"speculative_rejected", speculative_rejected},
++            {"context_units_used", context_units_used},
++            {"context_units_skipped", context_units_skipped},
++            {"unit_position", unit_position_used},
++            {"unit_tip_repeated", unit_tip_repeated},
++        };
++
++        if (decode_text) {
++            std::string text;
++            for (llama_token tok : generated_tokens) {
++                text += common_token_to_piece(ctx_server.ctx, tok);
++            }
++            data["text"] = text;
++        }
++
++        if (return_hidden) {
++            json hidden_json = json::array();
++            for (const auto & h : generated_hidden) {
++                hidden_json.push_back(h);
++            }
++            data["hidden"] = hidden_json;
++        }
++
++        res_ok(res, data);
++    };
++
+     const auto handle_embeddings_impl = [&ctx_server, &res_error, &res_ok](const httplib::Request & req, httplib::Response & res, oaicompat_type oaicompat) {
+         const json body = json::parse(req.body);
+ 
+@@ -4394,6 +5410,10 @@ int main(int argc, char ** argv) {
+     svr->Post("/embeddings",          handle_embeddings);
+     svr->Post("/v1/embeddings",       handle_embeddings_oai);
+     svr->Post("/rerank",              handle_rerank);
++    svr->Post("/phx/enc",             handle_phx_enc);
++    svr->Post("/phx/infer",           handle_phx_infer);
++    svr->Post("/phx/dec",             handle_phx_dec);
++    svr->Post("/phx/generate",        handle_phx_generate);
+     svr->Post("/reranking",           handle_rerank);
+     svr->Post("/v1/rerank",           handle_rerank);
+     svr->Post("/v1/reranking",        handle_rerank);
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+index 671d2a81..3ee54d0d 100644
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -3,11 +3,24 @@
+ #include "llama-impl.h"
+ #include "llama-mmap.h"
+ 
++#include <algorithm>
+ #include <cassert>
+ #include <cmath>
+ #include <cstring>
+ #include <stdexcept>
+ 
++static inline float llama_style_adapter_effective_bias(const struct llama_context & lctx) {
++    const auto & st = lctx.style_adapter;
++    const float lim = std::max(0.001f, st.clip_abs);
++    const float composed = st.bias
++        + st.feature_keyword_gain * st.feature_keyword_density
++        + st.feature_sentiment_gain * st.feature_sentiment
++        + st.feature_punctuation_gain * st.feature_punctuation_density
++        + st.graph_edge_gain * st.graph_edge_weight
++        + st.graph_residual_gain * st.graph_residual;
++    return std::clamp(composed, -lim, lim);
++}
++
+ void llama_set_k_shift(struct llama_context & lctx) {
+     const int64_t kv_size = lctx.kv_self.size;
+ 
+@@ -90,7 +103,14 @@ void llama_set_inputs(llama_context & lctx, const llama_ubatch & ubatch) {
+         //GGML_ASSERT(lctx.inp_out_ids && "every model that can must skip unused outputs");
+ 
+         if (!lctx.inp_out_ids) {
+-            LLAMA_LOG_WARN("%s: 'lctx.inp_out_ids' is not created\n", __func__);
++            // Phoenix stage graphs (LLAMA_PHX_STAGE_ENC / _DEC) stop before the
++            // last transformer layer and therefore never build inp_out_ids.
++            // When every ubatch token is an output (n_outputs == n_tokens) the
++            // identity mapping below is exactly what would have been written, so
++            // this is expected, not an error: warn only when out_ids are needed.
++            if (lctx.n_outputs != (int64_t) ubatch.n_tokens) {
++                LLAMA_LOG_WARN("%s: 'lctx.inp_out_ids' is not created\n", __func__);
++            }
+         } else {
+             const int64_t n_tokens = ubatch.n_tokens;
+ 
+@@ -127,6 +147,7 @@ void llama_set_inputs(llama_context & lctx, const llama_ubatch & ubatch) {
+     );
+ 
+     if (lctx.inp_KQ_mask || lctx.inp_KQ_mask_swa) {
++        const float style_effective_bias = lctx.style_adapter.enabled ? llama_style_adapter_effective_bias(lctx) : 0.0f;
+         // NOTE: hparams.causal_attn indicates the model is capable of generation and uses the kv cache.
+         if (cparams.causal_attn && !lctx.is_encoding) {
+             const int64_t n_kv         = kv_self.n;
+@@ -168,6 +189,9 @@ void llama_set_inputs(llama_context & lctx, const llama_ubatch & ubatch) {
+                                 } else {
+                                     f = 0.0f;
+                                 }
++                                if (lctx.style_adapter.enabled) {
++                                    f += style_effective_bias;
++                                }
+                             }
+ 
+                             if (data) {
+@@ -231,6 +255,9 @@ void llama_set_inputs(llama_context & lctx, const llama_ubatch & ubatch) {
+                                         } else {
+                                             f = 0.0f;
+                                         }
++                                        if (lctx.style_adapter.enabled) {
++                                            f += style_effective_bias;
++                                        }
+                                         break;
+                                     }
+                                 }
+@@ -657,6 +684,227 @@ void llama_set_causal_attn(struct llama_context * ctx, bool causal_attn) {
+     ctx->cparams.causal_attn = causal_attn;
+ }
+ 
++void llama_phx_set_stage(struct llama_context * ctx, enum llama_phx_stage stage) {
++    if (!ctx) {
++        return;
++    }
++    ctx->phx_split.stage = stage;
++}
++
++enum llama_phx_stage llama_phx_get_stage(struct llama_context * ctx) {
++    if (!ctx) {
++        return LLAMA_PHX_STAGE_FULL;
++    }
++    return ctx->phx_split.stage;
++}
++
++// Shared helper: run one phx stage through the normal llama_decode() path,
++// temporarily overriding cparams.embeddings/pooling_type as needed so that
++// the existing output-extraction code in llama_decode_impl() (llama.cpp)
++// routes the stage's result into either lctx.embd (hidden-state stages) or
++// lctx.logits (the dec stage), then restores the previous settings.
++static int32_t llama_phx_run_stage(
++        struct llama_context * ctx,
++        enum llama_phx_stage    stage,
++        const llama_token     * tokens,     // used for ENC only
++        const float           * in_hidden,  // used for INFER / DEC
++        int32_t                 n_tokens,
++        const llama_pos       * positions,  // may be NULL, used for INFER only
++        float                 * out_buf) {
++    if (!ctx || n_tokens <= 0 || out_buf == nullptr) {
++        return -1;
++    }
++    if (stage == LLAMA_PHX_STAGE_ENC && tokens == nullptr) {
++        return -1;
++    }
++    if ((stage == LLAMA_PHX_STAGE_INFER || stage == LLAMA_PHX_STAGE_DEC) && in_hidden == nullptr) {
++        return -1;
++    }
++
++    const int32_t n_embd = llama_model_n_embd(&ctx->model);
++
++    const bool                saved_embeddings   = ctx->cparams.embeddings;
++    const enum llama_pooling_type saved_pooling  = ctx->cparams.pooling_type;
++    const enum llama_phx_stage saved_stage        = ctx->phx_split.stage;
++
++    const bool needs_hidden_output = (stage == LLAMA_PHX_STAGE_ENC || stage == LLAMA_PHX_STAGE_INFER);
++    if (needs_hidden_output) {
++        // route through the existing "token embeddings" (pooling==NONE)
++        // extraction path in llama_decode_impl(), which already copies
++        // per-token float vectors into lctx.embd.
++        ctx->cparams.embeddings   = true;
++        ctx->cparams.pooling_type = LLAMA_POOLING_TYPE_NONE;
++    } else {
++        // dec: reuse the normal logits path unchanged.
++        ctx->cparams.embeddings = false;
++    }
++
++    ctx->phx_split.stage = stage;
++
++    const int32_t n_embd_batch = (stage == LLAMA_PHX_STAGE_ENC) ? 0 : n_embd;
++    struct llama_batch batch = llama_batch_init(n_tokens, n_embd_batch, 1);
++    batch.n_tokens = n_tokens;
++
++    for (int32_t i = 0; i < n_tokens; ++i) {
++        if (stage == LLAMA_PHX_STAGE_ENC) {
++            batch.token[i] = tokens[i];
++        } else {
++            std::memcpy(batch.embd + (size_t) i * n_embd, in_hidden + (size_t) i * n_embd, n_embd * sizeof(float));
++        }
++        batch.pos[i]      = positions ? positions[i] : i;
++        batch.n_seq_id[i] = 1;
++        batch.seq_id[i][0] = 0;
++        batch.logits[i]   = 1; // we need output for every token, not just the last
++    }
++
++    const int32_t ret = llama_decode(ctx, batch);
++
++    if (ret == 0) {
++        if (needs_hidden_output) {
++            const float * embd = llama_get_embeddings(ctx);
++            if (embd != nullptr) {
++                std::memcpy(out_buf, embd, (size_t) n_tokens * n_embd * sizeof(float));
++            }
++        } else {
++            const float * logits = llama_get_logits(ctx);
++            if (logits != nullptr) {
++                const int32_t n_vocab = llama_vocab_n_tokens(llama_model_get_vocab(&ctx->model));
++                std::memcpy(out_buf, logits, (size_t) n_tokens * n_vocab * sizeof(float));
++            }
++        }
++    }
++
++    llama_batch_free(batch);
++
++    ctx->cparams.embeddings   = saved_embeddings;
++    ctx->cparams.pooling_type = saved_pooling;
++    ctx->phx_split.stage      = saved_stage;
++
++    return ret;
++}
++
++int32_t llama_phx_encode(
++        struct llama_context * ctx,
++          const llama_token *  tokens,
++                    int32_t    n_tokens,
++                      float *  out_hidden) {
++    return llama_phx_run_stage(ctx, LLAMA_PHX_STAGE_ENC, tokens, nullptr, n_tokens, nullptr, out_hidden);
++}
++
++int32_t llama_phx_infer(
++        struct llama_context * ctx,
++                  const float * in_hidden,
++                      int32_t   n_tokens,
++              const llama_pos * positions,
++                        float * out_hidden) {
++    return llama_phx_run_stage(ctx, LLAMA_PHX_STAGE_INFER, nullptr, in_hidden, n_tokens, positions, out_hidden);
++}
++
++int32_t llama_phx_decode(
++        struct llama_context * ctx,
++                  const float * in_hidden,
++                      int32_t   n_tokens,
++                        float * out_logits) {
++    return llama_phx_run_stage(ctx, LLAMA_PHX_STAGE_DEC, nullptr, in_hidden, n_tokens, nullptr, out_logits);
++}
++
++void llama_style_adapter_enable(struct llama_context * ctx, bool enabled) {
++    if (!ctx) {
++        return;
++    }
++    ctx->style_adapter.enabled = enabled;
++}
++
++void llama_style_adapter_set_target(struct llama_context * ctx, float target_align) {
++    if (!ctx) {
++        return;
++    }
++    if (!std::isfinite(target_align)) {
++        return;
++    }
++    ctx->style_adapter.target_align = std::clamp(target_align, 0.0f, 1.0f);
++}
++
++void llama_style_adapter_configure(struct llama_context * ctx, float lr, float clip_abs) {
++    if (!ctx) {
++        return;
++    }
++    if (std::isfinite(lr) && lr > 0.0f) {
++        ctx->style_adapter.lr = lr;
++    }
++    if (std::isfinite(clip_abs) && clip_abs > 0.0f) {
++        ctx->style_adapter.clip_abs = clip_abs;
++    }
++}
++
++float llama_style_adapter_train_step(struct llama_context * ctx, float observed_align, float loss_scale, float keyword_density, float sentiment, float punctuation_density, float graph_edge_weight, float graph_residual) {
++    if (!ctx) {
++        return 0.0f;
++    }
++    if (!std::isfinite(observed_align)) {
++        observed_align = 0.0f;
++    }
++    if (!std::isfinite(loss_scale) || loss_scale <= 0.0f) {
++        loss_scale = 1.0f;
++    }
++    if (!std::isfinite(keyword_density)) {
++        keyword_density = 0.0f;
++    }
++    if (!std::isfinite(sentiment)) {
++        sentiment = 0.0f;
++    }
++    if (!std::isfinite(punctuation_density)) {
++        punctuation_density = 0.0f;
++    }
++    if (!std::isfinite(graph_edge_weight)) {
++        graph_edge_weight = 0.0f;
++    }
++    if (!std::isfinite(graph_residual)) {
++        graph_residual = 0.0f;
++    }
++
++    keyword_density = std::clamp(keyword_density, 0.0f, 1.0f);
++    sentiment = std::clamp(sentiment, -1.0f, 1.0f);
++    punctuation_density = std::clamp(punctuation_density, 0.0f, 1.0f);
++    graph_edge_weight = std::clamp(graph_edge_weight, 0.0f, 1.0f);
++    graph_residual = std::clamp(graph_residual, 0.0f, 1.0f);
++
++    ctx->style_adapter.feature_keyword_density = keyword_density;
++    ctx->style_adapter.feature_sentiment = sentiment;
++    ctx->style_adapter.feature_punctuation_density = punctuation_density;
++    ctx->style_adapter.graph_edge_weight = graph_edge_weight;
++    ctx->style_adapter.graph_residual = graph_residual;
++
++    const float clipped_observed = std::clamp(observed_align, 0.0f, 1.0f);
++    const float err = ctx->style_adapter.target_align - clipped_observed;
++    const float grad = err * loss_scale;
++    const float next_bias = ctx->style_adapter.bias + ctx->style_adapter.lr * grad;
++    const float lim = std::max(0.001f, ctx->style_adapter.clip_abs);
++    ctx->style_adapter.bias = std::clamp(next_bias, -lim, lim);
++
++    const float feature_lr = ctx->style_adapter.lr * 0.25f;
++    const float next_keyword_gain = ctx->style_adapter.feature_keyword_gain + feature_lr * grad * keyword_density;
++    const float next_sentiment_gain = ctx->style_adapter.feature_sentiment_gain + feature_lr * grad * sentiment;
++    const float next_punctuation_gain = ctx->style_adapter.feature_punctuation_gain + feature_lr * grad * punctuation_density;
++    const float next_graph_edge_gain = ctx->style_adapter.graph_edge_gain + feature_lr * grad * graph_edge_weight;
++    const float next_graph_residual_gain = ctx->style_adapter.graph_residual_gain - feature_lr * grad * graph_residual;
++    ctx->style_adapter.feature_keyword_gain = std::clamp(next_keyword_gain, -lim, lim);
++    ctx->style_adapter.feature_sentiment_gain = std::clamp(next_sentiment_gain, -lim, lim);
++    ctx->style_adapter.feature_punctuation_gain = std::clamp(next_punctuation_gain, -lim, lim);
++    ctx->style_adapter.graph_edge_gain = std::clamp(next_graph_edge_gain, -lim, lim);
++    ctx->style_adapter.graph_residual_gain = std::clamp(next_graph_residual_gain, -lim, lim);
++
++    ctx->style_adapter.steps += 1;
++    return llama_style_adapter_effective_bias(*ctx);
++}
++
++float llama_style_adapter_get_bias(struct llama_context * ctx) {
++    if (!ctx) {
++        return 0.0f;
++    }
++    return llama_style_adapter_effective_bias(*ctx);
++}
++
+ void llama_synchronize(struct llama_context * ctx) {
+     ggml_backend_sched_synchronize(ctx->sched.get());
+ 
