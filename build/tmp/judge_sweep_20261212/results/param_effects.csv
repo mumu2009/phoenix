@@ -1,0 +1,55 @@
+outcome,factor,partial_r2,lo,hi
+accuracy,(full model R2),0.0003,,
+accuracy,language,0.0001,0.0,0.0003
+accuracy,rubric,0.0001,0.0,0.0005
+accuracy,temperature,0.0,0.0,0.0001
+accuracy,top_p,0.0,0.0,0.0001
+accuracy,repetition_penalty,0.0,0.0,0.0001
+accuracy,system,0.0001,0.0,0.0004
+accuracy,max_tokens,0.0,0.0,0.0002
+accuracy,model,0.0001,0.0,0.0005
+position (choose_a),(full model R2),0.3872,,
+position (choose_a),language,0.1043,0.0886,0.1252
+position (choose_a),rubric,0.1019,0.0908,0.1157
+position (choose_a),temperature,0.0012,0.0005,0.0023
+position (choose_a),top_p,0.0055,0.0033,0.0083
+position (choose_a),repetition_penalty,0.031,0.0234,0.0413
+position (choose_a),system,0.0641,0.057,0.0722
+position (choose_a),max_tokens,0.0833,0.0726,0.0963
+position (choose_a),model,0.0838,0.0689,0.0979
+parse success,(full model R2),0.1309,,
+parse success,language,0.0353,0.0259,0.0447
+parse success,rubric,0.0244,0.0175,0.0312
+parse success,temperature,0.0021,0.0009,0.0039
+parse success,top_p,0.0157,0.0117,0.0199
+parse success,repetition_penalty,0.0007,0.0001,0.0017
+parse success,system,0.0239,0.0172,0.0314
+parse success,max_tokens,0.0044,0.003,0.0059
+parse success,model,0.0405,0.0339,0.0475
+cell-level first_slot_rate,(full model R2),0.5029,,
+cell-level first_slot_rate,language,0.1571,0.1435,0.1703
+cell-level first_slot_rate,rubric,0.1538,0.1392,0.1692
+cell-level first_slot_rate,temperature,0.0019,0.0008,0.0034
+cell-level first_slot_rate,top_p,0.0088,0.0058,0.0124
+cell-level first_slot_rate,repetition_penalty,0.0488,0.0416,0.0566
+cell-level first_slot_rate,system,0.0988,0.0893,0.1077
+cell-level first_slot_rate,max_tokens,0.1271,0.1118,0.1426
+cell-level first_slot_rate,model,0.1278,0.1118,0.1418
+cell-level accuracy,(full model R2),0.1846,,
+cell-level accuracy,language,0.0517,0.0014,0.1306
+cell-level accuracy,rubric,0.0417,0.0019,0.1749
+cell-level accuracy,temperature,0.0004,0.0,0.0502
+cell-level accuracy,top_p,0.0076,0.0,0.0461
+cell-level accuracy,repetition_penalty,0.0074,0.0,0.059
+cell-level accuracy,system,0.0459,0.0024,0.1348
+cell-level accuracy,max_tokens,0.0013,0.0,0.072
+cell-level accuracy,model,0.0655,0.0001,0.1838
+cell-level parse_rate,(full model R2),0.09,,
+cell-level parse_rate,language,0.0256,0.0193,0.0315
+cell-level parse_rate,rubric,0.0197,0.0139,0.0256
+cell-level parse_rate,temperature,0.0,0.0,0.0007
+cell-level parse_rate,top_p,0.0118,0.0089,0.0142
+cell-level parse_rate,repetition_penalty,0.0006,0.0,0.0022
+cell-level parse_rate,system,0.0128,0.0105,0.0161
+cell-level parse_rate,max_tokens,0.0046,0.0028,0.0066
+cell-level parse_rate,model,0.0327,0.0233,0.0418

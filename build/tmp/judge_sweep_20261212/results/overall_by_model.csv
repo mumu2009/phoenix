@@ -1,0 +1,3 @@
+model,n_calls,n_parsed,parse_rate,first_slot_rate,pos_bias,accuracy,tie_rate
+qwen25-1.5b,4800,4799,0.9998,0.2558,-0.2442,0.5054,0.006
+smollm2-1.7b,1600,1521,0.9506,0.521,0.021,0.4954,0.0322

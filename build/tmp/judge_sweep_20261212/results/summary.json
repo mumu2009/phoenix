@@ -1,0 +1,80 @@
+{
+ "rows": 6400,
+ "models": [
+  "qwen25-1.5b",
+  "smollm2-1.7b"
+ ],
+ "calls_per_model": {
+  "qwen25-1.5b": 4800,
+  "smollm2-1.7b": 1600
+ },
+ "pairs_per_model": {
+  "qwen25-1.5b": 120,
+  "smollm2-1.7b": 40
+ },
+ "parse_rate": 0.9875,
+ "parse_rate_by_model": {
+  "qwen25-1.5b": 0.9998,
+  "smollm2-1.7b": 0.9506
+ },
+ "accuracy_by_model": {
+  "qwen25-1.5b": 0.5054,
+  "smollm2-1.7b": 0.4954
+ },
+ "first_slot_rate_by_model": {
+  "qwen25-1.5b": 0.2558,
+  "smollm2-1.7b": 0.521
+ },
+ "call_level_full_r2": {
+  "accuracy": 0.0003,
+  "position (choose_a)": 0.3872,
+  "parse success": 0.1309
+ },
+ "n_model_cells": 40,
+ "achieved_pairs_per_cell_min": 13,
+ "achieved_pairs_per_cell_max": 120,
+ "achieved_calls_per_cell_min": 80,
+ "achieved_calls_per_cell_max": 240,
+ "cells_with_accuracy_ci_above_chance": 0,
+ "median_abs_pos_bias": 0.4832897489539749,
+ "share_cells_abs_pos_bias_gt_0.4": 0.775,
+ "tie_rate_by_rubric": {
+  "letter": 0.0,
+  "score": 0.0348,
+  "yesno": 0.0
+ },
+ "score_m1_tie_rate": 0.0,
+ "letter_m1_consistency": 0.33333333333333326,
+ "best_cell": {
+  "model": "qwen25-1.5b",
+  "cell_id": "c07",
+  "language": "en",
+  "rubric": "letter",
+  "temperature": 0.7,
+  "top_p": 1.0,
+  "repetition_penalty": 1.15,
+  "system": "literal",
+  "max_tokens": 1,
+  "n_parsed": 240,
+  "accuracy": 0.55,
+  "accuracy_lo": 0.4833,
+  "accuracy_hi": 0.6083,
+  "p_binom": 0.14800580076020603
+ },
+ "worst_cell": {
+  "model": "qwen25-1.5b",
+  "cell_id": "c19",
+  "n_parsed": 240,
+  "accuracy": 0.4792,
+  "accuracy_lo": 0.4417,
+  "accuracy_hi": 0.5167
+ },
+ "most_balanced_cell": {
+  "model": "qwen25-1.5b",
+  "cell_id": "c07",
+  "first_slot_rate": 0.4,
+  "pos_bias": -0.1,
+  "n_parsed": 240,
+  "accuracy": 0.55
+ }
+}
