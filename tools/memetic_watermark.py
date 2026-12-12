@@ -122,10 +122,27 @@ DEPENDENCE_HAIRCUT = 0.5  # evidence haircut for correlated markers (declared)
 I_CAP_BITS = 40.0         # hard cap on effective evidence (declared conservatism)
 Q_COPY = 0.6              # fraction of marker-bearing docs a partial copier takes
 K_DETECT = 2              # need >= 2 independent marker instances to call a match
-TARGET_P_DET = 0.75       # redundancy target
+TARGET_P_DET = 0.75       # redundancy target = pinned TPR floor
 D_STAR = 0.25             # reference copy depth for the redundancy target
 M_COMPARISONS = 1000      # projects/documents scanned for the false-attribution table
 BOOT_SEED = 20261123
+
+# --- pinned operation point (2026-12-12 adoption) ---------------------------
+# The release gate used to pass while the detection power at the natural
+# operating point was below its own target (p_detect(k=2, d=0.25) = 0.615 vs
+# 0.75).  These values are now explicit and every one of them is evaluated by
+# `check` and recorded in the registry's `operation_point` block.  Changing any
+# of them changes the release claim, so they are declared here, not inferred.
+OPERATION_POINT = {
+    "copy_depth": D_STAR,          # d* = 0.25
+    "detector_k": K_DETECT,        # k = 2 instances
+    "tpr_floor": TARGET_P_DET,     # TPR floor = 0.75
+    # Alpha must name its scanning scale: alpha_eff ~ 6e-6 at one project is
+    # ~0.60 % when 1,000 projects are scanned (and ~5.8 % at 10,000).
+    "alpha_scope_projects": 1000,
+    "alpha_eff_max": 0.006,
+    "wsi_conservative_floor_bits": 5.8,
+}
 
 # Survival priors: probability that a redistributor who takes a marker-bearing file
 # actually reproduces this marker (declared priors, not measurements).
@@ -271,6 +288,36 @@ EMBED_PLAN = [
      "marker": "LX-01", "mode": "prose", "count": 1,
      "block": ["两臂表只示意变量差异；文档里的示例表按三行规模给出：样例三行，折一次就够。 "
                "完整运行记录在 §2.3。"]},
+    # -----------------------------------------------------------------------
+    # 2026-12-12 adoption: +5 additive placements (3x LX-02, 2x LX-01).
+    # The pinned operation point (d*=0.25, k=2, TPR floor 0.75) needs 21
+    # placements; 16 were embedded, so these five close the gap to 21.  The
+    # sixteen blocks above are byte-for-byte untouched: this is additive, not a
+    # rewrite, and removing these five entries + their inserted blocks restores
+    # the previous release numbers exactly.
+    # -----------------------------------------------------------------------
+    {"file": "README.md", "anchor": "### Safety & Monitoring", "marker": "LX-02",
+     "mode": "prose", "count": 1,
+     "block": ["Documentation samples in this section stay deliberately small: "
+               "Three rows, one fold. Every measured table is printed in full "
+               "elsewhere in the file."]},
+    {"file": "README_SOFTWARE.md", "anchor": "### Configuration Priority", "marker": "LX-02",
+     "mode": "prose", "count": 1,
+     "block": ["The configuration examples stay at sample size: Three rows, one fold. "
+               "The measured parameter tables are complete."]},
+    {"file": "doc/v10.1/memetic_frame_impl.md",
+     "anchor": "## 5. How a future extractor plugs in", "marker": "LX-02",
+     "mode": "code", "count": 1,
+     "block": ["// Three rows, one fold. A plug-in extractor returns a short sample "
+               "list first; measured frames are full."]},
+    {"file": "doc/v10.1/unit_row_utility_rig.md",
+     "anchor": "## 4. 局限（预先声明，诚实边界）", "marker": "LX-01",
+     "mode": "prose", "count": 1,
+     "block": ["边界说明同样保持最小示例：样例三行，折一次就够。 完整结果表不按示例规模截断。"]},
+    {"file": "doc/v10.1/io_signal_matrix_design.md",
+     "anchor": "## 7. 依赖与阻塞（明确，不空等）", "marker": "LX-01",
+     "mode": "prose", "count": 1,
+     "block": ["依赖清单按文档示例规模给出：样例三行，折一次就够。 实际排期表是完整清单，不截断。"]},
 ]
 
 BANNED_ADDRESSEE = ["你", "你们", "我们", "大家", "请", "别忘", "记得",
@@ -966,6 +1013,105 @@ def get_block(p):
     return []
 
 
+def _placement_block_present(text, anchor, block):
+    """True when the placement's block is already in its target section.
+
+    Same idempotency rule as insert_block(): a substantive line of the block
+    must appear inside the anchor's section.  This is what makes "embedded"
+    mean the sentence is in the doc, not merely planned in EMBED_PLAN.
+    """
+    lines = text.splitlines()
+    sec = find_section(lines, anchor)
+    if sec is None:
+        return False
+    i, j = sec
+    body = "\n".join(lines[i:j])
+    meaningful = [b.strip() for b in block if len(b.strip()) >= 12]
+    return bool(meaningful) and any(b in body for b in meaningful)
+
+
+def placement_presence(pl):
+    """Per-placement embedded flag, derived from the doc tree (not the plan)."""
+    rows = []
+    for p in pl:
+        path = os.path.join(ROOT, p["file"])
+        embedded = False
+        if os.path.exists(path):
+            try:
+                text = open(path, encoding="utf-8").read()
+            except OSError:
+                text = ""
+            embedded = _placement_block_present(text, p["anchor"], get_block(p))
+        rows.append({"file": p["file"], "anchor": p["anchor"], "marker": p["marker"],
+                     "embedded": bool(embedded)})
+    return rows
+
+
+def operation_point(markers, pl, ev, strength):
+    """The pinned release-gate operation point, evaluated against the doc tree.
+
+    This is the block that used to be implicit: copy depth d*, detector k, the
+    TPR floor, the alpha scanning scope, and the conservative WSI floor.  The
+    gate passes only when every one of them holds on the *embedded* placements,
+    so the check cannot report success at p_detect = 0.615 against a 0.75 floor.
+    """
+    presence = placement_presence(pl)
+    embedded = [p for p, r in zip(pl, presence) if r["embedded"]]
+    n_planned = total_placements(pl)
+    n_embedded = total_placements(embedded)
+    s_eff = survival_eff(markers, embedded) if embedded else 0.0
+    n_needed = redundancy_needed(Q_COPY, s_eff, K_DETECT, TARGET_P_DET, D_STAR) \
+        if s_eff > 0 else None
+    curve = detection_curve(n_embedded, Q_COPY, s_eff, (D_STAR,), K_DETECT)[0] \
+        if s_eff > 0 else {"p_detect_ge%d" % K_DETECT: 0.0}
+    p_det = curve["p_detect_ge%d" % K_DETECT]
+    fa = false_attribution(ev["alpha_effective"])
+    alpha_at_scope = next((r["p_at_least_one_false_match"] for r in fa
+                           if r["projects_scanned"] == OPERATION_POINT["alpha_scope_projects"]),
+                          None)
+    wsi_c = strength["WSI_conservative_bits"]
+    alpha_ok = (alpha_at_scope is not None and
+                alpha_at_scope <= OPERATION_POINT["alpha_eff_max"] + 1e-12)
+    checks = {
+        "tpr_at_floor": bool(p_det >= OPERATION_POINT["tpr_floor"]),
+        "placements_at_least_needed": bool(n_needed is not None and n_embedded >= n_needed),
+        "all_planned_placements_embedded": bool(n_embedded == n_planned),
+        "alpha_within_scope": bool(alpha_ok),
+        "wsi_conservative_at_floor": bool(
+            wsi_c >= OPERATION_POINT["wsi_conservative_floor_bits"]),
+    }
+    by_marker = {}
+    for p in embedded:
+        by_marker[p["marker"]] = by_marker.get(p["marker"], 0) + int(p["count"])
+    return {
+        "copy_depth": OPERATION_POINT["copy_depth"],
+        "detector_k": OPERATION_POINT["detector_k"],
+        "tpr_floor": OPERATION_POINT["tpr_floor"],
+        "alpha_scope": {
+            "projects_scanned": OPERATION_POINT["alpha_scope_projects"],
+            "alpha_eff_max": OPERATION_POINT["alpha_eff_max"],
+            "alpha_eff_at_scope": alpha_at_scope,
+        },
+        "wsi_conservative_floor_bits": OPERATION_POINT["wsi_conservative_floor_bits"],
+        "wsi_conservative_bits": wsi_c,
+        "n_needed": n_needed,
+        "n_planned": n_planned,
+        "n_embedded": n_embedded,
+        "embedded_by_marker": by_marker,
+        "placements_missing": [r["file"] + " :: " + r["anchor"] for r in presence
+                               if not r["embedded"]],
+        "s_eff_embedded": round(s_eff, 4),
+        "p_detect_ge_k": p_det,
+        "p_detect_source": ("binomial tail over the %d embedded placements at "
+                            "d* = %.2f, k = %d, s_eff = %.4f"
+                            % (n_embedded, D_STAR, K_DETECT, s_eff)),
+        "checks": checks,
+        "meets_floor": bool(all(checks.values())),
+        "note": ("every check must hold; the 2026-12-12 finding was 16 embedded "
+                 "placements -> p_detect 0.615 vs a 0.75 floor, with no gate"),
+    }
+
+
 # ---------------------------------------------------------------------------
 # commands
 # ---------------------------------------------------------------------------
@@ -998,6 +1144,7 @@ def build_registry():
     n_min = redundancy_needed(Q_COPY, s_eff, K_DETECT, TARGET_P_DET, D_STAR)
     fa = false_attribution(ev["alpha_effective"])
     strength = wsi(markers, ev, pl)
+    op = operation_point(markers, pl, ev, strength)
     approved_markers = {mid: m for mid, m in markers.items() if m.get("approved", True)}
     gates_all = all(all(c["pass"] for c in checks_as_dicts(m))
                     for m in approved_markers.values())
@@ -1068,12 +1215,15 @@ def build_registry():
                            "gate; ties broken by lower p_bg"),
         "markers": serial,
         "evidence": ev,
+        "operation_point": op,
         "detection": {"T_placements": T, "q": Q_COPY, "s_eff": round(s_eff, 4),
                       "k": K_DETECT, "by_depth": det,
                       "redundancy": {"target_p_det": TARGET_P_DET, "d_star": D_STAR,
                                      "n_needed": n_min,
                                      "n_planned": T,
-                                     "meets_target": bool(n_min is not None and T >= n_min)}},
+                                     "n_embedded": op["n_embedded"],
+                                     "p_detect_ge_k_at_d_star": op["p_detect_ge_k"],
+                                     "meets_target": op["meets_floor"]}},
         "false_attribution": {
             "alpha_effective": ev["alpha_effective"],
             "alpha_single_weakest_marker": max(m["p_bg"] for m in approved_markers.values()),
@@ -1318,16 +1468,46 @@ def cmd_check(args):
         for c in checks_as_dicts(m):
             if not c["pass"]:
                 bad.append((mid, c["check"], c["evidence"]))
+    op = reg["operation_point"]
+    chk = op["checks"]
     print("markers (approved): %s" % ", ".join(sorted(approved)))
     print("markers (retained, NOT approved): %s" % (", ".join(not_approved) or "none"))
-    print("gate failures: %s" % (bad or "none"))
-    print("all gates pass: %s" % ("YES" if not bad else "NO"))
+    print("harmlessness gate failures: %s" % (bad or "none"))
+    print("harmlessness gates pass: %s" % ("YES" if not bad else "NO"))
     print("evidence (effective): %.1f bits, alpha %.3g" %
           (reg["evidence"]["I_effective_bits"], reg["evidence"]["alpha_effective"]))
-    print("placements approved: %d" % reg["approval"]["placements_approved"])
-    print("WSI: %.1f bits CI %s" % (reg["strength"]["WSI_bits"],
-                                    reg["strength"]["WSI_ci95"]))
-    return 0 if not bad else 1
+    print("")
+    print("PINNED OPERATION POINT (release gate):")
+    print("  copy depth d*        : %.2f" % op["copy_depth"])
+    print("  detector k          : %d marker instances" % op["detector_k"])
+    print("  TPR floor            : %.2f" % op["tpr_floor"])
+    print("  alpha scope          : %d projects scanned (alpha_eff_max %.4g)"
+          % (op["alpha_scope"]["projects_scanned"],
+             op["alpha_scope"]["alpha_eff_max"]))
+    print("  WSI conservative floor: %.2f bits" % op["wsi_conservative_floor_bits"])
+    print("")
+    print("  placements            : planned %d, embedded %d, n_needed %s  -> %s"
+          % (op["n_planned"], op["n_embedded"], op["n_needed"],
+             "PASS" if chk["placements_at_least_needed"] else "FAIL"))
+    print("  p_detect(k=%d, d*=%.2f): %.4f vs floor %.2f  -> %s"
+          % (op["detector_k"], op["copy_depth"], op["p_detect_ge_k"],
+             op["tpr_floor"], "PASS" if chk["tpr_at_floor"] else "FAIL"))
+    print("  alpha at %d projects : %.6g vs max %.4g  -> %s"
+          % (op["alpha_scope"]["projects_scanned"],
+             op["alpha_scope"]["alpha_eff_at_scope"] or 0.0,
+             op["alpha_scope"]["alpha_eff_max"],
+             "PASS" if chk["alpha_within_scope"] else "FAIL"))
+    print("  WSI conservative      : %.3f bits vs floor %.2f  -> %s"
+          % (op["wsi_conservative_bits"], op["wsi_conservative_floor_bits"],
+             "PASS" if chk["wsi_conservative_at_floor"] else "FAIL"))
+    if not chk["all_planned_placements_embedded"]:
+        print("  placements not embedded: %s" % "; ".join(op["placements_missing"]))
+    print("  p_detect basis        : %s" % op["p_detect_source"])
+    gate_ok = bool(op["meets_floor"])
+    print("")
+    print("operation-point gate: %s" % ("PASS" if gate_ok else "FAIL"))
+    print("overall release gate: %s" % ("PASS" if (gate_ok and not bad) else "FAIL"))
+    return 0 if (gate_ok and not bad) else 1
 
 
 # ---------------------------------------------------------------------------
@@ -1382,6 +1562,16 @@ def selftest_logic():
     ok &= abs(binom_tail_ge(10, 1.0, 2) - 1.0) < 1e-12
     ok &= binom_tail_ge(10, 0.0, 1) == 0.0
     ok &= 0.0 < binom_tail_ge(10, 0.5, 1) < 1.0
+    # pinned operation point: the historical 16 placements are below the floor;
+    # the 21-placement release is above it, and 21 is the minimum that clears it.
+    s_eff_ref = 0.8375  # the historical 10x LX-02 (0.80) + 6x LX-01 (0.90) mix
+    p16 = detection_curve(16, Q_COPY, s_eff_ref, (D_STAR,), K_DETECT)[0]["p_detect_ge2"]
+    p21 = detection_curve(21, Q_COPY, s_eff_ref, (D_STAR,), K_DETECT)[0]["p_detect_ge2"]
+    ok &= p16 < TARGET_P_DET <= p21
+    ok &= redundancy_needed(Q_COPY, s_eff_ref, K_DETECT, TARGET_P_DET, D_STAR) == 21
+    ok &= (D_STAR, K_DETECT, TARGET_P_DET) == (0.25, 2, 0.75)
+    ok &= OPERATION_POINT["alpha_scope_projects"] == 1000
+    ok &= OPERATION_POINT["alpha_eff_max"] == 0.006
     print("selftest-logic:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 

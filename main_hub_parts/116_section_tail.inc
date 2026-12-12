@@ -2394,7 +2394,8 @@ private:
             try {
               auto ccms = phoenix::memory::ccmRecall(
                   phoenix::instance::ccmStorePath(), text, 3,
-                  phoenix::memory::chatSourceTag(prelimSessionId));
+                  phoenix::memory::chatSourceTag(prelimSessionId),
+                  phoenix::cfgOr<double>("crossContextMemory.importanceBias", 0.0));
               /* Salad quarantine (read path): the mission recall gate
                  (appendRecalledMemory) already skips collapsed entries;
                  chat recall must apply the same filter — legacy stores
@@ -3025,7 +3026,9 @@ private:
                     auto recordReq = drogon::HttpRequest::newHttpRequest();
                     recordReq->setMethod(drogon::Post);
                     recordReq->setPath("/context/record");
-                    recordReq->addHeader("Authorization", "Bearer local-dev");
+                    /* /context/record is a frontend-local route with no auth
+                       gate; do not send the retired "local-dev" prefix token
+                       (v10.1 Finding B). */
                     recordReq->setContentTypeCode(drogon::CT_APPLICATION_JSON);
                     recordReq->setBody(recordJson.dump());
                     ctxClient->sendRequest(recordReq, [](drogon::ReqResult, const drogon::HttpResponsePtr &) {});
@@ -3285,7 +3288,8 @@ private:
             try {
               auto ccms = phoenix::memory::ccmRecall(
                   phoenix::instance::ccmStorePath(), text, 3,
-                  phoenix::memory::chatSourceTag(prelimSessionId));
+                  phoenix::memory::chatSourceTag(prelimSessionId),
+                  phoenix::cfgOr<double>("crossContextMemory.importanceBias", 0.0));
               /* Salad quarantine (read path): the mission recall gate
                  (appendRecalledMemory) already skips collapsed entries;
                  chat recall must apply the same filter — legacy stores

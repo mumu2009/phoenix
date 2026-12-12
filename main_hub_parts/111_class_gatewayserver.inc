@@ -995,7 +995,8 @@ public:
                      may enter THIS mission's prompt. */
                   phoenix::mission::appendRecalledMemory(
                       missionMemorySnippets, phoenix::instance::ccmStorePath(),
-                      expPath, goal, recallDraft, 3, 3, "mission:" + scope);
+                      expPath, goal, recallDraft, 3, 3, "mission:" + scope,
+                      phoenix::cfgOr<double>("crossContextMemory.importanceBias", 0.0));
                 }
                 /* Pretrain wrote HierarchicalMemory under corpus:* and
                    never read it back on mission ticks. Same recall query
@@ -5553,6 +5554,15 @@ private:
     if (req->method() == drogon::Options)
       return true;
     auto path = req->path();
+    /* Unauthenticated allowlist (v10.1, documented in
+       doc/v10.1/proxy_auth_fix_20261130.md §3):
+         /api/health          liveness for supervisor.ps1 / gateway_loop.ps1
+         /api/system/status   public status/version
+         /context/reset, /context/knowledge   frontend context helpers
+       Everything else under /api/ requires a credential.  /auth/* never reaches
+       the gateway (it is served by the frontend). */
+    if (path == "/api/health")
+      return true;
     if (path == "/api/system/status")
       return true;
     if (path == "/context/reset")
@@ -5579,8 +5589,36 @@ private:
                        " reason=missing-token");
       return false;
     }
-    if (acceptLocalToken_ && token.rfind("local-", 0) == 0) {
-      return true;
+    /* Legacy local-* prefix trust: only when the operator flag is on AND the
+       TCP peer is loopback.  The flag stays true for this maintenance window;
+       it is flipped to false only after the ops scripts use internal tokens and
+       the health probe moved to /api/health. */
+    if (token.rfind("local-", 0) == 0) {
+      const bool loopback = req->peerAddr().isLoopbackIp();
+      if (phoenix::auth::localPrefixTokenAllowed(acceptLocalToken_, loopback,
+                                                 token)) {
+        return true;
+      }
+      lastAuthError_ = {"invalid-token",
+                        "local token rejected (acceptLocalToken disabled or "
+                        "non-loopback peer)",
+                        drogon::k401Unauthorized};
+      hasAuthError_ = true;
+      logSecurityEvent(std::string("auth failed path=") + path +
+                       " reason=local-token-rejected loopback=" +
+                       (loopback ? "1" : "0"));
+      return false;
+    }
+    /* Signed internal ops token (aud=internal, HS256, short exp) - the
+       replacement for prefix trust used by build/tmp ops scripts. */
+    {
+      std::string internalSubject;
+      std::string internalError;
+      if (phoenix::auth::verifyInternalToken(
+              token, jwtSecret_, phoenix::auth::kInternalAudience,
+              &internalSubject, &internalError)) {
+        return true;
+      }
     }
     try {
       auto dec = jwt::decode<jwt::traits::nlohmann_json>(token);

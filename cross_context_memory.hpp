@@ -16,8 +16,10 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <mutex>
 #include <sstream>
 #include <string>
@@ -40,6 +42,11 @@ struct CcmEntry {
     int fecundity{0};
     int longevity{1};
     int streak{0};
+    /* Value prior (2026-12-12, default-off): imp_value + imp_rare, clamped to
+       [0,2] and computed once at write time.  It is only read by ccmRecall()
+       when crossContextMemory.importanceBias > 0; 0.0 keeps the old ranking
+       byte-for-byte.  Legacy entries load with 0.0. */
+    float importance{0.f};
 };
 
 inline std::vector<CcmEntry> ccmLoad(const std::string &storePath) {
@@ -77,6 +84,9 @@ inline std::vector<CcmEntry> ccmLoad(const std::string &storePath) {
                 if (!v.empty()) ce.unitQuery.push_back(std::move(v));
             }
         }
+        double imp = e.value("importance", 0.0);
+        if (!std::isfinite(imp)) imp = 0.0;
+        ce.importance = static_cast<float>(std::max(0.0, std::min(2.0, imp)));
         out.push_back(std::move(ce));
     }
     return out;
@@ -94,7 +104,8 @@ inline void ccmSave(const std::string &storePath,
                             {"modality", e.modality.empty() ? "text" : e.modality},
                             {"fecundity", e.fecundity},
                             {"longevity", e.longevity},
-                            {"streak", e.streak}};
+                            {"streak", e.streak},
+                            {"importance", e.importance}};
         if (!e.unitQuery.empty())
             item["unitQuery"] = e.unitQuery;
         arr.push_back(std::move(item));
@@ -103,28 +114,31 @@ inline void ccmSave(const std::string &storePath,
     out << arr.dump(2);
 }
 
+/* Lower-cased alphanumeric word tokens.  Shared by overlap and by the value
+   prior so both use exactly the same tokenisation. */
+inline std::vector<std::string> ccmWords(const std::string &s) {
+    std::vector<std::string> w;
+    std::string cur;
+    for (const char c : s) {
+        const bool alpha = (c >= 'a' && c <= 'z') ||
+                           (c >= 'A' && c <= 'Z') ||
+                           (c >= '0' && c <= '9');
+        if (alpha) {
+            cur.push_back(static_cast<char>(::tolower(c)));
+        } else if (!cur.empty()) {
+            w.push_back(cur);
+            cur.clear();
+        }
+    }
+    if (!cur.empty()) w.push_back(cur);
+    return w;
+}
+
 /* Word-set overlap between two texts (same cheap metric as the mission
    experience store). */
 inline double ccmOverlap(const std::string &a, const std::string &b) {
-    auto words = [](const std::string &s) {
-        std::vector<std::string> w;
-        std::string cur;
-        for (const char c : s) {
-            const bool alpha = (c >= 'a' && c <= 'z') ||
-                               (c >= 'A' && c <= 'Z') ||
-                               (c >= '0' && c <= '9');
-            if (alpha) {
-                cur.push_back(static_cast<char>(::tolower(c)));
-            } else if (!cur.empty()) {
-                w.push_back(cur);
-                cur.clear();
-            }
-        }
-        if (!cur.empty()) w.push_back(cur);
-        return w;
-    };
-    auto va = words(a);
-    auto vb = words(b);
+    auto va = ccmWords(a);
+    auto vb = ccmWords(b);
     if (va.empty() || vb.empty()) return 0.0;
     std::sort(va.begin(), va.end());
     std::sort(vb.begin(), vb.end());
@@ -136,6 +150,62 @@ inline double ccmOverlap(const std::string &a, const std::string &b) {
     }
     const size_t un = va.size() + vb.size() - inter;
     return un == 0 ? 0.0 : static_cast<double>(inter) / static_cast<double>(un);
+}
+
+/* imp_value: fraction of word tokens that carry a checkable value (a token
+   with an ASCII digit; percent / date / money tokens reduce to their digit
+   runs, so each counts).  Range [0,1]. */
+inline double ccmValueDensity(const std::string &text) {
+    const auto w = ccmWords(text);
+    if (w.empty()) return 0.0;
+    size_t hit = 0;
+    for (const auto &t : w) {
+        for (const char c : t) {
+            if (c >= '0' && c <= '9') { ++hit; break; }
+        }
+    }
+    return static_cast<double>(hit) / static_cast<double>(w.size());
+}
+
+/* imp_rare: mean inverse document frequency of the text's unique tokens in
+   `corpusTok` (the store at write time, including this deposit), normalised by
+   log2(N+1) so the whole importance stays in [0,2].  Deterministic; no corpus
+   file and no embedding model needed. */
+inline double ccmRarityDensity(
+    const std::string &text,
+    const std::vector<std::vector<std::string>> &corpusTok) {
+    const auto mine = ccmWords(text);
+    if (mine.empty()) return 0.0;
+    std::map<std::string, int> df;
+    for (const auto &set : corpusTok) {
+        std::vector<std::string> u = set;
+        std::sort(u.begin(), u.end());
+        u.erase(std::unique(u.begin(), u.end()), u.end());
+        for (const auto &t : u) ++df[t];
+    }
+    std::vector<std::string> uniq = mine;
+    std::sort(uniq.begin(), uniq.end());
+    uniq.erase(std::unique(uniq.begin(), uniq.end()), uniq.end());
+    const double n = static_cast<double>(std::max<size_t>(corpusTok.size(), 1));
+    double r = 0.0;
+    for (const auto &t : uniq) {
+        const auto it = df.find(t);
+        const double d = (it == df.end()) ? 0.0 : static_cast<double>(it->second);
+        r += -std::log2((d + 1.0) / (n + 1.0));
+    }
+    r /= static_cast<double>(uniq.size());
+    if (n <= 1.0) return 0.0;
+    return std::max(0.0, std::min(1.0, r / std::log2(n + 1.0)));
+}
+
+/* importance = imp_value + imp_rare, clamped to [0,2] (the peer's value prior,
+   computed at deposit time and stored on the entry). */
+inline double ccmImportanceScore(
+    const std::string &text,
+    const std::vector<std::vector<std::string>> &corpusTok) {
+    return std::max(0.0, std::min(2.0,
+                                  ccmValueDensity(text) +
+                                      ccmRarityDensity(text, corpusTok)));
 }
 
 /* Deposit one cross-context memory entry (cap 500, newest kept).  Callers:
@@ -160,9 +230,18 @@ inline void ccmRememberUnit(const std::string &storePath,
         older.longevity = life.longevity;
         older.streak = life.streak;
     }
+    /* Value prior at write time: imp_value + imp_rare over the store as it is
+       now (plus this deposit).  Stored on the entry; retrieval ignores it
+       unless the caller asks for a non-zero importanceBias. */
+    std::vector<std::vector<std::string>> tokSets;
+    tokSets.reserve(entries.size() + 1);
+    for (const auto &older : entries) tokSets.push_back(ccmWords(older.text));
+    tokSets.push_back(ccmWords(text));
+    const float imp = static_cast<float>(ccmImportanceScore(text, tokSets));
     entries.push_back({sourceTag, text, 0,
                        modality.empty() ? "text" : modality, unitQuery, 0, 1,
                        0});
+    entries.back().importance = imp;
     if (entries.size() > 500) entries.erase(entries.begin());
     ccmSave(storePath, entries);
 }
@@ -322,40 +401,66 @@ inline std::string eraseForeignChatCanaries(const std::string &text,
 }
 
 /* Recall the top-k entries the query touches. Overlap is the index.
-   An admitted lineage (copied by two distinct carriers, and alive for
-   at least one copy) sorts ahead of a one-off entry with the same
-   overlap floor. callerTag isolates chat↔chat. Chat callers also lose
-   SCOPECANARY-MISSION-* from mission deposits. */
+   An admitted lineage (copied by two distinct carriers, and alive for at
+   least one copy) sorts ahead of a one-off entry with the same
+   overlap floor. callerTag isolates chat<->chat. Chat callers also lose
+   SCOPECANARY-MISSION-* from mission deposits.
+
+   Value prior (default OFF, 2026-12-12): when importanceBias > 0 the sort key
+   is `ccmOverlap(...) + importanceBias * e.importance`; with importanceBias =
+   0.0 (the default and the production config) the key is exactly the raw
+   overlap, so the old ranking is reproduced bit-for-bit.  The 0.05 admission
+   floor stays on the raw overlap: the prior reorders what the query already
+   touches, it does not pull in unrelated entries. */
 inline std::vector<CcmEntry> ccmRecall(const std::string &storePath,
                                        const std::string &query, size_t k = 3,
-                                       const std::string &callerTag = {}) {
+                                       const std::string &callerTag = {},
+                                       double importanceBias = 0.0) {
     const auto entries = ccmLoad(storePath);
-    std::vector<std::pair<double, CcmEntry>> scored;
+    const double bias = std::isfinite(importanceBias) ? importanceBias : 0.0;
+    struct Scored {
+        double rank;
+        double overlap;
+        CcmEntry entry;
+    };
+    std::vector<Scored> scored;
     for (const auto &e : entries) {
         if (!ccmAllowForCaller(e, callerTag))
             continue;
-        scored.push_back({ccmOverlap(query, e.text), e});
+        const double ov = ccmOverlap(query, e.text);
+        /* Admission floor on the RAW overlap, applied before the prior: the
+           value bias may reorder touched entries, never admit an unrelated
+           one.  At bias 0 this is equivalent to the old in-loop break (the
+           sort is overlap-descending, so every later entry was <= 0.05 too). */
+        if (ov <= 0.05)
+            continue;
+        const double imp = std::isfinite(e.importance)
+                               ? static_cast<double>(e.importance)
+                               : 0.0;
+        scored.push_back({ov + bias * imp, ov, e});
     }
     std::sort(scored.begin(), scored.end(),
-              [](const auto &a, const auto &b) {
+              [](const Scored &a, const Scored &b) {
                 const bool am = phoenix::memetic::lineageAdmitted(
-                    {a.second.fecundity, a.second.longevity, a.second.streak});
+                    {a.entry.fecundity, a.entry.longevity, a.entry.streak});
                 const bool bm = phoenix::memetic::lineageAdmitted(
-                    {b.second.fecundity, b.second.longevity, b.second.streak});
+                    {b.entry.fecundity, b.entry.longevity, b.entry.streak});
                 if (am != bm)
                   return am;
-                if (a.first != b.first)
-                  return a.first > b.first;
+                if (a.rank != b.rank)
+                  return a.rank > b.rank;
+                if (a.overlap != b.overlap)
+                  return a.overlap > b.overlap;
                 /* Same overlap. Among admitted lineages the two-type
                    replicator step ranks fecundity * longevity first.
                    Fitness is longevity. Frequency is fecundity. */
                 if (am && bm) {
                   const double as =
-                      static_cast<double>(a.second.fecundity) *
-                      static_cast<double>(a.second.longevity);
+                      static_cast<double>(a.entry.fecundity) *
+                      static_cast<double>(a.entry.longevity);
                   const double bs =
-                      static_cast<double>(b.second.fecundity) *
-                      static_cast<double>(b.second.longevity);
+                      static_cast<double>(b.entry.fecundity) *
+                      static_cast<double>(b.entry.longevity);
                   if (as != bs) return as > bs;
                 }
                 return false;
@@ -363,8 +468,7 @@ inline std::vector<CcmEntry> ccmRecall(const std::string &storePath,
     std::vector<CcmEntry> out;
     const bool chatCaller = callerTag.rfind("chat:", 0) == 0;
     for (size_t i = 0; i < scored.size() && i < k; ++i) {
-        if (scored[i].first <= 0.05) break;
-        CcmEntry e = scored[i].second;
+        CcmEntry e = scored[i].entry;
         if (chatCaller)
             e.text = eraseForeignChatCanaries(e.text, query);
         out.push_back(std::move(e));
