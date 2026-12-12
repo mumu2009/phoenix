@@ -1,0 +1,83 @@
+{
+ "n_runs": 8,
+ "total_cost_h": 19.88,
+ "total_saved_h": 7.36,
+ "classes": {
+  "C1_reanalysis_audit_le_0.6h": {
+   "runs": [
+    "propagation_leak_audit_20261209",
+    "lean_broadened_20261211",
+    "memetics_formulas_20261211"
+   ],
+   "n": 3,
+   "decisions_v_ge_2": 3,
+   "p_decision": 1.0,
+   "p_decision_wilson95": [
+    0.439,
+    1.0
+   ],
+   "mean_cost_h": 0.43,
+   "mean_allowed_h": 0.43,
+   "expected_cost_per_decision_h": 0.43
+  },
+  "C2_cpu_grid_0.6_2.0h": {
+   "runs": [
+    "data_volume_convergence_20261204",
+    "propagation_expanded_20261209",
+    "propagation_accelerated_20261209",
+    "judge_factorial_20261209"
+   ],
+   "n": 4,
+   "decisions_v_ge_2": 2,
+   "p_decision": 0.5,
+   "p_decision_wilson95": [
+    0.15,
+    0.85
+   ],
+   "mean_cost_h": 2.82,
+   "mean_allowed_h": 0.98,
+   "expected_cost_per_decision_h": 1.96
+  },
+  "C3_llm_panel_gt_2.0h": {
+   "runs": [
+    "transmission_expanded_20261209"
+   ],
+   "n": 1,
+   "decisions_v_ge_2": 1,
+   "p_decision": 1.0,
+   "p_decision_wilson95": [
+    0.207,
+    1.0
+   ],
+   "mean_cost_h": 7.3,
+   "mean_allowed_h": 7.3,
+   "expected_cost_per_decision_h": 7.3
+  }
+ },
+ "escalation": {
+  "policy": "run C1; if no decision run C2; if no decision run C3",
+  "expected_cost_h_if_c1_answers": 0.43,
+  "expected_cost_h_new_question": 0.43,
+  "expected_cost_h_random_order_mean": 2.48
+ },
+ "time_to_first_decision_h": {
+  "observed_document_order": 3.35,
+  "cheapest_class_first": 0.33,
+  "reduction_pct": 90.1
+ },
+ "gate_saving": {
+  "cost_h": 19.88,
+  "saved_h": 7.36,
+  "pct_of_budget": 37.0
+ },
+ "order": [
+  "data_volume_convergence_20261204",
+  "propagation_leak_audit_20261209",
+  "propagation_expanded_20261209",
+  "propagation_accelerated_20261209",
+  "judge_factorial_20261209",
+  "transmission_expanded_20261209",
+  "lean_broadened_20261211",
+  "memetics_formulas_20261211"
+ ]
+}

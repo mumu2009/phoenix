@@ -1,0 +1,74 @@
+{
+ "data": "doc/v10.1/memetic_data/lifecycle/features.npz",
+ "n_events": 106862,
+ "n_weeks": 159,
+ "week_index_range": [
+  202229,
+  202531
+ ],
+ "sigma_week_residual_log_peak": 0.17956817143375092,
+ "cusum_k": 0.5,
+ "thresholds": {
+  "point_perm_5pct": 8.15510880114974,
+  "block_perm_5pct": 15.86685569086087,
+  "block_perm_1pct": 21.578823195708242
+ },
+ "far_104w": {
+  "cusum_point_perm_h05": 0.6235,
+  "cusum_block_perm_h05": 0.053,
+  "cusum_block_perm_h01": 0.01225,
+  "naive_weekly_ztest_at_matched_cut": 0.414,
+  "naive_cut": 4.5
+ },
+ "detection_delay_weeks_at_block_5pct": {
+  "0.25": {
+   "median_weeks": 78.0,
+   "p90_weeks": 78.0,
+   "naive_median_weeks": 78.0,
+   "naive_p90_weeks": 78.0
+  },
+  "0.5": {
+   "median_weeks": 78.0,
+   "p90_weeks": 78.0,
+   "naive_median_weeks": 78.0,
+   "naive_p90_weeks": 78.0
+  },
+  "1.0": {
+   "median_weeks": 29.0,
+   "p90_weeks": 52.0,
+   "naive_median_weeks": 54.5,
+   "naive_p90_weeks": 78.0
+  },
+  "2.0": {
+   "median_weeks": 11.0,
+   "p90_weeks": 15.0,
+   "naive_median_weeks": 10.0,
+   "naive_p90_weeks": 47.0
+  }
+ },
+ "real_series": {
+  "first_alarm_week": null,
+  "max_cusum": 11.627580987684986,
+  "by_year": {
+   "2022": {
+    "n_weeks": 24,
+    "mean_y_peak": 13.786742454421024
+   },
+   "2023": {
+    "n_weeks": 52,
+    "mean_y_peak": 13.778048718332107
+   },
+   "2024": {
+    "n_weeks": 52,
+    "mean_y_peak": 13.64504912551369
+   },
+   "2025": {
+    "n_weeks": 31,
+    "mean_y_peak": 13.501733244832032
+   }
+  },
+  "level_shift_2022_2025_log_peak": -0.285009209588992,
+  "level_shift_in_residual_sigma": -1.5871922474531743
+ },
+ "seed": 20261212
+}
