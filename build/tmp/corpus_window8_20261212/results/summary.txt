@@ -1,0 +1,264 @@
+=== cells ===
+qwen1.5b|deep|T0.0|code|zh_formal              n= 8 R1=0.9848 R4=0.9545 R8=0.9545 H=386.709 cens=False dR8=0.0303
+qwen1.5b|deep|T0.0|dialect|zh_formal           n= 8 R1=0.9545 R4=0.9242 R8=0.9242 H=500.0 cens=True dR8=0.0
+qwen1.5b|deep|T0.0|hotsearch|zh_formal         n= 8 R1=0.9545 R4=0.9242 R8=0.9242 H=500.0 cens=True dR8=0.0
+qwen1.5b|deep|T0.0|product_title|zh_formal     n= 8 R1=0.7727 R4=0.7727 R8=0.7727 H=214.217 cens=False dR8=-0.1515
+qwen1.5b|deep|T0.7|code|zh_formal              n= 8 R1=0.9545 R4=0.7727 R8=0.7727 H=71.411 cens=False dR8=0.0
+qwen1.5b|deep|T0.7|dialect|zh_formal           n= 8 R1=0.9242 R4=0.7727 R8=0.6818 H=65.529 cens=False dR8=-0.0909
+qwen1.5b|deep|T0.7|hotsearch|zh_formal         n= 8 R1=0.9242 R4=0.8333 R8=0.7727 H=54.864 cens=False dR8=0.0
+qwen1.5b|deep|T0.7|product_title|zh_formal     n= 8 R1=0.7727 R4=0.7424 R8=0.6818 H=38.181 cens=False dR8=-0.0909
+qwen1.5b|lang|T0.7|dialect|en_formal           n=24 R1=0.933 R4=0.6959 R8=0.6237 H=12.366 cens=False dR8=None
+qwen1.5b|lang|T0.7|dialect|mixed_formal        n=24 R1=0.9124 R4=0.8299 R8=0.768 H=29.089 cens=False dR8=None
+qwen1.5b|lang|T0.7|hotsearch|en_formal         n=24 R1=0.9742 R4=0.9227 R8=0.8093 H=23.348 cens=False dR8=None
+qwen1.5b|lang|T0.7|hotsearch|mixed_formal      n=24 R1=0.8711 R4=0.799 R8=0.7577 H=33.818 cens=False dR8=None
+qwen1.5b|main|T0.0|code|zh_formal              n=24 R1=0.9948 R4=0.9742 R8=0.9742 H=185.341 cens=False dR8=0.0412
+qwen1.5b|main|T0.0|dialect|zh_formal           n=24 R1=0.9639 R4=0.9433 R8=0.9433 H=384.682 cens=False dR8=0.0103
+qwen1.5b|main|T0.0|hotsearch|zh_formal         n=24 R1=0.9639 R4=0.933 R8=0.933 H=255.056 cens=False dR8=0.0
+qwen1.5b|main|T0.0|product_title|zh_formal     n=24 R1=0.7474 R4=0.7165 R8=0.7165 H=91.851 cens=False dR8=-0.2165
+qwen1.5b|main|T0.7|code|zh_formal              n=24 R1=0.9433 R4=0.8402 R8=0.768 H=27.434 cens=False dR8=-0.0413
+qwen1.5b|main|T0.7|dialect|zh_formal           n=24 R1=0.933 R4=0.8608 R8=0.799 H=27.027 cens=False dR8=-0.0103
+qwen1.5b|main|T0.7|hotsearch|zh_formal         n=24 R1=0.933 R4=0.8711 R8=0.8093 H=38.419 cens=False dR8=0.0
+qwen1.5b|main|T0.7|product_title|zh_formal     n=24 R1=0.8093 R4=0.768 R8=0.7268 H=44.645 cens=False dR8=-0.0825
+smollm2-1.7b|lang|T0.7|dialect|en_formal       n= 8 R1=0.803 R4=0.5909 R8=0.4091 H=6.768 cens=False dR8=None
+smollm2-1.7b|lang|T0.7|dialect|mixed_formal    n= 8 R1=0.9545 R4=0.7424 R8=0.5 H=6.543 cens=False dR8=None
+smollm2-1.7b|lang|T0.7|dialect|zh_formal       n= 8 R1=0.8636 R4=0.8636 R8=0.7424 H=35.488 cens=False dR8=None
+smollm2-1.7b|lang|T0.7|hotsearch|en_formal     n= 8 R1=0.9848 R4=0.9848 R8=0.8636 H=41.482 cens=False dR8=None
+smollm2-1.7b|lang|T0.7|hotsearch|mixed_formal  n= 8 R1=0.6818 R4=0.6818 R8=0.5909 H=39.685 cens=False dR8=None
+smollm2-1.7b|main|T0.7|code|zh_formal          n=16 R1=0.6692 R4=0.2692 R8=0.1462 H=3.158 cens=False dR8=-0.4461
+smollm2-1.7b|main|T0.7|dialect|zh_formal       n=16 R1=0.9923 R4=0.8385 R8=0.6538 H=10.55 cens=False dR8=0.0615
+smollm2-1.7b|main|T0.7|hotsearch|zh_formal     n=16 R1=0.9769 R4=0.7308 R8=0.5923 H=9.448 cens=False dR8=0.0
+smollm2-1.7b|main|T0.7|product_title|zh_formal n=16 R1=0.7923 R4=0.3308 R8=0.2538 H=4.581 cens=False dR8=-0.3385
+
+qwen1.5b|deep|T0.0 bestLOO M_slope bestAIC M_level
+   LOO  {'M0': 654.675, 'M_level': 682.783, 'M_slope': 633.031, 'M_both': 684.327}
+   AIC  {'M0': 1277.32, 'M_level': 1147.41, 'M_slope': 1187.31, 'M_both': 1152.69}
+qwen1.5b|deep|T0.7 bestLOO M0 bestAIC M_level
+   LOO  {'M0': 1123.304, 'M_level': 1155.823, 'M_slope': 1150.09, 'M_both': 1158.954}
+   AIC  {'M0': 2207.84, 'M_level': 2193.61, 'M_slope': 2197.92, 'M_both': 2198.97}
+qwen1.5b|main|T0.0 bestLOO M_slope bestAIC M_level
+   LOO  {'M0': 998.436, 'M_level': 930.229, 'M_slope': 923.15, 'M_both': 935.814}
+   AIC  {'M0': 1967.26, 'M_level': 1649.68, 'M_slope': 1759.57, 'M_both': 1655.27}
+qwen1.5b|main|T0.7 bestLOO M_level bestAIC M_level
+   LOO  {'M0': 1398.309, 'M_level': 1396.498, 'M_slope': 1400.801, 'M_both': 1398.352}
+   AIC  {'M0': 2778.46, 'M_level': 2750.6, 'M_slope': 2766.38, 'M_both': 2754.52}
+smollm2-1.7b|main|T0.7 bestLOO M_level bestAIC M_both
+   LOO  {'M0': 1327.17, 'M_level': 1167.111, 'M_slope': 1199.472, 'M_both': 1174.445}
+   AIC  {'M0': 2628.99, 'M_level': 2241.61, 'M_slope': 2267.49, 'M_both': 2193.66}
+
+lamcontrast T0.7: {'top': 'product_title', 'bottom': 'dialect', 'lam_top': -0.01553, 'lam_bottom': -0.02565, 'diff': 0.01012, 'diff_ci': [-0.0045, 0.0258], 'excludes_0': False}
+P1 product_title lowest: True
+P1 table: {'hotsearch': {'R8': 0.8093, 'R4': 0.8711, 'ci': [0.7577, 0.8814]}, 'dialect': {'R8': 0.799, 'R4': 0.8608, 'ci': [0.7062, 0.8918]}, 'product_title': {'R8': 0.7268, 'R4': 0.768, 'ci': [0.6649, 0.799]}, 'code': {'R8': 0.768, 'R4': 0.8402, 'ci': [0.6959, 0.8402]}}
+P3 finite: 4 / 4 passes True
+P4 rho: 0.6000000000000001 H_1_4: {'hotsearch': 38.0, 'dialect': 26.22, 'product_title': 37.87, 'code': 19.29}
+P5 rho: -0.39999999999999997
+P3b: {'H8': {'hotsearch': 38.419, 'dialect': 27.027, 'product_title': 44.645, 'code': 27.434}, 'H16': {'hotsearch': 54.864, 'dialect': 65.529, 'product_title': 38.181, 'code': 71.411}, 'rho': -0.7999999999999999, 'narrower_16': 0}
+
+=== language frozen ===
+hotsearch zh {'R8': 0.8093, 'lam': -0.01804, 'H': 38.42, 'ci': [0.7474, 0.8711]} 
+   en {'R8': 0.8093, 'lam': -0.02969, 'H': 23.35, 'ci': [0.7165, 0.8814]} 
+   mixed {'R8': 0.7577, 'lam': -0.0205, 'H': 33.82, 'ci': [0.6649, 0.8505]}
+dialect zh {'R8': 0.799, 'lam': -0.02565, 'H': 27.03, 'ci': [0.7062, 0.8918]} 
+   en {'R8': 0.6237, 'lam': -0.05605, 'H': 12.37, 'ci': [0.4897, 0.768]} 
+   mixed {'R8': 0.768, 'lam': -0.02383, 'H': 29.09, 'ci': [0.7162, 0.8198]}
+fit_compare: {
+ "hotsearch": {
+  "same": {
+   "n_params": 2,
+   "loglik": -565.129,
+   "AIC": 1134.26,
+   "LOO_logloss": 570.576
+  },
+  "sep_level": {
+   "n_params": 3,
+   "loglik": -563.001,
+   "AIC": 1132.0,
+   "LOO_logloss": 572.089
+  },
+  "sep_slope": {
+   "n_params": 3,
+   "loglik": -564.984,
+   "AIC": 1135.97,
+   "LOO_logloss": 575.788
+  },
+  "sep_both": {
+   "n_params": 4,
+   "loglik": -562.018,
+   "AIC": 1132.04,
+   "LOO_logloss": 573.51
+  },
+  "dLOO_sep_level": 1.513,
+  "dLOO_sep_slope": 5.212
+ },
+ "dialect": {
+  "same": {
+   "n_params": 2,
+   "loglik": -768.884,
+   "AIC": 1541.77,
+   "LOO_logloss": 791.032
+  },
+  "sep_level": {
+   "n_params": 3,
+   "loglik": -751.436,
+   "AIC": 1508.87,
+   "LOO_logloss": 775.938
+  },
+  "sep_slope": {
+   "n_params": 3,
+   "loglik": -745.85,
+   "AIC": 1497.7,
+   "LOO_logloss": 772.026
+  },
+  "sep_both": {
+   "n_params": 4,
+   "loglik": -745.222,
+   "AIC": 1498.44,
+   "LOO_logloss": 771.87
+  },
+  "dLOO_sep_level": -15.094,
+  "dLOO_sep_slope": -19.006
+ }
+}
+=== language loose ===
+{
+ "hotsearch": {
+  "R8_loose": {
+   "zh": 0.8711,
+   "en": 0.8918,
+   "mixed": 0.8402
+  },
+  "dR8_loose_en_zh": 0.0206,
+  "dR8_loose_en_zh_ci": [
+   -0.1134,
+   0.1237
+  ],
+  "dR8_frozen_en_zh": 0.0,
+  "dR8_frozen_en_zh_ci": [
+   -0.1443,
+   0.1134
+  ]
+ },
+ "dialect": {
+  "R8_loose": {
+   "zh": 0.9227,
+   "en": 0.6753,
+   "mixed": 0.8402
+  },
+  "dR8_loose_en_zh": -0.2474,
+  "dR8_loose_en_zh_ci": [
+   -0.3508,
+   -0.1237
+  ],
+  "dR8_frozen_en_zh": -0.1753,
+  "dR8_frozen_en_zh_ci": [
+   -0.2477,
+   -0.0928
+  ]
+ }
+}
+=== value by gen (qwen T0.7) ===
+{
+ "1": {
+  "topic": 0.9896,
+  "rank": 0.7083,
+  "heat": 0.9688,
+  "date": 0.9688
+ },
+ "2": {
+  "topic": 0.9583,
+  "rank": 0.5938,
+  "heat": 0.9271,
+  "date": 0.9688
+ },
+ "3": {
+  "topic": 0.9375,
+  "rank": 0.6146,
+  "heat": 0.9167,
+  "date": 0.9479
+ },
+ "4": {
+  "topic": 0.9271,
+  "rank": 0.5938,
+  "heat": 0.8958,
+  "date": 0.9375
+ },
+ "5": {
+  "topic": 0.9167,
+  "rank": 0.5521,
+  "heat": 0.8333,
+  "date": 0.9167
+ },
+ "6": {
+  "topic": 0.9167,
+  "rank": 0.5417,
+  "heat": 0.8333,
+  "date": 0.9062
+ },
+ "7": {
+  "topic": 0.9167,
+  "rank": 0.5208,
+  "heat": 0.8021,
+  "date": 0.8958
+ },
+ "8": {
+  "topic": 0.9167,
+  "rank": 0.5104,
+  "heat": 0.7917,
+  "date": 0.8958
+ }
+}
+=== notation by gen ===
+{
+ "1": {
+  "n": 96,
+  "frozen": 0.7083,
+  "any_notation": 0.7917,
+  "notation_only": 0.0833
+ },
+ "2": {
+  "n": 96,
+  "frozen": 0.5938,
+  "any_notation": 0.7812,
+  "notation_only": 0.1875
+ },
+ "3": {
+  "n": 96,
+  "frozen": 0.6146,
+  "any_notation": 0.7812,
+  "notation_only": 0.1667
+ },
+ "4": {
+  "n": 96,
+  "frozen": 0.5938,
+  "any_notation": 0.7812,
+  "notation_only": 0.1875
+ },
+ "5": {
+  "n": 96,
+  "frozen": 0.5521,
+  "any_notation": 0.7917,
+  "notation_only": 0.2396
+ },
+ "6": {
+  "n": 96,
+  "frozen": 0.5417,
+  "any_notation": 0.7917,
+  "notation_only": 0.25
+ },
+ "7": {
+  "n": 96,
+  "frozen": 0.5208,
+  "any_notation": 0.7812,
+  "notation_only": 0.2604
+ },
+ "8": {
+  "n": 96,
+  "frozen": 0.5104,
+  "any_notation": 0.7812,
+  "notation_only": 0.2708
+ }
+}
+=== value by lang g8 ===
+zh_formal {'topic': 0.9792, 'rank': 0.5625, 'heat': 0.7292, 'date': 0.9583}
+en_formal {'topic': 0.8125, 'rank': 0.6667, 'heat': 0.875, 'date': 0.5208}
+mixed_formal {'topic': 0.9583, 'rank': 0.6042, 'heat': 0.6458, 'date': 0.8542}
+allgens: {'zh_formal': {'topic': 0.9896, 'rank': 0.651, 'heat': 0.8203, 'date': 0.9766}, 'en_formal': {'topic': 0.8698, 'rank': 0.6927, 'heat': 0.9323, 'date': 0.7057}, 'mixed_formal': {'topic': 0.9661, 'rank': 0.6667, 'heat': 0.7109, 'date': 0.9349}}

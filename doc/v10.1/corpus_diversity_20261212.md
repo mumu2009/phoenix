@@ -1,5 +1,14 @@
 # Corpus diversity: how the KIND of text changes what survives an LLM relay (v10.1)
 
+## ERRATUM (2026-12-12, superseded by `corpus_window8_20261212.md`)
+
+Two claims below are withdrawn; the 8-generation follow-up (4 carriers × 8 payloads × 3 replicate chains, binomial M0/M_level/M_slope/M_both with payload-cluster LOO/AIC) replaces them:
+
+1. **Corpus is a LEVEL effect, not a slope/multiplier effect.** `M_level` beats `M_slope` on LOO (1396.5 vs 1400.8) and AIC (2750.6 vs 2766.4); the top-vs-bottom per-carrier decay contrast is 0.0101 [−0.0045, +0.0258] (includes 0). The `m_corpus` multiplier is dropped. Level and half-life orderings are ANTI-correlated at 8 hops (ρ = −0.40): a carrier that loses its payload at hop 1 keeps a flat curve and therefore the longest half-life, which is exactly why the 16× `m_corpus` spread was an artefact. Level bound at hop 8: hotsearch 0.809 > dialect 0.799 > code 0.768 > product_title 0.727; only the worst carrier is resolvable (−0.083 [−0.155, −0.021]).
+2. **The instruction-language effect is carrier-conditional and, where real, a DECAY-RATE shift.** At 8 hops, formal register, Qwen2.5-1.5B: hotsearch `en − zh = 0.000 [−0.144, +0.113]` (null); dialect `−0.175 [−0.248, −0.093]`, with both arms leaving hop 1 at 0.933 and diverging (half-life 27.0 → 12.4; separate rates beat separate intercepts on LOO, −19.0 vs −15.1 nats). The pooled "0.27 level effect" below is a 4-hop level/rate confound driven by the casual register and the `code` carrier; do not quote it as a first-order level lever.
+
+Two results below stand: the level spread is real, and the rank-loss is a NOTATION effect (hop-8 rank retention 0.510 on the frozen Arabic-only matcher vs 0.781 any-notation; any-notation is flat from hop 2, so the rank is re-notated, not forgotten). The window, not the temperature, caused the 4-hop censoring (all four Qwen T=0 cells are un-censored at 8 hops, H 91.9–384.7).
+
 **Run id:** `corpus_diversity_20261212`. **Date:** 2026-12-12 (Asia/Shanghai). **Artifacts:** `phoenix/build/tmp/corpus_diversity_20261212/`. **Prereg bundle hash:** `0e5c31449c7acc090d8e294f640b5418c17503d2a63d7a0bc7a91c571e4513c1`.
 
 **Constraints honoured:** CPU only (`-ngl 0`), one llama-server owned by this run resident at a time, production gateway/supervisor and the production `:8082` server untouched and never restarted, no `compile.bat`, no git command, checkpoint every 100 calls, wall clock inside the 6 h cap. Per-cell sample size unchanged (8 payloads × 4 generations); the RANGE is what widened — **15 text kinds**, 3 prompt languages × 2 registers, 2 output caps, 2 system-prompt states, 2 model families.

@@ -1,0 +1,7 @@
+b93a6bca760244f3edbf641ede9dce7243b8fb1fb466d5586084bef142f2385d  prereg.md
+1756054ee82d2f7743d858c17a6a0afcad4f851ce5671a07d2e1aa189ea37a1d  carriers.jsonl
+2c7a51c75034355b9f9394dc4b98a5f2da6a8b44c1032885aa93a2583679dd29  scripts\cw_run.py
+5d5f5997a480182a8e49fb49e03142898994ad219cd6b4119a1bed8aa499b431  scripts\cw_lane.py
+d67f621b4d5fcb2ff5753aec98140170fe7b55514b38ffa29b44d9472f02dcef  scripts\cw_probe.py
+combined_sha256  48a1aeafe9785690545603fe186e2b0a92f1632c385bb21955febc038e30bbd6
+rule  combined_sha256 = sha256(utf8(join of the five per-file 'sha  path' lines, newline-separated, trailing newline))
