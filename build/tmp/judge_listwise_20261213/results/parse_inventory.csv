@@ -1,0 +1,17 @@
+﻿model,cell,n,ok,errors,http_errors
+qwen25-1.5b,lw3_en_direct,200,200,{},0
+qwen25-1.5b,lw3_en_json,200,200,{},0
+qwen25-1.5b,lw3_zh_direct,200,187,"{""no_ranking"": 13}",0
+qwen25-1.5b,lw5_en_cot,200,196,"{""no_ranking"": 4}",0
+qwen25-1.5b,lw5_en_direct,200,199,"{""no_ranking"": 1}",0
+qwen25-1.5b,lw5_en_json,200,200,{},0
+qwen25-1.5b,pair_anchor_en,800,800,{},0
+qwen25-1.5b,pair_cmp_lw3,800,800,{},0
+qwen25-1.5b,pair_cmp_lw5,720,720,{},0
+qwen25-1.5b,pair_score_en,400,400,{},0
+qwen25-1.5b,pair_tie_en,400,400,{},0
+smollm2-1.7b,lw3_en_direct,13,0,"{""no_ranking"": 13}",0
+smollm2-1.7b,lw5_en_direct,5,0,"{""no_ranking"": 5}",0
+smollm2-1.7b,pair_anchor_en,320,320,{},0
+smollm2-1.7b,pair_cmp_lw3,240,240,{},0
+smollm2-1.7b,pair_tie_en,160,160,{},0

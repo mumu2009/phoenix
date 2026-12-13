@@ -1,0 +1,3 @@
+﻿model,n_calls,n_parsed,n_abstain,abstain_rate,lo,hi,acc_answered,acc_lo,acc_hi,auc,auc_lo,auc_hi,n_forced,forced_acc,F_AB,F_BA
+qwen25-1.5b,200,200,196,0.98,0.955,1.0,0.5,0.0,1.0,0.49859310622048036,0.482890499194847,0.5128664361001317,196,0.5357142857142857,1.0,1.0
+smollm2-1.7b,200,200,0,0.0,0.0,0.0,0.535,0.4848750000000001,0.595,,,,0,,0.8,0.73
