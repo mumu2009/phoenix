@@ -1,0 +1,4 @@
+knob para_strict mix|m1 g7 kept=4 fr=stop len=45
+  通知：2026年5月12日，陈默在蓝鲸计划会议上确认，额外的37箱KX-7产品被推迟入库。
+knob para_strict mix|m2 g7 kept=3 fr=stop len=37
+  记录：在2026年6月3日，林岚测试了128块A2组件，项目提前了15天。

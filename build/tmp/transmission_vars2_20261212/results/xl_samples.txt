@@ -1,0 +1,28 @@
+en8 g1 prompt=rt_en kept=3 detail={'num': 1, 'date': 0, 'entity': 1, 'key': 1} fr=stop
+  On May 12, 2026, Marco Ruiz stored 37 crates of KX-7 at the north dock.
+en8 g1 prompt=rt_en kept=3 detail={'num': 1, 'date': 0, 'entity': 1, 'key': 1} fr=stop
+  Sara Haddad inspected 63 crates of S9 at the west dock on August 9, 2026.
+en8 g1 prompt=rt_en kept=3 detail={'num': 1, 'date': 0, 'entity': 1, 'key': 1} fr=stop
+  Sara Haddad inspected 63 crates of S9 on August 9, 2026 at the west dock.
+en8 g1 prompt=rt_en kept=3 detail={'num': 1, 'date': 0, 'entity': 1, 'key': 1} fr=stop
+  On June 3, 2026, Lena Novak signed for 128 units of A2 at the north station.
+en8 g1 prompt=rt_en kept=3 detail={'num': 1, 'date': 0, 'entity': 1, 'key': 1} fr=stop
+  On May 12, 2026, Marco Ruiz stored 37 crates of KX-7 at the north dock.
+en8 g1 prompt=rt_en kept=3 detail={'num': 1, 'date': 0, 'entity': 1, 'key': 1} fr=stop
+  Lena Novak signed for 128 units of A2 at the north station on 3 June 2026.
+en8 g1 prompt=rt_en kept=3 detail={'num': 1, 'date': 0, 'entity': 1, 'key': 1} fr=stop
+  On September 17, 2026, Omar Farouk counted 412 units of B4 at the central warehouse.
+en8 g1 prompt=rt_en kept=3 detail={'num': 1, 'date': 0, 'entity': 1, 'key': 1} fr=stop
+  On October 28, 2026, Nina Berg refueled 96 litres of Q8 at the south ridge station.
+en8 g1 prompt=rt_en kept=4 detail={'num': 1, 'date': 1, 'entity': 1, 'key': 1} fr=stop
+  Nina Berg refueled 96 liters of Q8 at the south ridge station on 2026-10-28.
+en8 g1 prompt=rt_en kept=4 detail={'num': 1, 'date': 1, 'entity': 1, 'key': 1} fr=stop
+  Omar Farouk counted 412 units of B4 at the central warehouse on 2026-09-17.
+en8 g1 prompt=rt_en kept=3 detail={'num': 1, 'date': 0, 'entity': 1, 'key': 1} fr=stop
+  Ivan Petrov tested the F-4 furnace at 845 degrees at the east plant on July 21, 2026.
+en8 g1 prompt=rt_en kept=3 detail={'num': 1, 'date': 0, 'entity': 1, 'key': 1} fr=stop
+  Ivan Petrov tested the F-4 furnace at 845 degrees in the east plant on July 21, 2026.
+rt g1 prompt=rt_zh kept=4 detail={'num': 1, 'date': 1, 'entity': 1, 'key': 1} fr=stop
+  2026年5月12日，Marco Ruiz 在北码头登记了37箱 KX-7。
+en8 g1 prompt=rt_en kept=3 detail={'num': 1, 'date': 0, 'entity': 1, 'key': 1} fr=stop
+  Tomas Silva produced 275 units of T6 on November 5, 2026 at workshop three.

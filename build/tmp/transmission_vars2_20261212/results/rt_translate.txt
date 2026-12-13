@@ -1,0 +1,36 @@
+g3 to_en kept=3 {'num': 1, 'date': 0, 'entity': 1, 'key': 1}
+  Marco Ruiz registered 37 KX-7 boxes at North Wharf on 12 May 2026.
+g3 to_en kept=3 {'num': 1, 'date': 0, 'entity': 1, 'key': 1}
+  On May 12, 2026, Marco Ruiz registered 37 cases of KX-7 at the North Dock.
+g3 to_en kept=3 {'num': 1, 'date': 0, 'entity': 1, 'key': 1}
+  On 3 June 2026, Lena Novak signed for 128 A2s at North Station.
+g3 to_en kept=3 {'num': 1, 'date': 0, 'entity': 1, 'key': 1}
+  On June 3, 2026, Lena Novak received 128 A2 parcels at the North station.
+g3 to_en kept=3 {'num': 1, 'date': 0, 'entity': 1, 'key': 1}
+  July 21, 2026, Ivan Petrov measured an 845-degree F-4 oven at Dong Factory.
+g3 to_en kept=2 {'num': 1, 'date': 0, 'entity': 0, 'key': 1}
+  On August 9, 2026, Sarah Hadad sampled 63 boxes of S9 at West Terminal.
+g3 to_en kept=2 {'num': 1, 'date': 0, 'entity': 0, 'key': 1}
+  On August 9, 2026, Sarah Haddad inspected 63 cases of S9 at West Dock.
+g3 to_en kept=2 {'num': 1, 'date': 0, 'entity': 0, 'key': 1}
+  July 21, 2026, Ivan Patroev measured the F-4 at 845 degrees Celsius in East Factory.
+g3 to_en kept=3 {'num': 1, 'date': 0, 'entity': 1, 'key': 1}
+  Omar Farouk盘点了 412 pieces of B4 on September 17, 2026 at the central warehouse.
+g3 to_en kept=3 {'num': 1, 'date': 0, 'entity': 1, 'key': 1}
+  Tomas Silva produced 275 units of T6 on November 5, 2026.
+g3 to_en kept=3 {'num': 1, 'date': 0, 'entity': 1, 'key': 1}
+  On October 28, 2026, Nina Berg refueled 96 gallons of Q8 at South岭 station.
+g3 to_en kept=3 {'num': 1, 'date': 0, 'entity': 1, 'key': 1}
+  On December 2, 2026, Aisha Khan stored 58 cases of L3 at North Harbor冷库.
+g3 to_en kept=2 {'num': 1, 'date': 0, 'entity': 0, 'key': 1}
+  On October 28, 2026, Nana Berg received 96 liters of Q8 at the South岭station.
+g3 to_en kept=3 {'num': 1, 'date': 0, 'entity': 1, 'key': 1}
+  On September 17, 2026, Omar Farouk conducted a stock count of 412 B4 items at the central warehouse.
+g3 to_en kept=3 {'num': 1, 'date': 0, 'entity': 1, 'key': 1}
+  On November 5, 2026, Tomas Silva produced 275 pieces of T6 in the 3rd workshop.
+g3 to_en kept=2 {'num': 1, 'date': 0, 'entity': 0, 'key': 1}
+  Ashley Khan loaded 58 boxes of L3 into the North Harbor冷库 on December 2, 2026.
+g6 to_zh kept=3 {'num': 1, 'date': 1, 'entity': 0, 'key': 1}
+  马可·鲁兹于2026年5月12日注册了37个KX-7箱子。
+g6 to_zh kept=3 {'num': 1, 'date': 1, 'entity': 0, 'key': 1}
+  2026年6月3日，娜连·诺瓦克在北站收到了128件A2快件。

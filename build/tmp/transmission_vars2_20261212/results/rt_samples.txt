@@ -1,0 +1,40 @@
+g1 rt_zh kept=4 {'num': 1, 'date': 1, 'entity': 1, 'key': 1} fr=stop
+  2026年5月12日，Marco Ruiz 在北码头登记了37箱 KX-7。
+g1 rt_zh kept=4 {'num': 1, 'date': 1, 'entity': 1, 'key': 1} fr=stop
+  2026年5月12日，Marco Ruiz 在北码头登记了37箱 KX-7。
+g1 rt_zh kept=4 {'num': 1, 'date': 1, 'entity': 1, 'key': 1} fr=stop
+  2026年6月3日，Lena Novak 在北站签收了128件 A2。
+g1 rt_zh kept=4 {'num': 1, 'date': 1, 'entity': 1, 'key': 1} fr=stop
+  2026年6月3日，Lena Novak在北站签收了128件A2包裹。
+g1 rt_zh kept=3 {'num': 1, 'date': 1, 'entity': 0, 'key': 1} fr=stop
+  2026年8月9日，萨拉·哈达德在西码头抽检了63箱S9。
+g1 rt_zh kept=3 {'num': 1, 'date': 1, 'entity': 0, 'key': 1} fr=stop
+  2026年8月9日，萨拉·哈达德在西码头抽检了63箱S9。
+g1 rt_zh kept=4 {'num': 1, 'date': 1, 'entity': 1, 'key': 1} fr=stop
+  2026年7月21日，Ivan Petrov在东厂测得F-4的845度炉温。
+g1 rt_zh kept=4 {'num': 1, 'date': 1, 'entity': 1, 'key': 1} fr=stop
+  2026年7月21日，Ivan Petrov 在东厂测定了F-4的845度炉温。
+g1 rt_zh kept=4 {'num': 1, 'date': 1, 'entity': 1, 'key': 1} fr=stop
+  2026年9月17日，Omar Farouk 在中心仓盘点了412件B4。
+g1 rt_zh kept=4 {'num': 1, 'date': 1, 'entity': 1, 'key': 1} fr=stop
+  2026年9月17日，Omar Farouk 在中心仓盘点了412件B4。
+g1 rt_zh kept=4 {'num': 1, 'date': 1, 'entity': 1, 'key': 1} fr=stop
+  2026年10月28日，南岭站为Nina Berg加注了96升Q8。
+g1 rt_zh kept=4 {'num': 1, 'date': 1, 'entity': 1, 'key': 1} fr=stop
+  2026年12月2日，Aisha Khan 在北港冷库入库了58箱L3。
+g1 rt_zh kept=4 {'num': 1, 'date': 1, 'entity': 1, 'key': 1} fr=stop
+  2026年11月5日，Tomas Silva 在三号车间生产了275件T6。
+g1 rt_zh kept=4 {'num': 1, 'date': 1, 'entity': 1, 'key': 1} fr=stop
+  2026年11月5日，Tomas Silva 在三号车间生产了275件T6。
+g1 rt_zh kept=4 {'num': 1, 'date': 1, 'entity': 1, 'key': 1} fr=stop
+  2026年10月28日，Nina Berg 在南岭站加注了96加仑的Q8。
+g1 rt_zh kept=3 {'num': 1, 'date': 1, 'entity': 0, 'key': 1} fr=stop
+  2026年12月2日，阿什莉·汗在北港冷库入库了58箱L3。
+g2 rt_zh kept=4 {'num': 1, 'date': 1, 'entity': 1, 'key': 1} fr=stop
+  Marco Ruiz 在北码头于2026年5月12日登记了37箱 KX-7。
+g2 rt_zh kept=4 {'num': 1, 'date': 1, 'entity': 1, 'key': 1} fr=stop
+  2026年5月12日，Marco Ruiz 在北码头登记了37箱 KX-7。
+g2 rt_zh kept=4 {'num': 1, 'date': 1, 'entity': 1, 'key': 1} fr=stop
+  2026年6月3日，Lena Novak 在北站签收了128件 A2。
+g2 rt_zh kept=4 {'num': 1, 'date': 1, 'entity': 1, 'key': 1} fr=stop
+  2026年6月3日，Lena Novak在北站签收了128件A2包裹。

@@ -1,0 +1,7 @@
+629dc6b92fb4fcb90964db9a1b4ba43577d81a005006ac6383887c6c15e933a2  ledger_qwen1.5b.jsonl  rows=2552  bytes=2526969
+7ac9b527fb5703216b0dc083a4beada8a1dc77b1fb34878bf6217ac6cc157500  ledger_smollm2-1.7b.jsonl  rows=640  bytes=959715
+d5678b4f893b18ac2ad11df18bcc0e7f25400071bd65fbd3fa7aa046d68b08af  scripts/vs2_payloads.py  (final, changed per deviations)
+eb1442f20e2099516e8560e133e8a59d3b47de0c3cf3ca3e1390d3758261b537  scripts/vs2_run.py  (final, changed per deviations)
+3ff062b757739bb35750828bd13a0c01865d247c7269d316f7c47e8e268aefe7  scripts/vs2_analyze.py  (final, changed per deviations)
+5b851e3fceac4012113b5ce1d6dc44c5bf31e09fdedb65165cf30826022fe08a  scripts/vs2_lane.py  (final, changed per deviations)
+046973c2afb296fc8a913c29c831c50bfcac3c3e99525ddae0128c1b3678b06f  scripts/vs2_selftest.py  (final, changed per deviations)
