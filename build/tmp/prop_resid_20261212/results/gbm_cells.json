@@ -1,0 +1,1334 @@
+[
+ {
+  "board": "weibo",
+  "split": "B",
+  "horizon": 1,
+  "n_train": 379423,
+  "n_test": 169294,
+  "k_base": 44,
+  "k_full": 135,
+  "gbm_r2_base": 0.4956469742367441,
+  "gbm_r2_base_delta_vs_ridge": 0.4956469742367441,
+  "gbm_r2_full": 0.4957386092381172,
+  "gbm_extra_covariates": 9.163500137310265e-05,
+  "importance": {
+   "P_hour": {
+    "abs": 0.0919,
+    "share": 0.4935
+   },
+   "F_common": {
+    "abs": 0.09084,
+    "share": 0.4878
+   },
+   "P_lab": {
+    "abs": 0.00198,
+    "share": 0.0106
+   },
+   "P_dow": {
+    "abs": 0.0004,
+    "share": 0.0021
+   },
+   "P_cat": {
+    "abs": 0.00035,
+    "share": 0.0019
+   },
+   "C_ft": {
+    "abs": 0.00026,
+    "share": 0.0014
+   },
+   "C_digpunct": {
+    "abs": 0.00017,
+    "share": 0.0009
+   },
+   "N_ent": {
+    "abs": 0.0001,
+    "share": 0.0005
+   },
+   "P_weekend": {
+    "abs": 8e-05,
+    "share": 0.0004
+   },
+   "P_rankdec": {
+    "abs": 7e-05,
+    "share": 0.0004
+   },
+   "N_digdens": {
+    "abs": 6e-05,
+    "share": 0.0003
+   },
+   "C_cue": {
+    "abs": 2e-05,
+    "share": 0.0001
+   },
+   "N_puncdens": {
+    "abs": 1e-05,
+    "share": 0.0
+   },
+   "C_textlab": {
+    "abs": 1e-05,
+    "share": 0.0
+   },
+   "F_mom6bwd": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "F_mommiss": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "C_len": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "C_cjk": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_tok": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_cjkratio": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_emoji": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_hashtag": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_mention": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_prior": {
+    "abs": 0.0,
+    "share": 0.0
+   }
+  }
+ },
+ {
+  "board": "weibo",
+  "split": "B",
+  "horizon": 6,
+  "n_train": 123515,
+  "n_test": 43580,
+  "k_base": 44,
+  "k_full": 135,
+  "gbm_r2_base": 0.8406814315461566,
+  "gbm_r2_base_delta_vs_ridge": 0.8406814315461566,
+  "gbm_r2_full": 0.8409298349096972,
+  "gbm_extra_covariates": 0.00024840336354059467,
+  "importance": {
+   "P_hour": {
+    "abs": 0.03983,
+    "share": 0.7739
+   },
+   "F_common": {
+    "abs": 0.01086,
+    "share": 0.211
+   },
+   "P_rankdec": {
+    "abs": 0.0002,
+    "share": 0.0039
+   },
+   "P_lab": {
+    "abs": 0.00015,
+    "share": 0.003
+   },
+   "C_ft": {
+    "abs": 0.00015,
+    "share": 0.0029
+   },
+   "P_dow": {
+    "abs": 0.00013,
+    "share": 0.0025
+   },
+   "C_cjk": {
+    "abs": 5e-05,
+    "share": 0.001
+   },
+   "P_weekend": {
+    "abs": 3e-05,
+    "share": 0.0007
+   },
+   "N_digdens": {
+    "abs": 1e-05,
+    "share": 0.0003
+   },
+   "P_cat": {
+    "abs": 1e-05,
+    "share": 0.0002
+   },
+   "N_tok": {
+    "abs": 1e-05,
+    "share": 0.0001
+   },
+   "N_ent": {
+    "abs": 1e-05,
+    "share": 0.0001
+   },
+   "N_prior": {
+    "abs": 1e-05,
+    "share": 0.0001
+   },
+   "C_cue": {
+    "abs": 1e-05,
+    "share": 0.0001
+   },
+   "F_mom6bwd": {
+    "abs": 0.0,
+    "share": 0.0001
+   },
+   "C_digpunct": {
+    "abs": 0.0,
+    "share": 0.0001
+   },
+   "C_textlab": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "F_mommiss": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "C_len": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_puncdens": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_cjkratio": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_emoji": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_hashtag": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_mention": {
+    "abs": 0.0,
+    "share": 0.0
+   }
+  }
+ },
+ {
+  "board": "weibo",
+  "split": "B",
+  "horizon": 12,
+  "n_train": 21052,
+  "n_test": 5206,
+  "k_base": 44,
+  "k_full": 135,
+  "gbm_r2_base": 0.7652858890055124,
+  "gbm_r2_base_delta_vs_ridge": 0.7652858890055124,
+  "gbm_r2_full": 0.7576284489215475,
+  "gbm_extra_covariates": -0.0076574400839649615,
+  "importance": {
+   "P_hour": {
+    "abs": 0.00565,
+    "share": 0.5149
+   },
+   "F_common": {
+    "abs": 0.00512,
+    "share": 0.4662
+   },
+   "C_ft": {
+    "abs": 0.00012,
+    "share": 0.0111
+   },
+   "P_dow": {
+    "abs": 2e-05,
+    "share": 0.0017
+   },
+   "C_cjk": {
+    "abs": 1e-05,
+    "share": 0.0013
+   },
+   "P_lab": {
+    "abs": 1e-05,
+    "share": 0.0013
+   },
+   "P_cat": {
+    "abs": 1e-05,
+    "share": 0.0008
+   },
+   "P_rankdec": {
+    "abs": 1e-05,
+    "share": 0.0007
+   },
+   "F_mom6bwd": {
+    "abs": 1e-05,
+    "share": 0.0005
+   },
+   "N_tok": {
+    "abs": 0.0,
+    "share": 0.0004
+   },
+   "C_cue": {
+    "abs": 0.0,
+    "share": 0.0003
+   },
+   "N_ent": {
+    "abs": 0.0,
+    "share": 0.0003
+   },
+   "C_len": {
+    "abs": 0.0,
+    "share": 0.0003
+   },
+   "N_digdens": {
+    "abs": 0.0,
+    "share": 0.0002
+   },
+   "N_puncdens": {
+    "abs": 0.0,
+    "share": 0.0001
+   },
+   "C_digpunct": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "C_textlab": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "F_mommiss": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "P_weekend": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_cjkratio": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_emoji": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_hashtag": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_mention": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_prior": {
+    "abs": 0.0,
+    "share": 0.0
+   }
+  }
+ },
+ {
+  "board": "weibo",
+  "split": "W",
+  "horizon": 1,
+  "n_train": 204868,
+  "n_test": 174555,
+  "k_base": 44,
+  "k_full": 135,
+  "gbm_r2_base": 0.7086888831293565,
+  "gbm_r2_base_delta_vs_ridge": 0.7086888831293565,
+  "gbm_r2_full": 0.7076129431330793,
+  "gbm_extra_covariates": -0.0010759399962771976,
+  "importance": {
+   "F_common": {
+    "abs": 0.13051,
+    "share": 0.4915
+   },
+   "P_hour": {
+    "abs": 0.1304,
+    "share": 0.491
+   },
+   "P_lab": {
+    "abs": 0.00161,
+    "share": 0.0061
+   },
+   "P_dow": {
+    "abs": 0.00079,
+    "share": 0.003
+   },
+   "C_cjk": {
+    "abs": 0.00051,
+    "share": 0.0019
+   },
+   "F_mom6bwd": {
+    "abs": 0.0004,
+    "share": 0.0015
+   },
+   "C_ft": {
+    "abs": 0.00038,
+    "share": 0.0014
+   },
+   "P_cat": {
+    "abs": 0.00032,
+    "share": 0.0012
+   },
+   "P_weekend": {
+    "abs": 0.00031,
+    "share": 0.0012
+   },
+   "N_ent": {
+    "abs": 0.0001,
+    "share": 0.0004
+   },
+   "N_tok": {
+    "abs": 6e-05,
+    "share": 0.0002
+   },
+   "P_rankdec": {
+    "abs": 5e-05,
+    "share": 0.0002
+   },
+   "C_len": {
+    "abs": 4e-05,
+    "share": 0.0002
+   },
+   "C_digpunct": {
+    "abs": 3e-05,
+    "share": 0.0001
+   },
+   "C_textlab": {
+    "abs": 2e-05,
+    "share": 0.0001
+   },
+   "N_digdens": {
+    "abs": 1e-05,
+    "share": 0.0
+   },
+   "N_prior": {
+    "abs": 1e-05,
+    "share": 0.0
+   },
+   "F_mommiss": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "C_cue": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_puncdens": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_cjkratio": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_emoji": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_hashtag": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_mention": {
+    "abs": 0.0,
+    "share": 0.0
+   }
+  }
+ },
+ {
+  "board": "weibo",
+  "split": "W",
+  "horizon": 6,
+  "n_train": 65058,
+  "n_test": 58457,
+  "k_base": 44,
+  "k_full": 135,
+  "gbm_r2_base": 0.8950845702269258,
+  "gbm_r2_base_delta_vs_ridge": 0.8950845702269258,
+  "gbm_r2_full": 0.8965306409593031,
+  "gbm_extra_covariates": 0.001446070732377347,
+  "importance": {
+   "P_hour": {
+    "abs": 0.05273,
+    "share": 0.7976
+   },
+   "F_common": {
+    "abs": 0.01205,
+    "share": 0.1823
+   },
+   "C_cjk": {
+    "abs": 0.00033,
+    "share": 0.005
+   },
+   "C_ft": {
+    "abs": 0.00026,
+    "share": 0.0039
+   },
+   "P_dow": {
+    "abs": 0.00025,
+    "share": 0.0038
+   },
+   "P_rankdec": {
+    "abs": 0.00025,
+    "share": 0.0037
+   },
+   "P_lab": {
+    "abs": 0.00011,
+    "share": 0.0017
+   },
+   "P_cat": {
+    "abs": 4e-05,
+    "share": 0.0006
+   },
+   "P_weekend": {
+    "abs": 4e-05,
+    "share": 0.0006
+   },
+   "C_digpunct": {
+    "abs": 2e-05,
+    "share": 0.0003
+   },
+   "N_digdens": {
+    "abs": 2e-05,
+    "share": 0.0002
+   },
+   "C_len": {
+    "abs": 1e-05,
+    "share": 0.0002
+   },
+   "N_tok": {
+    "abs": 0.0,
+    "share": 0.0001
+   },
+   "C_cue": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_prior": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_ent": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "F_mom6bwd": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "F_mommiss": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "C_textlab": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_puncdens": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_cjkratio": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_emoji": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_hashtag": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_mention": {
+    "abs": 0.0,
+    "share": 0.0
+   }
+  }
+ },
+ {
+  "board": "bili",
+  "split": "B",
+  "horizon": 1,
+  "n_train": 213261,
+  "n_test": 17810,
+  "k_base": 43,
+  "k_full": 134,
+  "gbm_r2_base": 0.31378563861672126,
+  "gbm_r2_base_delta_vs_ridge": 0.31378563861672126,
+  "gbm_r2_full": 0.31696771354122677,
+  "gbm_extra_covariates": 0.003182074924505507,
+  "importance": {
+   "F_common": {
+    "abs": 0.06263,
+    "share": 0.7758
+   },
+   "P_hour": {
+    "abs": 0.01482,
+    "share": 0.1836
+   },
+   "C_ft": {
+    "abs": 0.00132,
+    "share": 0.0164
+   },
+   "P_cat": {
+    "abs": 0.00089,
+    "share": 0.011
+   },
+   "C_cjk": {
+    "abs": 0.00046,
+    "share": 0.0057
+   },
+   "P_rankdec": {
+    "abs": 0.00041,
+    "share": 0.0051
+   },
+   "F_mom6bwd": {
+    "abs": 8e-05,
+    "share": 0.001
+   },
+   "N_puncdens": {
+    "abs": 4e-05,
+    "share": 0.0005
+   },
+   "N_digdens": {
+    "abs": 2e-05,
+    "share": 0.0003
+   },
+   "P_dow": {
+    "abs": 2e-05,
+    "share": 0.0003
+   },
+   "C_len": {
+    "abs": 1e-05,
+    "share": 0.0002
+   },
+   "F_mommiss": {
+    "abs": 1e-05,
+    "share": 0.0001
+   },
+   "P_weekend": {
+    "abs": 1e-05,
+    "share": 0.0001
+   },
+   "C_cue": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "P_lab": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "C_digpunct": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "C_textlab": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_tok": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_cjkratio": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_ent": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_emoji": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_hashtag": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_mention": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_prior": {
+    "abs": 0.0,
+    "share": 0.0
+   }
+  }
+ },
+ {
+  "board": "bili",
+  "split": "B",
+  "horizon": 6,
+  "n_train": 98862,
+  "n_test": 8881,
+  "k_base": 42,
+  "k_full": 133,
+  "gbm_r2_base": 0.5588384812536067,
+  "gbm_r2_base_delta_vs_ridge": 0.5588384812536067,
+  "gbm_r2_full": 0.555139756380908,
+  "gbm_extra_covariates": -0.003698724872698733,
+  "importance": {
+   "P_hour": {
+    "abs": 0.00608,
+    "share": 0.513
+   },
+   "F_common": {
+    "abs": 0.00524,
+    "share": 0.4417
+   },
+   "C_ft": {
+    "abs": 0.00032,
+    "share": 0.0272
+   },
+   "P_cat": {
+    "abs": 9e-05,
+    "share": 0.0078
+   },
+   "C_cjk": {
+    "abs": 6e-05,
+    "share": 0.0054
+   },
+   "P_dow": {
+    "abs": 3e-05,
+    "share": 0.0024
+   },
+   "N_digdens": {
+    "abs": 1e-05,
+    "share": 0.0006
+   },
+   "N_puncdens": {
+    "abs": 1e-05,
+    "share": 0.0006
+   },
+   "C_digpunct": {
+    "abs": 0.0,
+    "share": 0.0003
+   },
+   "C_textlab": {
+    "abs": 0.0,
+    "share": 0.0002
+   },
+   "C_len": {
+    "abs": 0.0,
+    "share": 0.0002
+   },
+   "F_mommiss": {
+    "abs": 0.0,
+    "share": 0.0002
+   },
+   "C_cue": {
+    "abs": 0.0,
+    "share": 0.0001
+   },
+   "P_rankdec": {
+    "abs": 0.0,
+    "share": 0.0001
+   },
+   "P_weekend": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "F_mom6bwd": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "P_lab": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_tok": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_cjkratio": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_ent": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_emoji": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_hashtag": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_mention": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_prior": {
+    "abs": 0.0,
+    "share": 0.0
+   }
+  }
+ },
+ {
+  "board": "bili",
+  "split": "B",
+  "horizon": 12,
+  "n_train": 42719,
+  "n_test": 4134,
+  "k_base": 42,
+  "k_full": 133,
+  "gbm_r2_base": 0.6065457485770976,
+  "gbm_r2_base_delta_vs_ridge": 0.6065457485770976,
+  "gbm_r2_full": 0.6041639196320729,
+  "gbm_extra_covariates": -0.0023818289450247,
+  "importance": {
+   "F_common": {
+    "abs": 0.00227,
+    "share": 0.6426
+   },
+   "P_hour": {
+    "abs": 0.00105,
+    "share": 0.2971
+   },
+   "C_ft": {
+    "abs": 0.00014,
+    "share": 0.0384
+   },
+   "C_cjk": {
+    "abs": 2e-05,
+    "share": 0.0065
+   },
+   "C_len": {
+    "abs": 2e-05,
+    "share": 0.0055
+   },
+   "P_dow": {
+    "abs": 1e-05,
+    "share": 0.0039
+   },
+   "N_tok": {
+    "abs": 1e-05,
+    "share": 0.0018
+   },
+   "P_rankdec": {
+    "abs": 1e-05,
+    "share": 0.0016
+   },
+   "P_cat": {
+    "abs": 0.0,
+    "share": 0.0013
+   },
+   "C_textlab": {
+    "abs": 0.0,
+    "share": 0.0005
+   },
+   "N_prior": {
+    "abs": 0.0,
+    "share": 0.0004
+   },
+   "C_cue": {
+    "abs": 0.0,
+    "share": 0.0002
+   },
+   "P_weekend": {
+    "abs": 0.0,
+    "share": 0.0001
+   },
+   "F_mommiss": {
+    "abs": 0.0,
+    "share": 0.0001
+   },
+   "F_mom6bwd": {
+    "abs": 0.0,
+    "share": 0.0001
+   },
+   "C_digpunct": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "P_lab": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_digdens": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_puncdens": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_cjkratio": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_ent": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_emoji": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_hashtag": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_mention": {
+    "abs": 0.0,
+    "share": 0.0
+   }
+  }
+ },
+ {
+  "board": "bili",
+  "split": "W",
+  "horizon": 1,
+  "n_train": 136970,
+  "n_test": 76291,
+  "k_base": 43,
+  "k_full": 134,
+  "gbm_r2_base": 0.3312530689266776,
+  "gbm_r2_base_delta_vs_ridge": 0.3312530689266776,
+  "gbm_r2_full": 0.32883049082449045,
+  "gbm_extra_covariates": -0.002422578102187156,
+  "importance": {
+   "F_common": {
+    "abs": 0.0572,
+    "share": 0.7883
+   },
+   "P_hour": {
+    "abs": 0.0113,
+    "share": 0.1558
+   },
+   "C_ft": {
+    "abs": 0.00193,
+    "share": 0.0265
+   },
+   "P_cat": {
+    "abs": 0.00129,
+    "share": 0.0178
+   },
+   "C_cjk": {
+    "abs": 0.00031,
+    "share": 0.0042
+   },
+   "P_rankdec": {
+    "abs": 0.00021,
+    "share": 0.0029
+   },
+   "C_len": {
+    "abs": 0.00013,
+    "share": 0.0018
+   },
+   "N_prior": {
+    "abs": 0.00011,
+    "share": 0.0015
+   },
+   "P_dow": {
+    "abs": 5e-05,
+    "share": 0.0007
+   },
+   "C_cue": {
+    "abs": 2e-05,
+    "share": 0.0003
+   },
+   "C_digpunct": {
+    "abs": 1e-05,
+    "share": 0.0001
+   },
+   "N_digdens": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "F_mom6bwd": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "F_mommiss": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "P_lab": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "P_weekend": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "C_textlab": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_tok": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_puncdens": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_cjkratio": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_ent": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_emoji": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_hashtag": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_mention": {
+    "abs": 0.0,
+    "share": 0.0
+   }
+  }
+ },
+ {
+  "board": "bili",
+  "split": "W",
+  "horizon": 6,
+  "n_train": 64121,
+  "n_test": 34741,
+  "k_base": 42,
+  "k_full": 133,
+  "gbm_r2_base": 0.5493041641315566,
+  "gbm_r2_base_delta_vs_ridge": 0.5493041641315566,
+  "gbm_r2_full": 0.5424663942831464,
+  "gbm_extra_covariates": -0.0068377698484102245,
+  "importance": {
+   "P_hour": {
+    "abs": 0.00535,
+    "share": 0.4918
+   },
+   "F_common": {
+    "abs": 0.00491,
+    "share": 0.4519
+   },
+   "C_ft": {
+    "abs": 0.00026,
+    "share": 0.0241
+   },
+   "P_cat": {
+    "abs": 0.00012,
+    "share": 0.0113
+   },
+   "C_cjk": {
+    "abs": 0.0001,
+    "share": 0.0095
+   },
+   "C_len": {
+    "abs": 3e-05,
+    "share": 0.0029
+   },
+   "P_dow": {
+    "abs": 3e-05,
+    "share": 0.0025
+   },
+   "N_ent": {
+    "abs": 2e-05,
+    "share": 0.0018
+   },
+   "F_mom6bwd": {
+    "abs": 2e-05,
+    "share": 0.0014
+   },
+   "C_cue": {
+    "abs": 1e-05,
+    "share": 0.0006
+   },
+   "N_digdens": {
+    "abs": 1e-05,
+    "share": 0.0006
+   },
+   "N_prior": {
+    "abs": 1e-05,
+    "share": 0.0006
+   },
+   "P_rankdec": {
+    "abs": 1e-05,
+    "share": 0.0005
+   },
+   "C_digpunct": {
+    "abs": 0.0,
+    "share": 0.0003
+   },
+   "N_tok": {
+    "abs": 0.0,
+    "share": 0.0001
+   },
+   "N_puncdens": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "C_textlab": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "F_mommiss": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "P_lab": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "P_weekend": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_cjkratio": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_emoji": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_hashtag": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_mention": {
+    "abs": 0.0,
+    "share": 0.0
+   }
+  }
+ },
+ {
+  "board": "lzy",
+  "split": "B",
+  "horizon": 1,
+  "n_train": 9204,
+  "n_test": 6228,
+  "k_base": 33,
+  "k_full": 124,
+  "gbm_r2_base": 0.6846799916885773,
+  "gbm_r2_base_delta_vs_ridge": 0.6846799916885773,
+  "gbm_r2_full": 0.6784578793419073,
+  "gbm_extra_covariates": -0.006222112346670028,
+  "importance": {
+   "P_hour": {
+    "abs": 0.19133,
+    "share": 0.7122
+   },
+   "F_common": {
+    "abs": 0.07268,
+    "share": 0.2706
+   },
+   "C_ft": {
+    "abs": 0.00313,
+    "share": 0.0117
+   },
+   "P_dow": {
+    "abs": 0.00081,
+    "share": 0.003
+   },
+   "P_rankdec": {
+    "abs": 0.00037,
+    "share": 0.0014
+   },
+   "F_mom6bwd": {
+    "abs": 8e-05,
+    "share": 0.0003
+   },
+   "N_tok": {
+    "abs": 6e-05,
+    "share": 0.0002
+   },
+   "P_weekend": {
+    "abs": 5e-05,
+    "share": 0.0002
+   },
+   "N_digdens": {
+    "abs": 5e-05,
+    "share": 0.0002
+   },
+   "C_textlab": {
+    "abs": 3e-05,
+    "share": 0.0001
+   },
+   "C_digpunct": {
+    "abs": 2e-05,
+    "share": 0.0001
+   },
+   "C_cue": {
+    "abs": 1e-05,
+    "share": 0.0
+   },
+   "F_mommiss": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "P_lab": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "P_cat": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "C_len": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "C_cjk": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_puncdens": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_cjkratio": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_ent": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_emoji": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_hashtag": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_mention": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_prior": {
+    "abs": 0.0,
+    "share": 0.0
+   }
+  }
+ },
+ {
+  "board": "lzy",
+  "split": "B",
+  "horizon": 6,
+  "n_train": 2981,
+  "n_test": 2057,
+  "k_base": 33,
+  "k_full": 124,
+  "gbm_r2_base": 0.8756386966745129,
+  "gbm_r2_base_delta_vs_ridge": 0.8756386966745129,
+  "gbm_r2_full": 0.8830279768117685,
+  "gbm_extra_covariates": 0.007389280137255594,
+  "importance": {
+   "P_hour": {
+    "abs": 0.04887,
+    "share": 0.6988
+   },
+   "F_common": {
+    "abs": 0.01933,
+    "share": 0.2764
+   },
+   "C_ft": {
+    "abs": 0.00095,
+    "share": 0.0136
+   },
+   "C_cjk": {
+    "abs": 0.00025,
+    "share": 0.0036
+   },
+   "P_dow": {
+    "abs": 0.00022,
+    "share": 0.0032
+   },
+   "P_rankdec": {
+    "abs": 0.00017,
+    "share": 0.0025
+   },
+   "P_weekend": {
+    "abs": 4e-05,
+    "share": 0.0006
+   },
+   "N_ent": {
+    "abs": 4e-05,
+    "share": 0.0006
+   },
+   "C_len": {
+    "abs": 4e-05,
+    "share": 0.0005
+   },
+   "C_cue": {
+    "abs": 1e-05,
+    "share": 0.0001
+   },
+   "C_textlab": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "F_mom6bwd": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "F_mommiss": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "P_lab": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "P_cat": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "C_digpunct": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_tok": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_digdens": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_puncdens": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_cjkratio": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_emoji": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_hashtag": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_mention": {
+    "abs": 0.0,
+    "share": 0.0
+   },
+   "N_prior": {
+    "abs": 0.0,
+    "share": 0.0
+   }
+  }
+ }
+]
