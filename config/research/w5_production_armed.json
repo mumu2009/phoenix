@@ -761,7 +761,9 @@
     "jwtSecret": "72abbee32d5642abae3a3c00097fc4f591656f2233d361a9ce3b4d5601d99369",
     "userDb": "./auth/users.json",
     "enabled": true,
-    "acceptLocalToken": true
+    "acceptLocalToken": false,
+    "proxyRequireAuth": true,
+    "internalTokenTtlSec": 120
   },
   "monitor": {
     "llamaPid": "",

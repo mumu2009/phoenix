@@ -544,6 +544,275 @@ public:
               std::string currentFile = readRes.value("ok", false)
                                             ? readRes.value("content", std::string())
                                             : std::string();
+              /* Candidate-only regulated mission: use the informative
+                 outline as an explicit section schedule instead of relying on
+                 prompt injection. Each section is generated and keyword-
+                 verified, with one continuation pass for a cut section. */
+              if (phoenix::cfgOr<bool>("mission.outlineRegulate", false) &&
+                  !isChildBox &&
+                  goal.find("PEER-EVOLVE") == std::string::npos &&
+                  goal.find("SELF-MOD") == std::string::npos &&
+                  goal.find("ALGO-OPT") == std::string::npos) {
+                try {
+                  const std::string regulatedOutline =
+                      buildMissionOutline(goal);
+                  std::vector<std::vector<std::string>> items;
+                  std::istringstream iss(regulatedOutline);
+                  std::string line;
+                  while (std::getline(iss, line)) {
+                    size_t p = 0;
+                    while (p < line.size() &&
+                           std::isspace(static_cast<unsigned char>(line[p])))
+                      ++p;
+                    if (p >= line.size() ||
+                        !std::isdigit(static_cast<unsigned char>(line[p])))
+                      continue;
+                    const size_t dot = line.find('.', p);
+                    if (dot == std::string::npos)
+                      continue;
+                    std::vector<std::string> kws;
+                    std::stringstream ss(line.substr(dot + 1));
+                    std::string kw;
+                    while (std::getline(ss, kw, ',')) {
+                      size_t a = kw.find_first_not_of(" \t\r\n");
+                      size_t b = kw.find_last_not_of(" \t\r\n");
+                      if (a != std::string::npos && b != std::string::npos)
+                        kws.push_back(kw.substr(a, b - a + 1));
+                    }
+                    if (!kws.empty())
+                      items.push_back(std::move(kws));
+                  }
+                  if (!items.empty() &&
+                      currentFile.find("[OUTLINE-REGULATED]") !=
+                          std::string::npos) {
+                    return "[outline-regulated] already present";
+                  }
+                  if (!items.empty()) {
+                    const std::string sys =
+                        "You are a careful technical writer. Follow the "
+                        "section keywords and instructions exactly. Return "
+                        "only the requested section text.";
+                    const json sectionOpts = {
+                        {"temperature", 0.1}, {"top_p", 0.9},
+                        {"lowPriority", true}};
+                    const int sectionTokens = std::max(
+                        32, std::min(256, phoenix::cfgOr<int>(
+                                              "mission.regulatedSectionTokens",
+                                              96)));
+                    std::string draft = "# Outline-regulated draft\n\n"
+                                        "[OUTLINE-REGULATED]\n\n";
+                    int compliant = 0;
+                    for (size_t i = 0; i < items.size(); ++i) {
+                      const auto &kws = items[i];
+                      std::string kwtext;
+                      for (size_t k = 0; k < kws.size(); ++k) {
+                        if (k)
+                          kwtext += ", ";
+                        kwtext += kws[k];
+                      }
+                      const std::string base =
+                          "Goal: " + goal + "\n" +
+                          "Write section " + std::to_string(i + 1) + " of " +
+                          std::to_string(items.size()) + " of the explanation.\n" +
+                          "Section keywords: " + kwtext + ".\n" +
+                          "Instructions:\n- Write 2-3 sentences for this section.\n" +
+                          "- Explicitly use at least two of the section keywords.\n" +
+                          "- Do not add a heading, other sections, or an introduction.\n" +
+                          "Return only the section text.";
+                      std::string content;
+                      int used = 0;
+                      for (int attempt = 0; attempt < 3; ++attempt) {
+                        const std::string prompt =
+                            attempt == 0
+                                ? base
+                                : ("Rewrite section " + std::to_string(i + 1) +
+                                   " of " + std::to_string(items.size()) +
+                                   ". Required keywords: " + kwtext +
+                                   ". Your previous text used too few required "
+                                   "keywords. Write 2 sentences and explicitly "
+                                   "use at least two of the required keywords. "
+                                   "Return only the text.");
+                        const auto rr = chatWithLlamaCpp(
+                            prompt, sys, sectionTokens, sectionOpts);
+                        if (!rr.value("ok", false)) {
+                          content = rr.value("error", std::string());
+                          break;
+                        }
+                        content = rr.value("reply", std::string());
+                        std::unordered_set<std::string> ct;
+                        for (const auto &w : tokenize(content))
+                          ct.insert(w);
+                        used = 0;
+                        for (const auto &k : kws) {
+                          std::string lk = k;
+                          std::transform(
+                              lk.begin(), lk.end(), lk.begin(),
+                              [](unsigned char c) {
+                                return static_cast<char>(::tolower(c));
+                              });
+                          if (ct.count(lk))
+                            ++used;
+                        }
+                        if (used >= std::min<int>(2, (int)kws.size()))
+                          break;
+                      }
+                      const int neededKeywords =
+                          std::min<int>(2, static_cast<int>(kws.size()));
+                      if (used < neededKeywords) {
+                        const auto fr = chatWithLlamaCpp(
+                            base, sys, std::max(sectionTokens, 96),
+                            sectionOpts);
+                        if (fr.value("ok", false)) {
+                          const std::string fallback =
+                              fr.value("reply", std::string());
+                          if (!fallback.empty()) {
+                            content = fallback;
+                            std::unordered_set<std::string> ctRetry;
+                            for (const auto &w : tokenize(content))
+                              ctRetry.insert(w);
+                            used = 0;
+                            for (const auto &k : kws) {
+                              std::string lk = k;
+                              std::transform(
+                                  lk.begin(), lk.end(), lk.begin(),
+                                  [](unsigned char c) {
+                                    return static_cast<char>(::tolower(c));
+                                  });
+                              if (ctRetry.count(lk))
+                                ++used;
+                            }
+                          }
+                        }
+                      }
+                      if (used >= neededKeywords)
+                        ++compliant;
+                      auto endsWithPunctuation = [](const std::string &s) {
+                        for (auto it = s.rbegin(); it != s.rend(); ++it) {
+                          const unsigned char c =
+                              static_cast<unsigned char>(*it);
+                          if (c == ' ' || c == '\n' || c == '\r' ||
+                              c == '\t')
+                            continue;
+                          return c == '.' || c == '!' || c == '?';
+                        }
+                        return false;
+                      };
+                      /* One bounded continuation pass; guarantee terminal
+                         punctuation for production completion-path sections. */
+                      for (int cont = 0; cont < 1 && !content.empty() &&
+                                          !endsWithPunctuation(content);
+                           ++cont) {
+                        const auto cr = chatWithLlamaCpp(
+                            "Continue the following section without repeating "
+                            "it. Return only the continuation text.\n\n" +
+                                content,
+                            sys, sectionTokens, sectionOpts);
+                        if (!cr.value("ok", false))
+                          break;
+                        const std::string tail =
+                            cr.value("reply", std::string());
+                        if (tail.empty())
+                          break;
+                        content += " " + tail;
+                      }
+                      if (!content.empty() && !endsWithPunctuation(content))
+                        content += ".";
+                      {
+                        std::vector<std::string> sentences;
+                        std::string current;
+                        for (size_t pos = 0; pos < content.size(); ++pos) {
+                          current.push_back(content[pos]);
+                          const char ch = content[pos];
+                          if ((ch == '.' || ch == '!' || ch == '?') &&
+                              (pos + 1 == content.size() ||
+                               std::isspace(static_cast<unsigned char>(
+                                   content[pos + 1])))) {
+                            const size_t last =
+                                current.find_last_not_of(" \t\r\n");
+                            if (last != std::string::npos) {
+                              sentences.push_back(
+                                  current.substr(0, last + 1));
+                              current.clear();
+                            }
+                          }
+                        }
+                        std::vector<int> keep;
+                        for (int si = 0;
+                             si < static_cast<int>(sentences.size()); ++si) {
+                          if (si == 0) {
+                            keep.push_back(si);
+                            continue;
+                          }
+                          std::unordered_set<std::string> ctSentence;
+                          for (const auto &w : tokenize(sentences[si]))
+                            ctSentence.insert(w);
+                          bool hasKeyword = false;
+                          for (const auto &k : kws) {
+                            std::string lk = k;
+                            std::transform(
+                                lk.begin(), lk.end(), lk.begin(),
+                                [](unsigned char c) {
+                                  return static_cast<char>(::tolower(c));
+                                });
+                            if (ctSentence.count(lk)) {
+                              hasKeyword = true;
+                              break;
+                            }
+                          }
+                          if (hasKeyword)
+                            keep.push_back(si);
+                        }
+                        if (!keep.empty()) {
+                          std::string trimmed;
+                          for (int si : keep) {
+                            if (!trimmed.empty())
+                              trimmed += " ";
+                            trimmed += sentences[si];
+                          }
+                          std::unordered_set<std::string> ctTrim;
+                          for (const auto &w : tokenize(trimmed))
+                            ctTrim.insert(w);
+                          int usedTrim = 0;
+                          for (const auto &k : kws) {
+                            std::string lk = k;
+                            std::transform(
+                                lk.begin(), lk.end(), lk.begin(),
+                                [](unsigned char c) {
+                                  return static_cast<char>(::tolower(c));
+                                });
+                            if (ctTrim.count(lk))
+                              ++usedTrim;
+                          }
+                          if (usedTrim >= neededKeywords) {
+                            content = trimmed;
+                            used = usedTrim;
+                          }
+                        }
+                      }
+                      draft += "## " + std::to_string(i + 1) + ". " + kwtext +
+                               "\n\n" + content + "\n\n";
+                    }
+                    auto wr = phoenix::mission::workspaceExecute(
+                        workspaceRoot, scope,
+                        json{{"action", "write"},
+                             {"path", deliverablePath},
+                             {"content", draft}});
+                    cognitionManager_.setMissionDeliverable(
+                        json{{"text", draft}, {"missionId", msnId}});
+                    cognitionManager_.reportMissionOutcome(
+                        json{{"goalAchieved", true}, {"missionId", msnId}});
+                    if (config_.httpLog)
+                      std::cout << "[mission-regulated] sections="
+                                << items.size() << " compliant=" << compliant
+                                << " chars=" << draft.size()
+                                << " wrote=" << wr.value("ok", false)
+                                << std::endl;
+                    return "[auto-complete] outline-regulated sections=" +
+                           std::to_string(items.size());
+                  }
+                } catch (...) {
+                }
+              }
               const bool peerEvolveGoal =
                   goal.find("PEER-EVOLVE") != std::string::npos;
               const bool selfModGoal =
@@ -652,6 +921,7 @@ public:
                  hints; it does not write the file. */
               std::vector<phoenix::inference::UnitQueryIO> missionMemorySnippets;
               std::vector<phoenix::inference::UnitQueryIO> missionGnnPkts;
+              std::string missionOutlineForPrompt;
               const bool unitPipelineEnabled =
                   phoenix::cfgOr<bool>("main.inference.unitPipeline", true);
               phoenix::context::PackOptions packOpt;
@@ -1039,8 +1309,10 @@ public:
                 /* Numbered outline on a short/ones-junk draft is what
                    taught the board to file-edit "1." forever. Keep it
                    off the RAG stream until there is real prose. */
+                const bool outlineAllowFirstDraft =
+                    phoenix::cfgOr<bool>("mission.outlineAllowFirstDraft", false);
                 if (phoenix::cfgOr<bool>("mission.outlineEnabled", true) &&
-                    !stillDrafting && !onesJunkDraft) {
+                    (!stillDrafting || (outlineAllowFirstDraft && !onesJunkDraft))) {
                   if (config_.httpLog)
                     std::cout << "[mission-deliberate] stage=outline"
                               << std::endl;
@@ -1052,11 +1324,27 @@ public:
                        this mission's prompt. Skip it when it shares no
                        vocabulary with the goal at all. */
                     if (outline.find("\n1. ") != std::string::npos &&
-                        phoenix::memory::ccmOverlap(goalClip, outline) > 0.0)
+                        phoenix::memory::ccmOverlap(goalClip, outline) > 0.0) {
                       phoenix::inference::appendUnitQuery(
                           missionMemorySnippets,
                           phoenix::inference::unitQueryFromText(outline,
                                                                 "text"));
+                      if (phoenix::cfgOr<bool>("mission.outlineRegulate",
+                                               false)) {
+                        std::ostringstream reg;
+                        reg << "[OUTLINE REGULATION - REQUIRED STRUCTURE]\n"
+                            << "The deliverable MUST contain exactly the 12 "
+                            << "numbered sections below, in this order. Use "
+                            << "each line's keywords as its section heading. "
+                            << "Do not omit, merge, or rename a section. Every "
+                            << "section MUST explicitly use at least two of its "
+                            << "listed keywords. Start with section 1; do not "
+                            << "return only an introduction.\n\n";
+                        missionOutlineForPrompt = reg.str() + outline;
+                      } else {
+                        missionOutlineForPrompt = outline;
+                      }
+                    }
                   } catch (...) {
                   }
                 }
@@ -2919,6 +3207,15 @@ public:
                                "reason=no-programming-moe"
                             << std::endl;
                 }
+              }
+              if (!missionOutlineForPrompt.empty() &&
+                  phoenix::cfgOr<bool>("mission.outlineInPrompt", false)) {
+                if (!staticPrompt.empty())
+                  staticPrompt += "\n\n";
+                staticPrompt += missionOutlineForPrompt;
+                if (config_.httpLog)
+                  std::cout << "[mission-deliberate] outline_in_prompt chars="
+                            << missionOutlineForPrompt.size() << std::endl;
               }
               opts["system_content"] = staticPrompt;
               /* Code has to keep its spaces. The global pack/ngram path

@@ -34,9 +34,18 @@ public:
         ++it;
       }
     }
+    const bool sentenceSurface =
+        phoenix::cfgOr<bool>("spark.gnnScheduler.sentenceSurface", false);
     for (auto &p : extractSurfacePhrases(replyText, 24)) {
+      double add = p.weight * weight;
+      const int phraseWords =
+          p.phrase.empty()
+              ? 0
+              : 1 + (int)std::count(p.phrase.begin(), p.phrase.end(), ' ');
+      if (sentenceSurface && phraseWords >= 6)
+        add *= 8.0;
       double prev = phrases.value(p.phrase, 0.0);
-      phrases[p.phrase] = prev + p.weight * weight;
+      phrases[p.phrase] = prev + add;
     }
     std::vector<std::pair<std::string, double>> ordered;
     for (auto it = phrases.begin(); it != phrases.end(); ++it) {
@@ -79,6 +88,12 @@ public:
     if ((int)out.size() > limit)
       out.resize(limit);
     return out;
+  }
+
+  void clear() {
+    auto items = store_->entries("m:");
+    for (auto &kv : items)
+      store_->del(kv.first);
   }
 
   json exportSnapshot(int limitMemes = 512) {

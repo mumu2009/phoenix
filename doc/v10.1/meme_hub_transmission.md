@@ -40,7 +40,9 @@ Structure block = 10 graph features (hub degree / PageRank / bridge / betweennes
 hub term = the single-feature `max_hub` coefficient (log-odds per SD, cluster-robust
 CI) because the 10-feature block is rank-deficient (`max_hub` and `max_pagerank`
 have Spearman ρ = **0.999**, so no separate coefficient is identified inside the block).
-ΔAUC CIs are paired date-cluster bootstraps (1,000 draws, fixed predictions).
+ΔAUC CIs are paired date-cluster bootstraps (1,000 draws, fixed predictions;
+300–600 for the ablation rows).  The E1b increment also passes a train-side
+permutation null with refitting (p = 0.003); E1 does not (p = 0.21).
 
 Reading:
 
@@ -52,7 +54,8 @@ Reading:
   bridge-only block gives **+0.0019 [+0.0007, +0.0034]** on all topics and
   **+0.0073 [+0.0031, +0.0119]** on first-time topics, while the hub-only block
   gives **−0.0016** / **−0.0011** (CI includes 0). The structure effect that exists
-  is *inter-community bridging*, not hub adjacency.
+  is *inter-community bridging*, not hub adjacency, and it passes a permutation
+  test (p = 0.003 on new topics) that the hub block fails.
 * **It does not transport to the 2026 panel** (+0.0073 AUC, CI spanning 0,
   min detectable effect 0.045 because only 70 test positives).
 * The 24 h late-life level is **essentially unpredictable from text** (base R² is
@@ -180,6 +183,10 @@ Total baseline: 81 features (events), 35 (panel).
   to show the sandwich is not the source of the width.
 * **Power**: `min detectable ΔAUC (80 %) = 2.8 × bootstrap SE`, reported for every
   endpoint.
+* **Permutation null (structure endpoints)**: the structure block is row-permuted
+  in the **train** fold, the model is refitted and scored on the true test block
+  (500 refits for E1, 300 for E1b).  Under the sharp null of no structure signal
+  the test ΔAUC is centred on 0; a one-sided empirical p is reported.
 
 ### 3.4 Leakage controls that changed the answer
 
@@ -251,7 +258,9 @@ observed vs predicted in the top decile 0.1007 vs 0.1056, bottom decile 0.0007 v
 not a fitting failure.
 
 Power: min detectable ΔAUC (80 %) = **0.0035**, i.e. any hub effect larger than
-0.35 AUC points is excluded.
+0.35 AUC points is excluded.  Permutation null (500 train-side refits): observed
++0.0008 vs null mean **−0.0003** (sd 0.0013, 97.5th percentile +0.0019),
+one-sided **p = 0.21** — consistent with zero.
 
 ### 4.2 E1b — first-time topics only (recidivism-free)
 
@@ -269,13 +278,44 @@ Single hub coefficient: **−0.154 [−0.475, +0.167]** → hub proximity still 
 **bridge position carries the whole increment**. Min detectable ΔAUC 0.0069, so
 this endpoint is just powered to see +0.007.
 
+**Permutation null** (300 train-side refits with the structure block permuted in
+train): observed +0.0080 vs null mean −0.0022 (sd 0.0037, 97.5th percentile
++0.0035), one-sided **p = 0.0033**. The bridge increment survives a sharp null
+with refitting, so it is not an artefact of one lucky fit.
+
+### 4.2b Per-genre stability (exploratory, E1, post-hoc)
+
+ΔAUC of the full structure block within each tag stratum (test fold, n ≥ 500 and
+≥ 10 positives; the lifecycle min-n rule):
+
+| tag | n test | positives | ΔAUC |
+|---|---|---|---|
+| other | 10,589 | 75 | −0.0003 |
+| 社会新闻 | 5,309 | 68 | +0.0065 |
+| 体育 | 4,634 | 23 | +0.0025 |
+| 艺人 | 3,981 | 17 | +0.0083 |
+| 剧集 | 3,347 | 79 | +0.0003 |
+| 综艺 | 3,222 | 67 | −0.0034 |
+| 国内时政 | 2,037 | 36 | +0.0038 |
+| 电影 | 1,523 | 40 | +0.0035 |
+| 财经 | 819 | 71 | −0.0007 |
+| 国外时政 | 662 | 12 | +0.0121 |
+| 教育 | 661 | 12 | −0.0063 |
+| 互联网 | 612 | 12 | −0.0079 |
+
+Sign is positive in 8 of 12 strata, but the magnitudes sit inside the sampling
+noise of these small strata and the two largest positives are two of the
+smallest strata (12 positives each). This is not evidence of heterogeneity; it
+is a warning that a single aggregate +0.008 lives close to the noise floor.
+
 ### 4.3 E1c — 30-day window (sensitivity)
 
 AUC 0.9279 → 0.9292, ΔAUC **+0.0013 [0.0000, +0.0028]**; hub-only −0.0002
-[−0.0013, +0.0011]; single hub −0.005 [−0.206, +0.195]. The block increment is
-already down by half at the 30-day horizon (a bridge-only ablation at 30 days was
-not run), so whatever the bridge term captures is short-horizon, not long-run
-persistence.
+[−0.0013, +0.0011]; single hub −0.005 [−0.206, +0.195]. At 30 days the
+block adds no more than it does at 7 days on the same (all-topics) population, so
+the extra signal seen on first-time topics at 7 days does not carry over; a
+bridge-only 30-day ablation was not run, so the horizon profile of the bridge
+term itself is not identified.
 
 ### 4.4 E2 — 24 h late-life level (secondary regression)
 
@@ -351,7 +391,7 @@ with, on the events target,
 ```
 β_hub   = −0.04  log-odds per SD,  95 % CI [−0.30, +0.22]   (OR 0.96 [0.74, 1.24])
 β_bridge =  only identified as a block: +0.0019 [+0.0007, +0.0034] ΔAUC (all topics)
-                          +0.0073 [+0.0031, +0.0119] ΔAUC (new topics)
+                          +0.0073 [+0.0031, +0.0119] ΔAUC (new topics), permutation p = 0.003
 ```
 
 and on the 24 h level target `β_hub = −0.030 [−0.098, +0.037]`.

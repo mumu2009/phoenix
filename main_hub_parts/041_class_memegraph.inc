@@ -21,6 +21,24 @@ public:
   explicit MemeGraph(std::shared_ptr<KeyValueStore> store)
       : store_(std::move(store)) {}
 
+  void clear() {
+    std::lock_guard<std::mutex> lock(graphMu_);
+    auto items = store_->entries("");
+    for (auto &kv : items)
+      store_->del(kv.first);
+    nodes_.clear();
+    nodeOrder_.clear();
+    nodeOrderSet_.clear();
+    meta_.clear();
+    metaOrder_.clear();
+    metaOrderSet_.clear();
+    nodeSemanticUnits_.clear();
+    incomingEdges_.clear();
+    fullyLoaded_ = false;
+    bulkDepth_ = 0;
+    bulkDirty_.clear();
+  }
+
   void ensureNode(const std::string &memeId) {
     std::lock_guard<std::mutex> lock(graphMu_);
     ensureNodeLocked(memeId);

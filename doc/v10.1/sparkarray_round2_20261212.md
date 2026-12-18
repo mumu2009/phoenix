@@ -1,5 +1,12 @@
 # SparkArray round 2: dead weight, widened variables, optimised aggregators, real-data verdict
 
+> **Definition correction (2026-12-17):** this is a later "top-layer" hypothesis, **not**
+> the original SparkArray definition. Original SparkArray = simulated-instance cluster +
+> ensemble voting; after microservices = parallel/voting across modules
+> (`doc/v8.0/sparkarray_scopes.md`). GNN = generation-regulation/outline module, **not** a
+> retrieval corpus (`doc/v7.0/mission_layer.md` §5.7). See
+> `doc/v10.1/gnn_sparkarray_definition_correction_20261217.md`.
+
 **Round:** v10.1 research, 2026-12-13 (Asia/Shanghai). Round 1:
 [`sparkarray_top_layer_20261212.md`](sparkarray_top_layer_20261212.md).
 **Status:** offline analysis + simulator only. **No production restart, no
@@ -37,6 +44,12 @@ the current chat path additionally pays 2 dead controller calls per request.
    aggregate reply unchanged**. Change:
    `config/phoenix.json:277 "perturbations": 2 → 0` (**not applied**);
    `/api/array/chat` already defaults to 0.
+   **UPDATE 2026-12-15:** the current working tree already has
+   `config/phoenix.json:277 = 0` (config is gitignored; mtime 2026-12-13 09:47),
+   so `/api/chat` already runs 2 `processInput` calls (base + exchange), not 4.
+   Code fallbacks (`116:2344`, `116:3250`) and `phoenix.example.json:266` still
+   say 2; the text above describes the pre-0 state. Verification:
+   `E:\phx_data\research\spark_perturbations_verify.md`.
 2. **The widened grid (630 cells, 8,820 rule-rows) does not overturn round 1.**
    Vote-only (pre-inference) aggregation beats the best single member by
    **≥5 pp in 276/630 cells** and by **≤0 in 213/630**. The extra axis that
@@ -182,6 +195,11 @@ key: both chat handlers read it with `phoenix::cfgOr<int>(
 Evidence file: `build/tmp/sparkarray_round2_20261213/results/deadweight.json`
 (+ `deadweight_cost.csv`, `deadweight_latency.csv`), produced by
 `scripts/sa2_deadweight.py`, which re-derives every line number from the tree.
+
+**UPDATE 2026-12-15:** the live `config/phoenix.json:277` is already 0 in the
+current working tree, so the cost cut is in effect (2 calls); recommendations
+that remain are durability only: align the two `cfgOr` fallbacks and
+`phoenix.example.json` to 0.
 
 ---
 

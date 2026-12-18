@@ -1,0 +1,68 @@
+=== v10.1 Finding B isolated verification 2026-11-30T11:53:38.3969789+08:00
+repo=E:\079\v6.0Alixander\phoenix
+gateway A/B = 5596/5696, frontend A/B = 5581/5681
+[proxyfix_iso] root=E:\079\v6.0Alixander\tmp\proxyfix_iso
+  gateway 127.0.0.1:5596  frontend 127.0.0.1:5581
+  auth: acceptLocalToken=True proxyRequireAuth=True preferLocalToken=False secretLen=64
+  exe=E:\079\v6.0Alixander\phoenix\build\tmp\proxyfix_build\phoenix_proxyfix.exe (110398285 bytes)
+[proxyfix_iso_strict] root=E:\079\v6.0Alixander\tmp\proxyfix_iso_strict
+  gateway 127.0.0.1:5696  frontend 127.0.0.1:5681
+  auth: acceptLocalToken=False proxyRequireAuth=True preferLocalToken=False secretLen=64
+  exe=E:\079\v6.0Alixander\phoenix\build\tmp\proxyfix_build\phoenix_proxyfix.exe (110398285 bytes)
+started A gateway pid=39904 port=5596
+started A frontend pid=45060 port=5581
+A healthy (gateway :5596, frontend :5581)
+started B gateway pid=41608 port=5696
+started B frontend pid=39124 port=5681
+B healthy (gateway :5696, frontend :5681)
+
+--- Instance A (acceptLocalToken=true, the staged default) ---
+PASS  A /api/health via proxy, no auth                               code=200
+PASS  A /auth/config via proxy, no auth                              code=200 proxyRequireAuth=True
+PASS  A register -> JWT issued                                       code=200 user=proxyfix_a_1796010832613 tokenLen=145
+PASS  A /auth/me with session                                        code=200
+PASS  A gateway /api/mission/status with session                     code=200
+PASS  (a) proxy /api/mission/status, NO auth -> 401                  code=401 error=unauthorized body={
+	"error" : "unauthorized",
+	"message" : "missing-token",
+	"ok" : false
+}
+
+PASS      gateway /api/mission/status, NO auth -> 401                code=401 error=unauthorized
+PASS  (b) proxy /api/mission/status, valid session -> 200            code=200
+PASS  (c) proxy /api/mission/status, forged local-attacker-123 -> 401 code=401 error=unauthorized
+PASS      proxy forged local-verify -> 401                           code=401 error=unauthorized
+PASS  A gateway direct local-* accepted while flag=true (legacy window) code=200
+PASS  (d) proxy /api/mission/status, internal token -> 200           code=200
+PASS      gateway /api/mission/status, internal token -> 200         code=200
+PASS      proxy, EXPIRED internal token -> 401                       code=401 error=unauthorized
+PASS      proxy, internal token wrong audience -> 401                code=401 error=unauthorized
+PASS      gateway, internal token wrong key -> 401                   code=401 error=invalid-token
+
+--- Instance B (acceptLocalToken=false, the post-flip target) ---
+PASS  B /api/health via proxy, no auth -> 200 (allowlist)            code=200
+PASS  B /auth/config no auth -> 200 (login path open)                code=200
+PASS  (b) strict instance: valid session via proxy -> 200            code=200 user=proxyfix_b_1796010832911
+PASS  B /auth/login no auth -> 200 + token                           code=200
+PASS  (a) strict instance: proxy no auth -> 401                      code=401 error=unauthorized
+PASS  (c) strict instance: proxy forged local-* -> 401               code=401 error=unauthorized
+PASS  (c) strict gateway: forged local-* -> 401                      code=401 error=invalid-token
+PASS      strict gateway: legacy local-verify -> 401 (fake-401 case) code=401 error=invalid-token
+PASS      strict gateway: /api/health no auth -> 200                 code=200
+PASS  (d) strict gateway: signed internal token -> 200 (ops path)    code=200
+PASS      strict proxy: signed internal token -> 200                 code=200
+
+--- (e) supervisor & wrapper health gate vs fake 401 ---
+PASS  supervisor.ps1 no longer sends local-verify                    static scan
+PASS  gateway_loop.ps1 no longer sends local-verify                  static scan
+PASS  supervisor probe uses /api/health                              static scan
+PASS  gateway_loop Healthy uses /api/health                          static scan
+PASS  supervisor protected calls use Get-PhoenixAuthHeaders          static scan
+PASS  ops helper exists                                              E:\079\v6.0Alixander\phoenix\build\tmp\phoenix_ops_auth.ps1
+PASS  LEGACY probe against fake 401 -> 3/3 STALL (hazard reproduced) stallCount=3 recycle=True
+PASS  (e) migrated health probe -> 0 STALL, no recycle               stallCount=0 recycle=False
+PASS  (e) migrated ops probe (internal token) -> 0 STALL             stallCount=0 recycle=False
+
+=== RESULT: 36 passed, 0 failed
+stopped pids: 39904, 45060, 41608, 39124
+log written: E:\079\v6.0Alixander\phoenix\doc\v10.1\proxy_auth_fix_20261130_evidence\verify_proxy_auth.log

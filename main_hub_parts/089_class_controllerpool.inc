@@ -30,6 +30,10 @@ public:
 #endif
     const auto layout = phoenix::planControllerLayout(
         config_.aiCount, config_.groupCount, config_.groupSize);
+    const bool separateSession = phoenix::cfgOr<bool>(
+        "spark.gnnScheduler.separateSession", false);
+    const bool separateKvmGraph = phoenix::cfgOr<bool>(
+        "spark.gnnScheduler.separateKvmGraph", false);
     for (int i = 0; i < layout.groupCount; i++) {
       std::string gid = "G" + std::to_string(i + 1);
       groupIds_.push_back(gid);
@@ -45,9 +49,51 @@ public:
       const int nInGroup = layout.groupSizes[(size_t)i];
       for (int j = 0; j < nInGroup; j++) {
         std::string name = gid + "_AI" + std::to_string(j + 1);
-        controllers_[name] = std::make_shared<LocalController>(
-            name, std::make_shared<RuntimeState>(kvmNs, memeNs, sessNs, config_,
-                                                 sharedKvm, sharedGraph));
+        auto controllerSessNs =
+            separateSession
+                ? std::make_shared<NamespacedStore>(
+                      sessionStore, gid + ":session:" + name)
+                : sessNs;
+        auto controllerKvmNs =
+            separateKvmGraph
+                ? std::make_shared<NamespacedStore>(
+                      kvmStore, gid + ":kvm:" + name)
+                : kvmNs;
+        auto controllerMemeNs =
+            separateKvmGraph
+                ? std::make_shared<NamespacedStore>(
+                      memeStore, gid + ":graph:" + name)
+                : memeNs;
+        auto controllerKvm =
+            separateKvmGraph
+                ? std::make_shared<KVMStore>(controllerKvmNs,
+                                             config_.kvmCacheMaxEntries)
+                : sharedKvm;
+        auto controllerGraph =
+            separateKvmGraph
+                ? std::make_shared<MemeGraph>(controllerMemeNs)
+                : sharedGraph;
+        auto runtime = std::make_shared<RuntimeState>(
+            controllerKvmNs, controllerMemeNs, controllerSessNs, config_,
+            controllerKvm, controllerGraph);
+        auto ctrl = std::make_shared<LocalController>(name, runtime);
+        controllers_[name] = ctrl;
+        /* Candidate-only semantically meaningful per-controller perturbation:
+           the seven instances still share long-term KVM/MemeGraph, but each
+           gets distinct propagation parameters instead of identical input
+           truncations.  Default off. */
+        if (phoenix::cfgOr<bool>("spark.gnnScheduler.diverseParams", false)) {
+          const int idx = j;
+          json patch = {
+              {"threshold", 2.0 + 0.25 * idx},
+              {"decay", 0.5 + 0.05 * idx},
+              {"decayFactor", 0.4 + 0.02 * idx},
+              {"minOverlapThreshold", 1 + (idx % 3)},
+              {"memeNgramMin", 2 + (idx % 2)},
+              {"memeNgramMax", 8 + (idx % 5)},
+              {"iteration", 3 + (idx % 4)}};
+          ctrl->runtime()->setParams(patch);
+        }
         names.push_back(name);
       }
       groups_[gid] = names;

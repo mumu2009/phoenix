@@ -1,0 +1,653 @@
+{
+ "prereg_sha256": "969068b541ee91a8b008a6b4a4c732e73cd502c0911cff19dd53bed416504402",
+ "model": {
+  "primary": {
+   "blocks": [
+    "P",
+    "F",
+    "C",
+    "K",
+    "T",
+    "G"
+   ],
+   "k": 136,
+   "alpha": 1.0,
+   "r2_test": 0.3357648660405853,
+   "resid_sd_test": 0.028618799228697877
+  },
+  "auxiliary": {
+   "blocks": [
+    "C",
+    "K"
+   ],
+   "k": 30,
+   "alpha": 1.0,
+   "r2_test": -0.03731133131474618,
+   "resid_sd_test": 0.03579096972834282
+  }
+ },
+ "fixed_platform_context": {
+  "board": "fanqie_rank",
+  "rule": "median of every EP1-train P and F feature",
+  "consequence": "two scores differ only by text; the absolute level is 'a median fanqie book on its 3rd day', not a prediction for a specific item"
+ },
+ "n_texts": 50,
+ "provenance_counts": {
+  "project": 8,
+  "rendered": 42
+ },
+ "score_distribution": {
+  "primary": {
+   "mean": -0.0056477742598112545,
+   "sd": 0.020969194748899588,
+   "p05": -0.039914058988239916,
+   "p50": -0.006623134053104613,
+   "p95": 0.0288297418816998,
+   "min": -0.045337527324305245,
+   "max": 0.03282405816087524
+  },
+  "auxiliary": {
+   "mean": -0.02106989357438239,
+   "sd": 0.01757274084083753,
+   "p05": -0.051413168902028406,
+   "p50": -0.020478917408281554,
+   "p95": 0.003952955377475998
+  },
+  "project_only_mean": 0.007638942098263548,
+  "rendered_only_mean": -0.008178577375635026
+ },
+ "content_contribution": {
+  "mean": 0.0003864919648547506,
+  "sd": 0.020969194748899588,
+  "p05": -0.03387979276357391,
+  "p95": 0.0348640081063658,
+  "range_p95_p05": 0.06874380086993971,
+  "resid_sd": 0.028618799228697877,
+  "range_over_resid_sd": 2.402050495570966
+ },
+ "knobs": {
+  "framing_curiosity": {
+   "features": [
+    "has_q",
+    "cue:cur_count",
+    "cue:cur_bin"
+   ],
+   "coef_sum_abs": 0.0005588418951603357,
+   "pred_contribution_spread_p95_p05": 0.0026489427981352515,
+   "sign_of_net_coef": -1.0
+  },
+  "emotion": {
+   "features": [
+    "cue:emo_count",
+    "cue:emo_bin"
+   ],
+   "coef_sum_abs": 0.0008441514198733937,
+   "pred_contribution_spread_p95_p05": 0.0,
+   "sign_of_net_coef": 1.0
+  },
+  "action_cue": {
+   "features": [
+    "cue:act_count",
+    "cue:act_bin"
+   ],
+   "coef_sum_abs": 0.0017988253855471352,
+   "pred_contribution_spread_p95_p05": 0.02817928195048512,
+   "sign_of_net_coef": -1.0
+  },
+  "length": {
+   "features": [
+    "n_chars",
+    "log_n_chars"
+   ],
+   "coef_sum_abs": 0.011173166918307657,
+   "pred_contribution_spread_p95_p05": 0.002847600715020307,
+   "sign_of_net_coef": -1.0
+  },
+  "tension": {
+   "features": [
+    "cue:sup_count",
+    "cue:conf_count",
+    "cue:num_count"
+   ],
+   "coef_sum_abs": 0.005983770311504936,
+   "pred_contribution_spread_p95_p05": 0.01826857506184965,
+   "sign_of_net_coef": -1.0
+  },
+  "concreteness": {
+   "features": [
+    "n_digits",
+    "has_numeral",
+    "cue:num_count"
+   ],
+   "coef_sum_abs": 0.022007828654189793,
+   "pred_contribution_spread_p95_p05": 0.025675319806585585,
+   "sign_of_net_coef": 1.0
+  }
+ },
+ "knob_ci_content_only_model": {
+  "framing_curiosity": {
+   "mean": -0.003391271835039954,
+   "ci95": [
+    -0.00585809426259481,
+    0.0
+   ],
+   "excludes_zero": false,
+   "interpretation": "rise in predicted log-rate per 1 sd of the knob index, train date-cluster bootstrap"
+  },
+  "emotion": {
+   "mean": 1.8600294617653989e-06,
+   "ci95": [
+    -0.0008071982282039912,
+    0.001067577450024219
+   ],
+   "excludes_zero": false,
+   "interpretation": "rise in predicted log-rate per 1 sd of the knob index, train date-cluster bootstrap"
+  },
+  "action_cue": {
+   "mean": -0.002016664797248576,
+   "ci95": [
+    -0.004664828861723863,
+    -9.931172773792257e-05
+   ],
+   "excludes_zero": true,
+   "interpretation": "rise in predicted log-rate per 1 sd of the knob index, train date-cluster bootstrap"
+  },
+  "length": {
+   "mean": -0.0023457009276754686,
+   "ci95": [
+    -0.004181235068611785,
+    -0.0006727124637366299
+   ],
+   "excludes_zero": true,
+   "interpretation": "rise in predicted log-rate per 1 sd of the knob index, train date-cluster bootstrap"
+  },
+  "tension": {
+   "mean": 0.0032062639554686144,
+   "ci95": [
+    -0.00449406498606103,
+    0.012188715976102354
+   ],
+   "excludes_zero": false,
+   "interpretation": "rise in predicted log-rate per 1 sd of the knob index, train date-cluster bootstrap"
+  },
+  "concreteness": {
+   "mean": 0.008557745423943186,
+   "ci95": [
+    -0.0011104430942015598,
+    0.015130943681689251
+   ],
+   "excludes_zero": false,
+   "interpretation": "rise in predicted log-rate per 1 sd of the knob index, train date-cluster bootstrap"
+  }
+ },
+ "edits": [
+  {
+   "index": 33,
+   "provenance": "rendered",
+   "edit": "curiosity_gap",
+   "before": "考研的人千万别都在周末带娃",
+   "after": "考研的人千万别都在周末带娃，到底为什么？",
+   "chars_before": 13,
+   "chars_after": 20,
+   "chars_changed_frac": 0.212,
+   "rate_before": -0.03763095543714717,
+   "rate_after": -0.035078047592604786,
+   "delta": 0.0025529078445423875,
+   "delta_over_resid_sd": 0.08920387693912837,
+   "passes_usefulness_gate": false,
+   "rate_before_clip3": -0.013319277398200841,
+   "rate_after_clip3": -0.009321464121689504,
+   "delta_clip3": 0.0039978132765113375,
+   "aux_rate_before": -0.05412468324746561,
+   "aux_rate_after": -0.07595499071095053,
+   "aux_delta": -0.021830307463484924
+  },
+  {
+   "index": 14,
+   "provenance": "rendered",
+   "edit": "concrete_number",
+   "before": "宝妈原来学游泳？",
+   "after": "3个宝妈原来学游泳？",
+   "chars_before": 8,
+   "chars_after": 10,
+   "chars_changed_frac": 0.111,
+   "rate_before": -0.01356588814054848,
+   "rate_after": 0.015444530961844977,
+   "delta": 0.029010419102393457,
+   "delta_over_resid_sd": 1.0136840078637148,
+   "passes_usefulness_gate": true,
+   "rate_before_clip3": -0.009149552395608319,
+   "rate_after_clip3": 0.019860866706785132,
+   "delta_clip3": 0.02901041910239345,
+   "aux_rate_before": -0.028132198922860396,
+   "aux_rate_after": -0.016529062663717994,
+   "aux_delta": 0.011603136259142402
+  },
+  {
+   "index": 21,
+   "provenance": "rendered",
+   "edit": "brevity",
+   "before": "夜班的人原来做饭？",
+   "after": "夜班的人原",
+   "chars_before": 9,
+   "chars_after": 5,
+   "chars_changed_frac": 0.286,
+   "rate_before": -0.006762928876230413,
+   "rate_after": -0.0026292977039439796,
+   "delta": 0.004133631172286434,
+   "delta_over_resid_sd": 0.14443761735961938,
+   "passes_usefulness_gate": false,
+   "rate_before_clip3": -0.005942229791942506,
+   "rate_after_clip3": -0.0026292977039439796,
+   "delta_clip3": 0.003312932087998526,
+   "aux_rate_before": -0.02062352627570408,
+   "aux_rate_after": -0.0006636467605086937,
+   "aux_delta": 0.019959879515195386
+  },
+  {
+   "index": 12,
+   "provenance": "rendered",
+   "edit": "emotion_cue",
+   "before": "家长居然都在菜市场学游泳",
+   "after": "家长居然都在菜市场学游泳，看完破防了",
+   "chars_before": 12,
+   "chars_after": 18,
+   "chars_changed_frac": 0.2,
+   "rate_before": -0.0015577587830658572,
+   "rate_after": 0.00556425560239182,
+   "delta": 0.007122014385457677,
+   "delta_over_resid_sd": 0.24885790380457276,
+   "passes_usefulness_gate": false,
+   "rate_before_clip3": 0.004502749051291498,
+   "rate_after_clip3": 0.006016516213714045,
+   "delta_clip3": 0.0015137671624225468,
+   "aux_rate_before": -0.025772325775595184,
+   "aux_rate_after": -0.02762086100492136,
+   "aux_delta": -0.0018485352293261745
+  },
+  {
+   "index": 5,
+   "provenance": "project",
+   "edit": "action_cue",
+   "before": "先写一行，剩下的明天再说。",
+   "after": "千万别错过：先写一行，剩下的明天再说。",
+   "chars_before": 13,
+   "chars_after": 19,
+   "chars_changed_frac": 0.188,
+   "rate_before": 0.024878459953728022,
+   "rate_after": -0.010077516383853756,
+   "delta": -0.03495597633758178,
+   "delta_over_resid_sd": 1.2214340671054158,
+   "passes_usefulness_gate": true,
+   "rate_before_clip3": 0.002431946265529161,
+   "rate_after_clip3": -0.008425817250922524,
+   "delta_clip3": -0.010857763516451686,
+   "aux_rate_before": 0.006529006234730256,
+   "aux_rate_after": -0.038568321202531335,
+   "aux_delta": -0.04509732743726159
+  }
+ ],
+ "n_edits_passing_gate": 2,
+ "extrapolation": {
+  "max_abs_z": 17.449928366615225,
+  "n_cells_abs_z_gt_3": 153,
+  "cell_share_abs_z_gt_3": 0.03,
+  "n_texts_with_any_abs_z_gt_3": 46,
+  "n_texts": 50,
+  "note": "a |z|>3 content cell is outside the EP1-train range, i.e. the content coefficient there is extrapolated"
+ },
+ "score_distribution_clip3": {
+  "mean": -0.004820046663432973,
+  "sd": 0.008350002271388976,
+  "p05": -0.0183162242866306,
+  "p95": 0.010247685401833307,
+  "range": 0.03469173793686969
+ },
+ "top5_texts": [
+  {
+   "text": "外卖员终于都在公司存钱",
+   "rate": 0.03282405816087524
+  },
+  {
+   "text": "独居的人终于都在周末跑步",
+   "rate": 0.03216178682923926
+  },
+  {
+   "text": "考研的人为什么都在深夜换工作",
+   "rate": 0.029399575227378877
+  },
+  {
+   "text": "学生终于都在雨天早起",
+   "rate": 0.0281332789036476
+  },
+  {
+   "text": "把明天要穿的衣服先摆好。",
+   "rate": 0.0251581438239063
+  }
+ ],
+ "bottom5_texts": [
+  {
+   "text": "千万别：新手司机带娃",
+   "rate": -0.045337527324305245
+  },
+  {
+   "text": "学生一定要存钱？",
+   "rate": -0.041983806077732964
+  },
+  {
+   "text": "宝妈一定要背单词？",
+   "rate": -0.04045624668503683
+  },
+  {
+   "text": "新手司机千万别都在出租屋修电脑",
+   "rate": -0.03925138513659925
+  },
+  {
+   "text": "考研的人千万别都在周末带娃",
+   "rate": -0.03763095543714717
+  }
+ ],
+ "scores_all": [
+  {
+   "text": "洗手二十秒，指缝也要到。",
+   "provenance": "project",
+   "rate": 0.021265491151020992,
+   "aux_rate": 0.005317340572362688
+  },
+  {
+   "text": "睡前把手机放远一点。",
+   "provenance": "project",
+   "rate": -0.004567008304233928,
+   "aux_rate": -0.0011868053013219509
+  },
+  {
+   "text": "今天走两站路。",
+   "provenance": "project",
+   "rate": 0.01785609497256964,
+   "aux_rate": 0.0021516574891049045
+  },
+  {
+   "text": "喝口水，再回消息。",
+   "provenance": "project",
+   "rate": -0.00775462844942079,
+   "aux_rate": -0.0020212871950781508
+  },
+  {
+   "text": "把明天要穿的衣服先摆好。",
+   "provenance": "project",
+   "rate": 0.0251581438239063,
+   "aux_rate": 0.006772128442533652
+  },
+  {
+   "text": "先写一行，剩下的明天再说。",
+   "provenance": "project",
+   "rate": 0.024878459953728022,
+   "aux_rate": 0.006529006234730256
+  },
+  {
+   "text": "刷牙时顺便踮脚三十下。",
+   "provenance": "project",
+   "rate": -0.006483339229978812,
+   "aux_rate": -0.0017450724083996703
+  },
+  {
+   "text": "写三行，就算开张。",
+   "provenance": "project",
+   "rate": -0.009241677131483043,
+   "aux_rate": -0.0037084513195931755
+  },
+  {
+   "text": "老师出租屋，到底做饭",
+   "provenance": "rendered",
+   "rate": -0.01228437702530269,
+   "aux_rate": -0.024936699178953803
+  },
+  {
+   "text": "程序员一定要都在公司早起",
+   "provenance": "rendered",
+   "rate": -0.02997567672025034,
+   "aux_rate": -0.04696400609995584
+  },
+  {
+   "text": "没想到：学生学游泳",
+   "provenance": "rendered",
+   "rate": -0.02064863685052216,
+   "aux_rate": -0.0382989444170619
+  },
+  {
+   "text": "考研的人最都在周末做饭",
+   "provenance": "rendered",
+   "rate": -8.811831302629487e-05,
+   "aux_rate": -0.013705979394363788
+  },
+  {
+   "text": "家长居然都在菜市场学游泳",
+   "provenance": "rendered",
+   "rate": -0.0015577587830658572,
+   "aux_rate": -0.025772325775595184
+  },
+  {
+   "text": "为什么：考研的人记账",
+   "provenance": "rendered",
+   "rate": -0.00471733189602972,
+   "aux_rate": -0.01906528819827342
+  },
+  {
+   "text": "宝妈原来学游泳？",
+   "provenance": "rendered",
+   "rate": -0.01356588814054848,
+   "aux_rate": -0.028132198922860396
+  },
+  {
+   "text": "年轻人为什么学游泳？",
+   "provenance": "rendered",
+   "rate": -0.011004302291928857,
+   "aux_rate": -0.026768316794600518
+  },
+  {
+   "text": "打工人菜市场，到底种花",
+   "provenance": "rendered",
+   "rate": -0.011620309086903558,
+   "aux_rate": -0.024751135542852867
+  },
+  {
+   "text": "程序员居然带娃？",
+   "provenance": "rendered",
+   "rate": -0.01356588814054848,
+   "aux_rate": -0.028132198922860396
+  },
+  {
+   "text": "千万别：新手司机带娃",
+   "provenance": "rendered",
+   "rate": -0.045337527324305245,
+   "aux_rate": -0.053122587710507166
+  },
+  {
+   "text": "新手司机地铁上，原来带娃",
+   "provenance": "rendered",
+   "rate": -0.005966606752923082,
+   "aux_rate": -0.018167789631577242
+  },
+  {
+   "text": "外卖员出租屋，居然跑步",
+   "provenance": "rendered",
+   "rate": -0.006344909215281626,
+   "aux_rate": -0.018122806396357636
+  },
+  {
+   "text": "夜班的人原来做饭？",
+   "provenance": "rendered",
+   "rate": -0.006762928876230413,
+   "aux_rate": -0.02062352627570408
+  },
+  {
+   "text": "独居的人终于都在周末跑步",
+   "provenance": "rendered",
+   "rate": 0.03216178682923926,
+   "aux_rate": 0.0014183044951598597
+  },
+  {
+   "text": "外卖员深夜，千万别学游泳",
+   "provenance": "rendered",
+   "rate": -0.01939106913587832,
+   "aux_rate": -0.04609389992535173
+  },
+  {
+   "text": "没想到：家长记账",
+   "provenance": "rendered",
+   "rate": -0.0221761962432183,
+   "aux_rate": -0.03917928791772298
+  },
+  {
+   "text": "宝妈一定要背单词？",
+   "provenance": "rendered",
+   "rate": -0.04045624668503683,
+   "aux_rate": -0.04844353574655996
+  },
+  {
+   "text": "考研的人为什么都在深夜换工作",
+   "provenance": "rendered",
+   "rate": 0.029399575227378877,
+   "aux_rate": -0.014908121763671813
+  },
+  {
+   "text": "新手司机千万别都在出租屋修电脑",
+   "provenance": "rendered",
+   "rate": -0.03925138513659925,
+   "aux_rate": -0.056110807641129384
+  },
+  {
+   "text": "学生一定要存钱？",
+   "provenance": "rendered",
+   "rate": -0.041983806077732964,
+   "aux_rate": -0.049323879247221036
+  },
+  {
+   "text": "终于：外卖员做饭",
+   "provenance": "rendered",
+   "rate": 0.021165227996033847,
+   "aux_rate": 0.0001331307977265146
+  },
+  {
+   "text": "年轻人第一次都在出租屋做饭",
+   "provenance": "rendered",
+   "rate": -0.00824123929577418,
+   "aux_rate": -0.023811928748960615
+  },
+  {
+   "text": "老师最都在地铁上换工作",
+   "provenance": "rendered",
+   "rate": -0.005363518184648226,
+   "aux_rate": -0.020334308540859023
+  },
+  {
+   "text": "年轻人为什么修电脑？",
+   "provenance": "rendered",
+   "rate": -0.011004302291928857,
+   "aux_rate": -0.026768316794600518
+  },
+  {
+   "text": "考研的人千万别都在周末带娃",
+   "provenance": "rendered",
+   "rate": -0.03763095543714717,
+   "aux_rate": -0.05412468324746561
+  },
+  {
+   "text": "学生没想到早起？",
+   "provenance": "rendered",
+   "rate": -0.0231877667674955,
+   "aux_rate": -0.04025398736755484
+  },
+  {
+   "text": "新手司机到底都在雨天记账",
+   "provenance": "rendered",
+   "rate": 0.0037176410885560755,
+   "aux_rate": -0.01914399662909995
+  },
+  {
+   "text": "夜班的人为什么都在雨天跑步",
+   "provenance": "rendered",
+   "rate": 0.002989239991128355,
+   "aux_rate": -0.02006738373523187
+  },
+  {
+   "text": "终于：新手司机背单词",
+   "provenance": "rendered",
+   "rate": 0.02372681384465347,
+   "aux_rate": 0.001497012925986389
+  },
+  {
+   "text": "夜班的人雨天，原来跑步",
+   "provenance": "rendered",
+   "rate": -0.006344909215281626,
+   "aux_rate": -0.018122806396357636
+  },
+  {
+   "text": "全网：网友背单词",
+   "provenance": "rendered",
+   "rate": -0.01702234834948962,
+   "aux_rate": -0.022486551215747014
+  },
+  {
+   "text": "居然：打工人种花",
+   "provenance": "rendered",
+   "rate": -0.012554317616271274,
+   "aux_rate": -0.027057499473028532
+  },
+  {
+   "text": "年轻人全网都在地铁上带娃",
+   "provenance": "rendered",
+   "rate": -0.006025789516284209,
+   "aux_rate": -0.02120137751831367
+  },
+  {
+   "text": "学生终于都在雨天早起",
+   "provenance": "rendered",
+   "rate": 0.0281332789036476,
+   "aux_rate": -0.003542016419299623
+  },
+  {
+   "text": "考研的人第一次都在深夜做饭",
+   "provenance": "rendered",
+   "rate": 0.02422989362116805,
+   "aux_rate": -0.011052410384006135
+  },
+  {
+   "text": "终于：独居的人早起",
+   "provenance": "rendered",
+   "rate": 0.022692787388729985,
+   "aux_rate": 0.001013474298387591
+  },
+  {
+   "text": "居然：刚毕业的人存钱",
+   "provenance": "rendered",
+   "rate": -0.00471733189602972,
+   "aux_rate": -0.01906528819827342
+  },
+  {
+   "text": "新手司机一定要换工作？",
+   "provenance": "rendered",
+   "rate": -0.03348275241909227,
+   "aux_rate": -0.041146104336364994
+  },
+  {
+   "text": "年轻人全网种花？",
+   "provenance": "rendered",
+   "rate": -0.018033918873766826,
+   "aux_rate": -0.02356125066557888
+  },
+  {
+   "text": "外卖员终于都在公司存钱",
+   "provenance": "rendered",
+   "rate": 0.03282405816087524,
+   "aux_rate": 0.002285373472614506
+  },
+  {
+   "text": "夜班的人雨天，一定要换工作",
+   "provenance": "rendered",
+   "rate": -0.03423244026953991,
+   "aux_rate": -0.03958724604940938
+  }
+ ],
+ "generated_utc": "2026-11-25T14:24:57.939371+00:00"
+}

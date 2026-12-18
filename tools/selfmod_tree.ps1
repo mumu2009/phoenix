@@ -26,7 +26,9 @@
                               sidecar exe   (-Patch <file> -Goal ... -NoBuild)
    build <node>               (re)run the sidecar build for an existing node
    score <node>               targeted gtest + wide regression + soak on a
-                              rotated port; compute the 0.5/0.3/0.2 score
+                              rotated port; compute the gated 0.625/0.375 score
+                              (the 0.2*delta term was dead and is removed;
+                              a measured positive target delta is a hard gate)
    prune                      keep top-k frontier by score (default k=3),
                               remove the rest (worktree + branch)
    select                     print best root->leaf path + adoption commands
@@ -60,7 +62,7 @@
 [CmdletBinding()]
 param(
   [Parameter(Position = 0)]
-  [ValidateSet('init', 'selfcheck', 'status', 'expand', 'build', 'score', 'prune', 'select', 'cleanup', 'teardown')]
+  [ValidateSet('init', 'selfcheck', 'status', 'expand', 'build', 'score', 'prune', 'select', 'cleanup', 'teardown', 'selftest-score')]
   [string]$Command = 'status',
 
   # expand: PARENT node id ("main" or an existing node).  build/score/teardown: node id.
@@ -113,7 +115,16 @@ $script:FailurePath = Join-Path $script:StateDir 'last_failure.json'
 $script:LockPath = Join-Path $script:StateDir '.lock'
 $script:ArtifactsRoot = Join-Path $script:StateDir 'nodes'
 
-$script:Weights = [ordered]@{ pass = 0.5; soak = 0.3; target = 0.2 }
+# 2026-12-12: the 0.2 objective term was dead in practice -- no node ever
+# supplied -TargetMetricCommand, so targetDelta was identically 0.0 and a
+# comment-only no-op scored 0.50*1 + 0.30*1 + 0.20*0 = 0.80 against MinScore
+# 0.75 (tree.json n0001/n0002).  The term is removed and pass/soak are
+# renormalised over the old 0.8 mass.  Because removing the term alone would
+# make a saturated no-op score 1.0, an unmeasured or non-positive target delta
+# is now a hard objective gate: a no-op scores 0.  A fully measured
+# delta+MDE+CI gate is the larger ADAPT item and was NOT done here.
+# See doc/v10.1/adoptions_20261212.md.
+$script:Weights = [ordered]@{ pass = 0.625; soak = 0.375; target = 0.0 }
 $script:MaxPatchBytes = 204800
 $script:SchemaVersion = 1
 
@@ -1061,6 +1072,37 @@ function Measure-TargetMetric {
   }
 }
 
+function Get-CompositeScore {
+  param(
+    [double]$PassRatio,
+    [double]$SoakStability,
+    [double]$TargetDelta,
+    [bool]$ObjectiveMeasured = $false
+  )
+  # The old arithmetic was 0.5*pass + 0.3*soak + 0.2*delta.  The delta term is
+  # removed (renormalised to 0.625/0.375) and the objective becomes a hard
+  # gate: no measured, strictly positive delta -> total 0, independent of how
+  # well the candidate compiles or soaks.  This is what makes a no-op fail.
+  $p = [math]::Round([math]::Max(0.0, [math]::Min(1.0, $PassRatio)), 4)
+  $s = [math]::Round([math]::Max(0.0, [math]::Min(1.0, $SoakStability)), 4)
+  $d = [math]::Round($TargetDelta, 4)
+  $gate = ($ObjectiveMeasured -and $d -gt 0.0)
+  $nonObjective = 0.625 * $p + 0.375 * $s
+  $total = if ($gate) { $nonObjective } else { 0.0 }
+  $total = [math]::Round([math]::Max(-1.0, [math]::Min(1.0, $total)), 4)
+  return [pscustomobject]@{
+    total              = $total
+    pass               = $p
+    soak               = $s
+    targetDelta        = $d
+    objectiveMeasured  = [bool]$ObjectiveMeasured
+    objectiveGatePass  = [bool]$gate
+    nonObjective       = [math]::Round($nonObjective, 4)
+    weights            = [pscustomobject]@{ pass = 0.625; soak = 0.375; target = 0.0 }
+    deadTerm           = 'removed 0.2*targetDelta; unmeasured or non-positive delta fails closed'
+  }
+}
+
 function Invoke-Score {
   param([object]$N, [switch]$SkipSoak)
   if ((Get-Prop $N 'status' '') -eq 'pruned') { throw "node $($N.id) is already pruned" }
@@ -1100,6 +1142,7 @@ function Invoke-Score {
   }
 
   $targetDelta = 0.0
+  $objectiveMeasured = $false
   if ($TargetMetricCommand) {
     $baseline = Get-Prop (Get-Prop (Read-Tree) 'baseline' $null) 'targetMetric' $null
     if ($null -eq $baseline) {
@@ -1120,11 +1163,12 @@ function Invoke-Score {
       $denom = [math]::Max([math]::Abs([double]$baseline), 1e-9)
       $targetDelta = ($nodeMetric - $baseline) / $denom
       $targetDelta = [math]::Round([math]::Max(-1.0, [math]::Min(1.0, $targetDelta)), 4)
+      $objectiveMeasured = $true
     }
   }
 
-  $total = 0.5 * $passRatio + 0.3 * $soakStability + 0.2 * $targetDelta
-  $total = [math]::Round([math]::Max(-1.0, [math]::Min(1.0, $total)), 4)
+  $composite = Get-CompositeScore -PassRatio $passRatio -SoakStability $soakStability -TargetDelta $targetDelta -ObjectiveMeasured $objectiveMeasured
+  $total = $composite.total
 
   $score = [pscustomobject]@{
     ts           = (Get-Date).ToString('o')
@@ -1132,7 +1176,10 @@ function Invoke-Score {
     pass         = $passRatio
     soak         = $soakStability
     targetDelta  = $targetDelta
-    weights      = [pscustomobject]@{ pass = 0.5; soak = 0.3; target = 0.2 }
+    objectiveMeasured = $composite.objectiveMeasured
+    objectiveGatePass = $composite.objectiveGatePass
+    deadTerm     = $composite.deadTerm
+    weights      = $composite.weights
     runner       = [pscustomobject]@{ path = $runner.Path; provenance = $runner.Provenance }
     tests        = [pscustomobject]@{
       targeted = $targeted
@@ -1156,10 +1203,10 @@ function Invoke-Score {
     if ($soak -and (Get-Prop $soak 'csv' $null)) {
       Add-Evidence -N $node -Kind 'soak' -Path $soak.csv -Summary ("stability={0} samples={1} down={2} port={3}" -f $soakStability, $soak.samples, $soak.downSamples, $soak.port)
     }
-    Add-Evidence -N $node -Kind 'score' -Path $scorePath -Summary ("score={0} (pass={1} soak={2} target={3})" -f $total, $passRatio, $soakStability, $targetDelta)
+    Add-Evidence -N $node -Kind 'score' -Path $scorePath -Summary ("score={0} (pass={1} soak={2} target={3} objectiveGate={4})" -f $total, $passRatio, $soakStability, $targetDelta, $composite.objectiveGatePass)
   }
 
-  Write-Log ("score {0}: total={1} = 0.5*{2} + 0.3*{3} + 0.2*{4}" -f $N.id, $total, $passRatio, $soakStability, $targetDelta)
+  Write-Log ("score {0}: total={1} = 0.625*{2} + 0.375*{3}; target={4} measured={5} gate={6}" -f $N.id, $total, $passRatio, $soakStability, $targetDelta, $composite.objectiveMeasured, $composite.objectiveGatePass)
   Write-Host ("  tests: targeted {0}/{1}, wide {2}/{3}, runner={4}" -f $targeted.Passed, $targeted.Total, $wide.Passed, $wide.Total, $runner.Provenance)
   if ($soak) {
     Write-Host ("  soak : port={0} healthy={1} samples={2} down={3} crash={4} stability={5}" -f (Get-Prop $soak 'port' 0), (Get-Prop $soak 'healthy' $false), (Get-Prop $soak 'samples' 0), (Get-Prop $soak 'downSamples' 0), (Get-Prop $soak 'crashed' $false), $soakStability)
@@ -1597,7 +1644,8 @@ function Invoke-Init {
     policy    = [pscustomobject]@{
       k             = $K
       minScore      = $MinScore
-      weights       = [pscustomobject]@{ pass = 0.5; soak = 0.3; target = 0.2 }
+      weights       = [pscustomobject]@{ pass = 0.625; soak = 0.375; target = 0.0 }
+      objectiveGate = 'measured positive target delta required; a no-op scores 0'
       soakMinutes   = $SoakMinutes
       maxPatchBytes = $script:MaxPatchBytes
       allowPaths    = $script:AllowPrefixes
@@ -1700,6 +1748,27 @@ function Invoke-SelfCheck {
 # ---------------------------------------------------------------------------
 # dispatch
 # ---------------------------------------------------------------------------
+function Invoke-ScoreSelfTest {
+  $cases = @(
+    [pscustomobject]@{ name = 'no-op (pass=1 soak=1 delta=0)'; pass = 1.0; soak = 1.0; delta = 0.0; measured = $true; expectTotal = 0.0; expectKeep = $false },
+    [pscustomobject]@{ name = 'unmeasured objective (no target command)'; pass = 1.0; soak = 1.0; delta = 0.0; measured = $false; expectTotal = 0.0; expectKeep = $false },
+    [pscustomobject]@{ name = 'improvement (pass=1 soak=1 delta=+0.2)'; pass = 1.0; soak = 1.0; delta = 0.2; measured = $true; expectTotal = 1.0; expectKeep = $true },
+    [pscustomobject]@{ name = 'regression (pass=1 soak=1 delta=-0.1)'; pass = 1.0; soak = 1.0; delta = -0.1; measured = $true; expectTotal = 0.0; expectKeep = $false },
+    [pscustomobject]@{ name = 'improvement but tests fail (pass=0.5 soak=1 delta=+0.2)'; pass = 0.5; soak = 1.0; delta = 0.2; measured = $true; expectTotal = 0.6875; expectKeep = $false }
+  )
+  $ok = $true
+  Write-Host ("score self-test (MinScore={0})" -f $MinScore)
+  foreach ($c in $cases) {
+    $s = Get-CompositeScore -PassRatio $c.pass -SoakStability $c.soak -TargetDelta $c.delta -ObjectiveMeasured $c.measured
+    $keep = ($s.total -ge $MinScore)
+    $pass = (([math]::Abs($s.total - $c.expectTotal) -lt 1e-9) -and ($keep -eq $c.expectKeep))
+    if (-not $pass) { $ok = $false }
+    Write-Host ("  [{0}] {1}: total={2} keep={3}" -f $(if ($pass) { 'PASS' } else { 'FAIL' }), $c.name, $s.total, $keep)
+  }
+  Write-Host ("score self-test: " + $(if ($ok) { 'PASS' } else { 'FAIL' }))
+  if ($ok) { return 0 } else { return 1 }
+}
+
 try {
   switch ($Command) {
     'init' { Invoke-Init }
@@ -1729,6 +1798,7 @@ try {
     'select' { Invoke-Select }
     'cleanup' { Invoke-Cleanup -All }
     'teardown' { Invoke-Teardown -NodeId $Node }
+    'selftest-score' { exit (Invoke-ScoreSelfTest) }
     default { throw "unknown command: $Command" }
   }
 } catch {

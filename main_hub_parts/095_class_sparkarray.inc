@@ -97,6 +97,7 @@ public:
     };
     auto requestEmbedding = emb(text);
     auto variants = buildVariants(text, options.value("perturbations", 0));
+    const bool diverseControllers = options.value("diverseControllers", false);
     json layers =
         options.value("multiLayer", true)
             ? layers_
@@ -115,14 +116,19 @@ public:
     json layerResults = json::array();
     std::vector<json> peerViews;
     std::vector<std::string> activeControllers;
+    int controllerOrdinal = 0;
 
     /* v8.3 exchange: the agents (controllers) get a peer round - after each
        answers independently, the top views are shared as a blackboard and
        every agent synthesizes a final answer.  The aggregate reply is then
        the best SYNTHESIS (not a token-vote deletion).  exchangeRounds=1
        keeps the legacy independent-vote behaviour. */
+    const bool allowZeroExchange = phoenix::cfgOr<bool>(
+        "spark.gnnScheduler.allowZeroExchange", false);
+    const int requestedExchange = options.value("exchangeRounds", 2);
     const int exchangeRounds =
-        std::max(1, options.value("exchangeRounds", 2));
+        allowZeroExchange ? std::max(0, requestedExchange)
+                          : std::max(1, requestedExchange);
 
     auto callRespond = [&](const std::string &controllerName,
                            const json &nextPayload) {
@@ -150,12 +156,23 @@ public:
           auto w = controllerSpec.value("weight", controllerSpec.value("w", 1));
           weight = std::max(1, std::min(8, w));
         }
-        std::string weightedText = weight <= 1 ? text : std::string();
+        /* Candidate-only per-controller deterministic perturbation: controller
+           1 keeps the request; later controllers get successive buildVariants
+           texts.  This gives the 7 shared-state controllers different inputs
+           without pretending they have independent long-term graphs. */
+        std::string controllerText = text;
+        if (diverseControllers && !variants.empty() && controllerOrdinal > 0)
+          controllerText =
+              variants[static_cast<size_t>(controllerOrdinal - 1) %
+                       variants.size()];
+        ++controllerOrdinal;
+        std::string weightedText =
+            weight <= 1 ? controllerText : std::string();
         if (weight > 1) {
           for (int i = 0; i < weight; i++) {
             if (i)
               weightedText += " ";
-            weightedText += text;
+            weightedText += controllerText;
           }
         }
 
@@ -271,8 +288,16 @@ public:
       }
     }
 
-    auto aggregate = aggregateResults(layerResults, payload, requestEmbedding,
-                                      round2, exchangeRounds);
+    const std::string aggregateMode =
+        options.value("aggregateMode", std::string("affinity"));
+    const double overlapMin =
+        phoenix::cfgOr<double>("spark.gnnScheduler.overlapMin", 0.0);
+    const bool includeExtraCandidates =
+        options.value("includeExtraCandidates", false);
+    const bool dedupeCandidates = options.value("dedupeCandidates", false);
+    auto aggregate = aggregateResults(
+        layerResults, payload, requestEmbedding, round2, exchangeRounds,
+        aggregateMode, includeExtraCandidates, dedupeCandidates);
     recordHistory(payload, aggregate, layerResults);
     return json{{"aggregate", aggregate}, {"layers", layerResults}};
   }
@@ -326,8 +351,19 @@ private:
   json aggregateResults(const json &layerResults, const json &payload,
                         const std::vector<float> &requestEmbedding,
                         const std::vector<json> &round2 = {},
-                        int exchangeRounds = 2) {
+                        int exchangeRounds = 2,
+                        const std::string &aggregateMode = "affinity",
+                        bool includeExtraCandidates = false,
+                        bool dedupeCandidates = false) {
     std::unordered_map<std::string, double> tokenVotes;
+    const double overlapMin =
+        phoenix::cfgOr<double>("spark.gnnScheduler.overlapMin", 0.0);
+    std::string overlapReply;
+    double bestOverlap = -1.0;
+    double bestOverlapAff = -1.0;
+    std::vector<std::string> candidateReplies;
+    std::unordered_set<std::string> seenReplies;
+    json extraCandidates = json::array();
     std::vector<double> rfScores;
     rfScores.reserve((size_t)rfInstances_);
     std::unordered_set<std::string> stop{
@@ -340,14 +376,21 @@ private:
         payload.value("sparkTransformerCandidates", json::array());
     int voteBudget = std::max(
         1, rfInstances_ + std::min(8, (int)transformerCandidates.size()));
+    if (includeExtraCandidates)
+      voteBudget = std::max(
+          voteBudget, 1 + (int)transformerCandidates.size() + 64);
     int used = 0;
     int gnnUsed = 0;
     int transformerUsed = 0;
+    int variantUsed = 0;
 
     auto scoreAndVoteReply = [&](const std::string &reply, double affinity,
                                  double latency, double affinityWeight,
                                  double latencyWeight, double overlapWeight,
                                  double scoreBoost) {
+      if (dedupeCandidates && !seenReplies.insert(reply).second)
+        return;
+      candidateReplies.push_back(reply);
       auto replyTok = tokenize(reply);
       std::unordered_set<std::string> setReply(replyTok.begin(),
                                                replyTok.end());
@@ -361,6 +404,14 @@ private:
               ? 0.0
               : (double)hit / std::max(1.0, (double)inputTok.size());
       double latencyNorm = clamp01(1.0 - std::max(0.0, latency) / 2000.0);
+      if (aggregateMode == "overlap" &&
+          (overlap > bestOverlap + 1e-12 ||
+           (std::fabs(overlap - bestOverlap) <= 1e-12 &&
+            affinity > bestOverlapAff))) {
+        bestOverlap = overlap;
+        bestOverlapAff = affinity;
+        overlapReply = reply;
+      }
       double score = affinityWeight * clamp01((affinity + 1.0) * 0.5) +
                      latencyWeight * latencyNorm + overlapWeight * overlap;
       score = clamp01(score * std::max(0.1, scoreBoost));
@@ -398,6 +449,27 @@ private:
           bestRound1Aff = affinity;
           bestRound1Reply = reply;
         }
+        if (includeExtraCandidates) {
+          const std::string cname =
+              controller.value("controller", std::string());
+          for (const auto &variant : controller.value("variants", json::array())) {
+            if (!variant.is_object())
+              continue;
+            const auto &vr = variant.value("response", json::object());
+            std::string vreply = vr.value("reply", std::string());
+            if (vreply.empty())
+              continue;
+            const double vlat = std::max(0.0, vr.value("latency", 0.0));
+            const double vaff =
+                cosineSim(requestEmbedding, textToMiniEmbedding(vreply, 64));
+            scoreAndVoteReply(vreply, vaff, vlat, 0.55, 0.25, 0.20, 0.95);
+            extraCandidates.push_back(
+                json{{"reply", vreply},
+                     {"affinity", vaff},
+                     {"source", "variant:" + cname}});
+            variantUsed++;
+          }
+        }
       }
     }
 
@@ -415,6 +487,14 @@ private:
                 : cosineSim(requestEmbedding, textToMiniEmbedding(reply, 64));
         scoreAndVoteReply(reply, affinity, latency, 0.60, 0.20, 0.20, 1.10);
         transformerUsed++;
+        if (includeExtraCandidates) {
+          extraCandidates.push_back(
+              json{{"reply", reply},
+                   {"affinity", affinity},
+                   {"source",
+                    "transformer:" +
+                        candidate.value("source", std::string("transformer"))}});
+        }
       }
     }
 
@@ -435,6 +515,63 @@ private:
         bestReply = rep;
         chosen = r2.value("controller", std::string());
       }
+    }
+
+    if (includeExtraCandidates) {
+      for (const auto &c : extraCandidates) {
+        const std::string rep = c.value("reply", std::string());
+        const double aff = c.value("affinity", 0.0);
+        if (rep.empty())
+          continue;
+        if (aff > bestAff) {
+          bestAff = aff;
+          bestReply = rep;
+          chosen = c.value("source", std::string("extra"));
+        }
+      }
+    }
+
+    const std::string affinityReply = bestReply;
+    const std::string affinityChosen = chosen;
+    if (aggregateMode == "overlap") {
+      if (!overlapReply.empty() && bestOverlap >= overlapMin) {
+        bestReply = overlapReply;
+        chosen.clear();
+      } else if (overlapMin > 0.0) {
+        bestReply = "I need more context to respond.";
+        chosen.clear();
+      }
+    }
+    /* Candidate-only vote ensemble: tokenVotes is already built from every
+       base/transformer/round-2 candidate.  Pick the candidate with the highest
+       average vote support (vote tokens per unique candidate token) rather
+       than affinity-argmax.  Default remains affinity so production behavior
+       is unchanged. */
+    std::string voteReply = affinityReply;
+    double voteBest = -1.0;
+    for (const auto &rep : candidateReplies) {
+      auto toks = tokenize(rep);
+      std::unordered_set<std::string> uniq;
+      double sum = 0.0;
+      for (const auto &t : toks) {
+        if (t.size() < 2 || t.size() > 24)
+          continue;
+        auto it = tokenVotes.find(t);
+        if (it != tokenVotes.end()) {
+          sum += it->second;
+          uniq.insert(t);
+        }
+      }
+      const double support =
+          uniq.empty() ? 0.0 : sum / static_cast<double>(uniq.size());
+      if (support > voteBest) {
+        voteBest = support;
+        voteReply = rep;
+      }
+    }
+    if (aggregateMode == "vote" && voteBest >= 0.0) {
+      bestReply = voteReply;
+      chosen.clear();
     }
 
     std::vector<std::pair<std::string, double>> ranked;
@@ -481,12 +618,21 @@ private:
                 {"confidence", conf},
                 {"reply", bestReply},
                 {"chosen", chosen},
+                {"affinityChosen", affinityChosen},
+                {"affinityReply", affinityReply},
+                {"voteReply", voteReply},
+                {"voteSupport", voteBest},
+                {"aggregateMode", aggregateMode},
                 {"exchangeRounds", exchangeRounds},
                 {"method", "spark-exchange-ensemble"},
                 {"rfInstances", rfInstances_},
                 {"voteBudget", voteBudget},
                 {"gnnSignals", gnnUsed},
                 {"transformerSignals", transformerUsed},
+                {"variantSignals", variantUsed},
+                {"candidatePoolSize", (int)candidateReplies.size()},
+                {"includeExtraCandidates", includeExtraCandidates},
+                {"dedupeCandidates", dedupeCandidates},
                 {"topTokens", topTokens}};
   }
 

@@ -16,11 +16,13 @@
 #include "context_window_pack.hpp"
 #include "phoenix_config.hpp"
 #include "phoenix_ui_status.hpp"
+#include "row_producer_gates.hpp"
 
 #include <algorithm>
 #include <atomic>
 #include <cctype>
 #include <chrono>
+#include <cstddef>
 #include <cstdint>
 #include <cstring>
 #include <filesystem>
@@ -867,6 +869,34 @@ static std::string unitSoftCfgStr(const char *dot, const std::string &fallback,
                                   const char *env) {
   return phoenix::resolveConfig<std::string>(dot, fallback, env);
 }
+/* Env-only knobs for the v10.1 row-path fixes (no new config dot paths, so the
+   production config file and its validator stay untouched). */
+static int rowsEnvInt(const char *env, int fallback) {
+  const char *v = std::getenv(env);
+  if (!v || !*v) return fallback;
+  try {
+    return std::stoi(v);
+  } catch (...) {
+    return fallback;
+  }
+}
+static bool rowsEnvBool(const char *env, bool fallback) {
+  const char *v = std::getenv(env);
+  if (!v || !*v) return fallback;
+  const std::string s(v);
+  if (s == "0" || s == "false" || s == "no" || s == "off") return false;
+  if (s == "1" || s == "true" || s == "yes" || s == "on") return true;
+  return fallback;
+}
+static double rowsEnvDouble(const char *env, double fallback) {
+  const char *v = std::getenv(env);
+  if (!v || !*v) return fallback;
+  try {
+    return std::stod(v);
+  } catch (...) {
+    return fallback;
+  }
+}
 static bool jsonUnitsPresent(const json &opts) {
   if (!opts.is_object()) return false;
   for (const char *key : {"context_units", "memory_units", "gnn_units"}) {
@@ -970,6 +1000,155 @@ static bool unitProjectorReadyFor(int nEmbd) {
          static_cast<int>(p.inDim) > 0;
 }
 
+/* Shared-vocab table for the producer gate (c): nearest token-embedding id.
+   Artifact = raw f32 rows of n_embd floats (see config/io/unit_vocab_64.f32,
+   extracted from the serving model's token embeddings).  Ids are an optional
+   text file, one integer per row; without it the row index is the id.  A
+   missing/short artifact disables only gate (c) - the numeric gates still
+   run and are logged with vocabChecked=false. */
+struct UnitRowsVocab {
+  std::vector<std::vector<float>> rows;
+  std::vector<int> ids;
+  bool ready = false;
+};
+static UnitRowsVocab &unitVocabCached(int nEmbd) {
+  static UnitRowsVocab voc;
+  static std::once_flag once;
+  std::call_once(once, [nEmbd]() {
+    if (nEmbd <= 0) return;
+    const char *envPath = std::getenv("AI_IO_MATRIX_VOCAB_PATH");
+    const std::string rel =
+        (envPath && *envPath) ? std::string(envPath)
+                              : std::string("config/io/unit_vocab_64.f32");
+    const std::string path = resolveReadablePath(rel);
+    if (path.empty()) {
+      std::cerr << "[io-matrix] rows-gate vocab=unavailable path=" << rel
+                << " action=numeric-gates-only" << std::endl;
+      return;
+    }
+    std::ifstream f(path, std::ios::binary);
+    std::vector<float> flat;
+    if (f) {
+      f.seekg(0, std::ios::end);
+      const std::streamoff bytes = f.tellg();
+      f.seekg(0, std::ios::beg);
+      if (bytes > 0 && bytes % (std::streamoff)(sizeof(float) * nEmbd) == 0) {
+        flat.resize((std::size_t)bytes / sizeof(float));
+        f.read(reinterpret_cast<char *>(flat.data()), bytes);
+        if (!f) flat.clear();
+      }
+    }
+    if (flat.empty()) {
+      std::cerr << "[io-matrix] rows-gate vocab=invalid path=" << path
+                << " dim=" << nEmbd << std::endl;
+      return;
+    }
+    const std::size_t n = flat.size() / (std::size_t)nEmbd;
+    voc.rows.reserve(n);
+    for (std::size_t i = 0; i < n; ++i)
+      voc.rows.emplace_back(flat.begin() + (std::ptrdiff_t)(i * nEmbd),
+                            flat.begin() + (std::ptrdiff_t)((i + 1) * nEmbd));
+    const char *envIds = std::getenv("AI_IO_MATRIX_VOCAB_IDS_PATH");
+    const std::string idsRel =
+        (envIds && *envIds) ? std::string(envIds)
+                            : std::string("config/io/unit_vocab_64.ids.txt");
+    const std::string idsPath = resolveReadablePath(idsRel);
+    std::vector<int> ids;
+    if (!idsPath.empty()) {
+      std::ifstream in(idsPath);
+      int id = 0;
+      while (in >> id) ids.push_back(id);
+    }
+    if (ids.size() < n) {
+      ids.clear();
+      for (std::size_t i = 0; i < n; ++i) ids.push_back((int)i);
+    }
+    ids.resize(n);
+    voc.ids = std::move(ids);
+    voc.ready = true;
+    std::cerr << "[io-matrix] rows-gate vocab loaded rows=" << n
+              << " dim=" << nEmbd << " path=" << path << std::endl;
+  });
+  return voc;
+}
+
+/* Real per-slot context from the server (/props -> default_generation_settings
+   .n_ctx).  Cached once per endpoint: the slot size only changes on restart.
+   Failure (-1) falls back to main.inference.slotCtxTokens. */
+static int probeServerSlotCtx(const std::string &host, int port) {
+  static std::mutex mu;
+  static std::map<std::string, int> cache;
+  const std::string key = host + ":" + std::to_string(port);
+  {
+    std::lock_guard<std::mutex> lock(mu);
+    const auto it = cache.find(key);
+    if (it != cache.end()) return it->second;
+  }
+  int nctx = -1;
+  /* Two attempts: the first outbound connection from a fresh gateway process
+     can lose its 1.2 s budget to AV/loopback warm-up, and caching that as
+     "unknown" would hide the real slot for the whole process. */
+  for (int attempt = 0; attempt < 2 && nctx <= 0; ++attempt) {
+    HttpResult r = httpRequest(host, port, "GET", "/props", "",
+                               attempt == 0 ? 1500 : 4000, true);
+    std::cerr << "[io-matrix] rows-slot-probe attempt=" << attempt
+              << " status=" << r.status << " bytes=" << r.body.size()
+              << " err=" << (r.error.empty() ? std::string("-") : r.error)
+              << std::endl;
+    if (r.status == 200 && !r.body.empty()) {
+      try {
+        const json props = json::parse(r.body);
+        if (props.is_object()) {
+          if (props.contains("default_generation_settings") &&
+              props["default_generation_settings"].is_object() &&
+              props["default_generation_settings"].contains("n_ctx") &&
+              props["default_generation_settings"]["n_ctx"].is_number_integer())
+            nctx = props["default_generation_settings"]["n_ctx"].get<int>();
+          else if (props.contains("n_ctx") &&
+                   props["n_ctx"].is_number_integer())
+            nctx = props["n_ctx"].get<int>();
+        }
+      } catch (...) {
+        nctx = -1;
+      }
+    }
+    if (nctx <= 0 && attempt == 0)
+      std::this_thread::sleep_for(std::chrono::milliseconds(250));
+  }
+  {
+    std::lock_guard<std::mutex> lock(mu);
+    cache[key] = nctx;
+  }
+  std::cerr << "[io-matrix] rows-slot n_ctx_slot="
+            << (nctx > 0 ? std::to_string(nctx) : std::string("unknown"))
+            << " source=/props endpoint=" << key
+            << " action=" << (nctx > 0 ? "use-real-slot" : "use-configured-slot")
+            << std::endl;
+  return nctx;
+}
+
+/* Desired soft positions across all row-bearing packets (before any budget
+   clamp), using the same width rules as the pooler.  Used to plan the budget
+   and to count rowsBudgetDropped when K must shrink. */
+static int desiredRowPositions(const json &payload, int nEmbd, int kNembd,
+                               int kOther, bool sendOther, bool projReady) {
+  int total = 0;
+  for (const char *key : {"context_units", "memory_units", "gnn_units"}) {
+    if (!payload.contains(key) || !payload[key].is_array()) continue;
+    for (const auto &u : payload[key]) {
+      if (!u.is_object() || !u.contains("rows") || !u["rows"].is_array() ||
+          u["rows"].empty())
+        continue;
+      const auto &first = u["rows"][0];
+      const std::size_t dim = first.is_array() ? first.size() : 0;
+      total += inference::unitSoftPositionsForRows(
+          u["rows"].size(), dim, (std::size_t)nEmbd, kNembd, kOther, sendOther,
+          projReady);
+    }
+  }
+  return total;
+}
+
 /* Positions the current unit payload would occupy after pooling (for prompt
    budgeting, before the actual pool happens). */
 static int estimateUnitSoftPositions(const json &opts) {
@@ -1015,12 +1194,21 @@ static int estimateUnitSoftPositions(const json &opts) {
    reason is logged - shipping them would only make the server report
    context_units_skipped while the model saw nothing.
 
-   Budget (A1/A6): unitSoftPositionBudget() returns -1 for "no room".  A
-   negative budget drops ALL row-bearing packets and sends none: the old
-   `budget > 0` guard treated 0 as "unlimited" and pushed over-budget payloads
-   to the server, which answered HTTP 500 and the request silently fell back to
-   /completion.  Returns the number of positions actually emitted. */
-static int poolPayloadUnitRows(json &payload, int promptChars, int maxTokens,
+   Budget (rows_producer_and_path.md §4.5): the plan uses the server's REAL
+   per-slot n_ctx (/props) capped by main.inference.slotCtxTokens, minus a
+   BOUNDED generation reserve.  The old chars/3 prompt estimate on a 682-token
+   slot with a 256-token reserve produced the live 56x `budget-none` drops.
+   Now, when rows do not fit, K shrinks (fewer positions) and the difference is
+   logged/counted as rowsBudgetDropped; only a genuinely zero budget drops the
+   row packets, and that is logged with the real numbers.
+
+   Producer gates: after pooling + norm scaling, the packet is measured
+   (PR / max pair cos / shared-vocab ids / norm / one-row-per-position).  On a
+   shortfall the request is NOT rejected: rowsDiversityShortfall is counted,
+   the reason is logged and K is reduced to the number of independent rows.
+   Returns the number of positions actually emitted. */
+static int poolPayloadUnitRows(const std::string &host, int port, json &payload,
+                               int promptChars, int maxTokens,
                                const std::string &placementOverride =
                                    std::string()) {
   const int nEmbd = unitSoftCfgInt("main.inference.llamaEmbDim", 4096,
@@ -1031,8 +1219,9 @@ static int poolPayloadUnitRows(json &payload, int promptChars, int maxTokens,
                                     "AI_IO_DECOMP_SOFT_POSITIONS");
   const bool sendOther = unitSoftCfgBool("io.decomp.send128", false,
                                          "AI_IO_DECOMP_SEND128");
-  const int slotCtx = unitSoftCfgInt("main.inference.slotCtxTokens", 682,
-                                     "AI_SLOT_CTX_TOKENS");
+  /* Deployment cap; the physical per-slot context comes from /props. */
+  const int configuredSlotCtx = unitSoftCfgInt(
+      "main.inference.slotCtxTokens", 682, "AI_SLOT_CTX_TOKENS");
   /* unit_rows_signal_tracing: rows arrive at norm ~24.6 while llama token
      embeddings are ~0.55; scale each soft position to the embedding norm.
      target<=0 disables (legacy). */
@@ -1059,16 +1248,40 @@ static int poolPayloadUnitRows(json &payload, int promptChars, int maxTokens,
           : ((placementRaw == "tip" || placementRaw == "append_before_tip")
                  ? std::string("tip")
                  : std::string("instruction_head"));
-  const int promptEstimate = std::max(1, promptChars / 3);
-  /* "tip" costs one extra server position (the repeated text tip), so reserve
-     it here too; otherwise a request that exactly fits the slot is rejected by
-     the server's context_units-do-not-fit check.  Prepend is unchanged. */
-  const int genReserve = std::max(1, maxTokens) + 8 +
-                         (placement == "tip" ? 1 : 0);
-  int budget = inference::unitSoftPositionBudget(slotCtx, promptEstimate,
-                                                 genReserve);
+  const int tipExtra = (placement == "tip") ? 1 : 0;
+  const bool projReady = unitProjectorReadyFor(nEmbd);
+  const int desiredPositions = desiredRowPositions(
+      payload, nEmbd, kNembd, kOther, sendOther, projReady);
+  /* Consistent chars/token: the prompt fitter (context_window_pack.hpp) plans
+     at ~6 chars per packed token; chars/3 was a 2x over-estimate that alone
+     explained the live budget-none drops. */
+  const double promptCpt =
+      rowsEnvDouble("AI_IO_MATRIX_PROMPT_CPT", 6.0);
+  /* Max rows per request for THIS dispatch (not the artifact loader cap
+     io.matrix.maxRows / AI_IO_MATRIX_MAX_ROWS, which is a different knob). */
+  const int maxRowsOverride = rowsEnvInt("AI_ROWS_BUDGET_MAX_ROWS", 0);
+  const int nCtxReal = probeServerSlotCtx(host, port);
+  const auto plan = inference::planRowsBudget(
+      nCtxReal, configuredSlotCtx, promptChars, promptCpt, maxTokens, tipExtra,
+      desiredPositions, maxRowsOverride);
   payload.erase("unit_soft_positions");
-  if (!inference::unitBudgetHasRoom(budget)) {
+  const std::string nCtxLabel =
+      nCtxReal > 0 ? std::to_string(nCtxReal) : std::string("unknown");
+  std::cerr << "[io-matrix] rows-budget n_ctx_slot=" << nCtxLabel
+            << " slotCtxTokens=" << plan.slotCtxTokens
+            << " prompt_tokens_est=" << plan.promptTokens
+            << " genReserve=" << plan.genReserve
+            << " rowsBudget=" << plan.rowsBudget
+            << " desired_rows=" << plan.desiredRows
+            << " granted_rows=" << plan.grantedRows
+            << " rowsBudgetDropped=" << plan.rowsBudgetDropped
+            << " placement=" << placement << std::endl;
+  if (plan.rowsBudgetDropped > 0 && plan.rowsBudget > 0)
+    std::cerr << "[io-matrix] rows-budget-shrink desired=" << plan.desiredRows
+              << " rowsBudget=" << plan.rowsBudget
+              << " rowsBudgetDropped=" << plan.rowsBudgetDropped
+              << " action=send-fewer-rows" << std::endl;
+  if (!plan.hasRoom()) {
     /* No room: drop row-bearing packets, keep content-only packets (they are
        not positions and the server ignores them). */
     int dropped = 0;
@@ -1086,18 +1299,24 @@ static int poolPayloadUnitRows(json &payload, int promptChars, int maxTokens,
       }
       payload[key] = std::move(kept);
     }
-    std::cerr << "[io-matrix] budget-none slot_ctx=" << slotCtx
-              << " prompt_tokens_est=" << promptEstimate
-              << " gen_reserve=" << genReserve
+    std::cerr << "[io-matrix] budget-none n_ctx_slot=" << nCtxLabel
+              << " slotCtxTokens=" << plan.slotCtxTokens
+              << " prompt_tokens_est=" << plan.promptTokens
+              << " genReserve=" << plan.genReserve << " rowsBudget=0"
+              << " rowsBudgetDropped=" << dropped
               << " dropped_rows=" << dropped << " action=drop-do-not-send"
               << std::endl;
     /* v10.2 UI status: a dispatch that carried rows but had no budget. */
     phoenix::ui_status::recordUnitPipeline(0, static_cast<std::size_t>(dropped),
-                                           0, 0, 0);
+                                           0, 0, 0, 0,
+                                           static_cast<std::size_t>(dropped));
     return 0;
   }
-  budget = std::min(budget, 256);
-  const bool projReady = unitProjectorReadyFor(nEmbd);
+  int budget = std::min(plan.rowsBudget, 256);
+  /* Counted per packet below (plan.rowsBudgetDropped is the same total in the
+     plan log; do not start from it or the counter double-counts). */
+  int rowsBudgetDropped = 0;
+
   int used = 0;
   int projectedRows = 0;
   int widthDropped = 0;
@@ -1146,12 +1365,17 @@ static int poolPayloadUnitRows(json &payload, int promptChars, int maxTokens,
         k = std::min(kOther, (int)sendRows.size());
       }
       if (k <= 0) continue; /* nothing usable in this packet */
+      const int desiredK = k;
       k = std::min(k, budget - used);
       if (k <= 0) {
+        rowsBudgetDropped += desiredK;
         std::cerr << "[io-matrix] budget-exhausted budget=" << budget
-                  << " used=" << used << " action=stop-pooling" << std::endl;
+                  << " used=" << used << " desired_k=" << desiredK
+                  << " rowsBudgetDropped=" << rowsBudgetDropped
+                  << " action=stop-pooling" << std::endl;
         break;
       }
+      if (k < desiredK) rowsBudgetDropped += desiredK - k;
       /* Dedup near-identical rows before they consume positions. */
       const std::size_t beforeDedup = sendRows.size();
       const std::size_t droppedDup = inference::dedupUnitRows(
@@ -1177,6 +1401,50 @@ static int poolPayloadUnitRows(json &payload, int promptChars, int maxTokens,
                 << " target=" << rowNormTarget << " scaled=" << scaledNorm
                 << " positions=" << pooled.size()
                 << " scaled_count=" << normScaled << std::endl;
+      /* Producer diversity gates (non-destructive): measure the packet that
+         would be attached, count the shortfall, reduce K to the number of
+         independent rows.  The request still runs; a genuinely rank-1 packet
+         becomes the gist row alone instead of K copies. */
+      if (rowsEnvBool("AI_ROWS_GATE_ENABLED", true) && pooled.size() >= 2) {
+        inference::RowsDiversityConfig gateCfg;
+        gateCfg.k = static_cast<int>(pooled.size());
+        gateCfg.rowNormTarget = rowNormTarget;
+        gateCfg.normTol = rowsEnvDouble("AI_ROWS_GATE_NORM_TOL", 0.10);
+        gateCfg.maxPairCos =
+            rowsEnvDouble("AI_ROWS_GATE_MAX_PAIR_COS", 0.90);
+        gateCfg.minVocabIds = rowsEnvInt("AI_ROWS_GATE_MIN_VOCAB_IDS", 3);
+        const auto &voc = unitVocabCached(nEmbd);
+        const auto div = inference::measureRowsDiversity(
+            pooled, gateCfg, voc.ready ? &voc.rows : nullptr,
+            voc.ready ? &voc.ids : nullptr);
+        if (!div.ok()) {
+          phoenix::ui_status::recordRowsDiversityShortfall();
+          const int kBefore = static_cast<int>(pooled.size());
+          const int kAfter = inference::reducedKForDiversity(div, kBefore);
+          std::cerr << "[io-matrix] rows-diversity shortfall k=" << kBefore
+                    << " rows=" << div.rows << " distinct=" << div.distinctRows
+                    << " pr=" << div.pr << " max_cos=" << div.maxPairCos
+                    << " mean_cos=" << div.meanPairCos
+                    << " ids=" << div.distinctVocabIds
+                    << " vocab_checked=" << (div.vocabChecked ? 1 : 0)
+                    << " gates=" << inference::joinRowsGateNames(div.shortfall)
+                    << " action=reduce-k from=" << kBefore << " to=" << kAfter
+                    << " rowsDiversityShortfall=1" << std::endl;
+          if (kAfter < kBefore) {
+            auto reduced =
+                poolMode == "gist"
+                    ? inference::poolUnitRowsWithGist(sendRows,
+                                                      (std::size_t)kAfter)
+                    : inference::poolUnitRowsToSoftPositions(
+                          sendRows, (std::size_t)kAfter);
+            if (!reduced.empty()) {
+              inference::scaleUnitRowsToNorm(reduced,
+                                             static_cast<float>(rowNormTarget));
+              pooled.swap(reduced);
+            }
+          }
+        }
+      }
       u["rows"] = inference::unitRowsToJson(pooled);
       u["softPositions"] = (int)pooled.size();
       if (action == inference::UnitWidthAction::Project) {
@@ -1186,6 +1454,7 @@ static int poolPayloadUnitRows(json &payload, int promptChars, int maxTokens,
       kept.push_back(std::move(u));
       used += (int)pooled.size();
       std::cerr << "[io-matrix] pool mode=" << poolMode << " k=" << k
+                << " emitted=" << pooled.size()
                 << " rows_in=" << sendRows.size()
                 << " placement=" << placement << std::endl;
     }
@@ -1203,13 +1472,16 @@ static int poolPayloadUnitRows(json &payload, int promptChars, int maxTokens,
   std::cerr << "[io-matrix] unit-soft sent=" << used
             << " projected_rows=" << projectedRows
             << " width_dropped=" << widthDropped << " budget=" << budget
+            << " rowsBudget=" << plan.rowsBudget
+            << " rowsBudgetDropped=" << rowsBudgetDropped
             << " placement=" << placement
             << " row_norm_target=" << rowNormTarget << std::endl;
   /* v10.2 UI status: what the row channel actually dispatched on this call. */
   phoenix::ui_status::recordUnitPipeline(
       static_cast<std::size_t>(packetsIn), static_cast<std::size_t>(rowsIn),
       static_cast<std::size_t>(used), static_cast<std::size_t>(widthDropped),
-      static_cast<std::size_t>(lastDimSeen));
+      static_cast<std::size_t>(lastDimSeen), 0,
+      static_cast<std::size_t>(rowsBudgetDropped));
   return used;
 }
 
@@ -1220,6 +1492,11 @@ json unitIterationPipeline(const std::string &host, int port,
                            const json &inferenceOptions) {
   json out;
   std::string error;
+  /* How many soft positions the payload actually carried.  Declared outside
+     the try so every return path (including the catch) reports it: the caller
+     must be able to tell "rows were prepared but not delivered" apart from a
+     text-only failure (row-loss path §2.3 #1). */
+  int positionsSent = 0;
   try {
     const auto pipeCfg = inference::pipelineConfigFromJson(inferenceOptions);
     // Encode on the server inside /phx/generate.  Shipping prompt hidden
@@ -1292,7 +1569,6 @@ json unitIterationPipeline(const std::string &host, int port,
 
     /* A1 delivery gate state: how many soft positions the prepared payload
        actually carried.  Kept across retries (last build wins). */
-    int positionsSent = 0;
     std::string placementRequested = "instruction_head";
     auto buildPayload = [&](const std::string &feedbackMode,
                             const std::string &promptExtra = std::string(),
@@ -1336,20 +1612,13 @@ json unitIterationPipeline(const std::string &host, int port,
       }
       payload.erase("prefix_hidden");
       payload.erase("memory_units");
-      if (!pipeCfg.memoryEnabled) {
-        payload.erase("context_content");
-        payload.erase("context_units");
-      }
-      if (!pipeCfg.gnnEnabled) {
-        payload.erase("gnn_content");
-        payload.erase("gnn_units");
-      }
       /* v10.2: unit rows are a tokenizer-like stream; pool them to soft
          positions that fit this slot (682 tokens on the 8B --parallel 3
          server) before the payload leaves the process. */
       if (jsonUnitsPresent(payload)) {
         const int unitPos = poolPayloadUnitRows(
-            payload, (int)(formattedPrompt.size() + promptExtra.size()),
+            host, port, payload,
+            (int)(formattedPrompt.size() + promptExtra.size()),
             (int)payload.value("max_tokens", effectiveMaxTokens),
             placementOverride);
         positionsSent = unitPos;
@@ -1361,6 +1630,17 @@ json unitIterationPipeline(const std::string &host, int port,
                   << formattedPrompt.size() + promptExtra.size() << std::endl;
       } else {
         positionsSent = 0;
+      }
+      /* Module-off must not erase rows that actually survived pooling: with
+         positionsSent>0 the row-bearing packets ARE the request (row-loss path
+         §2.3 #4).  Content-only packets may still be erased. */
+      if (!pipeCfg.memoryEnabled) {
+        payload.erase("context_content");
+        if (positionsSent == 0) payload.erase("context_units");
+      }
+      if (!pipeCfg.gnnEnabled) {
+        payload.erase("gnn_content");
+        if (positionsSent == 0) payload.erase("gnn_units");
       }
       return payload;
     };
@@ -1436,12 +1716,14 @@ json unitIterationPipeline(const std::string &host, int port,
     if (!attempt.value("ok", false)) {
       out["ok"] = false;
       out["error"] = attempt.value("error", error);
+      out["positionsSent"] = positionsSent;
       if (!unitsRetry.empty()) out["unitsRetry"] = unitsRetry;
       if (tipCueApplied) out["unitsTipCue"] = true;
       return out;
     }
     out["ok"] = true;
     out["reply"] = attempt.value("reply", std::string());
+    out["positionsSent"] = positionsSent;
     if (!unitsRetry.empty()) out["unitsRetry"] = unitsRetry;
     if (tipCueApplied) out["unitsTipCue"] = true;
     if (attempt.contains("feedbackFallback"))
@@ -1510,16 +1792,19 @@ json unitIterationPipeline(const std::string &host, int port,
                      std::to_string(positionsSent) +
                      " used=" + std::to_string(unitsUsed);
       out["context_units_used"] = unitsUsed;
+      out["positionsSent"] = positionsSent;
       return out;
     }
     return out;
   } catch (const std::exception &e) {
     out["ok"] = false;
     out["error"] = std::string("unit pipeline exception: ") + e.what();
+    out["positionsSent"] = positionsSent;
     return out;
   } catch (...) {
     out["ok"] = false;
     out["error"] = "unit pipeline unknown error";
+    out["positionsSent"] = positionsSent;
     return out;
   }
 }
@@ -1615,10 +1900,18 @@ json hiddenStatePipeline(const std::string &host, int port,
        n_ctx = 682 per slot: a 5.2x mismatch that let the client "fit" a prompt
        to a size the server could never hold, so the tail was cut server-side
        with no client-side statistic.  ctxTokenBudget from the gateway is a
-       request, never an override of the physical slot. */
-    const int slotTokens = std::max(
+       request, never an override of the physical slot.
+       v10.1 rows fix: query /props for the real n_ctx and fit the prompt to
+       min(real, configured) - the same limit the rows budget uses - so a
+       larger configured slot can no longer make the server reject rows. */
+    const int configuredSlotTokens = std::max(
         64, phoenix::resolveConfig<int>("main.inference.slotCtxTokens", 682,
                                         "AI_SLOT_CTX_TOKENS"));
+    const int probedSlotTokens = probeServerSlotCtx(host, port);
+    const int slotTokens =
+        std::max(64, probedSlotTokens > 0
+                         ? std::min(configuredSlotTokens, probedSlotTokens)
+                         : configuredSlotTokens);
     int ctxBudget = slotTokens;
     if (inferenceOptions.is_object() &&
         inferenceOptions.contains("ctxTokenBudget") &&
@@ -1698,6 +1991,60 @@ json hiddenStatePipeline(const std::string &host, int port,
           !unit.value("reply", std::string()).empty())
         return unit;
       const std::string unitErr = unit.value("error", std::string());
+      int rowsSent = unit.value("positionsSent", 0);
+      /* v10.1 FAIL CLOSED (row-loss path §2.3 #1): a rows-bearing request may
+         never fall through to /completion - the text endpoint cannot consume
+         rows, so the answer would silently be a no-rows run.  Retry the unit
+         path once for transient errors; otherwise return the unit path's
+         error.  `rowsDroppedOnFallback` counts the rows that did not reach the
+         model. */
+      if (rowsSent > 0) {
+        const bool retryEnabled = rowsEnvBool("AI_ROWS_FAIL_RETRY", true);
+        const auto policy = inference::rowsFailurePolicy(
+            rowsSent, isAbortErr(unit), unitErr, retryEnabled);
+        if (policy.retry && remainMs() >= 1000) {
+          const int retryMs = std::max(0, remainMs());
+          std::cerr << "[io-matrix] rows-unit-retry sent=" << rowsSent
+                    << " err="
+                    << (unitErr.empty() ? std::string("empty reply") : unitErr)
+                    << " action=retry-unit-path" << std::endl;
+          json retry = unitIterationPipeline(host, port, formattedPrompt,
+                                             effectiveMaxTokens, retryMs,
+                                             genOpts);
+          retry["ctxSentChars"] = static_cast<int>(formattedPrompt.size());
+          retry["ctxBudgetTokens"] = ctxBudgetTokens;
+          retry["ctxSlotTokens"] = slotTokens;
+          retry["ctxTruncated"] = ctxTruncated;
+          if (retry.value("ok", false) &&
+              !retry.value("reply", std::string()).empty()) {
+            std::cerr << "[io-matrix] rows-unit-retry sent=" << rowsSent
+                      << " ok=true action=unit-path-recovered" << std::endl;
+            return retry;
+          }
+          const int retrySent = retry.value("positionsSent", rowsSent);
+          if (retrySent > rowsSent) rowsSent = retrySent;
+          std::cerr << "[io-matrix] rows-unit-retry sent=" << rowsSent
+                    << " ok=false action=fail-closed" << std::endl;
+        }
+        std::cerr << "[io-matrix] rows-drop reason=unit-path-failed sent="
+                  << rowsSent << " rowsDroppedOnFallback=" << rowsSent
+                  << " err="
+                  << (unitErr.empty() ? std::string("empty reply") : unitErr)
+                  << " action=fail-closed-no-text-answer" << std::endl;
+        phoenix::ui_status::recordRowsFallbackDropped(
+            static_cast<std::size_t>(rowsSent));
+        out["ok"] = false;
+        out["error"] = "unit-path-failed: context_units sent=" +
+                       std::to_string(rowsSent) +
+                       " but not delivered: " +
+                       (unitErr.empty() ? std::string("empty reply") : unitErr);
+        out["positionsSent"] = rowsSent;
+        out["rowsDroppedOnFallback"] = rowsSent;
+        out["rowsFailClosed"] = true;
+        return out;
+      }
+      /* No rows were prepared: the text heal path is still allowed for the
+         deterministic errors / abort, exactly as before. */
       if (isAbortErr(unit) || isUnsafeGenerateFallback(unitErr)) {
         if (!isAbortErr(unit))
           std::cerr << "[io-matrix] fallback-blocked reason="
@@ -1887,8 +2234,16 @@ json llamaSplitChat(const std::string &baseUrl, int timeoutMs,
      llama finishes the bare prompt in ~26s. */
   if (effectiveMaxTokens <= 32) {
     ctxForPipeline.clear();
-    shortOpts.erase("context_units");
-    shortOpts.erase("gnn_units");
+    /* Row-loss path §2.3 #3: a short ask used to erase the unit rows even when
+       the request carried them.  Keep row-bearing packets; only a text-only
+       unit list is stripped. */
+    if (!phoenix::inference::unitOptionsHaveRows(shortOpts)) {
+      shortOpts.erase("context_units");
+      shortOpts.erase("gnn_units");
+    } else {
+      std::cerr << "[io-matrix] short-ask rows-kept sent_pending=1 max_tokens="
+                << effectiveMaxTokens << " action=no-erase" << std::endl;
+    }
     shortOpts.erase("logit_bias");
     shortOpts.erase("system_content");
     shortOpts.erase("resume_suffix");

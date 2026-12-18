@@ -434,6 +434,8 @@
                   << (splitBackend ? 1 : 0) << " split_when_units="
                   << (splitWhenUnits ? 1 : 0)
                   << " action=drop-do-not-send count=" << seq << std::endl;
+        /* v10.1: surface the loss in window5/status, not only stderr. */
+        phoenix::ui_status::recordRowsNotRouted();
         rt["rowsNotRouted"] = true;
         rt["rowsDropReason"] = "split-backend-off";
       }

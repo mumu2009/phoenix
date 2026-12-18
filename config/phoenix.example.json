@@ -263,7 +263,7 @@
       "enabled": true,
       "minAffinity": 0.3,
       "maxLayers": 3,
-      "perturbations": 2,
+      "perturbations": 0,
       "useHistory": false,
       "exchangeRounds": 2
     },
@@ -510,6 +510,7 @@
     "enabled": true,
     "id": "",
     "goal": "",
+    "reportWaitIdleSyncMs": 1000,
     "painGainPerSec": 0.01,
     "maxPain": 1,
     "pressureMode": "asymptotic",
@@ -723,6 +724,7 @@
   },
   "main": {
     "reservedMemMb": 256,
+    "httpThreads": 4,
     "useTorchEmbed": false,
     "cognitionAutonomyEnabled": true,
     "disableGraphSelector": false,
@@ -1065,6 +1067,7 @@
     "decomp": {
       "softPositions": 16,
       "send128": false,
+      "graphWindow": false,
       "projPath": "config/io/unit_proj_128_4096.f32"
     }
   }

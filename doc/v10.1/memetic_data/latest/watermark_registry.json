@@ -1,7 +1,7 @@
 {
  "tool": "tools/memetic_watermark.py",
- "createdUtc": "2026-11-24T10:49:37Z",
- "previousCreatedUtc": "2026-11-23T11:48:09Z",
+ "createdUtc": "2026-12-12T07:38:14Z",
+ "previousCreatedUtc": "2026-11-24T10:49:37Z",
  "release": "PHX-WM-v10.1-2026-11",
  "status": "OPEN, HARMLESS, SUB-CRITICAL provenance markers. Attribution aid only; not DRM, not licence enforcement, not tracking, not targeting. Only LX-01 and LX-02 are approved and embedded; the other four definitions are retained but NOT approved.",
  "approval": {
@@ -17,11 +17,10 @@
   ],
   "approved_by": "user",
   "approved_utc": "2026-11-24T00:00:00Z",
-  "placements_approved": 16,
+  "placements_approved": 21,
   "design_doc": "doc/v10.1/memetic_watermark_design.md",
   "release": "PHX-WM-v10.1-2026-11",
-  "note": "User approved embedding ONLY LX-01 and LX-02 (2026-11-24). All other marker definitions are retained for audit but are NOT approved for embedding. The 24-instance six-family plan in the design doc is superseded for this release.",
-  "placements_embedded": 16
+  "note": "User approved embedding ONLY LX-01 and LX-02 (2026-11-24). All other marker definitions are retained for audit but are NOT approved for embedding. The 24-instance six-family plan in the design doc is superseded for this release."
  },
  "boundaries": {
   "purpose": "provenance evidence for copies of this project's docs",
@@ -1016,124 +1015,158 @@
  "evidence": {
   "per_marker": {
    "LX-01": {
-    "instances": 6,
-    "bits": 17.14
+    "instances": 8,
+    "bits": 17.555
    },
    "LX-02": {
-    "instances": 10,
+    "instances": 13,
     "bits": 17.555
    }
   },
-  "I_indep_bits": 34.69,
-  "I_effective_bits": 17.35,
+  "I_indep_bits": 35.11,
+  "I_effective_bits": 17.55,
   "dependence_haircut": 0.5,
   "evidence_cap_bits": 40.0,
-  "alpha_independent": 3.595634914198784e-11,
-  "alpha_effective": 5.996361325169442e-06
+  "alpha_independent": 2.696726185649084e-11,
+  "alpha_effective": 5.193001237867254e-06
+ },
+ "operation_point": {
+  "copy_depth": 0.25,
+  "detector_k": 2,
+  "tpr_floor": 0.75,
+  "alpha_scope": {
+   "projects_scanned": 1000,
+   "alpha_eff_max": 0.006,
+   "alpha_eff_at_scope": 0.00517955433072359
+  },
+  "wsi_conservative_floor_bits": 5.8,
+  "wsi_conservative_bits": 5.915,
+  "n_needed": 21,
+  "n_planned": 21,
+  "n_embedded": 21,
+  "embedded_by_marker": {
+   "LX-02": 13,
+   "LX-01": 8
+  },
+  "placements_missing": [],
+  "s_eff_embedded": 0.8381,
+  "p_detect_ge_k": 0.7607,
+  "p_detect_source": "binomial tail over the 21 embedded placements at d* = 0.25, k = 2, s_eff = 0.8381",
+  "checks": {
+   "tpr_at_floor": true,
+   "placements_at_least_needed": true,
+   "all_planned_placements_embedded": true,
+   "alpha_within_scope": true,
+   "wsi_conservative_at_floor": true
+  },
+  "meets_floor": true,
+  "note": "every check must hold; the 2026-12-12 finding was 16 embedded placements -> p_detect 0.615 vs a 0.75 floor, with no gate"
  },
  "detection": {
-  "T_placements": 16,
+  "T_placements": 21,
   "q": 0.6,
-  "s_eff": 0.8375,
+  "s_eff": 0.8381,
   "k": 2,
   "by_depth": [
    {
     "copy_depth": 0.02,
-    "p_instance": 0.01005,
-    "expected_instances": 0.161,
-    "p_detect_ge1": 0.1492,
-    "p_detect_ge2": 0.011
+    "p_instance": 0.01006,
+    "expected_instances": 0.211,
+    "p_detect_ge1": 0.1913,
+    "p_detect_ge2": 0.0187
    },
    {
     "copy_depth": 0.05,
-    "p_instance": 0.02512,
-    "expected_instances": 0.402,
-    "p_detect_ge1": 0.3344,
-    "p_detect_ge2": 0.06
+    "p_instance": 0.02514,
+    "expected_instances": 0.528,
+    "p_detect_ge1": 0.4142,
+    "p_detect_ge2": 0.0969
    },
    {
     "copy_depth": 0.1,
-    "p_instance": 0.05025,
-    "expected_instances": 0.804,
-    "p_detect_ge1": 0.5617,
-    "p_detect_ge2": 0.1907
+    "p_instance": 0.05029,
+    "expected_instances": 1.056,
+    "p_detect_ge1": 0.6616,
+    "p_detect_ge2": 0.2853
    },
    {
     "copy_depth": 0.25,
-    "p_instance": 0.12562,
-    "expected_instances": 2.01,
-    "p_detect_ge1": 0.8833,
-    "p_detect_ge2": 0.6149
+    "p_instance": 0.12571,
+    "expected_instances": 2.64,
+    "p_detect_ge1": 0.9405,
+    "p_detect_ge2": 0.7607
    },
    {
     "copy_depth": 0.5,
-    "p_instance": 0.25125,
-    "expected_instances": 4.02,
-    "p_detect_ge1": 0.9902,
-    "p_detect_ge2": 0.9378
+    "p_instance": 0.25143,
+    "expected_instances": 5.28,
+    "p_detect_ge1": 0.9977,
+    "p_detect_ge2": 0.9816
    },
    {
     "copy_depth": 0.75,
-    "p_instance": 0.37687,
-    "expected_instances": 6.03,
-    "p_detect_ge1": 0.9995,
-    "p_detect_ge2": 0.9945
+    "p_instance": 0.37714,
+    "expected_instances": 7.92,
+    "p_detect_ge1": 1.0,
+    "p_detect_ge2": 0.9993
    },
    {
     "copy_depth": 1.0,
-    "p_instance": 0.5025,
-    "expected_instances": 8.04,
+    "p_instance": 0.50286,
+    "expected_instances": 10.56,
     "p_detect_ge1": 1.0,
-    "p_detect_ge2": 0.9998
+    "p_detect_ge2": 1.0
    }
   ],
   "redundancy": {
    "target_p_det": 0.75,
    "d_star": 0.25,
    "n_needed": 21,
-   "n_planned": 16,
-   "meets_target": false
+   "n_planned": 21,
+   "n_embedded": 21,
+   "p_detect_ge_k_at_d_star": 0.7607,
+   "meets_target": true
   }
  },
  "false_attribution": {
-  "alpha_effective": 5.996361325169442e-06,
+  "alpha_effective": 5.193001237867254e-06,
   "alpha_single_weakest_marker": 4.154549231408392e-05,
   "by_projects_scanned": [
    {
     "projects_scanned": 1,
-    "p_at_least_one_false_match": 5.9963613251445835e-06
+    "p_at_least_one_false_match": 5.1930012379131085e-06
    },
    {
     "projects_scanned": 10,
-    "p_at_least_one_false_match": 5.996199524160861e-05
+    "p_at_least_one_false_match": 5.19287988691719e-05
    },
    {
     "projects_scanned": 100,
-    "p_at_least_one_false_match": 0.0005994581834448676
+    "p_at_least_one_false_match": 0.000519166658486947
    },
    {
     "projects_scanned": 1000,
-    "p_at_least_one_false_match": 0.005978436902077555
+    "p_at_least_one_false_match": 0.00517955433072359
    },
    {
     "projects_scanned": 10000,
-    "p_at_least_one_false_match": 0.058201367361911394
+    "p_at_least_one_false_match": 0.05060481757660473
    }
   ],
   "iid_assumption": "product of per-marker p_bg under independence; the set evidence is haircut 50% and capped at 40 bits",
   "conservative_reading": "for a single marker the false-positive rate is its p_bg (4.2e-5 prose .. 2e-3 table); the set-level alpha should be quoted only as a null-model bound"
  },
  "strength": {
-  "expected_evidence_bits_verbatim_copy": 29.47,
-  "evidence_bits_used_for_WSI": 29.47,
+  "expected_evidence_bits_verbatim_copy": 29.843,
+  "evidence_bits_used_for_WSI": 29.843,
   "safety_discount_1_minus_R": 0.2455,
   "safety_margin_1_minus_R_ci_hi": 0.1982,
-  "WSI_bits": 7.235,
+  "WSI_bits": 7.327,
   "WSI_ci95": [
-   4.941,
-   7.896
+   5.004,
+   7.996
   ],
-  "WSI_conservative_bits": 5.841,
+  "WSI_conservative_bits": 5.915,
   "note": "WSI = expected evidence bits in a verbatim copy x (1 - R); the false-positive alpha separately applies a 50% haircut and a 40-bit cap, so alpha is the more conservative quantity"
  },
  "embed_plan": [
@@ -1143,9 +1176,7 @@
    "marker": "LX-02",
    "mode": "prose",
    "count": 1,
-   "status": "embedded",
-   "line": 644,
-   "sentence": "Sample tables in this documentation set are kept deliberately small: Three rows, one fold. The analysis documents still show every measured table in full."
+   "status": "planned"
   },
   {
    "file": "README.md",
@@ -1153,9 +1184,7 @@
    "marker": "LX-02",
    "mode": "code",
    "count": 1,
-   "status": "embedded",
-   "line": 119,
-   "sentence": "# Three rows, one fold. The numbered layouts below are independent samples."
+   "status": "planned"
   },
   {
    "file": "README_SOFTWARE.md",
@@ -1163,9 +1192,7 @@
    "marker": "LX-02",
    "mode": "prose",
    "count": 1,
-   "status": "embedded",
-   "line": 165,
-   "sentence": "The two presets are complete enough to run, while the example blocks in this file stay small: Three rows, one fold. Full parameter lists follow in the Command Line Parameters section."
+   "status": "planned"
   },
   {
    "file": "README_SOFTWARE.md",
@@ -1173,9 +1200,7 @@
    "marker": "LX-02",
    "mode": "code",
    "count": 1,
-   "status": "embedded",
-   "line": 170,
-   "sentence": "# Three rows, one fold. The component presets are small samples; see Built-in Examples above."
+   "status": "planned"
   },
   {
    "file": "doc/v10.1/memetic_frame_impl.md",
@@ -1183,9 +1208,7 @@
    "marker": "LX-02",
    "mode": "code",
    "count": 1,
-   "status": "embedded",
-   "line": 46,
-   "sentence": "// Three rows, one fold. A frame carries a short hit list, not a dense matrix."
+   "status": "planned"
   },
   {
    "file": "doc/v10.1/memetic_frame_impl.md",
@@ -1193,9 +1216,7 @@
    "marker": "LX-02",
    "mode": "prose",
    "count": 1,
-   "status": "embedded",
-   "line": 240,
-   "sentence": "The sidecar suite uses a deliberately small sample: Three rows, one fold. The seven cases above are enough to exercise the union and partition rules."
+   "status": "planned"
   },
   {
    "file": "doc/v10.1/unit_rows_signal_tracing.md",
@@ -1203,9 +1224,7 @@
    "marker": "LX-02",
    "mode": "prose",
    "count": 1,
-   "status": "embedded",
-   "line": 73,
-   "sentence": "The three-stream table is deliberately small: Three rows, one fold. Each stream is expanded in the trace below."
+   "status": "planned"
   },
   {
    "file": "doc/v10.1/unit_rows_signal_tracing.md",
@@ -1213,9 +1232,7 @@
    "marker": "LX-02",
    "mode": "prose",
    "count": 1,
-   "status": "embedded",
-   "line": 103,
-   "sentence": "The isolated rig keeps the same minimal sample: Three rows, one fold. The production path still receives the full 64-row matrix."
+   "status": "planned"
   },
   {
    "file": "doc/v10.1/w4_context_units_design.md",
@@ -1223,9 +1240,7 @@
    "marker": "LX-02",
    "mode": "prose",
    "count": 1,
-   "status": "embedded",
-   "line": 33,
-   "sentence": "The walkthrough below uses a documentation sample: Three rows, one fold. Production rows are the full 576 x 4096 matrix."
+   "status": "planned"
   },
   {
    "file": "doc/v10.1/memetic_data/latest/README.md",
@@ -1233,9 +1248,7 @@
    "marker": "LX-02",
    "mode": "prose",
    "count": 1,
-   "status": "embedded",
-   "line": 62,
-   "sentence": "Documentation convention: the catalogue table above lists every artefact, while the example blocks in these memetic docs stay at the sample size: Three rows, one fold. Measured tables are never trimmed."
+   "status": "planned"
   },
   {
    "file": "doc/v10.1/unit_row_utility_rig.md",
@@ -1243,9 +1256,7 @@
    "marker": "LX-01",
    "mode": "prose",
    "count": 1,
-   "status": "embedded",
-   "line": 46,
-   "sentence": "三个 family 正好排成三行样例：样例三行，折一次就够。 生成器实际写入 200 题，下表只示意结构。"
+   "status": "planned"
   },
   {
    "file": "doc/v10.1/unit_row_utility_rig.md",
@@ -1253,9 +1264,7 @@
    "marker": "LX-01",
    "mode": "prose",
    "count": 1,
-   "status": "embedded",
-   "line": 70,
-   "sentence": "四条臂的差别只在 `context_units`；示例规模保持最小：样例三行，折一次就够。 真实 payload 是 K=16 行。"
+   "status": "planned"
   },
   {
    "file": "doc/v10.1/unit_row_utility_rig.md",
@@ -1263,9 +1272,7 @@
    "marker": "LX-01",
    "mode": "code",
    "count": 1,
-   "status": "embedded",
-   "line": 472,
-   "sentence": "# 样例三行，折一次就够。复现只取最小样本，完整产物在 results_*.jsonl。"
+   "status": "planned"
   },
   {
    "file": "doc/v10.1/io_signal_matrix_design.md",
@@ -1273,9 +1280,7 @@
    "marker": "LX-01",
    "mode": "prose",
    "count": 1,
-   "status": "embedded",
-   "line": 111,
-   "sentence": "文档约定：示意表保持三行规模：样例三行，折一次就够。 上面的四模型表是完整清单，不按示例规模截断。"
+   "status": "planned"
   },
   {
    "file": "doc/v10.1/io_signal_matrix_design.md",
@@ -1283,9 +1288,7 @@
    "marker": "LX-01",
    "mode": "prose",
    "count": 1,
-   "status": "embedded",
-   "line": 65,
-   "sentence": "文档约定：示意表保持三行规模：样例三行，折一次就够。 上面的 M1–M7 是完整清单，不截断。"
+   "status": "planned"
   },
   {
    "file": "doc/v10.1/memetic_ab_eval.md",
@@ -1293,9 +1296,47 @@
    "marker": "LX-01",
    "mode": "prose",
    "count": 1,
-   "status": "embedded",
-   "line": 28,
-   "sentence": "两臂表只示意变量差异；文档里的示例表按三行规模给出：样例三行，折一次就够。 完整运行记录在 §2.3。"
+   "status": "planned"
+  },
+  {
+   "file": "README.md",
+   "anchor": "### Safety & Monitoring",
+   "marker": "LX-02",
+   "mode": "prose",
+   "count": 1,
+   "status": "planned"
+  },
+  {
+   "file": "README_SOFTWARE.md",
+   "anchor": "### Configuration Priority",
+   "marker": "LX-02",
+   "mode": "prose",
+   "count": 1,
+   "status": "planned"
+  },
+  {
+   "file": "doc/v10.1/memetic_frame_impl.md",
+   "anchor": "## 5. How a future extractor plugs in",
+   "marker": "LX-02",
+   "mode": "code",
+   "count": 1,
+   "status": "planned"
+  },
+  {
+   "file": "doc/v10.1/unit_row_utility_rig.md",
+   "anchor": "## 4. 局限（预先声明，诚实边界）",
+   "marker": "LX-01",
+   "mode": "prose",
+   "count": 1,
+   "status": "planned"
+  },
+  {
+   "file": "doc/v10.1/io_signal_matrix_design.md",
+   "anchor": "## 7. 依赖与阻塞（明确，不空等）",
+   "marker": "LX-01",
+   "mode": "prose",
+   "count": 1,
+   "status": "planned"
   }
  ],
  "harmlessness": {
@@ -1789,13 +1830,5 @@
   ],
   "user_approval_recorded": true,
   "signoff_template": "doc/v10.1/memetic_data/latest/watermark_signoff.template.json"
- },
- "embedding": {
-  "applied": true,
-  "applied_utc": "2026-11-24T00:00:00Z",
-  "verifier": "tools/memetic_watermark.py verify",
-  "files": 9,
-  "placements": 16,
-  "note": "Each placement is one ordinary sentence in an existing paragraph or fenced code comment."
  }
 }

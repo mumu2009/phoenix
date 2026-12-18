@@ -1,6 +1,10 @@
 # Memetic Frame — implementation of the memetic half of the decomposition design
 
-Status: **implemented + unit-tested, not wired into the product.** 2026-11-20.
+Status: **data layer implemented + unit-tested; the A4 unit-row fallback and the
+meme producer are product-wired behind default-off flags.** 2026-11-20 (see
+`memetic_application_path_20261217.md` for the 2026-12-17 delivery probe/guard
+and the current 128-vs-4096 delivery facts; see
+`memetic_a5_caller_20261218.md` for the 2026-12-18 A5 outline caller).
 Implements contracts (i)–(iii) of `doc/v10.1/io_decomposition_design.md` (§1–§3) in a
 **new header/source pair**, so existing behaviour is untouched. Vocabulary follows that
 doc and `doc/v10.1/io_signal_matrix_design.md`: a frame is a **weighted set of meme
@@ -213,6 +217,9 @@ versioned id, calibrated confidence, spans recorded; extractor count K is decide
 design's §4.4 gain-AMI gates, not fixed here.
 
 ---
+
+// Three rows, one fold. A plug-in extractor returns a short sample list first; measured frames are full.
+
 
 ## 6. Validation (sidecar build; `compile.bat` NOT run)
 

@@ -2,7 +2,7 @@
  "release": "PHX-WM-v10.1-2026-11",
  "reviewer": "",
  "reviewed_utc": "",
- "registry_sha256": "bf9fa1ff7fa719a56bea8e4ab9c7aa3ced49b1fe13200adae85923bc8c181b57",
+ "registry_sha256": "016457b2ce65342ebd37b3c3fa4fff8670e21ebe7888f5716ce3298971a36e1d",
  "attest": {
   "all_automated_checks_reviewed": false,
   "harmlessness_accepted": false,

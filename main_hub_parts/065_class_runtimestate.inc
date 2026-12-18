@@ -400,6 +400,9 @@ public:
       const auto &word = tokens[wi];
       auto memes = kvm_.getWordMemeSet(word);
       if (memes.empty()) {
+        if (phoenix::cfgOr<bool>(
+                "spark.gnnScheduler.noQueryWordFallback", false))
+          continue;
         std::string memeId = "meme_" + sha1Hex(word);
         graph_.ensureNode(memeId);
         kvm_.link(word, memeId);
@@ -977,6 +980,11 @@ public:
      fix note in autonomy_stack.hpp. */
   std::mutex &researchStateMutex() { return stateMu_; }
   MemeSurfaceLexicon &surfaceLexicon() { return *surfaceLexicon_; }
+
+  void clearLongTermMemory() {
+    kvm_.clear();
+    graph_.clear();
+  }
   DialogMemory &dialogMemory() { return *dialogMemory_; }
   const Config &config() const override { return config_; }
 
@@ -2133,9 +2141,11 @@ private:
       if (ordered.size() > 2)
         ordered.resize(2);
       std::string out;
+      const bool sentenceSurface =
+          phoenix::cfgOr<bool>("spark.gnnScheduler.sentenceSurface", false);
       for (size_t i = 0; i < ordered.size(); i++) {
         if (i)
-          out += "。";
+          out += sentenceSurface ? " " : "。";
         out += ordered[i].first;
       }
       return out;

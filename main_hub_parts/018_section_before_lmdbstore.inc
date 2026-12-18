@@ -2,6 +2,35 @@
    Segment: section_before_LmdbStore
    Original lines: 2954-3015 */
 
+/* Raw prose sentences, preserving stopwords and punctuation.  Candidate-only
+   surface prose mode; the default tokenized surface path is unchanged. */
+static std::vector<std::string> splitProseSentencesRaw(const std::string &text) {
+  std::vector<std::string> out;
+  std::string cur;
+  auto flush = [&]() {
+    size_t a = cur.find_first_not_of(" \t\r\n");
+    size_t b = cur.find_last_not_of(" \t\r\n");
+    if (a != std::string::npos && b != std::string::npos && b >= a)
+      out.push_back(cur.substr(a, b - a + 1));
+    cur.clear();
+  };
+  for (size_t i = 0; i < text.size(); ++i) {
+    char c = text[i];
+    if (c == '\n' || c == '\r') {
+      flush();
+      continue;
+    }
+    cur.push_back(c);
+    if (c == '.' || c == '!' || c == '?') {
+      while (i + 1 < text.size() && (text[i + 1] == '"' || text[i + 1] == '\''))
+        cur.push_back(text[++i]);
+      flush();
+    }
+  }
+  flush();
+  return out;
+}
+
 /* extractSurfacePhrases extracts candidate surface phrases from text */
 // 调用方式：输入原文与上限，返回去重后的短语列表。
 // 实现思路：综合句子切分、token 与 n-gram 进行采样。
@@ -18,7 +47,9 @@ static std::vector<SurfacePhrase> extractSurfacePhrases(const std::string &text,
     s.erase(s.find_last_not_of(" \n\r\t") + 1);
     if (s.empty())
       return;
-    if (s.size() < 2 || s.size() > 160)
+    const bool rawSurface =
+        phoenix::cfgOr<bool>("spark.gnnScheduler.rawSurfaceSentences", false);
+    if (s.size() < 2 || s.size() > (rawSurface ? 320u : 160u))
       return;
     if (seen.count(s))
       return;
@@ -26,8 +57,13 @@ static std::vector<SurfacePhrase> extractSurfacePhrases(const std::string &text,
     out.push_back({s, w});
   };
 
-  for (const auto &s : splitSentences(text))
-    push(s, 1.0);
+  if (phoenix::cfgOr<bool>("spark.gnnScheduler.rawSurfaceSentences", false)) {
+    for (const auto &s : splitProseSentencesRaw(text))
+      push(s, 1.0);
+  } else {
+    for (const auto &s : splitSentences(text))
+      push(s, 1.0);
+  }
 
   auto tokens = tokenize(text);
   for (size_t i = 0; i < tokens.size() && (int)out.size() < maxPhrases; i++) {

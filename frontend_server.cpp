@@ -31,6 +31,7 @@
 #include "loggerCXXH.hpp"
 #include <jwt-cpp/jwt.h>
 #include <jwt-cpp/traits/nlohmann-json/defaults.h>
+#include "auth_internal_token.hpp"
 #include <unordered_map>
 #include <mutex>
 #include <iomanip>
@@ -5151,6 +5152,11 @@ void setupFrontendServer()
     const bool preferLocalAuthToken = resolveConfig<bool>("auth.preferLocalToken", defaultPreferLocalAuthToken, "AUTH_PREFER_LOCAL_TOKEN");
     const bool enableEmailVerifyFlow = requireEmailVerify && (smtpEnabled || devReturnToken);
     const std::string jwtSecretRuntime = resolveConfig<std::string>("auth.jwtSecret", jwtSecret, "JWT_SECRET");
+    /* v10.1 Finding B: authenticate every proxied /api/* request instead of
+       injecting a prefix-trusted "local-dev" token.  Default on; the env/config
+       escape hatch exists only for an emergency rollback and is documented in
+       doc/v10.1/proxy_auth_fix_20261130.md. */
+    const bool proxyRequireAuth = resolveConfig<bool>("auth.proxyRequireAuth", true, "AUTH_PROXY_REQUIRE_AUTH");
     // v10.1: a startup warning when the JWT signing key is empty/default.  With
     // such a key every stateless JWT is forgeable, so auth.preferLocalToken must
     // stay true (memory-only local tokens) until a strong secret exists.
@@ -5438,8 +5444,72 @@ void setupFrontendServer()
         return req;
     };
 
-    auto proxyApiCall = [aiApiBase, chatUpstreamTimeoutMs, apiUpstreamTimeoutMs, chatMaxInFlight, frontendHttpLog, &contextService](const drogon::HttpRequestPtr &req, std::function<void(const drogon::HttpResponsePtr &)> &&cb)
+    auto proxyApiCall = [aiApiBase, chatUpstreamTimeoutMs, apiUpstreamTimeoutMs, chatMaxInFlight, frontendHttpLog, &contextService, resolveAuthenticatedUser, proxyRequireAuth, jwtSecretRuntime](const drogon::HttpRequestPtr &req, std::function<void(const drogon::HttpResponsePtr &)> &&cb)
     {
+        /* v10.1 SECURITY FINDING B: the public frontend port is not a
+           credential-free gateway.  Every proxied /api/* request must carry a
+           valid session (the stateless JWT the gateway verifies, or an
+           in-memory local session issued by this process) or a signed internal
+           ops token.  Previously this lambda injected "Bearer local-dev" when
+           the caller sent no Authorization header and the gateway accepted any
+           "local-*" prefix -> unauthenticated API access on :5081. */
+        const std::string authPath = req->path();
+        if (authPath.rfind("/api/", 0) == 0 && proxyRequireAuth &&
+            req->method() != drogon::Options)
+        {
+            const std::string token = extractBearerToken(req);
+            bool authorized = false;
+            std::string authReason;
+            if (token.empty())
+            {
+                authReason = "missing-token";
+            }
+            else if (token.rfind("local-", 0) == 0)
+            {
+                /* A local-* token is only valid if THIS process issued it and
+                   still holds it in memory; a forged one is rejected here
+                   before it can reach the gateway's loopback prefix trust. */
+                UserRecord full;
+                authorized = resolveAuthenticatedUser(req, full);
+                if (!authorized)
+                    authReason = "invalid-local-session";
+            }
+            else
+            {
+                UserRecord full;
+                authorized = resolveAuthenticatedUser(req, full);
+                if (!authorized)
+                {
+                    /* Ops/soak callers use a short-lived HMAC token with
+                       aud=internal, signed with auth.jwtSecret (see
+                       auth_internal_token.hpp) instead of "local-verify". */
+                    std::string internalSubject;
+                    std::string internalError;
+                    authorized = phoenix::auth::verifyInternalToken(
+                        token, jwtSecretRuntime, phoenix::auth::kInternalAudience,
+                        &internalSubject, &internalError);
+                    if (!authorized)
+                        authReason = internalError.empty()
+                                         ? std::string("invalid-token")
+                                         : internalError;
+                }
+            }
+            if (!authorized)
+            {
+                auto resp = drogon::HttpResponse::newHttpResponse();
+                resp->setStatusCode(drogon::k401Unauthorized);
+                resp->setContentTypeString("application/json");
+                Json::Value out;
+                out["ok"] = false;
+                out["error"] = "unauthorized";
+                out["message"] = authReason;
+                resp->setBody(out.toStyledString());
+                std::cout << "[frontend-proxy] auth rejected path=" << authPath
+                          << " reason=" << authReason << std::endl;
+                cb(resp);
+                return;
+            }
+        }
         bool chatPath = false;
         // 聊天会话 ID：用于异步回调把助手回复写回 ContextService（实现 session 内记忆）。
         auto chatSessionId = std::make_shared<std::string>();
@@ -5490,13 +5560,11 @@ void setupFrontendServer()
             path += "?" + req->query();
         outgoing->setPath(path);
 
-        // Forward caller credentials; for local/dev callers without an explicit
-        // Authorization header, inject the accepted local token so the gateway
-        // does not reject the proxied request with 401.
+        // Forward the caller's credentials verbatim.  For ^/api/.* they were
+        // validated above; /robots/* stays open.  Never inject a token here.
         std::string auth = req->getHeader("authorization");
-        if (auth.empty())
-            auth = "Bearer local-dev";
-        outgoing->addHeader("Authorization", auth);
+        if (!auth.empty())
+            outgoing->addHeader("Authorization", auth);
         for (const auto &header : req->headers())
         {
             std::string keyLower = header.first;
@@ -6019,7 +6087,7 @@ void setupFrontendServer()
         resp->setBody(out.toStyledString());
         cb(resp); }, {drogon::Get, drogon::Post});
 
-    drogon::app().registerHandler("/auth/config", [&userStore, allowRegister, enableEmailVerifyFlow, allowLocalAuthFallback, preferLocalAuthToken, devReturnToken](const drogon::HttpRequestPtr &, std::function<void(const drogon::HttpResponsePtr &)> &&cb)
+    drogon::app().registerHandler("/auth/config", [&userStore, allowRegister, enableEmailVerifyFlow, allowLocalAuthFallback, preferLocalAuthToken, devReturnToken, proxyRequireAuth](const drogon::HttpRequestPtr &, std::function<void(const drogon::HttpResponsePtr &)> &&cb)
                                   {
         auto resp = drogon::HttpResponse::newHttpResponse();
         Json::Value out;
@@ -6030,6 +6098,7 @@ void setupFrontendServer()
         out["localTokenFallback"] = allowLocalAuthFallback;
         out["preferLocalToken"] = preferLocalAuthToken;
         out["devReturnToken"] = devReturnToken;
+        out["proxyRequireAuth"] = proxyRequireAuth;
         resp->setStatusCode(drogon::k200OK);
         resp->setContentTypeString("application/json");
         resp->setBody(out.toStyledString());

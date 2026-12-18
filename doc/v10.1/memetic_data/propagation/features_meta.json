@@ -1,0 +1,66 @@
+{
+ "ep1": {
+  "endpoint": "ep1",
+  "n": 1926,
+  "n_train": 1222,
+  "n_test": 704,
+  "dims": {
+   "C": 14,
+   "K": 16,
+   "T": 62,
+   "G": 10,
+   "P": 24,
+   "F": 10
+  },
+  "y_mean": -0.00642890430540436,
+  "y_sd": 0.032909896376211376,
+  "n_items": 507,
+  "n_cold_test": 202
+ },
+ "ep2": {
+  "endpoint": "ep2",
+  "n": 3058,
+  "n_train": 1195,
+  "n_test": 1863,
+  "dims": {
+   "C": 14,
+   "K": 16,
+   "T": 200,
+   "G": 10,
+   "P": 24,
+   "F": 10
+  },
+  "y_mean": -0.0003092586085154489,
+  "y_sd": 0.0635336960533451,
+  "n_items": 761
+ },
+ "s2": {
+  "endpoint": "s2_douyin_persistence",
+  "n": 2354,
+  "n_train": 1619,
+  "n_test": 735,
+  "base_rate": 0.09643160577740018,
+  "pos_test": 70,
+  "dims": {
+   "C": 14,
+   "K": 16,
+   "T": 22,
+   "G": 10
+  }
+ },
+ "subday": {
+  "rows": 463,
+  "days": 3,
+  "boards": {
+   "fanqie_rank": 255,
+   "douyin_hot": 148,
+   "modelscope_datasets": 60
+  },
+  "gaps_hours": [
+   0.0
+  ]
+ },
+ "prereg_sha256": "969068b541ee91a8b008a6b4a4c732e73cd502c0911cff19dd53bed416504402",
+ "generated_utc": "2026-11-25T14:18:47.194603+00:00",
+ "feature_script_sha256": "9044ec01c33bc215d2f85b782d715340d479de4323fd881f787c2ea0cf14fdee"
+}

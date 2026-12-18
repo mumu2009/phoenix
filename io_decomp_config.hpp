@@ -7,6 +7,9 @@
 
    Keys / env (all resolved through phoenix::resolveConfig):
      io.decomp.enabled        false   AI_IO_DECOMP_ENABLED
+     io.decomp.graphWindow    false   AI_IO_DECOMP_GRAPH_WINDOW
+       (A5 MemeGraph::buildWindow(FrameMemeSet) product caller; independent of
+        io.decomp.enabled so the native-width A4 row fallback stays parked)
      io.decomp.unitQueryDim   128     AI_IO_DECOMP_UNIT_QUERY_DIM
      io.decomp.maxHitsPerFrame 32     AI_IO_DECOMP_MAX_HITS_PER_FRAME
      io.decomp.minWeight      0.05    AI_IO_DECOMP_MIN_WEIGHT
@@ -37,6 +40,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 #include "phoenix_config.hpp"
 
@@ -46,6 +50,9 @@ namespace decomp {
 
 struct Config {
   bool enabled{false};
+  /* A5 only: MemeGraph::buildWindow(FrameMemeSet) outline seeding.  Kept
+     separate from `enabled` so A5 can be evaluated without arming A4 rows. */
+  bool graphWindow{false};
   int unitQueryDim{128};
   int maxHitsPerFrame{32};
   double minWeight{0.05};
@@ -62,6 +69,8 @@ inline Config load() {
   Config c;
   c.enabled = phoenix::resolveConfig<bool>("io.decomp.enabled", false,
                                            "AI_IO_DECOMP_ENABLED");
+  c.graphWindow = phoenix::resolveConfig<bool>(
+      "io.decomp.graphWindow", false, "AI_IO_DECOMP_GRAPH_WINDOW");
   c.unitQueryDim = phoenix::resolveConfig<int>(
       "io.decomp.unitQueryDim", 128, "AI_IO_DECOMP_UNIT_QUERY_DIM");
   c.maxHitsPerFrame = phoenix::resolveConfig<int>(
@@ -73,6 +82,140 @@ inline Config load() {
   c.aliasTable = phoenix::resolveConfig<std::string>(
       "io.decomp.aliasTable", std::string(), "AI_IO_DECOMP_ALIAS_TABLE");
   return c;
+}
+
+/* -------------------------------------------------------------------------
+   v10.1 memetic delivery guard (pure; no I/O, no default change).
+
+   The memetic data layer produces 128-d hash rows (memeSetToUnitQuery at
+   io.decomp.unitQueryDim) while the serving model consumes n_embd-wide rows
+   (main.inference.llamaEmbDim; matrix artifacts are 4096-d).  The split
+   dispatch drops any width != n_embd unless io.decomp.send128 is on AND the
+   128->n_embd projector is loaded.  With the defaults (send128=false) an
+   armed memetic producer therefore produces rows that never reach the model.
+
+   The SignalMemeProducer additionally emits only when row width ==
+   prototypeDim; a 4096-d matrix/audioEnv unit yields 0 signal hits.
+
+   guardMemeDelivery() makes both facts explicit for the startup log so an
+   armed-but-inert configuration is visible instead of silent.  It is
+   deliberately side-effect free and does not change any dispatch decision. */
+enum class MemeRowFate { Off, Keep, Project, Drop };
+
+inline const char *memeRowFateName(MemeRowFate f) {
+  switch (f) {
+    case MemeRowFate::Off:
+      return "off";
+    case MemeRowFate::Keep:
+      return "keep";
+    case MemeRowFate::Project:
+      return "project";
+    case MemeRowFate::Drop:
+      return "drop";
+  }
+  return "?";
+}
+
+struct MemeDeliveryGuard {
+  bool producerEnabled{false};
+  bool signalProducerEnabled{false};
+  bool decompEnabled{false};
+  int unitQueryDim{0};
+  int nEmbd{0};
+  bool send128{false};
+  int prototypeDim{0};
+  MemeRowFate textRowFate{MemeRowFate::Off};
+  /* true when the signal prototype width equals the 4096-d matrix width. */
+  bool signalPrototypeMatchesMatrix{true};
+  std::vector<std::string> warnings;
+
+  bool hasWarnings() const { return !warnings.empty(); }
+
+  std::string summary() const {
+    std::string s;
+    s += "producer=";
+    s += producerEnabled ? "on" : "off";
+    s += " decomp=";
+    s += decompEnabled ? "on" : "off";
+    s += " unitQueryDim=" + std::to_string(unitQueryDim);
+    s += " n_embd=" + std::to_string(nEmbd);
+    s += " send128=";
+    s += send128 ? "on" : "off";
+    s += " textRows=";
+    s += memeRowFateName(textRowFate);
+    s += " signalProducer=";
+    s += signalProducerEnabled ? "on" : "off";
+    s += " prototypeDim=" + std::to_string(prototypeDim);
+    s += " signalRowsMatchMatrix=";
+    s += signalPrototypeMatchesMatrix ? "yes" : "no";
+    return s;
+  }
+};
+
+/* producerEnabled: io.memeProducer.enabled (text and/or signal).
+   signalProducerEnabled: the signal producer is the one that has the
+   prototype-width constraint (prototypeDim vs matrix row width).
+   window width passed as nEmbd; `unitQueryDim` is what A4 emits. */
+inline MemeDeliveryGuard guardMemeDelivery(bool producerEnabled,
+                                           bool signalProducerEnabled,
+                                           bool decompEnabled, int unitQueryDim,
+                                           int nEmbd, bool send128,
+                                           int prototypeDim) {
+  MemeDeliveryGuard g;
+  g.producerEnabled = producerEnabled;
+  g.signalProducerEnabled = signalProducerEnabled;
+  g.decompEnabled = decompEnabled;
+  g.unitQueryDim = unitQueryDim;
+  g.nEmbd = nEmbd;
+  g.send128 = send128;
+  g.prototypeDim = prototypeDim;
+  if (!producerEnabled) return g;
+
+  /* The signal tier's width constraint is independent of io.decomp.enabled:
+     the producer can run via the media attach path too.  Report it first. */
+  if (signalProducerEnabled && prototypeDim > 0 && nEmbd > 0 &&
+      prototypeDim != nEmbd) {
+    g.signalPrototypeMatchesMatrix = false;
+    g.warnings.push_back(
+        "signal-meme producer prototypeDim=" + std::to_string(prototypeDim) +
+        " != matrix/embedding width n_embd=" + std::to_string(nEmbd) +
+        ": matrix artifacts of that width yield 0 signal hits (row width must "
+        "equal prototypeDim); only the text tier contributes");
+  }
+
+  if (!decompEnabled) {
+    g.textRowFate = MemeRowFate::Off;
+    g.warnings.push_back(
+        "io.memeProducer.enabled=true but io.decomp.enabled=false: text "
+        "FrameMemeSet rows are not injected into unit packets");
+    return g;
+  }
+
+  if (unitQueryDim <= 0 || nEmbd <= 0) {
+    g.textRowFate = MemeRowFate::Drop;
+    g.warnings.push_back(
+        "invalid width: unitQueryDim or n_embd is <= 0; meme rows are dropped");
+    return g;
+  }
+
+  if (unitQueryDim == nEmbd) {
+    g.textRowFate = MemeRowFate::Keep;
+  } else if (send128) {
+    g.textRowFate = MemeRowFate::Project;
+  } else {
+    g.textRowFate = MemeRowFate::Drop;
+    g.warnings.push_back(
+        "io.decomp.enabled + meme producer are armed but " +
+        std::to_string(unitQueryDim) + "-d memeSet rows (unitQueryDim) != n_embd " +
+        std::to_string(nEmbd) +
+        ": rows are DROPPED by the split dispatch; set "
+        "io.decomp.unitQueryDim=" +
+        std::to_string(nEmbd) +
+        " for native-width hash rows (or io.decomp.send128=1 with a valid "
+        "projector, which is a concept-space bridge, not a meme-row one)");
+  }
+
+  return g;
 }
 
 /* -------------------------------------------------------------------------

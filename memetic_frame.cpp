@@ -281,6 +281,24 @@ std::vector<std::string> memeSetGraphWindow(const FrameMemeSet &set,
   return ids;
 }
 
+std::vector<std::string> mergeMemeWindowOrder(
+    const std::vector<std::string> &windowIds,
+    const std::vector<std::string> &fallbackOrder,
+    const std::unordered_set<std::string> &allowedIds) {
+  std::vector<std::string> out;
+  std::unordered_set<std::string> seen;
+  auto append = [&](const std::vector<std::string> &ids) {
+    for (const auto &id : ids) {
+      if (id.empty() || !allowedIds.count(id)) continue;
+      if (!seen.insert(id).second) continue;
+      out.push_back(id);
+    }
+  };
+  append(windowIds);
+  append(fallbackOrder);
+  return out;
+}
+
 std::vector<std::string> selectGraphWindowSeeds(
     const std::vector<std::string> &currentSeeds, const FrameMemeSet &memeSet,
     bool decompEnabled, double minWeight, std::size_t maxIds) {

@@ -13,6 +13,13 @@ production code, no `compile.bat`, no git, no network, no GPU.
 | `results.json` | `memetic_hub_transmission_eval.py` | AUC / ΔAUC with date-cluster bootstraps, cluster-robust coefficients, ablations, calibration, power |
 | `results_units.json` | `memetic_hub_transmission_units.py` | the same endpoints with the unit-structure block |
 
+Robustness included in 
+esults.json: censoring-excluded test fold (644 events
+in the last 7 days dropped), residualised structure block, hub-only / bridge-only
+ablations, train-side permutation nulls (500 refits for E1, 300 for E1b;
+p = 0.21 and p = 0.0033), per-genre strata, an L2 × 10 sweep on the panel and a
+train-only-vocabulary graph variant.
+
 Headline: the hub term is statistically zero on every target (−0.04 [−0.30,
 +0.22] log-odds/SD on 7-day topic re-entry; −0.03 [−0.10, +0.04] on the 24 h
 level).  The only surviving structure is **bridging position**: +0.0019 ΔAUC

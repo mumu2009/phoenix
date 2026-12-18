@@ -605,6 +605,25 @@ public:
       return emb.size() == dim ? emb : out;
     };
     phoenix::memetic::memeProducerService().configure(text, signal, fns);
+    /* Memetic delivery guard (doc/v10.1/memetic_application_20261217.md):
+       with the defaults (send128=false, unitQueryDim=128) the 128-d memeSet
+       rows are dropped by the split dispatch, and the signal producer emits
+       0 hits on 4096-d matrix rows.  Make those silent incompatibilities
+       visible at startup.  Pure check; dispatch decisions unchanged. */
+    {
+      const auto ioCfg = phoenix::io::decomp::load();
+      const int nEmbd = phoenix::resolveConfig<int>(
+          "main.inference.llamaEmbDim", 4096, "AI_LLAMA_EMB_DIM");
+      const bool send128 = phoenix::resolveConfig<bool>(
+          "io.decomp.send128", false, "AI_IO_DECOMP_SEND128");
+      const auto guard = phoenix::io::decomp::guardMemeDelivery(
+          text.base.enabled || signal.base.enabled, signal.base.enabled,
+          ioCfg.enabled, ioCfg.unitQueryDim, nEmbd, send128,
+          static_cast<int>(signal.prototypeDim));
+      std::cout << "[io-decomp] guard " << guard.summary() << std::endl;
+      for (const auto &w : guard.warnings)
+        std::cout << "[io-decomp] guard-warning: " << w << std::endl;
+    }
   }
 
 private:
@@ -2327,6 +2346,7 @@ private:
             std::string sparkAnn;
             std::string sparkReply; /* v8.3 synthesis text from the peer exchange */
             bool sparkGnnScheduler = false;
+            json sparkLayers = json::array();
             try {
               sparkGnnScheduler = phoenix::resolveConfig<bool>(
                   "spark.gnnScheduler.enabled", false,
@@ -2341,12 +2361,13 @@ private:
                 sparkPayload["graphResult"] = graphResult;
                 sparkPayload["gnnAlign"] = gnnHint.align;
                 json sparkOptions;
-                sparkOptions["perturbations"] = phoenix::cfgOr<int>("spark.gnnScheduler.perturbations", 2);
+                sparkOptions["perturbations"] = phoenix::cfgOr<int>("spark.gnnScheduler.perturbations", 0);
                 sparkOptions["multiLayer"] = phoenix::cfgOr<bool>("spark.gnnScheduler.useHistory", false);
                 /* v8.3 agent exchange: peers share views, then each agent
                    synthesizes; the aggregate now carries a real reply. */
                 sparkOptions["exchangeRounds"] = phoenix::cfgOr<int>("spark.gnnScheduler.exchangeRounds", 2);
                 auto sparkResult = spark_->dispatch(sparkPayload, sparkOptions);
+                sparkLayers = sparkResult.value("layers", json::array());
                 const auto sparkAgg = sparkResult.value("aggregate", json::object());
                 sparkAnn = sparkAgg.value("annotation", "");
                 sparkReply = sparkAgg.value("reply", "");
@@ -2872,6 +2893,65 @@ private:
             result["graphReply"] = graphResult.value("reply", "");
             result["reply"] = reply;
             result["transformerReply"] = transformerReplyRaw;
+            /* P2 shadow staging (default off).  Reads already-paid outputs and
+               logs one JSONL line; never changes the reply. */
+            try {
+              if (phoenix::cfgOr<std::string>("spark.topLayer.mode", "off") ==
+                  "shadow") {
+                phoenix::spark::ShadowInput sin;
+                sin.primary = reply;
+                sin.sparkReply = sparkReply;
+                sin.graphReply = graphReplyText;
+                sin.toolUsed = addonUsed;
+                if (addonUsed) sin.toolReply = addonExec.reply;
+                if (verify.is_object()) {
+                  sin.verifierAvailable = verify.value("ok", false);
+                  sin.verifierScore = verify.value("score", 0.0);
+                }
+                sin.requestText = userText;
+                sin.sessionId = sessionId;
+                if (tReply.is_object() && tReply.contains("logprobs")) {
+                  sin.primaryLogprobsJson = tReply["logprobs"].dump();
+                }
+                if (sparkLayers.is_array()) {
+                  for (const auto &layer : sparkLayers) {
+                    if (!layer.is_object()) continue;
+                    for (const auto &ctrl :
+                         layer.value("controllers", json::array())) {
+                      if (!ctrl.contains("base")) continue;
+                      const auto &base = ctrl["base"];
+                      std::string r = base.value("reply", "");
+                      if (r.empty()) continue;
+                      phoenix::spark::GnnCandidate gc;
+                      gc.source = ctrl.value("name", std::string("gnn"));
+                      gc.reply = r;
+                      gc.affinity = ctrl.value("affinity", 0.0);
+                      gc.latencyMs = base.value("latency", 0.0);
+                      sin.gnnCandidates.push_back(gc);
+                    }
+                  }
+                }
+                phoenix::spark::ShadowConfig scfg;
+                scfg.path = phoenix::cfgOr<std::string>(
+                    "spark.topLayer.shadowPath",
+                    "runtime_store/spark_top_layer/shadow.jsonl");
+                scfg.scores.primary =
+                    phoenix::cfgOr<double>("spark.topLayer.scores.primary", 0.60);
+                scfg.scores.spark =
+                    phoenix::cfgOr<double>("spark.topLayer.scores.spark", 0.50);
+                scfg.scores.memory =
+                    phoenix::cfgOr<double>("spark.topLayer.scores.memory", 0.50);
+                scfg.scores.tool =
+                    phoenix::cfgOr<double>("spark.topLayer.scores.tool", 0.90);
+                /* Shadow only: log even a lone primary candidate. */
+                scfg.policy.minChannels = 1;
+                const auto nowMs = std::chrono::duration_cast<
+                    std::chrono::milliseconds>(
+                    std::chrono::steady_clock::now().time_since_epoch()).count();
+                (void)phoenix::spark::runShadow(sin, scfg, nowMs);
+              }
+            } catch (...) {
+            }
             result["graphContext"] = graphContext;
             result["gnnAlign"] = gnnHint.align;
             if (!gnnHint.annotation.empty())
@@ -3247,7 +3327,7 @@ private:
                 sparkPayload["graphResult"] = graphResult;
                 sparkPayload["gnnAlign"] = gnnHint.align;
                 json sparkOptions;
-                sparkOptions["perturbations"] = phoenix::cfgOr<int>("spark.gnnScheduler.perturbations", 2);
+                sparkOptions["perturbations"] = phoenix::cfgOr<int>("spark.gnnScheduler.perturbations", 0);
                 sparkOptions["multiLayer"] = phoenix::cfgOr<bool>("spark.gnnScheduler.useHistory", false);
                 /* v8.3 agent exchange: peers share views, then each agent
                    synthesizes; the aggregate now carries a real reply. */
@@ -8632,6 +8712,45 @@ inline int GatewayServer::seedGnnGraphFromRobotsCorpus(int maxDocs,
   return ingested;
 }
 
+/* A5-only seed-text filter: instruction/filler words (and the common 1200-word
+   length token) otherwise dominate the text-meme lattice (e.g. "briefing"
+   outranks "Byzantine"/"theme").  This is only used to build the A5 outline
+   FrameMemeSet; the general producer and A4 rows keep the full goal text. */
+static std::string a5OutlineSeedText(const std::string &goal) {
+  static const std::unordered_set<std::string> stop = {
+      "a", "an", "the", "of", "on", "in", "to", "for", "with", "and", "or",
+      "its", "as", "at", "by", "from", "this", "that", "these", "those",
+      "into", "about", "how", "works", "worked", "write", "explain",
+      "describe", "summarise", "summarize", "review", "tutorial", "briefing",
+      "structured", "guide", "sections", "section", "examples", "example",
+      "sources", "history", "cases", "case", "caveats", "steps", "step",
+      "headings", "heading", "derivation", "short", "concrete", "three",
+      "list", "words", "word", "using"};
+  std::string out;
+  std::string tok;
+  auto flush = [&]() {
+    if (tok.empty())
+      return;
+    const bool numeric = std::all_of(tok.begin(), tok.end(), [](unsigned char ch) {
+      return std::isdigit(ch) != 0;
+    });
+    if (!stop.count(tok) && !(numeric && (tok.size() <= 2 || tok == "1200"))) {
+      if (!out.empty())
+        out.push_back(' ');
+      out += tok;
+    }
+    tok.clear();
+  };
+  for (unsigned char ch : goal) {
+    if (std::isalnum(ch))
+      tok.push_back(static_cast<char>(std::tolower(ch)));
+    else
+      flush();
+  }
+  flush();
+  return out;
+}
+
 inline std::string GatewayServer::buildMissionOutline(const std::string &goal) {
   {
     std::lock_guard<std::mutex> lock(outlineMu_);
@@ -8650,6 +8769,65 @@ inline std::string GatewayServer::buildMissionOutline(const std::string &goal) {
         runtime ? std::dynamic_pointer_cast<RuntimeState>(runtime) : nullptr;
     if (rtState) {
       nlohmann::json snap = rtState->graph().exportSnapshot();
+      bool outlineTaskScope = false;
+      std::unordered_map<std::string, std::vector<std::string>> outlineNodeWords;
+      std::unordered_map<std::string, std::vector<std::string>> outlineWordNodes;
+      const std::string outlineGraphSnapshot =
+          phoenix::cfgOr<std::string>("mission.outlineGraphSnapshot", "");
+      if (!outlineGraphSnapshot.empty()) {
+        std::ifstream in(outlineGraphSnapshot);
+        if (in) {
+          nlohmann::json scoped;
+          try {
+            in >> scoped;
+          } catch (...) {
+            scoped = nlohmann::json();
+          }
+          if (scoped.is_object() && scoped.contains("nodes") &&
+              scoped["nodes"].is_array() && !scoped["nodes"].empty()) {
+            snap = std::move(scoped);
+            try {
+              if (snap.contains("node_words") && snap["node_words"].is_object()) {
+                for (auto &kv : snap["node_words"].items()) {
+                  std::vector<std::string> ws;
+                  if (kv.value().is_array()) {
+                    for (auto &w : kv.value())
+                      if (w.is_string()) ws.push_back(w.get<std::string>());
+                  }
+                  if (ws.empty()) continue;
+                  outlineNodeWords[kv.key()] = ws;
+                  for (const auto &w : ws) outlineWordNodes[w].push_back(kv.key());
+                }
+                outlineTaskScope = !outlineNodeWords.empty();
+              }
+            } catch (...) {
+              outlineTaskScope = false;
+            }
+            if (config_.httpLog)
+              std::cout << "[outline-scope] task graph snapshot="
+                        << outlineGraphSnapshot
+                        << " nodes=" << snap["nodes"].size()
+                        << " word_nodes=" << outlineWordNodes.size() << std::endl;
+          }
+        }
+      }
+      auto outlineMemeWords = [&](const std::string &id) -> std::vector<std::string> {
+        if (outlineTaskScope) {
+          auto it = outlineNodeWords.find(id);
+          return it == outlineNodeWords.end() ? std::vector<std::string>{}
+                                              : it->second;
+        }
+        return rtState ? rtState->getMemeWords(id) : std::vector<std::string>{};
+      };
+      auto outlineWordMemes = [&](const std::string &w) -> std::vector<std::string> {
+        if (outlineTaskScope) {
+          auto it = outlineWordNodes.find(w);
+          return it == outlineWordNodes.end() ? std::vector<std::string>{}
+                                              : it->second;
+        }
+        return rtState ? rtState->getWordMemeSetPublic(w)
+                       : std::vector<std::string>{};
+      };
       struct OS {
         std::string id;
         double score;
@@ -8680,53 +8858,418 @@ inline std::string GatewayServer::buildMissionOutline(const std::string &goal) {
       }
       std::sort(scored.begin(), scored.end(),
                 [](const OS &a, const OS &b) { return a.score > b.score; });
-      /* Re-order the seed list by ordered presence against the goal.
-         A node whose words lift over the high-df prior, in the goal's
-         order, opens the walk. Nodes the goal does not make present
-         keep the specificity order above. */
-      if (!goal.empty() && scored.size() > 1 && runtime) {
-        const size_t cap = std::min<size_t>(scored.size(), 24);
-        std::vector<phoenix::memetic::OrderedMeme> memes;
-        memes.reserve(cap);
-        for (size_t i = 0; i < cap; ++i) {
-          auto ws = runtime->getMemeWords(scored[i].id);
-          std::string text;
-          int kc = 0;
-          for (auto &w : ws) {
-            if (w.empty())
-              continue;
-            text += w;
-            text.push_back(' ');
-            if (++kc >= 8)
-              break;
+      /* Goal-term seeding.  The previous version rescored only the top 24
+         specificity hubs and required two goal words to co-occur in one
+         meme, so goal terms spread across nodes (and terms below the top 24)
+         never seeded the walk.  Resolve every non-instruction goal token
+         against the KVM word->meme index and rank those memes first; fall
+         back to specificity when the graph has no goal vocabulary. */
+      std::unordered_map<std::string, double> goalHit;
+      std::unordered_map<std::string, double> goalTokenWeight;
+      std::unordered_map<std::string, int> goalTokenCount;
+      std::unordered_map<std::string, double> goalInfo;
+      std::unordered_map<std::string, std::vector<std::string>> goalInfoWords;
+      std::unordered_set<std::string> goalTokens;
+      const int minGoalTokens =
+          std::max(1, phoenix::cfgOr<int>("mission.outlineMinGoalTokens", 1));
+      const bool useSubtopicKeywords =
+          phoenix::cfgOr<bool>("mission.outlineSubtopicKeywords", false);
+      const double outlineUtilityWeight =
+          phoenix::cfgOr<double>("mission.outlineUtilityWeight", 0.0);
+      const int outlineSubtopicSlots = std::max(
+          0, std::min(5, phoenix::cfgOr<int>("mission.outlineSubtopicSlots", 0)));
+      const int outlineKeywordLimit = std::max(
+          3, std::min(6, phoenix::cfgOr<int>("mission.outlineKeywordLimit", 3)));
+      std::unordered_map<std::string, double> neighborInfo;
+      std::unordered_map<std::string, std::vector<std::string>> neighborInfoWords;
+      std::vector<std::pair<double, std::string>> neighborOrder;
+      const bool useSubtopicNeighbors =
+          phoenix::cfgOr<bool>("mission.outlineSubtopicNeighbors", false);
+      const int neighborSlots = std::max(
+          0, std::min(4, phoenix::cfgOr<int>(
+                             "mission.outlineSubtopicNeighborSlots", 0)));
+      if (!goal.empty() && !scored.empty() && rtState) {
+        static const std::unordered_set<std::string> goalStop{
+            "a", "an", "the", "and", "or", "with", "for", "to", "of", "in",
+            "on", "how", "what", "is", "are", "its", "as", "by", "from",
+            "at", "we", "you", "i", "short", "three", "concrete",
+            "structured", "examples", "word", "words", "write", "explain",
+            "describe", "summarise", "review", "list", "steps", "sources",
+            "caveats", "sections", "headings", "works", "work", "brief"};
+        std::unordered_set<std::string> seenGoal;
+        const bool useIdf =
+            phoenix::cfgOr<bool>("mission.outlineIdf", false);
+        const int maxGoalTokenDf =
+            phoenix::cfgOr<int>("mission.outlineMaxGoalTokenDf", 0);
+        auto addGoalToken = [&](const std::string &tok) {
+          if (tok.size() < 2 || goalStop.count(tok) ||
+              !seenGoal.insert(tok).second)
+            return;
+          auto memes = outlineWordMemes(tok);
+          if (memes.empty())
+            return;
+          if (maxGoalTokenDf > 0 &&
+              static_cast<int>(memes.size()) > maxGoalTokenDf)
+            return;
+          const double df = std::max(1.0, static_cast<double>(memes.size()));
+          const double w = useIdf ? 1.0 / std::sqrt(df) : 1.0;
+          goalTokenWeight[tok] = w;
+          goalTokens.insert(tok);
+        };
+        for (const auto &tok : phoenix::memetic::orderedMemeTokens(goal))
+          addGoalToken(tok);
+        /* tokenize keeps hyphenated words (e.g. dunning-kruger) that the
+           ordered tokenizer splits; the graph word index stores the hyphen. */
+        for (const auto &tok : tokenize(goal))
+          addGoalToken(tok);
+        const double minGoalWeightRatio =
+            phoenix::cfgOr<double>("mission.outlineMinGoalWeightRatio", 0.0);
+        double maxGoalWeight = 0.0;
+        for (const auto &tok : goalTokens)
+          maxGoalWeight = std::max(maxGoalWeight, goalTokenWeight[tok]);
+        for (const auto &tok : goalTokens) {
+          const double w = goalTokenWeight[tok];
+          if (minGoalWeightRatio > 0.0 &&
+              w + 1e-12 < minGoalWeightRatio * maxGoalWeight)
+            continue;
+          auto memes = outlineWordMemes(tok);
+          for (const auto &id : memes) {
+            goalHit[id] += w;
+            goalTokenCount[id] += 1;
           }
-          if (!text.empty())
-            memes.push_back(phoenix::memetic::OrderedMeme{scored[i].id, text});
         }
-        std::unordered_map<std::string, double> boost;
-        for (const auto &s : phoenix::memetic::scoreOrderedMemes(goal, memes)) {
-          if (s.present)
-            boost[s.id] = s.mass * s.orderLift;
+        if (useSubtopicKeywords && !goalHit.empty()) {
+          static const std::unordered_set<std::string> infoStop{
+              "during", "works", "work", "using", "used", "use", "also",
+              "such", "than", "then", "there", "these", "those", "each",
+              "every", "both", "between", "through", "before", "after",
+              "above", "below", "out", "off", "up", "down", "more", "most",
+              "some", "any", "all", "other", "only", "same", "very", "can",
+              "may", "should", "would", "could", "will", "shall", "must",
+              "does", "do", "did", "has", "have", "had", "being", "been",
+              "was", "were", "are", "is", "be", "by", "for", "from", "with",
+              "without", "into", "onto", "over", "under", "about", "against",
+              "among", "within", "across", "around", "while", "when", "where",
+              "which", "who", "whom", "whose", "why", "how", "what", "that",
+              "this", "it", "its", "they", "their", "them", "we", "us", "our",
+              "you", "your", "i", "me", "my", "he", "she", "his", "her",
+              "him", "not", "no", "yes", "if", "else", "because", "although",
+              "though", "however", "therefore", "thus", "too", "just", "one",
+              "two", "three", "four", "five", "six", "seven", "eight", "nine",
+              "ten", "first", "second", "third", "next", "last", "new", "old",
+              "many", "much", "few", "less", "least", "own", "so", "here",
+              "include", "includes", "included", "including", "defines",
+              "define", "defined", "specifies", "specified", "establishes",
+              "establish", "reduces", "reduce", "compared", "compare",
+              "earlier", "combines", "combine", "shows", "show", "shown",
+              "discusses", "discuss", "reviewed", "review", "studied", "study",
+              "studies", "research", "results", "result", "evidence",
+              "outcomes", "outcome", "patterns", "pattern", "attempts",
+              "attempt", "reproduce", "reproduces", "examines", "examine",
+              "documents", "document", "mixed", "sits", "grows", "grow",
+              "shrinks", "shrink", "responds", "respond", "competing",
+              "compete", "influenced", "influence", "evolution", "part",
+              "technology", "technologies", "data", "sender",
+              "acknowledgments", "acknowledgements", "phases", "fair", "uses",
+              "using", "used", "follow", "following"};
+          const bool useCooccur =
+              phoenix::cfgOr<bool>("mission.outlineSubtopicCooccur", false);
+          std::unordered_map<std::string, int> goalWordFreq;
+          if (useCooccur) {
+            for (const auto &kv : goalHit) {
+              auto ws = outlineMemeWords(kv.first);
+              std::unordered_set<std::string> uniq;
+              for (const auto &w : ws) {
+                if (goalTokens.count(w) || w.size() < 2 ||
+                    goalStop.count(w) || infoStop.count(w))
+                  continue;
+                uniq.insert(w);
+              }
+              for (const auto &w : uniq)
+                goalWordFreq[w]++;
+            }
+          }
+          auto wordIdf = [&](const std::string &w) -> double {
+            if (w.size() < 2 || goalStop.count(w) || infoStop.count(w))
+              return 0.0;
+            auto memes = outlineWordMemes(w);
+            const double df =
+                std::max(1.0, static_cast<double>(memes.size()));
+            const double idf = 1.0 / std::sqrt(df);
+            if (useCooccur) {
+              const int co = goalWordFreq.count(w) ? goalWordFreq.at(w) : 0;
+              return idf * (1.0 + std::log(1.0 + static_cast<double>(co)));
+            }
+            return idf;
+          };
+          for (const auto &kv : goalHit) {
+            auto ws = outlineMemeWords(kv.first);
+            std::vector<std::pair<double, std::string>> words;
+            for (const auto &w : ws) {
+              if (goalTokens.count(w))
+                continue;
+              const double iw = wordIdf(w);
+              if (iw > 0.0)
+                words.push_back({iw, w});
+            }
+            std::stable_sort(words.begin(), words.end(),
+                             [](const auto &a, const auto &b) {
+                               return a.first > b.first;
+                             });
+            double info = 0.0;
+            std::vector<std::string> top;
+            for (size_t i = 0; i < words.size(); ++i) {
+              info += words[i].first;
+              if (i < 6)
+                top.push_back(words[i].second);
+            }
+            goalInfo[kv.first] = info;
+            goalInfoWords[kv.first] = std::move(top);
+          }
+          if (useSubtopicNeighbors) {
+            std::unordered_set<std::string> nset;
+            for (const auto &kv : goalHit) {
+              auto it = nb.find(kv.first);
+              if (it == nb.end())
+                continue;
+              for (const auto &nx : it->second)
+                if (!goalHit.count(nx))
+                  nset.insert(nx);
+            }
+            for (const auto &nid : nset) {
+              auto ws = outlineMemeWords(nid);
+              std::vector<std::pair<double, std::string>> words;
+              for (const auto &w : ws) {
+                if (goalTokens.count(w))
+                  continue;
+                const double iw = wordIdf(w);
+                if (iw > 0.0)
+                  words.push_back({iw, w});
+              }
+              std::stable_sort(words.begin(), words.end(),
+                               [](const auto &a, const auto &b) {
+                                 return a.first > b.first;
+                               });
+              double info = 0.0;
+              std::vector<std::string> top;
+              for (size_t i = 0; i < words.size(); ++i) {
+                info += words[i].first;
+                if (i < 6)
+                  top.push_back(words[i].second);
+              }
+              neighborInfo[nid] = info;
+              neighborInfoWords[nid] = std::move(top);
+              neighborOrder.push_back({info, nid});
+            }
+            std::stable_sort(neighborOrder.begin(), neighborOrder.end(),
+                             [](const auto &a, const auto &b) {
+                               return a.first > b.first;
+                             });
+          }
         }
-        if (!boost.empty()) {
-          std::stable_sort(
-              scored.begin(), scored.begin() + static_cast<std::ptrdiff_t>(cap),
-              [&](const OS &a, const OS &b) {
-                const double ba = boost.count(a.id) ? boost.at(a.id) : 0.0;
-                const double bb = boost.count(b.id) ? boost.at(b.id) : 0.0;
-                return ba > bb;
-              });
+        if (!goalHit.empty()) {
+          std::stable_sort(scored.begin(), scored.end(),
+                           [&](const OS &a, const OS &b) {
+                             const int ca = goalTokenCount.count(a.id)
+                                                ? goalTokenCount.at(a.id)
+                                                : 0;
+                             const int cb = goalTokenCount.count(b.id)
+                                                ? goalTokenCount.at(b.id)
+                                                : 0;
+                             if (minGoalTokens > 1 && ca != cb)
+                               return ca > cb;
+                             const double ga =
+                                 goalHit.count(a.id) ? goalHit.at(a.id) : 0.0;
+                             const double gb =
+                                 goalHit.count(b.id) ? goalHit.at(b.id) : 0.0;
+                             if (useSubtopicKeywords &&
+                                 outlineUtilityWeight > 0.0) {
+                               const double ia = goalInfo.count(a.id)
+                                                     ? goalInfo.at(a.id)
+                                                     : 0.0;
+                               const double ib = goalInfo.count(b.id)
+                                                     ? goalInfo.at(b.id)
+                                                     : 0.0;
+                               const double sa = ga + outlineUtilityWeight * ia;
+                               const double sb = gb + outlineUtilityWeight * ib;
+                               if (sa != sb)
+                                 return sa > sb;
+                             }
+                             if (ga != gb)
+                               return ga > gb;
+                             return a.score > b.score;
+                           });
         }
+      }
+      /* A5 (v10.1 io-decomp) product caller: when the meme producer is on and
+         io.decomp.graphWindow is on, build the outline window from the goal's
+         FrameMemeSet via MemeGraph::buildWindow(FrameMemeSet, ...).  The
+         window is a candidate set: rank it by the same specificity + goal-word
+         signal as the legacy outline instead of taking the raw window prefix.
+         Flag-off / empty sets stay byte-identical to the old walk.  graphWindow
+         is independent of io.decomp.enabled so A4 rows stay parked. */
+      std::vector<std::string> memeWindowIds;
+      std::vector<std::string> memeSeedIds;
+      try {
+        const auto &ioCfg = ioDecompConfig();
+        if (!goal.empty() && ioCfg.graphWindow &&
+            phoenix::memetic::memeProducerService().enabled()) {
+          phoenix::multimodal::SemanticUnit goalUnit;
+          goalUnit.modality = phoenix::multimodal::Modality::Text;
+          const std::string seedText = a5OutlineSeedText(goal);
+          goalUnit.content = seedText.empty() ? goal : seedText;
+          if (enrichUnitWithMemeSet(goalUnit)) {
+            const std::size_t maxSeedIds = static_cast<std::size_t>(
+                std::max(1, std::min(24, phoenix::cfgOr<int>("mission.outlineSize", 12))));
+            auto seeds = phoenix::memetic::memeSetGraphWindow(
+                goalUnit.memeSet, ioCfg.minWeight, maxSeedIds);
+            if (!seeds.empty()) {
+              memeSeedIds = seeds;
+              auto mwin = rtState->graph().buildWindow(
+                  goalUnit.memeSet, std::vector<std::string>{}, ioCfg.graphWindow,
+                  ioCfg.graphRadius, ioCfg.minWeight, maxSeedIds);
+              memeWindowIds = std::move(mwin.ids);
+              std::cout << "[io-decomp] outline graph-window from memeSet seeds="
+                        << seeds.size() << " window=" << memeWindowIds.size()
+                        << std::endl;
+            }
+          }
+        }
+      } catch (...) {
+        memeWindowIds.clear(); /* A5 is fail-open; legacy outline still runs */
+        memeSeedIds.clear();
+      }
+      /* A5 candidate ranking: the A5 window can contain nodes beyond the
+         8,192-node exportSnapshot subset, so do not filter it by snapshotIds
+         (that discarded the highest-weight goal seeds).  Keep all window ids,
+         put the high-weight goal seeds first, then rank the remaining window
+         nodes by node specificity and apply the same goal-word lift to the
+         top 24 of that non-seed list. */
+      std::vector<std::string> memeWindowRanked;
+      if (!memeWindowIds.empty()) {
+        std::unordered_set<std::string> windowAllowed(memeWindowIds.begin(),
+                                                      memeWindowIds.end());
+        const auto filteredWindow = phoenix::memetic::mergeMemeWindowOrder(
+            memeWindowIds, std::vector<std::string>{}, windowAllowed);
+        std::unordered_map<std::string, double> specificity;
+        specificity.reserve(scored.size());
+        for (const auto &s : scored)
+          specificity[s.id] = s.score;
+
+        std::unordered_set<std::string> seedSet(memeSeedIds.begin(),
+                                                memeSeedIds.end());
+        std::vector<std::string> seedRanked;
+        std::unordered_set<std::string> seenSeed;
+        for (const auto &id : memeSeedIds) {
+          if (!id.empty() && windowAllowed.count(id) &&
+              seenSeed.insert(id).second)
+            seedRanked.push_back(id);
+        }
+        std::vector<std::string> nonSeedWindow;
+        for (const auto &id : filteredWindow)
+          if (!seedSet.count(id))
+            nonSeedWindow.push_back(id);
+
+        std::stable_sort(
+            nonSeedWindow.begin(), nonSeedWindow.end(),
+            [&](const std::string &a, const std::string &b) {
+              const double sa = specificity.count(a) ? specificity.at(a) : 0.0;
+              const double sb = specificity.count(b) ? specificity.at(b) : 0.0;
+              if (std::abs(sa - sb) > 1e-12)
+                return sa > sb;
+              return a < b;
+            });
+        if (!goal.empty() && nonSeedWindow.size() > 1 && runtime) {
+          const size_t cap = std::min<size_t>(nonSeedWindow.size(), 24);
+          std::vector<phoenix::memetic::OrderedMeme> memes;
+          memes.reserve(cap);
+          for (size_t i = 0; i < cap; ++i) {
+            auto ws = runtime->getMemeWords(nonSeedWindow[i]);
+            std::string text;
+            int kc = 0;
+            for (auto &w : ws) {
+              if (w.empty())
+                continue;
+              text += w;
+              text.push_back(' ');
+              if (++kc >= 8)
+                break;
+            }
+            if (!text.empty())
+              memes.push_back(phoenix::memetic::OrderedMeme{nonSeedWindow[i], text});
+          }
+          std::unordered_map<std::string, double> boost;
+          for (const auto &s : phoenix::memetic::scoreOrderedMemes(goal, memes)) {
+            if (s.present)
+              boost[s.id] = s.mass * s.orderLift;
+          }
+          if (!boost.empty()) {
+            std::stable_sort(
+                nonSeedWindow.begin(),
+                nonSeedWindow.begin() + static_cast<std::ptrdiff_t>(cap),
+                [&](const std::string &a, const std::string &b) {
+                  const double ba = boost.count(a) ? boost.at(a) : 0.0;
+                  const double bb = boost.count(b) ? boost.at(b) : 0.0;
+                  return ba > bb;
+                });
+          }
+        }
+        memeWindowRanked = std::move(seedRanked);
+        memeWindowRanked.insert(memeWindowRanked.end(), nonSeedWindow.begin(),
+                                nonSeedWindow.end());
       }
       std::unordered_set<std::string> seen;
       std::vector<std::string> ordered;
+      const int outlineSizeCfg =
+          std::max(4, std::min(24, phoenix::cfgOr<int>("mission.outlineSize", 12)));
+      const int neighborTake =
+          (useSubtopicNeighbors && !neighborOrder.empty())
+              ? std::min<int>(neighborSlots, neighborOrder.size())
+              : 0;
+      const int goalCap = std::max(0, outlineSizeCfg - neighborTake);
+      const bool goalFirst =
+          phoenix::cfgOr<bool>("mission.outlineGoalFirst", false) &&
+          !goalHit.empty();
+      if (goalFirst) {
+        /* Goal-specific memes directly; the old outline walk expanded the
+           first hit's neighbours and buried the other goal seeds. */
+      /* A5: ranked memetic-window nodes first, then the legacy order. */
+      for (const auto &id : memeWindowRanked)
+        if (seen.insert(id).second) ordered.push_back(id);
+        for (const auto &s : scored) {
+          if (!goalHit.count(s.id))
+            continue;
+          const int goalCount = goalTokenCount.count(s.id)
+                                    ? goalTokenCount.at(s.id)
+                                    : 0;
+          if (goalCount < minGoalTokens)
+            continue;
+          if (seen.insert(s.id).second)
+            ordered.push_back(s.id);
+          if (ordered.size() >= static_cast<size_t>(goalCap))
+            break;
+        }
+      }
+      if (neighborTake > 0) {
+        int added = 0;
+        for (const auto &p : neighborOrder) {
+          if (added >= neighborTake ||
+              ordered.size() >= static_cast<size_t>(outlineSizeCfg))
+            break;
+          if (seen.insert(p.second).second) {
+            ordered.push_back(p.second);
+            ++added;
+          }
+        }
+      }
       for (const auto &s : scored) {
         if (seen.count(s.id))
           continue;
         std::vector<std::string> queue{s.id};
         seen.insert(s.id);
         size_t qi = 0;
-        while (qi < queue.size() && ordered.size() < 64) {
+        while (qi < queue.size() &&
+               ordered.size() < static_cast<size_t>(outlineSizeCfg)) {
           const std::string cur = queue[qi++];
           ordered.push_back(cur);
           auto it = nb.find(cur);
@@ -8748,16 +9291,87 @@ inline std::string GatewayServer::buildMissionOutline(const std::string &goal) {
       for (const auto &id : ordered) {
         if (cnt >= outlineSize)
           break;
-        auto ws = runtime->getMemeWords(id);
+        auto ws = outlineMemeWords(id);
+        std::vector<std::string> orderedWords;
+        const bool prioritizeWords =
+            phoenix::cfgOr<bool>("mission.outlineGoalKeywords", false) &&
+            goalHit.count(id);
+        if (useSubtopicKeywords &&
+            (goalHit.count(id) || neighborInfoWords.count(id))) {
+          std::vector<std::pair<double, std::string>> goalWords;
+          for (const auto &w : ws) {
+            if (!goalTokens.count(w))
+              continue;
+            const double weight = goalTokenWeight.count(w)
+                                      ? goalTokenWeight.at(w)
+                                      : 1.0;
+            goalWords.push_back({weight, w});
+          }
+          std::stable_sort(goalWords.begin(), goalWords.end(),
+                           [](const auto &a, const auto &b) {
+                             return a.first > b.first;
+                           });
+          const auto &infoWords = neighborInfoWords.count(id)
+                                      ? neighborInfoWords.at(id)
+                                      : goalInfoWords[id];
+          const int slots = outlineSubtopicSlots;
+          int goalSlots = outlineKeywordLimit - slots;
+          if (goalSlots < 1)
+            goalSlots = 1;
+          std::vector<std::string> out;
+          for (int i = 0; i < goalSlots && i < (int)goalWords.size(); ++i)
+            out.push_back(goalWords[i].second);
+          for (int i = 0; i < slots && i < (int)infoWords.size(); ++i)
+            out.push_back(infoWords[i]);
+          for (int i = goalSlots;
+               i < (int)goalWords.size() && out.size() < outlineKeywordLimit;
+               ++i)
+            out.push_back(goalWords[i].second);
+          for (int i = slots;
+               i < (int)infoWords.size() && out.size() < outlineKeywordLimit;
+               ++i)
+            out.push_back(infoWords[i]);
+          orderedWords = std::move(out);
+        } else if (prioritizeWords) {
+          std::vector<std::pair<double, std::string>> goalWords;
+          for (auto &w : ws) {
+            if (!goalTokens.count(w))
+              continue;
+            const double weight = goalTokenWeight.count(w)
+                                      ? goalTokenWeight.at(w)
+                                      : 1.0;
+            goalWords.push_back({weight, w});
+          }
+          std::stable_sort(goalWords.begin(), goalWords.end(),
+                           [](const auto &a, const auto &b) {
+                             return a.first > b.first;
+                           });
+          for (const auto &p : goalWords)
+            orderedWords.push_back(p.second);
+          const bool goalOnly = phoenix::cfgOr<bool>(
+              "mission.outlineGoalOnlyKeywords", false);
+          if (!goalOnly) {
+            for (auto &w : ws)
+              if (!goalTokens.count(w))
+                orderedWords.push_back(w);
+          }
+        } else {
+          orderedWords = ws;
+        }
+        const int kLimit =
+            (useSubtopicKeywords &&
+             (goalHit.count(id) || neighborInfoWords.count(id)))
+                ? outlineKeywordLimit
+                : 3;
         std::string kws;
         int kc = 0;
-        for (auto &w : ws) {
+        for (auto &w : orderedWords) {
           if (w.empty())
             continue;
           if (kc++)
             kws += ",";
           kws += w;
-          if (kc >= 3)
+          if (kc >= kLimit)
             break;
         }
         oss << (cnt + 1) << ". " << (kws.empty() ? ("topic-" + std::to_string(cnt + 1)) : kws)
@@ -9665,8 +10279,12 @@ int main(int argc, char **argv) {
   } else {
     pool = std::make_shared<ControllerPool>(kvmStore, memeStore, sessionStore,
                                             config);
-    rotation = std::make_shared<RotationManager>(pool);
-    rotation->start();
+    if (phoenix::cfgOr<bool>("spark.gnnScheduler.disableRotation", false)) {
+      std::cout << "[rotation] disabled by candidate config" << std::endl;
+    } else {
+      rotation = std::make_shared<RotationManager>(pool);
+      rotation->start();
+    }
     auto redisFactory =
         module_mount::ModuleRegistry::instance().redisSynchronizerFactory();
     if (redisFactory)
@@ -9833,6 +10451,74 @@ int main(int argc, char **argv) {
       std::thread(runRobotsWarmup).detach();
     else
       runRobotsWarmup();
+  }
+  if (phoenix::cfgOr<bool>("spark.gnnScheduler.bootstrapSurface", false)) {
+    try {
+      std::string path = phoenix::cfgOr<std::string>(
+          "spark.gnnScheduler.bootstrapSurfaceFile", "");
+      std::vector<std::string> paras;
+      if (!path.empty()) {
+        std::ifstream in(path);
+        std::string line, cur;
+        while (std::getline(in, line)) {
+          if (line.find_first_not_of(" \t\r\n") == std::string::npos) {
+            if (!cur.empty()) {
+              paras.push_back(cur);
+              cur.clear();
+            }
+          } else {
+            if (!cur.empty())
+              cur += "\n";
+            cur += line;
+          }
+        }
+        if (!cur.empty())
+          paras.push_back(cur);
+      }
+      if (!paras.empty()) {
+        int idx = 0;
+        int seeded = 0;
+        const bool separateKvmGraph = phoenix::cfgOr<bool>(
+            "spark.gnnScheduler.separateKvmGraph", false);
+        for (const auto &gid : pool->listGroupIds()) {
+          for (const auto &name : pool->listControllersInGroup(gid)) {
+            auto ctrl = pool->getByName(name);
+            auto rt =
+                std::dynamic_pointer_cast<RuntimeState>(ctrl->runtime());
+            if (!rt) {
+              ++idx;
+              continue;
+            }
+            const std::string &para = paras[(size_t)idx % paras.size()];
+            if (separateKvmGraph &&
+                phoenix::cfgOr<bool>(
+                    "spark.gnnScheduler.resetPrivateGraphsOnBootstrap", false))
+              rt->clearLongTermMemory();
+            if (phoenix::cfgOr<bool>(
+                    "spark.gnnScheduler.resetSurfaceOnBootstrap", false))
+              rt->surfaceLexicon().clear();
+            if (separateKvmGraph) {
+              rt->ingestDocument(json{
+                  {"text", para},
+                  {"source", "spark-bootstrap:" + name},
+                  {"id", "spark-bootstrap-" + std::to_string(idx)}});
+            }
+            std::unordered_set<std::string> seenWords;
+            for (const auto &w : tokenize(para)) {
+              if (w.size() < 2 || !seenWords.insert(w).second)
+                continue;
+              for (const auto &mid : rt->getWordMemeSetPublic(w))
+                rt->surfaceLexicon().learn(mid, para, 1.0);
+            }
+            ++idx;
+            ++seeded;
+          }
+        }
+        std::cout << "Surface bootstrap complete. controllers=" << seeded
+                  << " paragraphs=" << paras.size() << std::endl;
+      }
+    } catch (...) {
+    }
   }
   std::cout << "Snapshot restoration complete. Starting gateway server..."
             << std::endl;

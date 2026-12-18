@@ -1,5 +1,13 @@
 # SparkArray at the top layer: current state, design, simulation, real-data check
 
+> **Definition correction (2026-12-17):** this is a later "top-layer" hypothesis, **not**
+> the original SparkArray definition. Original SparkArray = simulated-instance cluster +
+> ensemble voting; after microservices = parallel/voting across modules
+> (`doc/v8.0/sparkarray_scopes.md`). GNN = generation-regulation/outline module, **not** a
+> retrieval corpus (`doc/v7.0/mission_layer.md` §5.7). The "GNN retrieval" shadow test is
+> mis-scoped. The user's original definitions take precedence; see
+> `doc/v10.1/gnn_sparkarray_definition_correction_20261217.md`.
+
 **Round:** v10.1 research, 2026-12-12 (Asia/Shanghai).
 **Status:** research + offline simulator only. **No production restart, no `compile.bat`,
 no git commit, no GPU, no queueing on the production llama slot.** The production

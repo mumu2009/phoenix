@@ -5,6 +5,7 @@
 #include <jwt-cpp/jwt.h>
 #include <jwt-cpp/traits/nlohmann-json/traits.h>
 #include <nlohmann/json.hpp>
+#include "auth_internal_token.hpp"
 #include <trantor/utils/Utilities.h>
 
 #ifndef HAVE_LMDB

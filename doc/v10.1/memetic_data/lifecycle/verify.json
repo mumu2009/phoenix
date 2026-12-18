@@ -1,0 +1,93 @@
+{
+ "events": {
+  "rows": 108809,
+  "unique_event_id": 108809,
+  "date_min": "2022-07-24",
+  "date_max": "2025-07-31",
+  "n_dates": 1101,
+  "events_per_date_mean": 98.82742960944596,
+  "per_year": {
+   "2022": 13706,
+   "2023": 34842,
+   "2024": 37935,
+   "2025": 22326
+  },
+  "missing": {
+   "seg": 0,
+   "year": 0,
+   "cats": 0,
+   "peak": 1947,
+   "n_pts": 1947,
+   "lambda": 1947,
+   "r2_exp": 1947,
+   "half_exp": 4617
+  },
+  "empty_text": 0,
+  "text_len_median": 12.0,
+  "seg_unique": 108809,
+  "seg_is_row_id": true,
+  "cats_unique": 851,
+  "lambda_nonpositive": 2670,
+  "peak_min": 300014.0,
+  "peak_p50": 786292.5,
+  "half_p50_min": 113.49845899210683,
+  "r2_exp_p50": 0.8662105131140021,
+  "n_pts_p50": 149.0,
+  "split_train_le_20240630": 66606,
+  "split_test_ge_20240701": 42203
+ },
+ "units": {
+  "rows": 49156,
+  "unique_unit": 49156,
+  "communities": 40668,
+  "communities_multi_unit": 3673,
+  "units_in_multi_unit_chains": 12161,
+  "subjects": 2920,
+  "date_min": "2022-07-24",
+  "date_max": "2025-07-31",
+  "missing": {
+   "subs": 0,
+   "date": 0,
+   "acts": 0,
+   "n_acts": 0,
+   "cid": 0,
+   "half": 1796,
+   "n_word": 0,
+   "n_seg": 0
+  },
+  "n_acts_total": 11808,
+  "units_with_acts": 11320,
+  "unit_text_equals_subject": 35021
+ },
+ "join": {
+  "unit_to_event_exact": 1027,
+  "unit_to_event_exact_share": 0.02089266823988933,
+  "unit_to_event_substring": 33740,
+  "unit_to_event_substring_share": 0.6863861990397917,
+  "events_with_substring_unit": 33407,
+  "events_with_substring_unit_share": 0.3070242351276089,
+  "key": "unit = '<date>|<unit text>'; event_id = '<date>_<topic text>'; the unit text is a subject+action phrase, not the event topic"
+ },
+ "hashed_join": {
+  "hashed_modelscope_items": 6000,
+  "matched_by_text_hash": 5952,
+  "unmatched": 48,
+  "z_max_abs_diff_8_components": 0.0,
+  "outcome_present": 5839,
+  "outcome_null": 113,
+  "note": "item_hash is sha256(normalised text)[:16]; repeated topics on different dates collapse to one hash, so this is a many-to-one text join, not an event join."
+ },
+ "product_meme_ids": {
+  "store": "lmdb\\kvm.msgpack",
+  "read_only": true,
+  "product_word_keys": 35692,
+  "product_meme_ids": 2467,
+  "cjk_word_keys": 238,
+  "corpus_tokens": 520508,
+  "corpus_tokens_matched": 5477,
+  "token_coverage_share": 0.010522412719881347,
+  "items_with_any_product_meme": 5240,
+  "item_coverage_share": 0.04815778106590447,
+  "usable_as_meme_layer": false
+ }
+}

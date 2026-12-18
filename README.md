@@ -75,6 +75,9 @@ A set of facilities based on LLM, which can efficiently boost the speed and accu
 - **Route metrics** — every API route records latency and success/failure counters; queryable at `/api/monitoring/stats`; training jobs tracked at `/api/monitoring/training`
 - **System E-stop** (`safety.estop.enabled=true`) — latching kill switch: `POST /api/safety/estop` stops every registered instance (instances register when their lifecycle begins) and shuts the process down; `GET /api/safety/estop/status` shows the registry snapshot
 
+Documentation samples in this section stay deliberately small: Three rows, one fold. Every measured table is printed in full elsewhere in the file.
+
+
 ### Data Pipeline
 - **Robots corpus** — text files in `robots/` loaded at startup as the base knowledge corpus; configurable chunk size, warmup limit, shuffle, and autoload
 - **LMDB store** — persistent key-value layer with configurable map size; used by MemeGraph and KVMStore for persistent meme and relationship storage

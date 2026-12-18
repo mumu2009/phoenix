@@ -179,12 +179,14 @@ inline bool draftTailLooksCollapsed(const std::string &draft,
     threshold once the draft carried a few shared words. Own deposits pass
     unconditionally (the write path already gated them). Foreign mission
     canaries are stripped so the old marker cannot echo into the new
-    deliverable. */
+    deliverable. ccmImportanceBias is crossContextMemory.importanceBias
+    (default 0.0 = the pre-2026-12-12 ranking). */
 inline void appendRecalledMemory(
     std::vector<phoenix::inference::UnitQueryIO> &dst,
     const std::string &ccmPath, const std::string &expPath,
     const std::string &goal, const std::string &draft, size_t kCcm = 3,
-    size_t kExp = 3, const std::string &callerTag = {}) {
+    size_t kExp = 3, const std::string &callerTag = {},
+    double ccmImportanceBias = 0.0) {
   constexpr double kForeignGoalOverlap = 0.08;
   const std::string query = buildMemoryRecallQuery(goal, draft);
   if (query.empty()) return;
@@ -194,7 +196,8 @@ inline void appendRecalledMemory(
     const auto sp = ownMissionId.find("/children/");
     if (sp != std::string::npos) ownMissionId.resize(sp);
   }
-  for (auto e : phoenix::memory::ccmRecall(ccmPath, query, kCcm, callerTag)) {
+  for (auto e : phoenix::memory::ccmRecall(ccmPath, query, kCcm, callerTag,
+                                           ccmImportanceBias)) {
     const bool foreign =
         !callerTag.empty() && e.sourceTag != callerTag &&
         e.sourceTag.rfind("mission:", 0) == 0;

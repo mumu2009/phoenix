@@ -1,0 +1,8 @@
+baseline mmlu subset: 5/8 = 0.6250
+  college_chemistry: 0/1 = 0.000
+  high_school_mathematics: 1/1 = 1.000
+  high_school_microeconomics: 1/1 = 1.000
+  high_school_statistics: 1/1 = 1.000
+  marketing: 0/1 = 0.000
+  moral_scenarios: 0/1 = 0.000
+  professional_law: 2/2 = 1.000

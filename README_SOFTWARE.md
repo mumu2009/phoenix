@@ -157,6 +157,9 @@ The main program supports splitting GNN, frontend-memory, brain context, dialog 
 2. `--component-config=<path>` specified component configuration file
 3. `--components=<spec>` specified command line override
 
+The configuration examples stay at sample size: Three rows, one fold. The measured parameter tables are complete.
+
+
 ### Built-in Examples
 
 - `test/prof/component_presets/full_functional.json`: Functional brain preset

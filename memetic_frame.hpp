@@ -37,6 +37,7 @@
 #include <span>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace phoenix {
@@ -146,6 +147,15 @@ std::vector<std::string> memeSetGraphWindow(const FrameMemeSet &set,
 std::vector<std::string> selectGraphWindowSeeds(
     const std::vector<std::string> &currentSeeds, const FrameMemeSet &memeSet,
     bool decompEnabled, double minWeight = 0.05, std::size_t maxIds = 0);
+
+/* Ordering helper for the A5 product caller (mission outline): take the
+   memetic-window ids first, then the legacy fallback order. Only ids present
+   in `allowedIds` survive; duplicates and empty ids are dropped; the order
+   within each input is preserved. Pure. */
+std::vector<std::string> mergeMemeWindowOrder(
+    const std::vector<std::string> &windowIds,
+    const std::vector<std::string> &fallbackOrder,
+    const std::unordered_set<std::string> &allowedIds);
 
 }  // namespace memetic
 }  // namespace phoenix

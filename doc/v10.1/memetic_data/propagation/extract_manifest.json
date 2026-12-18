@@ -1,0 +1,1190 @@
+{
+ "generated_by": "tools/memetic_propagation_extract.py",
+ "source_repo": "modelscope:zuiqingfeng6/data-factory",
+ "source_license": "Apache-2.0",
+ "source_head_commit": null,
+ "n_runs_dirs": 51,
+ "n_snapshot_days": 48,
+ "snapshot_days": [
+  "2026-09-29",
+  "2026-10-01",
+  "2026-10-02",
+  "2026-10-03",
+  "2026-10-04",
+  "2026-10-05",
+  "2026-10-06",
+  "2026-10-07",
+  "2026-10-08",
+  "2026-10-09",
+  "2026-10-10",
+  "2026-10-11",
+  "2026-10-12",
+  "2026-10-14",
+  "2026-10-17",
+  "2026-10-18",
+  "2026-10-19",
+  "2026-10-20",
+  "2026-10-21",
+  "2026-10-22",
+  "2026-10-23",
+  "2026-10-24",
+  "2026-10-25",
+  "2026-10-26",
+  "2026-10-27",
+  "2026-10-28",
+  "2026-11-02",
+  "2026-11-03",
+  "2026-11-04",
+  "2026-11-05",
+  "2026-11-06",
+  "2026-11-07",
+  "2026-11-08",
+  "2026-11-09",
+  "2026-11-10",
+  "2026-11-11",
+  "2026-11-12",
+  "2026-11-13",
+  "2026-11-14",
+  "2026-11-15",
+  "2026-11-16",
+  "2026-11-17",
+  "2026-11-18",
+  "2026-11-19",
+  "2026-11-20",
+  "2026-11-21",
+  "2026-11-24",
+  "2026-11-25"
+ ],
+ "day_gaps_over_1": [
+  {
+   "from": "2026-09-29",
+   "to": "2026-10-01"
+  },
+  {
+   "from": "2026-10-12",
+   "to": "2026-10-14"
+  },
+  {
+   "from": "2026-10-14",
+   "to": "2026-10-17"
+  },
+  {
+   "from": "2026-10-28",
+   "to": "2026-11-02"
+  },
+  {
+   "from": "2026-11-21",
+   "to": "2026-11-24"
+  }
+ ],
+ "panel_rows": 6131,
+ "items": 2957,
+ "coverage": {
+  "douyin_hot": {
+   "rows": 2354,
+   "items": 2121,
+   "days": 48,
+   "first_day": "2026-09-29",
+   "last_day": "2026-11-25",
+   "items_with_2plus_obs": 228,
+   "items_with_3plus_obs": 5,
+   "obs_hist": {
+    "1": 1893,
+    "2": 223,
+    "3": 5
+   },
+   "text_len_chars_median": 11.0
+  },
+  "fanqie_rank": {
+   "rows": 2577,
+   "items": 570,
+   "days": 35,
+   "first_day": "2026-10-09",
+   "last_day": "2026-11-25",
+   "items_with_2plus_obs": 508,
+   "items_with_3plus_obs": 309,
+   "obs_hist": {
+    "1": 62,
+    "2": 199,
+    "3": 21,
+    "4": 23,
+    "5": 55,
+    "6": 63,
+    "7": 28,
+    "8": 106,
+    "9": 1,
+    "11": 1,
+    "12": 1,
+    "13": 1,
+    "16": 1,
+    "20": 1,
+    "24": 1,
+    "25": 1,
+    "27": 5
+   },
+   "text_len_chars_median": 14.0
+  },
+  "modelscope_datasets": {
+   "rows": 960,
+   "items": 29,
+   "days": 48,
+   "first_day": "2026-09-29",
+   "last_day": "2026-11-25",
+   "items_with_2plus_obs": 29,
+   "items_with_3plus_obs": 29,
+   "obs_hist": {
+    "10": 3,
+    "11": 1,
+    "14": 1,
+    "19": 2,
+    "22": 2,
+    "26": 2,
+    "29": 2,
+    "34": 1,
+    "37": 1,
+    "38": 3,
+    "48": 11
+   },
+   "text_len_chars_median": 14.0
+  },
+  "zhihu_hot": {
+   "rows": 240,
+   "items": 237,
+   "days": 8,
+   "first_day": "2026-11-16",
+   "last_day": "2026-11-25",
+   "items_with_2plus_obs": 3,
+   "items_with_3plus_obs": 0,
+   "obs_hist": {
+    "1": 234,
+    "2": 3
+   },
+   "text_len_chars_median": 38.0
+  }
+ },
+ "files": [
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20260929_204914\\douyin_hot_20260929_204914.csv",
+   "sha256": "761093e59e7895e864536b8e51b8c487fe07c0240f4310362b110d7e103e7496",
+   "rows": 49,
+   "snapshot": "2026-09-29 20:49:14",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20260929_204914\\modelscope_datasets_20260929_204914.csv",
+   "sha256": "2f40f25d4c1d2f40ba12815159396d2b3e7c8e19175e4a5a5b3351b1df08334d",
+   "rows": 20,
+   "snapshot": "2026-09-29 20:49:14",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261001_100234\\douyin_hot_20261001_100234.csv",
+   "sha256": "cab8ac026fc9237b8edf98e554d5b08709de235e84011815d27c75590ce4d44f",
+   "rows": 50,
+   "snapshot": "2026-10-01 10:02:34",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261001_100234\\modelscope_datasets_20261001_100234.csv",
+   "sha256": "b26e60bd44e72da7b7168ecb014df4b3aa313045d4296fe08363730fbedb2642",
+   "rows": 20,
+   "snapshot": "2026-10-01 10:02:34",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261001_150805\\douyin_hot_20261001_150805.csv",
+   "sha256": "3f5f69dcb7f8c523d206320a2a2b2b3acd1828caf45fc7d268baead78d1bdcdd",
+   "rows": 50,
+   "snapshot": "2026-10-01 15:08:05",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261001_150805\\modelscope_datasets_20261001_150805.csv",
+   "sha256": "4e7223209a30af3ccd572f3536b22821940adc1070a1dbebdb90637cf3f98fc8",
+   "rows": 20,
+   "snapshot": "2026-10-01 15:08:05",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261002_083027\\douyin_hot_20261002_083027.csv",
+   "sha256": "ad12dea7ca181779b5f9f334d95c9fb33b39f4dfd4327879f7ca54e2144f68f4",
+   "rows": 48,
+   "snapshot": "2026-10-02 08:30:27",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261002_083027\\modelscope_datasets_20261002_083027.csv",
+   "sha256": "87585f0cbae3093e068932c29e118b40c4894f3f37eaf8b857c4d595a09a5bea",
+   "rows": 20,
+   "snapshot": "2026-10-02 08:30:27",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261003_083027\\douyin_hot_20261003_083027.csv",
+   "sha256": "42ee96cfcb37aa37f5fb01ebbc6555a58b89a6b23a9c8b7242a7994bee97a618",
+   "rows": 50,
+   "snapshot": "2026-10-03 08:30:27",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261003_083027\\modelscope_datasets_20261003_083027.csv",
+   "sha256": "46bbd7046c7708fa8fe2fe6fb889850fa941feae6a905added9d8fe10842d5eb",
+   "rows": 20,
+   "snapshot": "2026-10-03 08:30:27",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261004_083038\\douyin_hot_20261004_083038.csv",
+   "sha256": "820219d51c6ff88caf91af126e0826ec37b9d5514a33f392493ae4e52e5dd166",
+   "rows": 50,
+   "snapshot": "2026-10-04 08:30:38",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261004_083038\\modelscope_datasets_20261004_083038.csv",
+   "sha256": "4a36bd72fe5b3b50687d063fc7f943d66bc97c13d571802d87f184ebd41d35fa",
+   "rows": 20,
+   "snapshot": "2026-10-04 08:30:38",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261005_083026\\douyin_hot_20261005_083026.csv",
+   "sha256": "882dc4cc01af0f16f3a9c4e41c7fd8abf1cc916a42d3a3f5067086162978e5e1",
+   "rows": 48,
+   "snapshot": "2026-10-05 08:30:26",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261005_083026\\modelscope_datasets_20261005_083026.csv",
+   "sha256": "0caf3c83d8810e071742c2fa094e7994672a9a83a3e1109659c233fa1410a387",
+   "rows": 20,
+   "snapshot": "2026-10-05 08:30:26",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261006_083039\\douyin_hot_20261006_083039.csv",
+   "sha256": "1104944ea0ec0f6093eda684b8bd35b6b5e91ecce7f9f6362abc23a92c4dd64b",
+   "rows": 50,
+   "snapshot": "2026-10-06 08:30:39",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261006_083039\\modelscope_datasets_20261006_083039.csv",
+   "sha256": "accec26c338b3898629f85dd072b20b5ada3dbd721b1335a114cf068ca815add",
+   "rows": 20,
+   "snapshot": "2026-10-06 08:30:39",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261007_083226\\douyin_hot_20261007_083226.csv",
+   "sha256": "0b1083bcae6617e09b1f39a20ad497b0ab8ec98d991f9307435bc94610a736fa",
+   "rows": 49,
+   "snapshot": "2026-10-07 08:32:26",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261007_083226\\modelscope_datasets_20261007_083226.csv",
+   "sha256": "842196d98f7a0cf769b599a819d5371481991cc60292a1ae33fe565e083b1b72",
+   "rows": 20,
+   "snapshot": "2026-10-07 08:32:26",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261007_151742\\douyin_hot_20261007_151742.csv",
+   "sha256": "108f91e5d2be5500bd4f559861cac18fbbb44ffaabd0b2cd622bdd89ae67dace",
+   "rows": 49,
+   "snapshot": "2026-10-07 15:17:42",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261007_151742\\modelscope_datasets_20261007_151742.csv",
+   "sha256": "972b4a6e47f734521d32e780b0b9ecf7ef7f5a8160387f335ceeae6c6b2e0f10",
+   "rows": 20,
+   "snapshot": "2026-10-07 15:17:42",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261008_083048\\douyin_hot_20261008_083048.csv",
+   "sha256": "637d10cb97cbbe943875f987f7f8e4de9c93c9e8b0886bba3d3dd17c4b458102",
+   "rows": 47,
+   "snapshot": "2026-10-08 08:30:48",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261008_083048\\modelscope_datasets_20261008_083048.csv",
+   "sha256": "30f57423098b8a55c28aa48b6ddb7314dd6f26727394c9c5883f099ff9c20015",
+   "rows": 20,
+   "snapshot": "2026-10-08 08:30:48",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261009_083036\\douyin_hot_20261009_083036.csv",
+   "sha256": "ed0ba8e177eb1c371983c9cbd8b09379fb27300300285eaf09dd3d85c54b7e80",
+   "rows": 47,
+   "snapshot": "2026-10-09 08:30:36",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261009_083036\\modelscope_datasets_20261009_083036.csv",
+   "sha256": "f8506f63f2ec44cee6c8cfa69ea8e61db9bf7886626ac8b788155846a7411727",
+   "rows": 20,
+   "snapshot": "2026-10-09 08:30:36",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261009_083036\\fanqie_rank_20261009_083036.csv",
+   "sha256": "4e0a79c05b761f0a497500f7f54b0c35d01edc011339566ffe4553a70e162a4d",
+   "rows": 11,
+   "snapshot": "2026-10-09 08:30:36",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261010_083048\\douyin_hot_20261010_083048.csv",
+   "sha256": "9e568a4422811fb64c09b4061c2c01cdadb1ceaa47a60f20eaad9761fada2d13",
+   "rows": 48,
+   "snapshot": "2026-10-10 08:30:48",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261010_083048\\modelscope_datasets_20261010_083048.csv",
+   "sha256": "266e90f3d71bf02feaec71bf56646b5a91f57861480831fe75f53c13682f213c",
+   "rows": 20,
+   "snapshot": "2026-10-10 08:30:48",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261010_083048\\fanqie_rank_20261010_083048.csv",
+   "sha256": "2f0a95b78207c2d1a4f99a1c6f2bd8c86d544899c445810923d86ae0758d250a",
+   "rows": 11,
+   "snapshot": "2026-10-10 08:30:48",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261011_083045\\douyin_hot_20261011_083045.csv",
+   "sha256": "9b2d9ee546da1f04d7076648ca2c91729f9d41ef900ea83a40173befec693d92",
+   "rows": 49,
+   "snapshot": "2026-10-11 08:30:45",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261011_083045\\modelscope_datasets_20261011_083045.csv",
+   "sha256": "b3babfdae6d09cf43bd3fd7785c06d44eb5c48b806da0c5c27732cd05f772bc2",
+   "rows": 20,
+   "snapshot": "2026-10-11 08:30:45",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261011_083045\\fanqie_rank_20261011_083045.csv",
+   "sha256": "04377e6915c32b79f053897e66aa68460208f5c41c45c0b507023c8c1d3d1808",
+   "rows": 11,
+   "snapshot": "2026-10-11 08:30:45",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261012_083049\\douyin_hot_20261012_083049.csv",
+   "sha256": "2b0e638c0637cc2fd6145f2216d41646d21b8164e417c463736d5a4e32753651",
+   "rows": 47,
+   "snapshot": "2026-10-12 08:30:49",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261012_083049\\modelscope_datasets_20261012_083049.csv",
+   "sha256": "253590340babd45fc9db0f3ff657ff840a4beadc04fd3aaaf146a49a84910742",
+   "rows": 20,
+   "snapshot": "2026-10-12 08:30:49",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261014_083047\\douyin_hot_20261014_083047.csv",
+   "sha256": "9a609f4e17087835caec751caf2770ab2b95340744084d7d47f40a3ab0d48bc7",
+   "rows": 49,
+   "snapshot": "2026-10-14 08:30:47",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261014_083047\\modelscope_datasets_20261014_083047.csv",
+   "sha256": "54b5c1151a475a0fbcac16045eeff1266482f0544e6c26a96de28445fae5f7e6",
+   "rows": 20,
+   "snapshot": "2026-10-14 08:30:47",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261014_083047\\fanqie_rank_20261014_083047.csv",
+   "sha256": "eb6736f4b021a16da5eb7183d9da2090e0f87503ef654e01b1cd9da362088ead",
+   "rows": 11,
+   "snapshot": "2026-10-14 08:30:47",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261017_083001\\douyin_hot_20261017_083001.csv",
+   "sha256": "260b364a8513d39f7c41a98c0b401d0b48d2afb9856abb548ec4d3fffed43b80",
+   "rows": 50,
+   "snapshot": "2026-10-17 08:30:01",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261017_083001\\modelscope_datasets_20261017_083001.csv",
+   "sha256": "ecfa21b1f7b1c380dbc028812b42e31175c8d3b54068066adb90d5196ef8d439",
+   "rows": 20,
+   "snapshot": "2026-10-17 08:30:01",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261018_083004\\douyin_hot_20261018_083004.csv",
+   "sha256": "99799aa533aee4fc9009893f6ada7de9b82954355ec5fcb2b0a532c510820d10",
+   "rows": 50,
+   "snapshot": "2026-10-18 08:30:04",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261018_083004\\modelscope_datasets_20261018_083004.csv",
+   "sha256": "5ea204c8837b47fbd31e8b5b322d7dd4d511984b34cbcebb5c65516932382117",
+   "rows": 20,
+   "snapshot": "2026-10-18 08:30:04",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261018_083004\\fanqie_rank_20261018_083004.csv",
+   "sha256": "17b89fc7ce0fedee70487e06508a14d24b97e50e40c39ee8539f3b19a1ec3144",
+   "rows": 11,
+   "snapshot": "2026-10-18 08:30:04",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261019_083002\\douyin_hot_20261019_083002.csv",
+   "sha256": "a8129171ff6937a23ba862eaca9229e80f750cf5dbd8e9e60fc16b757d480f16",
+   "rows": 50,
+   "snapshot": "2026-10-19 08:30:02",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261019_083002\\modelscope_datasets_20261019_083002.csv",
+   "sha256": "02738d70c02c90e90bf94049eb62cf9d2407dc85a1e767d949e5f6ade244f5c7",
+   "rows": 20,
+   "snapshot": "2026-10-19 08:30:02",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261019_083002\\fanqie_rank_20261019_083002.csv",
+   "sha256": "c1007b76d9f6ed6d624d1855a18e091613ddf1309d2d49215aa362e864615829",
+   "rows": 11,
+   "snapshot": "2026-10-19 08:30:02",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261020_083003\\douyin_hot_20261020_083003.csv",
+   "sha256": "b9588c741fddc9f626c8ebf590e67b3d2ff4e8e9f63e165de344cc1b6361885c",
+   "rows": 50,
+   "snapshot": "2026-10-20 08:30:03",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261020_083003\\modelscope_datasets_20261020_083003.csv",
+   "sha256": "e9f3642367bb0f73302b5c1e8c58b7660bae4ce4c892212efeacfb3812ccf564",
+   "rows": 20,
+   "snapshot": "2026-10-20 08:30:03",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261020_083003\\fanqie_rank_20261020_083003.csv",
+   "sha256": "6df1383c368e1833dbccd4610bfc975b4f550207aa74e5a8f16e8bf8a3c8569d",
+   "rows": 11,
+   "snapshot": "2026-10-20 08:30:03",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261021_083003\\douyin_hot_20261021_083003.csv",
+   "sha256": "5ab8250dc2e2f6cf45902b409247d5908bb54035c9cea3081e5c41c48b187c32",
+   "rows": 49,
+   "snapshot": "2026-10-21 08:30:03",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261021_083003\\modelscope_datasets_20261021_083003.csv",
+   "sha256": "a949aec01537d4edf8bdbe81287e926562b12aaf58dc689b6dce3225d37ea7b1",
+   "rows": 20,
+   "snapshot": "2026-10-21 08:30:03",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261021_083003\\fanqie_rank_20261021_083003.csv",
+   "sha256": "616714c4adf6fa4eca26f07897ed88d51423a0e5107a401cd23a4eda407fff4e",
+   "rows": 11,
+   "snapshot": "2026-10-21 08:30:03",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261022_083003\\douyin_hot_20261022_083003.csv",
+   "sha256": "0a5bcdd5aa943038542b5bcfec87161c47033d53c52404c878c4a5b55eace3ec",
+   "rows": 49,
+   "snapshot": "2026-10-22 08:30:03",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261022_083003\\modelscope_datasets_20261022_083003.csv",
+   "sha256": "07161a8d3fdd134235cac35d5ddf5578bbed4b48843a61872d18628eba24bc4c",
+   "rows": 20,
+   "snapshot": "2026-10-22 08:30:03",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261022_083003\\fanqie_rank_20261022_083003.csv",
+   "sha256": "439bc0e4a616cb2439354679623c704d32fc8b41284fc83e94681fb094513b92",
+   "rows": 11,
+   "snapshot": "2026-10-22 08:30:03",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261023_083003\\douyin_hot_20261023_083003.csv",
+   "sha256": "25a97a0d00d7db6683627e9cb76dce42e022db0d9ec2cbf2cabb2425e770718c",
+   "rows": 49,
+   "snapshot": "2026-10-23 08:30:03",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261023_083003\\modelscope_datasets_20261023_083003.csv",
+   "sha256": "df8bf0fae92f20d6dac8e2f78db515691de6f40e676124c57c4ae3d4eafabc96",
+   "rows": 20,
+   "snapshot": "2026-10-23 08:30:03",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261023_083003\\fanqie_rank_20261023_083003.csv",
+   "sha256": "c2e34f5469e62a055be335dc30bd8070b9183d5089d089c51b30896f2873572b",
+   "rows": 11,
+   "snapshot": "2026-10-23 08:30:03",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261024_083002\\douyin_hot_20261024_083002.csv",
+   "sha256": "57bcdbf967ad3343f48af16453f6e1e4c7dc4fe1d9a424846cac2d4c59c54cd7",
+   "rows": 49,
+   "snapshot": "2026-10-24 08:30:02",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261024_083002\\modelscope_datasets_20261024_083002.csv",
+   "sha256": "43489bf571bfe0013dbfef1755c311003f25c7cc44e34b06e45ad7e9fcaeafbd",
+   "rows": 20,
+   "snapshot": "2026-10-24 08:30:02",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261024_083002\\fanqie_rank_20261024_083002.csv",
+   "sha256": "f32ae82d068b511ee543470cd2e6732f38ea47c83b349c36051f4647b3a0e4f0",
+   "rows": 11,
+   "snapshot": "2026-10-24 08:30:02",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261025_083002\\douyin_hot_20261025_083002.csv",
+   "sha256": "f6bdb93e64b2661f14dbc8aee60764367bc5fbe9a8999310d46e29ea9e1da631",
+   "rows": 50,
+   "snapshot": "2026-10-25 08:30:02",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261025_083002\\modelscope_datasets_20261025_083002.csv",
+   "sha256": "e5f48b9aae58d2714e2690552d3b27f50069df0b325fc6c1cb318461919b8ec1",
+   "rows": 20,
+   "snapshot": "2026-10-25 08:30:02",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261025_083002\\fanqie_rank_20261025_083002.csv",
+   "sha256": "35a271620ae303816cae1f98a06bcbbc380eea933fb7c786b8b1939d5579af05",
+   "rows": 11,
+   "snapshot": "2026-10-25 08:30:02",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261026_083002\\douyin_hot_20261026_083002.csv",
+   "sha256": "6f5a573569e6ba9e2526c06c12cf06bc74f09aa914b4ac7764d8ab30951851ca",
+   "rows": 50,
+   "snapshot": "2026-10-26 08:30:02",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261026_083002\\modelscope_datasets_20261026_083002.csv",
+   "sha256": "c614304f6e4fe64f0ffa03f49504b17c8494cf6fd2d2a7c9f2f0490901b48f1c",
+   "rows": 20,
+   "snapshot": "2026-10-26 08:30:02",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261026_083002\\fanqie_rank_20261026_083002.csv",
+   "sha256": "57ee97e1aa2b2d30cf33cc5fb329a302f336e6a6717b334f389481a1d2d1ab2c",
+   "rows": 11,
+   "snapshot": "2026-10-26 08:30:02",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261027_083001\\douyin_hot_20261027_083001.csv",
+   "sha256": "a22cad0c27e763de7c56829343f3fd257d6ca7b639827c9e37a6094bed21cd7a",
+   "rows": 50,
+   "snapshot": "2026-10-27 08:30:01",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261027_083001\\modelscope_datasets_20261027_083001.csv",
+   "sha256": "ca758e03192695f59f9310ae9670ae6ef86082682d515eba12f18fb6f2f462e4",
+   "rows": 20,
+   "snapshot": "2026-10-27 08:30:01",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261027_083001\\fanqie_rank_20261027_083001.csv",
+   "sha256": "52e3632e886817cf8c9f906e8a8070b53038892333460419c8007bbdd8106c66",
+   "rows": 11,
+   "snapshot": "2026-10-27 08:30:01",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261028_083001\\douyin_hot_20261028_083001.csv",
+   "sha256": "80401bbd199440a262aa639410bb68d73b9518efc7bf2f1142dc0bae6d672d27",
+   "rows": 49,
+   "snapshot": "2026-10-28 08:30:01",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261028_083001\\modelscope_datasets_20261028_083001.csv",
+   "sha256": "062be80e82ed0fec0d937f282b15bb64368887726958868428cb785f6582fbf3",
+   "rows": 20,
+   "snapshot": "2026-10-28 08:30:01",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261028_083001\\fanqie_rank_20261028_083001.csv",
+   "sha256": "039716aaef057469facd22e4313160127800500c151839e950b5a606db46b3c7",
+   "rows": 11,
+   "snapshot": "2026-10-28 08:30:01",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261102_083002\\douyin_hot_20261102_083002.csv",
+   "sha256": "6c41159493adda8031a4ceddb48f6ccab4b1b14e5dee0f5d38fa495fc7cdbaa4",
+   "rows": 49,
+   "snapshot": "2026-11-02 08:30:02",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261102_083002\\modelscope_datasets_20261102_083002.csv",
+   "sha256": "9daff614d8756d9072c0c2000c7c1df7b11d5d173f8156da63cc145c7be5eb0d",
+   "rows": 20,
+   "snapshot": "2026-11-02 08:30:02",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261102_083002\\fanqie_rank_20261102_083002.csv",
+   "sha256": "fc0c94f1746625a42f6977ffac389aff2e81f3dd4b722b2b99391c54b7779594",
+   "rows": 11,
+   "snapshot": "2026-11-02 08:30:02",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261103_083007\\douyin_hot_20261103_083007.csv",
+   "sha256": "1f7ca018dfcb9bba956dd788895fcff97224d2c9ec4d38d70afc3cfcbd03b52a",
+   "rows": 48,
+   "snapshot": "2026-11-03 08:30:07",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261103_083007\\modelscope_datasets_20261103_083007.csv",
+   "sha256": "90e13634a1741ddaf260c9e38d576dbc7e128a90841b3e5586865e3129e86a9f",
+   "rows": 20,
+   "snapshot": "2026-11-03 08:30:07",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261103_083007\\fanqie_rank_20261103_083007.csv",
+   "sha256": "95a4fb870647a7a0c110b3bd6cadf118db8d761d00baf59b12224e227a4d3b66",
+   "rows": 11,
+   "snapshot": "2026-11-03 08:30:07",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261104_083001\\douyin_hot_20261104_083001.csv",
+   "sha256": "51b5fa7cfb88f5a4ce991aed5f6d7173b0625650f0f7a4dd5b075d32b2eed004",
+   "rows": 49,
+   "snapshot": "2026-11-04 08:30:01",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261104_083001\\modelscope_datasets_20261104_083001.csv",
+   "sha256": "116e6128a5d932405305e9bd3cb5129c5b16fb22c8cd5543a07156a61baaa0d2",
+   "rows": 20,
+   "snapshot": "2026-11-04 08:30:01",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261104_083001\\fanqie_rank_20261104_083001.csv",
+   "sha256": "077479a0a9b04e6a66f2e0ea48fc4bdba292d4511346832535e7c2fe14c72d60",
+   "rows": 11,
+   "snapshot": "2026-11-04 08:30:01",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261105_083001\\douyin_hot_20261105_083001.csv",
+   "sha256": "8e616d34de48e6832d8b404394f5b08c9bb770050df6c51474a98095764163b8",
+   "rows": 49,
+   "snapshot": "2026-11-05 08:30:01",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261105_083001\\modelscope_datasets_20261105_083001.csv",
+   "sha256": "1b1fc70865a3765c659f2157c5938825f32e8d781b2641ac22619e7d62101bd0",
+   "rows": 20,
+   "snapshot": "2026-11-05 08:30:01",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261105_083001\\fanqie_rank_20261105_083001.csv",
+   "sha256": "464e2f940cc3e5d30c048127c13185747346a1f00086776fa835d87ce6328f3d",
+   "rows": 11,
+   "snapshot": "2026-11-05 08:30:01",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261106_083010\\douyin_hot_20261106_083010.csv",
+   "sha256": "063c4c51a8efd9429850163b8bb5d7b18a38e681824f7fb4056a0d646f060cfd",
+   "rows": 49,
+   "snapshot": "2026-11-06 08:30:10",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261106_083010\\modelscope_datasets_20261106_083010.csv",
+   "sha256": "20d5fb9b96b806f54612be8ded76426a3dd25a2486f10156b692467ecd3e1fc5",
+   "rows": 20,
+   "snapshot": "2026-11-06 08:30:10",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261106_083010\\fanqie_rank_20261106_083010.csv",
+   "sha256": "f3ab20db8eb680ac967131963cf3bd12ef815f69336e865d822d79f0078779b4",
+   "rows": 11,
+   "snapshot": "2026-11-06 08:30:10",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261107_083002\\douyin_hot_20261107_083002.csv",
+   "sha256": "288633749b2fc2aadeac5ac17d6a0fc88b88bbff643291e5bcf330e0481b583d",
+   "rows": 49,
+   "snapshot": "2026-11-07 08:30:02",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261107_083002\\modelscope_datasets_20261107_083002.csv",
+   "sha256": "0f0c6d3e3c504a8f047a0aa869553aa3e7c24cfc52218bd605b4afafc773b14b",
+   "rows": 20,
+   "snapshot": "2026-11-07 08:30:02",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261107_083002\\fanqie_rank_20261107_083002.csv",
+   "sha256": "a6a13f1f840004cfac7e2f1e8c478f5047fc9a198cbf451b7a91593ce573beed",
+   "rows": 11,
+   "snapshot": "2026-11-07 08:30:02",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261108_083018\\douyin_hot_20261108_083018.csv",
+   "sha256": "cf4f92db259ecfd2b42ef0f03cc6f77d8b1eb89d96d80a77155304d91e31b81c",
+   "rows": 50,
+   "snapshot": "2026-11-08 08:30:18",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261108_083018\\modelscope_datasets_20261108_083018.csv",
+   "sha256": "29b7a94d6f03a98519fe1692c805de14489c5ae7ad23414ccc560829e63422b1",
+   "rows": 20,
+   "snapshot": "2026-11-08 08:30:18",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261108_083018\\fanqie_rank_20261108_083018.csv",
+   "sha256": "0eb2226aa8786d37a5d9099e8e688d21517f998c88f0a5ef580ea5d1405295d6",
+   "rows": 11,
+   "snapshot": "2026-11-08 08:30:18",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261109_083002\\douyin_hot_20261109_083002.csv",
+   "sha256": "3b4bd04c3a8f22069843db81f9161df3bb197c9e9250ef2c627588b9273eb0b3",
+   "rows": 49,
+   "snapshot": "2026-11-09 08:30:02",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261109_083002\\modelscope_datasets_20261109_083002.csv",
+   "sha256": "e979d5771612daf61b8c35dcc866e8289380abdbdbe68d83dc9cef6839de7359",
+   "rows": 20,
+   "snapshot": "2026-11-09 08:30:02",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261109_083002\\fanqie_rank_20261109_083002.csv",
+   "sha256": "8a76c17006247f4273ba4b414a63531b96276b4f344dfc565fabd6597e5f63cb",
+   "rows": 11,
+   "snapshot": "2026-11-09 08:30:02",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261110_083001\\douyin_hot_20261110_083001.csv",
+   "sha256": "3b7be89fc0f8500be32b8fc272ae10416352b7c66483c47a8ef75944b7204cf3",
+   "rows": 49,
+   "snapshot": "2026-11-10 08:30:01",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261110_083001\\modelscope_datasets_20261110_083001.csv",
+   "sha256": "df4471066253ab9b7b72a91fcb3095ac29228aa611eba2b21edbc23976a40e70",
+   "rows": 20,
+   "snapshot": "2026-11-10 08:30:01",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261110_083001\\fanqie_rank_20261110_083001.csv",
+   "sha256": "1c82cbedbe26af52edb3b1f6de3ad25b4a64ddc0f91d27c12d86c28af752170b",
+   "rows": 11,
+   "snapshot": "2026-11-10 08:30:01",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261111_083002\\douyin_hot_20261111_083002.csv",
+   "sha256": "a171fd9d5d372102ed96af9d8f42b5f30ce7bda5545f8b00ccbaecbbd7aef5cc",
+   "rows": 50,
+   "snapshot": "2026-11-11 08:30:02",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261111_083002\\modelscope_datasets_20261111_083002.csv",
+   "sha256": "d13cc0cb650b29ecbe53669c556225bb11e44e6293447cf029f8a0aebea010a0",
+   "rows": 20,
+   "snapshot": "2026-11-11 08:30:02",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261111_083002\\fanqie_rank_20261111_083002.csv",
+   "sha256": "dd6e129262d9e5734cb714c88dff563a9b8867eea8ab549007c9daef389f3801",
+   "rows": 11,
+   "snapshot": "2026-11-11 08:30:02",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261112_083001\\douyin_hot_20261112_083001.csv",
+   "sha256": "8b99d12009bbb09f8b07673297c79dd10452a30705c247d1a6f96beea0e24760",
+   "rows": 49,
+   "snapshot": "2026-11-12 08:30:01",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261112_083001\\modelscope_datasets_20261112_083001.csv",
+   "sha256": "6bc6d130611d15a9ebc5d318be65ed0738fa3c96723bcea1b56297a12136319d",
+   "rows": 20,
+   "snapshot": "2026-11-12 08:30:01",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261112_083001\\fanqie_rank_20261112_083001.csv",
+   "sha256": "aa7544c4e2fef54bd070c93661767f3b0459617fc59ce7728565960b46fd57fc",
+   "rows": 11,
+   "snapshot": "2026-11-12 08:30:01",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261113_083002\\douyin_hot_20261113_083002.csv",
+   "sha256": "e5ffebe13e1e6d0b8320db2c7fd07835f001d0350a1e74ad871491ec607ee81d",
+   "rows": 49,
+   "snapshot": "2026-11-13 08:30:02",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261113_083002\\modelscope_datasets_20261113_083002.csv",
+   "sha256": "6e10e6560de6350d86b43139a4464af3b62f9313bfcd4501f85705ddacb5bd78",
+   "rows": 20,
+   "snapshot": "2026-11-13 08:30:02",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261113_083002\\fanqie_rank_20261113_083002.csv",
+   "sha256": "81c7810aeb5e81bd7da1ffc46f7b712934eca8d42ec5ae1a2ca95adb3a2c59de",
+   "rows": 11,
+   "snapshot": "2026-11-13 08:30:02",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261114_083003\\douyin_hot_20261114_083003.csv",
+   "sha256": "d2c6163156f7b6fb49045ce6f97caa54b58718b2e2b3c14a513641d7ef5cd66a",
+   "rows": 50,
+   "snapshot": "2026-11-14 08:30:03",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261114_083003\\modelscope_datasets_20261114_083003.csv",
+   "sha256": "9e29354be671095cf05dc91967ba0826c5d26d99b17e0d06014334f09248da84",
+   "rows": 20,
+   "snapshot": "2026-11-14 08:30:03",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261115_083002\\douyin_hot_20261115_083002.csv",
+   "sha256": "9253ab339f122b370ea4dc29d6be8ccc6415832f9277487bf3ae235d2584c547",
+   "rows": 48,
+   "snapshot": "2026-11-15 08:30:02",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261115_083002\\modelscope_datasets_20261115_083002.csv",
+   "sha256": "46127ed1617b1cb1045b809ee62891d47d5f4067680c712c2c3b7a8c803503ef",
+   "rows": 20,
+   "snapshot": "2026-11-15 08:30:02",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261116_083003\\douyin_hot_20261116_083003.csv",
+   "sha256": "b97f7319ce6c9e1658c7d6b8539149a9f6db69a36cdb226f349fd60a965cd4d6",
+   "rows": 49,
+   "snapshot": "2026-11-16 08:30:03",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261116_083003\\modelscope_datasets_20261116_083003.csv",
+   "sha256": "9c1e9d48abc19ac293aa50f6c45188f561bc37af9fff39797766f4d7a825cdbc",
+   "rows": 20,
+   "snapshot": "2026-11-16 08:30:03",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261116_083003\\fanqie_rank_20261116_083003.csv",
+   "sha256": "72ef73fec0f3a8a9059a68bfb17cb8935c78be8a9bf3f7dd7cdd10bcdecaf7ec",
+   "rows": 255,
+   "snapshot": "2026-11-16 08:30:03",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261116_092328\\douyin_hot_20261116_092328.csv",
+   "sha256": "d05e1a3d8aea85290988fe0a6c85ba3086d9470214a322c8581783ab01e26da1",
+   "rows": 49,
+   "snapshot": "2026-11-16 09:23:28",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261116_092328\\modelscope_datasets_20261116_092328.csv",
+   "sha256": "6717aa70519805cdbc32381897f56d4d62f29f5fcf24d3c24b0f1320eb9e72f4",
+   "rows": 20,
+   "snapshot": "2026-11-16 09:23:28",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261116_092328\\fanqie_rank_20261116_092328.csv",
+   "sha256": "1e84c266337619ef14d5fb6a0b9595314680d0bafc4f2254a18b943d87c23e72",
+   "rows": 300,
+   "snapshot": "2026-11-16 09:23:28",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261116_092328\\zhihu_hot_20261116_092328.csv",
+   "sha256": "3145330b1d25be63642168a23d736826cac85ffcbf571a473ca51641bad83950",
+   "rows": 30,
+   "snapshot": "2026-11-16 09:23:28",
+   "board": "zhihu_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261117_083001\\douyin_hot_20261117_083001.csv",
+   "sha256": "c8fa1007d860cd8bbbbedc34b67795f9df68d10b3037cd8f7864216f65c8c6df",
+   "rows": 50,
+   "snapshot": "2026-11-17 08:30:01",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261117_083001\\modelscope_datasets_20261117_083001.csv",
+   "sha256": "97855de40c9bd684d54c3ea7f575810e5e371a4da047e9b1628e363c822b7b62",
+   "rows": 20,
+   "snapshot": "2026-11-17 08:30:01",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261117_083001\\fanqie_rank_20261117_083001.csv",
+   "sha256": "11743487dd4e01f94e46afdd35407b4410b2356992e4ffea836e99cb000c4510",
+   "rows": 240,
+   "snapshot": "2026-11-17 08:30:01",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261117_083001\\zhihu_hot_20261117_083001.csv",
+   "sha256": "38425636a8f20869b81ac5a3103d28bc7cbbb89c24433bd4e7163d5fec4ac40f",
+   "rows": 30,
+   "snapshot": "2026-11-17 08:30:01",
+   "board": "zhihu_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261118_083001\\douyin_hot_20261118_083001.csv",
+   "sha256": "298388fe07238b10c8f4b33cda7320a267ef1fe43ad68e5000fb079cde951559",
+   "rows": 50,
+   "snapshot": "2026-11-18 08:30:01",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261118_083001\\modelscope_datasets_20261118_083001.csv",
+   "sha256": "63a0f8ac698cc1e504f1f97124c375ff503421a64381f76f54ccc832eebbf9c8",
+   "rows": 20,
+   "snapshot": "2026-11-18 08:30:01",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261118_083001\\fanqie_rank_20261118_083001.csv",
+   "sha256": "e10e23c736b2734072e6166a7cb85a9dacf6a42e0da92b0e00f0acafa5187222",
+   "rows": 255,
+   "snapshot": "2026-11-18 08:30:01",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261118_083001\\zhihu_hot_20261118_083001.csv",
+   "sha256": "e7cba778227af5aa89c73824f945708a170493bed700e99696bf62d3e54d4768",
+   "rows": 30,
+   "snapshot": "2026-11-18 08:30:01",
+   "board": "zhihu_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261119_083002\\douyin_hot_20261119_083002.csv",
+   "sha256": "41c6250e2f9d5dcefc2880c65c0ffc432e49271fbfef1746b64e9da6e94ea820",
+   "rows": 49,
+   "snapshot": "2026-11-19 08:30:02",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261119_083002\\modelscope_datasets_20261119_083002.csv",
+   "sha256": "075787cf138e465d0de5e73123e0cfd1fe9be4bcc18d1973cc3bef3d25f6f6ba",
+   "rows": 20,
+   "snapshot": "2026-11-19 08:30:02",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261119_083002\\fanqie_rank_20261119_083002.csv",
+   "sha256": "14fca974924c3eb5b3df4871b1c8951c4e2f9a16a3cce4c0dbd930907529be82",
+   "rows": 270,
+   "snapshot": "2026-11-19 08:30:02",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261119_083002\\zhihu_hot_20261119_083002.csv",
+   "sha256": "6eab95fa20e97b51261be0c4db4e449b4ef2f96869585e0c1eff9bda6114856d",
+   "rows": 30,
+   "snapshot": "2026-11-19 08:30:02",
+   "board": "zhihu_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261120_083001\\douyin_hot_20261120_083001.csv",
+   "sha256": "8ea9492cf782b594cbd942c88c061cdc65c40916685c1cf24a07f642b5f9edaf",
+   "rows": 50,
+   "snapshot": "2026-11-20 08:30:01",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261120_083001\\modelscope_datasets_20261120_083001.csv",
+   "sha256": "8b658acfd7fcc53fff9ff39b410c6118dc0f3da6d306f3ac1cbf3174a2d87cd9",
+   "rows": 20,
+   "snapshot": "2026-11-20 08:30:01",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261120_083001\\fanqie_rank_20261120_083001.csv",
+   "sha256": "9ee47c39d57d4b493530de96b6f0ff65998e726f57581e070290b9cef2348fdc",
+   "rows": 255,
+   "snapshot": "2026-11-20 08:30:01",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261120_083001\\zhihu_hot_20261120_083001.csv",
+   "sha256": "675fe1f4d711ae8a0caaf4c72c84eed1ae5a1fe0b40b133e4a8db0af30a17ff9",
+   "rows": 30,
+   "snapshot": "2026-11-20 08:30:01",
+   "board": "zhihu_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261121_083001\\douyin_hot_20261121_083001.csv",
+   "sha256": "5deda87f3960f9009e187cb434f73b373193ecfb3e4b02daccab02400e49e941",
+   "rows": 48,
+   "snapshot": "2026-11-21 08:30:01",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261121_083001\\modelscope_datasets_20261121_083001.csv",
+   "sha256": "5a1747bd9342a0155ac127d41e73aeacd1285e46cd1c4828bb7dbc4831bfc6cc",
+   "rows": 20,
+   "snapshot": "2026-11-21 08:30:01",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261121_083001\\fanqie_rank_20261121_083001.csv",
+   "sha256": "449b86e64015f32d74330adb5edba5998bae8cbd2dcd85d6c26f0f56f0192046",
+   "rows": 240,
+   "snapshot": "2026-11-21 08:30:01",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261121_083001\\zhihu_hot_20261121_083001.csv",
+   "sha256": "d9b647e7cac07ee0222d26997640fa5ab04db569bf12ede2db613b5396599c8a",
+   "rows": 30,
+   "snapshot": "2026-11-21 08:30:01",
+   "board": "zhihu_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261124_150900\\douyin_hot_20261124_150900.csv",
+   "sha256": "f4816db066b6c797db73185101f93b42b73c736dbdc0c5b304feb48089d89490",
+   "rows": 48,
+   "snapshot": "2026-11-24 15:09:00",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261124_150900\\modelscope_datasets_20261124_150900.csv",
+   "sha256": "94f9df729914169cea700ca1af0e962130d3cce5b6fe447f714aa04f4c39680b",
+   "rows": 20,
+   "snapshot": "2026-11-24 15:09:00",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261124_150900\\fanqie_rank_20261124_150900.csv",
+   "sha256": "c8de492a3d2e8e369277250027b9f2759377471525699595dc1c78fc431c5a7c",
+   "rows": 360,
+   "snapshot": "2026-11-24 15:09:00",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261124_150900\\zhihu_hot_20261124_150900.csv",
+   "sha256": "573b88a14f1b8eb32320832b1b8ae6844743db52b4d8d405870f79d99b4020ad",
+   "rows": 30,
+   "snapshot": "2026-11-24 15:09:00",
+   "board": "zhihu_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261125_114506\\douyin_hot_20261125_114506.csv",
+   "sha256": "7beb2dba59849e9b3081f8dfe6c9d61614fe062e3b937727fea1c250edcd2111",
+   "rows": 47,
+   "snapshot": "2026-11-25 11:45:06",
+   "board": "douyin_hot"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261125_114506\\modelscope_datasets_20261125_114506.csv",
+   "sha256": "920eb115f1ed8652df6cde9a573e060581ded760961ccda8fed6324688fba888",
+   "rows": 20,
+   "snapshot": "2026-11-25 11:45:06",
+   "board": "modelscope_datasets"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261125_114506\\fanqie_rank_20261125_114506.csv",
+   "sha256": "81c2249470dd019a13e7841116ad2b8d4c92e12202dea5f3d264ccbf69737ea0",
+   "rows": 360,
+   "snapshot": "2026-11-25 11:45:06",
+   "board": "fanqie_rank"
+  },
+  {
+   "file": "doc\\v10.1\\memetic_data\\raw\\modelscope_datafactory\\datafactory\\run_20261125_114506\\zhihu_hot_20261125_114506.csv",
+   "sha256": "36e7fd91469cf124fbd1b5fae856b50cf530703cf5c1b432ada89a01fad0b8ed",
+   "rows": 30,
+   "snapshot": "2026-11-25 11:45:06",
+   "board": "zhihu_hot"
+  }
+ ],
+ "no_series_note": "daily snapshots only: NO sub-daily (6h) points exist in this source"
+}

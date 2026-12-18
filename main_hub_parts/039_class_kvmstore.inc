@@ -143,6 +143,15 @@ public:
     return out;
   }
 
+  void clear() {
+    auto items = store_->entries("");
+    for (auto &kv : items)
+      store_->del(kv.first);
+    std::lock_guard<std::mutex> lock(cacheMu_);
+    cache_.clear();
+    lru_.clear();
+  }
+
 private:
   std::shared_ptr<KeyValueStore> store_;
   struct OrderedSet {
