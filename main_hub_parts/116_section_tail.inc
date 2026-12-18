@@ -9230,12 +9230,12 @@ inline std::string GatewayServer::buildMissionOutline(const std::string &goal) {
       const bool goalFirst =
           phoenix::cfgOr<bool>("mission.outlineGoalFirst", false) &&
           !goalHit.empty();
-      if (goalFirst) {
-        /* Goal-specific memes directly; the old outline walk expanded the
-           first hit's neighbours and buried the other goal seeds. */
       /* A5: ranked memetic-window nodes first, then the legacy order. */
       for (const auto &id : memeWindowRanked)
         if (seen.insert(id).second) ordered.push_back(id);
+      if (goalFirst) {
+        /* Goal-specific memes directly; the old outline walk expanded the
+           first hit's neighbours and buried the other goal seeds. */
         for (const auto &s : scored) {
           if (!goalHit.count(s.id))
             continue;
