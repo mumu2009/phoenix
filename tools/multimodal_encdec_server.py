@@ -217,8 +217,16 @@ def decode_image(data: bytes, width: Optional[int], height: Optional[int]) -> An
         raise RuntimeError(f"PIL is required for image decoding: {e}")
 
     img = Image.open(io.BytesIO(data)).convert("RGB")
-    if width is not None and height is not None:
-        img = img.resize((width, height), Image.BILINEAR)
+    # The C++ attach route may not send width/height (it sends 0/0).  Treat
+    # non-positive sizes as "keep the decoded image size" instead of letting
+    # PIL raise "height and width must be > 0".
+    try:
+        w = int(width) if width is not None else 0
+        h = int(height) if height is not None else 0
+    except (TypeError, ValueError):
+        w = h = 0
+    if w > 0 and h > 0:
+        img = img.resize((w, h), Image.BILINEAR)
     return img
 
 
@@ -365,11 +373,16 @@ class ServerState:
 
         preprocessor = None
         if not self._is_hf_dir_set("image_model_dir"):
-            if DEFAULT_IMAGE_PREPROCESSOR_DIR.is_dir():
+            preprocessor_dir = (
+                Path(self.args.image_preprocessor)
+                if self.args.image_preprocessor
+                else DEFAULT_IMAGE_PREPROCESSOR_DIR
+            )
+            if preprocessor_dir.is_dir():
                 try:
                     from transformers import AutoImageProcessor
 
-                    preprocessor = AutoImageProcessor.from_pretrained(str(DEFAULT_IMAGE_PREPROCESSOR_DIR))
+                    preprocessor = AutoImageProcessor.from_pretrained(str(preprocessor_dir))
                 except Exception:
                     pass
 
@@ -1303,6 +1316,11 @@ def _build_parser() -> argparse.ArgumentParser:
         "--image-encoder-onnx",
         default=str(DEFAULT_IMAGE_ENCODER_ONNX),
         help="Optional exported image encoder ONNX path",
+    )
+    parser.add_argument(
+        "--image-preprocessor",
+        default="",
+        help="Local LLaVA/CLIP image processor dir; overrides the runtime_store default",
     )
     parser.add_argument(
         "--audio-encoder-onnx",
