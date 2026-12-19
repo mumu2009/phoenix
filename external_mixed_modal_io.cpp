@@ -3,6 +3,7 @@
 #include "external_mixed_modal_io.hpp"
 #include "video_model.hpp"
 #include "audio_model.hpp"
+#include "multimodal_world_model.hpp"
 #include "phoenix_config.hpp"
 #include "transformer.hpp"
 #include "subprocess.hpp"
@@ -805,6 +806,11 @@ bool matrixSubmitInternal(MixedModalModality modality,
 }  // namespace
 
 bool matrixEnabled() { return matrixFlagEnabled(); }
+
+bool matrixDirectEnabled() {
+    return phoenix::resolveConfig<bool>("io.matrix.direct", false,
+                                        "AI_IO_MATRIX_DIRECT");
+}
 
 std::string matrixContentKey(MixedModalModality modality,
                              const std::vector<uint8_t> &payload) {
@@ -1793,23 +1799,85 @@ phoenix::multimodal::SemanticUnit MixedModalConceptBridge::encode(const MixedMod
         if (packet.metadata.contains("height") && packet.metadata["height"].is_number()) {
             height = packet.metadata["height"].get<int>();
         }
-        auto &imageModel = videoEncoder(dim);
-        unit.semanticVector = imageModel.encode(packet.payload, width, height, packet.mimeType);
+        // v10.1 signal-matrix production: the LLaVA/Qwen image tower emits one
+        // 4096-d unit query per image patch.  Prefer that per-patch sequence
+        // when the external multimodal service is reachable; keep the legacy
+        // single-concept video encoder as the fallback.
+        phoenix::io::MultimodalImageWorldModel imageTower;
+        decltype(imageTower.encode(packet.payload, width, height, packet.mimeType)) imageRows;
+        if (matrixDirectEnabled()) {
+            imageRows = imageTower.encode(packet.payload, width, height, packet.mimeType);
+        }
+        if (!imageRows.unitQueries.empty()) {
+            unit.unitQuerySequence = std::move(imageRows.unitQueries);
+            if (!imageRows.meanUnitQuery.empty()) {
+                unit.semanticVector = imageRows.meanUnitQuery;
+            } else {
+                unit.semanticVector = videoEncoder(dim).encode(packet.payload, width, height, packet.mimeType);
+            }
+            unit.metadata["conceptEncoder"] = "llava-image-world-model";
+            unit.metadata["multimodalBackend"] =
+                imageRows.model.empty() ? "llava-image-world-model" : imageRows.model;
+            unit.metadata["matrixStatus"] = "direct";
+            unit.metadata["matrixRows"] = std::to_string(unit.unitQuerySequence.size());
+            unit.metadata["matrixDim"] = std::to_string(unit.unitQuerySequence.front().size());
+            std::cout << "[io-matrix] direct image rows rows="
+                      << unit.unitQuerySequence.size() << " dim="
+                      << unit.unitQuerySequence.front().size() << std::endl;
+        } else {
+            auto &imageModel = videoEncoder(dim);
+            unit.semanticVector = imageModel.encode(packet.payload, width, height, packet.mimeType);
+            unit.metadata["conceptEncoder"] = imageVariantFromMetadata(packet.metadata);
+            unit.metadata["multimodalBackend"] = imageModel.status().value("backend", std::string("video-encoder"));
+            if (unit.semanticVector.empty()) {
+                unit.confidence = 0.0f;
+                std::string err = imageRows.error.empty()
+                    ? imageModel.status().value("error", std::string())
+                    : imageRows.error;
+                unit.metadata["videoEncoderError"] = err.empty() ? "video encoder returned empty concept vector" : err;
+            }
+        }
         if (width > 0) unit.metadata["width"] = std::to_string(width);
         if (height > 0) unit.metadata["height"] = std::to_string(height);
-        unit.metadata["conceptEncoder"] = imageVariantFromMetadata(packet.metadata);
-        unit.metadata["multimodalBackend"] = imageModel.status().value("backend", std::string("video-encoder"));
-        if (unit.semanticVector.empty()) {
-            unit.confidence = 0.0f;
-            std::string err = imageModel.status().value("error", std::string());
-            unit.metadata["videoEncoderError"] = err.empty() ? "video encoder returned empty concept vector" : err;
-        }
     } else if (packet.modality == MixedModalModality::Audio) {
         const int sampleRate = sampleRateFromMetadata(packet.metadata);
-        auto &speechModel = audioEncoder(dim);
-        unit.semanticVector = speechModel.encode(packet.payload, sampleRate, packet.mimeType);
-        unit.metadata["conceptEncoder"] = speechVariantFromMetadata(packet.metadata);
-        unit.metadata["multimodalBackend"] = speechModel.status().value("backend", std::string("audio-encoder"));
+        // v10.1 signal-matrix production: Qwen2-Audio emits one 4096-d unit
+        // query per 40 ms frame.  Prefer the sequence; fall back to the
+        // legacy single-concept audio encoder when the service is absent.
+        phoenix::io::MultimodalAudioWorldModel audioTower;
+        decltype(audioTower.encode(packet.payload, sampleRate, packet.mimeType)) audioRows;
+        if (matrixDirectEnabled()) {
+            audioRows = audioTower.encode(packet.payload, sampleRate, packet.mimeType);
+        }
+        if (!audioRows.unitQueries.empty()) {
+            unit.unitQuerySequence = std::move(audioRows.unitQueries);
+            if (!audioRows.meanUnitQuery.empty()) {
+                unit.semanticVector = audioRows.meanUnitQuery;
+            } else {
+                unit.semanticVector = audioEncoder(dim).encode(packet.payload, sampleRate, packet.mimeType);
+            }
+            unit.metadata["conceptEncoder"] = "qwen2-audio-world-model";
+            unit.metadata["multimodalBackend"] =
+                audioRows.model.empty() ? "qwen2-audio-world-model" : audioRows.model;
+            unit.metadata["matrixStatus"] = "direct";
+            unit.metadata["matrixRows"] = std::to_string(unit.unitQuerySequence.size());
+            unit.metadata["matrixDim"] = std::to_string(unit.unitQuerySequence.front().size());
+            std::cout << "[io-matrix] direct audio rows rows="
+                      << unit.unitQuerySequence.size() << " dim="
+                      << unit.unitQuerySequence.front().size() << std::endl;
+        } else {
+            auto &speechModel = audioEncoder(dim);
+            unit.semanticVector = speechModel.encode(packet.payload, sampleRate, packet.mimeType);
+            unit.metadata["conceptEncoder"] = speechVariantFromMetadata(packet.metadata);
+            unit.metadata["multimodalBackend"] = speechModel.status().value("backend", std::string("audio-encoder"));
+            if (unit.semanticVector.empty()) {
+                unit.confidence = 0.0f;
+                std::string err = audioRows.error.empty()
+                    ? speechModel.status().value("error", std::string())
+                    : audioRows.error;
+                unit.metadata["multimodalEncodeError"] = err.empty() ? "audio encoder returned empty concept vector" : err;
+            }
+        }
         /* v10.1 defect-1: an audio packet may carry the ASR transcript and/or
            word spans.  The word spans stay in packet.metadata["asrWords"] (read
            by audio_env_unit_wiring.hpp); the plain transcript is the honest
@@ -1820,7 +1888,7 @@ phoenix::multimodal::SemanticUnit MixedModalConceptBridge::encode(const MixedMod
             unit.metadata["transcript"] = packet.metadata["transcript"].get<std::string>();
         if (unit.semanticVector.empty()) {
             unit.confidence = 0.0f;
-            std::string err = speechModel.status().value("error", std::string());
+            std::string err = audioEncoder(dim).status().value("error", std::string());
             unit.metadata["multimodalEncodeError"] = err.empty() ? "audio encoder returned empty concept vector" : err;
         }
     } else {
@@ -1834,7 +1902,7 @@ phoenix::multimodal::SemanticUnit MixedModalConceptBridge::encode(const MixedMod
        cache hit attaches rows immediately; otherwise the job is queued and the
        unit records matrixKey/matrixStatus so downstream readers can pick the
        rows up on a later tick (unit pipeline: unitQueryFromRows). */
-    if (matrixEnabled() &&
+    if (unit.unitQuerySequence.empty() && matrixEnabled() &&
         (packet.modality == MixedModalModality::Image ||
          packet.modality == MixedModalModality::Video ||
          packet.modality == MixedModalModality::Audio)) {
