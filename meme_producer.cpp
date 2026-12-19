@@ -20,6 +20,7 @@
 
 #include "phoenix_config.hpp"
 #include "audio_env_decomposer.hpp"
+#include "meme_lineage_host_hook.hpp"
 
 namespace phoenix {
 namespace memetic {
@@ -126,8 +127,22 @@ void appendArtifact(const std::string &dir, const std::string &scope,
     }
     const std::filesystem::path p =
         std::filesystem::path(dir) / (sanitizeScope(scope) + ".jsonl");
+    const std::string line = j.dump();
     std::ofstream f(p, std::ios::app);
-    if (f) f << j.dump() << "\n";
+    if (f) {
+      f << line << "\n";
+      f.close();
+      /* C21: default-off read-only hook.  Normal runtime artifacts have no
+         lineage binding, so this branch is skipped.  A future host producer
+         that writes a NEW C18-bound artifact through this writer gets a
+         separate carrier-evidence record; the artifact itself is not edited,
+         and MemeHit is untouched. */
+      if (j.contains("lineage_binding") || j.contains("event_id")) {
+        std::string detail;
+        phoenix::memetic::lineage_host::lineageHostHook()
+            .observeNewArtifactLine(p.string(), line, &detail);
+      }
+    }
   } catch (...) {
     /* artifact I/O must never break the inference path */
   }

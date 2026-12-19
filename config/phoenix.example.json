@@ -1069,6 +1069,13 @@
       "send128": false,
       "graphWindow": false,
       "projPath": "config/io/unit_proj_128_4096.f32"
+    },
+    "lineageHostHook": {
+      "enabled": false,
+      "sideTablePath": "",
+      "outputDir": "",
+      "observedInApplication": false,
+      "allowRuntimeStoreWrites": false
     }
   }
 }

@@ -1,0 +1,205 @@
+{
+  "schema_version": "meme-lineage-host-hook/c21-default-off-proof",
+  "hook_flag_default": false,
+  "config_default": {
+    "enabled": false,
+    "sideTablePath": "",
+    "outputDir": "",
+    "observedInApplication": false,
+    "allowRuntimeStoreWrites": false
+  },
+  "evidence": [
+    {
+      "name": "config_default_enabled_false",
+      "ok": true,
+      "detail": {
+        "allowRuntimeStoreWrites": false,
+        "enabled": false,
+        "observedInApplication": false,
+        "outputDir": "",
+        "sideTablePath": ""
+      }
+    },
+    {
+      "name": "lazy_default_off_inert",
+      "ok": true,
+      "detail": {
+        "detail": "disabled",
+        "emissions": 0,
+        "emitted": false,
+        "side_table_entries": 0,
+        "status": {
+          "allow_runtime_store_writes": false,
+          "configured": true,
+          "enabled": false,
+          "evidence_emissions": 0,
+          "inert": true,
+          "last_error": "",
+          "observed_in_application_allowed": false,
+          "output_guard": "not_checked",
+          "side_table_entries": 0,
+          "side_table_loaded": false
+        }
+      }
+    },
+    {
+      "name": "flag_false_inert_no_side_table_load",
+      "ok": true,
+      "detail": {
+        "detail": "disabled",
+        "emissions": 0,
+        "emitted": false,
+        "side_table_entries": 0,
+        "status": {
+          "allow_runtime_store_writes": false,
+          "configured": true,
+          "enabled": false,
+          "evidence_emissions": 0,
+          "inert": true,
+          "last_error": "",
+          "observed_in_application_allowed": false,
+          "output_guard": "not_checked",
+          "side_table_entries": 0,
+          "side_table_loaded": false
+        }
+      }
+    },
+    {
+      "name": "side_table_unchanged",
+      "ok": true,
+      "detail": "bd7c6015240dc757f656e3721eef46905617274c128339fecf8ebf6bae58bd64"
+    },
+    {
+      "name": "c18_artifact_unchanged",
+      "ok": true,
+      "detail": "a404102be05bec39f3d769df898a26fa3429343fdf7a15055981d17bd5b29573"
+    },
+    {
+      "name": "hook_evidence_c20_join_full_verified_3",
+      "ok": true,
+      "detail": {
+        "by_status": {
+          "joined": 3
+        },
+        "records": 3,
+        "joined": 3,
+        "joined_research_producer_artifacts": 3,
+        "joined_fixture_only": 0,
+        "joined_observed_application": 0,
+        "binding_verified": 3,
+        "full_verified": 3,
+        "full_verified_research_producer_artifacts": 3,
+        "full_verified_observed_application": 0,
+        "joined_but_binding_failed": 0,
+        "producer_binding_parse_errors": 0,
+        "artifact_read_errors": 0
+      }
+    },
+    {
+      "name": "human_verification_gate_preserved",
+      "ok": true,
+      "detail": {
+        "manifest_human_verification_required": true,
+        "manifest_human_verification_verified": false,
+        "human_verified_events": 0,
+        "promotion_allowed_events": 0,
+        "note": "Promotion requires both manifest verification and per-event human_verified; this research package has neither, so no event is promotion-eligible. The side table/evidence seam has no promotion wiring."
+      }
+    },
+    {
+      "name": "unbound_real_artifact_not_inferred",
+      "ok": true,
+      "detail": {
+        "detail": "new artifact has no explicit event_id",
+        "emissions": 0,
+        "emitted": false,
+        "side_table_entries": 1576,
+        "status": {
+          "allow_runtime_store_writes": false,
+          "configured": true,
+          "enabled": true,
+          "evidence_emissions": 0,
+          "inert": false,
+          "last_error": "",
+          "observed_in_application_allowed": false,
+          "output_guard": "ok",
+          "side_table_entries": 1576,
+          "side_table_loaded": true
+        }
+      }
+    },
+    {
+      "name": "runtime_store_output_refused_by_default",
+      "ok": true,
+      "detail": {
+        "detail": "outputDir under runtime_store refused",
+        "emissions": 0,
+        "emitted": false,
+        "side_table_entries": 1576,
+        "status": {
+          "allow_runtime_store_writes": false,
+          "configured": true,
+          "enabled": true,
+          "evidence_emissions": 0,
+          "inert": false,
+          "last_error": "outputDir under runtime_store refused",
+          "observed_in_application_allowed": false,
+          "output_guard": "refused_runtime_store",
+          "side_table_entries": 1576,
+          "side_table_loaded": true
+        }
+      }
+    },
+    {
+      "name": "production_runtime_still_lineage_blind",
+      "ok": true,
+      "detail": {
+        "jsonl_files": 44,
+        "lines": 1610,
+        "artifact_lines": 608,
+        "hits": 4434,
+        "lines_with_any_carrier_evidence_field": 0,
+        "hits_with_lineage_or_carrier_fields": 0
+      }
+    },
+    {
+      "name": "known_production_runtime_counts",
+      "ok": true,
+      "detail": {
+        "jsonl_files": 44,
+        "lines": 1610,
+        "artifact_lines": 608,
+        "hits": 4434,
+        "lines_with_any_carrier_evidence_field": 0,
+        "hits_with_lineage_or_carrier_fields": 0
+      }
+    },
+    {
+      "name": "meme_hit_and_data_layer_unchanged",
+      "ok": true,
+      "detail": [
+        "memetic_frame.hpp",
+        "memetic_frame.cpp",
+        "memetic_generator.hpp",
+        "memetic_generator.cpp",
+        "meme_producer.hpp",
+        "replica_trace.hpp",
+        "memetic_existence.hpp"
+      ]
+    },
+    {
+      "name": "config_example_default_off",
+      "ok": true,
+      "detail": {
+        "enabled": false,
+        "sideTablePath": "",
+        "outputDir": "",
+        "observedInApplication": false,
+        "allowRuntimeStoreWrites": false
+      }
+    }
+  ],
+  "all_selected_checks_ok": true,
+  "test_report_ok": true,
+  "test_report_checks": 22
+}

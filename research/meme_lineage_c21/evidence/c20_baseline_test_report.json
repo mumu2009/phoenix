@@ -1,0 +1,485 @@
+{
+  "schema_version": "meme-lineage-merged-application/c20-test-report",
+  "research_only": true,
+  "read_only": true,
+  "repo": "E:\\phx_data\\research\\meme_ai_lineage_app_c21_20261219\\repo",
+  "side_table_sha256": "bd7c6015240dc757f656e3721eef46905617274c128339fecf8ebf6bae58bd64",
+  "c18_artifact_sha256": "a404102be05bec39f3d769df898a26fa3429343fdf7a15055981d17bd5b29573",
+  "c18_evidence_sha256": "fd19d6a932f6b1b353d2d1a65057166134e3abf22f68203dda79f7ca6979a477",
+  "merged_exe_sha256": "660c420536322e0c106a6408465a2014838f3cc0e50f4dcd78656e5854132d65",
+  "build_command": [
+    "g++",
+    "-std=c++20",
+    "-O2",
+    "-Wall",
+    "-Wextra",
+    "-Wno-unused-function",
+    "-I",
+    "E:\\phx_data\\research\\meme_ai_lineage_app_c21_20261219\\repo",
+    "-o",
+    "E:\\phx_data\\research\\meme_ai_lineage_app_c21_20261219\\repo\\build\\tmp\\c20\\meme_lineage_application_side_table.exe",
+    "research/meme_lineage_c20/meme_lineage_application_side_table.cpp",
+    "memetic_frame.cpp",
+    "memetic_generator.cpp"
+  ],
+  "real_join_counts": {
+    "positive_records": 3,
+    "positive_joined": 3,
+    "positive_full_verified_research_producer_artifacts": 3,
+    "positive_fixture_joins": 0,
+    "positive_observed_application_joins": 0,
+    "negative_controls": {
+      "artifact_file_digest_mismatch": 1,
+      "artifact_record_missing": 1,
+      "carrier_digest_mismatch": 2,
+      "carrier_id_mismatch": 1,
+      "event_not_found": 1,
+      "invalid_evidence": 3,
+      "joined": 1
+    },
+    "negative_full_verified": 0,
+    "fresh_producer_full_verified": 3
+  },
+  "checks": [
+    {
+      "name": "side_table_sha256_matches_c17",
+      "ok": true,
+      "detail": "bd7c6015240dc757f656e3721eef46905617274c128339fecf8ebf6bae58bd64"
+    },
+    {
+      "name": "c14_sidecar_sha256_matches_c13",
+      "ok": true,
+      "detail": "e2b36bd1491b79252a65a9ad3cf0749c478459833f644ebeb398c201ffde55fc"
+    },
+    {
+      "name": "c18_artifact_sha256_matches_c18",
+      "ok": true,
+      "detail": "a404102be05bec39f3d769df898a26fa3429343fdf7a15055981d17bd5b29573"
+    },
+    {
+      "name": "c18_evidence_sha256_matches_c18",
+      "ok": true,
+      "detail": "fd19d6a932f6b1b353d2d1a65057166134e3abf22f68203dda79f7ca6979a477"
+    },
+    {
+      "name": "c18_bundle_verification_sha256_matches_c18",
+      "ok": true,
+      "detail": "fa44a880eeae1938ab584fc76524166c9e957ce62648fc782ac46c94e9a2b7b6"
+    },
+    {
+      "name": "no_c19_or_fixture_inputs",
+      "ok": true,
+      "detail": "uses C13 sidecar + C17 side table + C18 real producer outputs only"
+    },
+    {
+      "name": "merged_cpp_build",
+      "ok": true,
+      "detail": "E:\\phx_data\\research\\meme_ai_lineage_app_c21_20261219\\repo\\build\\tmp\\c20\\meme_lineage_application_side_table.exe"
+    },
+    {
+      "name": "positive_records_3",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "positive_joined_3",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "positive_joined_producer_3",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "positive_binding_verified_3",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "positive_full_verified_3",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "positive_full_verified_producer_3",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "positive_zero_fixture_joins",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "positive_zero_observed_joins",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "positive_zero_binding_failures",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "positive_supplied_producer_3",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "positive_supplied_fixture_0",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "positive_schema_v2_only",
+      "ok": true,
+      "detail": {
+        "carrier-evidence/2": 3
+      }
+    },
+    {
+      "name": "positive_bundle_git_verified",
+      "ok": true,
+      "detail": {
+        "configured": true,
+        "available": true,
+        "path": "E:\\phx_data\\research\\meme_ai_core_20261219\\c18\\producer\\carrier_bundle_verification.json",
+        "sha256": "fa44a880eeae1938ab584fc76524166c9e957ce62648fc782ac46c94e9a2b7b6",
+        "records": 3,
+        "all_hashes_verified": true
+      }
+    },
+    {
+      "name": "research_producer_boundary_closed",
+      "ok": true,
+      "detail": {
+        "research_producer_evidence_records_supplied": 3,
+        "research_producer_verified_joins": 3,
+        "fixture_carrier_evidence_records_supplied": 0,
+        "fixture_carrier_evidence_verified_joins": 0,
+        "observed_application_reference_records_supplied": 0,
+        "observed_application_verified_joins": 0,
+        "research_producer_boundary_closed": true,
+        "production_observed_boundary_closed": false,
+        "real_application_carrier_evidence_gap_closed": false,
+        "note": "C20 merged path verifies real non-fixture research-producer artifacts against the unchanged C17 side table. Those joins have observed_in_application=false; production-observed verified joins remain 0 until a future guarded host path emits application_artifact_observed evidence. Fixtures and C19 synthetic data are not part of this path."
+      }
+    },
+    {
+      "name": "production_observed_boundary_open",
+      "ok": true,
+      "detail": {
+        "research_producer_evidence_records_supplied": 3,
+        "research_producer_verified_joins": 3,
+        "fixture_carrier_evidence_records_supplied": 0,
+        "fixture_carrier_evidence_verified_joins": 0,
+        "observed_application_reference_records_supplied": 0,
+        "observed_application_verified_joins": 0,
+        "research_producer_boundary_closed": true,
+        "production_observed_boundary_closed": false,
+        "real_application_carrier_evidence_gap_closed": false,
+        "note": "C20 merged path verifies real non-fixture research-producer artifacts against the unchanged C17 side table. Those joins have observed_in_application=false; production-observed verified joins remain 0 until a future guarded host path emits application_artifact_observed evidence. Fixtures and C19 synthetic data are not part of this path."
+      }
+    },
+    {
+      "name": "real_application_gap_open",
+      "ok": true,
+      "detail": {
+        "research_producer_evidence_records_supplied": 3,
+        "research_producer_verified_joins": 3,
+        "fixture_carrier_evidence_records_supplied": 0,
+        "fixture_carrier_evidence_verified_joins": 0,
+        "observed_application_reference_records_supplied": 0,
+        "observed_application_verified_joins": 0,
+        "research_producer_boundary_closed": true,
+        "production_observed_boundary_closed": false,
+        "real_application_carrier_evidence_gap_closed": false,
+        "note": "C20 merged path verifies real non-fixture research-producer artifacts against the unchanged C17 side table. Those joins have observed_in_application=false; production-observed verified joins remain 0 until a future guarded host path emits application_artifact_observed evidence. Fixtures and C19 synthetic data are not part of this path."
+      }
+    },
+    {
+      "name": "naming_separation_ok",
+      "ok": true,
+      "detail": {
+        "recorded_lineage_identity_construct": "c13_recorded_lineage_identity",
+        "copy_evidence_lineage_construct": "replica_trace_copy_evidence_lineage",
+        "copy_evidence_lineage_used_as_identity": false,
+        "fidelity_gate_used_as_identity": false,
+        "selection_used_as_identity": false,
+        "frame_labels_used_as_identity": false,
+        "label_used_for_join": false,
+        "evidence_can_create_lineage_identity": false,
+        "fixture_or_synthetic_mixed": false
+      }
+    },
+    {
+      "name": "human_gate_preserved",
+      "ok": true,
+      "detail": {
+        "manifest_human_verification_required": true,
+        "manifest_human_verification_verified": false,
+        "human_verified_events": 0,
+        "promotion_allowed_events": 0,
+        "note": "Promotion requires both manifest verification and per-event human_verified; this research package has neither, so no event is promotion-eligible. The side table/evidence seam has no promotion wiring."
+      }
+    },
+    {
+      "name": "new_artifact_lines_5",
+      "ok": true,
+      "detail": 5
+    },
+    {
+      "name": "new_artifact_lines_with_binding_4",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "name": "new_artifact_hits_lineage_blind",
+      "ok": true,
+      "detail": {
+        "available": true,
+        "scan_root": "E:\\phx_data\\research\\meme_ai_core_20261219\\c18\\producer",
+        "jsonl_files_scanned": 5,
+        "files_with_frame_meme_set_artifacts": 3,
+        "lines_scanned": 18,
+        "artifact_lines": 5,
+        "non_artifact_lines": 13,
+        "parse_errors": 0,
+        "hit_objects": 5,
+        "lines_with_event_id": 4,
+        "lines_with_parent_event_id": 4,
+        "lines_with_carrier_id": 4,
+        "lines_with_carrier_digest": 4,
+        "lines_with_lineage_identity": 4,
+        "lines_with_any_carrier_evidence_field": 4,
+        "hits_with_event_id": 0,
+        "hits_with_carrier_id": 0,
+        "hits_with_lineage_or_carrier_fields": 0,
+        "hits_whose_meme_id_equals_a_c13_frame_label": 5,
+        "example_files": [
+          "E:\\phx_data\\research\\meme_ai_core_20261219\\c18\\producer\\artifacts\\label_only_unbound_frame_meme_sets.jsonl",
+          "E:\\phx_data\\research\\meme_ai_core_20261219\\c18\\producer\\artifacts\\negative_mutated_binding_frame_meme_sets.jsonl",
+          "E:\\phx_data\\research\\meme_ai_core_20261219\\c18\\producer\\artifacts\\research_producer_frame_meme_sets.jsonl"
+        ],
+        "zero_application_carrier_evidence": false
+      }
+    },
+    {
+      "name": "new_artifact_label_matches_5",
+      "ok": true,
+      "detail": 5
+    },
+    {
+      "name": "real_scan_files_44",
+      "ok": true,
+      "detail": 44
+    },
+    {
+      "name": "real_scan_artifact_lines_608",
+      "ok": true,
+      "detail": 608
+    },
+    {
+      "name": "real_scan_hits_4434",
+      "ok": true,
+      "detail": 4434
+    },
+    {
+      "name": "real_scan_zero_carrier_fields",
+      "ok": true,
+      "detail": {
+        "available": true,
+        "scan_root": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\memetic_eval",
+        "jsonl_files_scanned": 44,
+        "files_with_frame_meme_set_artifacts": 32,
+        "lines_scanned": 1610,
+        "artifact_lines": 608,
+        "non_artifact_lines": 999,
+        "parse_errors": 3,
+        "hit_objects": 4434,
+        "lines_with_event_id": 0,
+        "lines_with_parent_event_id": 0,
+        "lines_with_carrier_id": 0,
+        "lines_with_carrier_digest": 0,
+        "lines_with_lineage_identity": 0,
+        "lines_with_any_carrier_evidence_field": 0,
+        "hits_with_event_id": 0,
+        "hits_with_carrier_id": 0,
+        "hits_with_lineage_or_carrier_fields": 0,
+        "hits_whose_meme_id_equals_a_c13_frame_label": 0,
+        "example_files": [
+          "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\memetic_eval\\20261121T1413\\ON-r1\\meme_sets\\mab-00.jsonl",
+          "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\memetic_eval\\20261121T1413\\ON-r1\\meme_sets\\mab-01.jsonl",
+          "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\memetic_eval\\20261121T1413\\ON-r1\\meme_sets\\mab-02.jsonl"
+        ],
+        "zero_application_carrier_evidence": true
+      }
+    },
+    {
+      "name": "negative_status_distribution",
+      "ok": true,
+      "detail": {
+        "artifact_file_digest_mismatch": 1,
+        "artifact_record_missing": 1,
+        "carrier_digest_mismatch": 2,
+        "carrier_id_mismatch": 1,
+        "event_not_found": 1,
+        "invalid_evidence": 3,
+        "joined": 1
+      }
+    },
+    {
+      "name": "negative_joined_1_binding_failed_1",
+      "ok": true,
+      "detail": {
+        "by_status": {
+          "artifact_file_digest_mismatch": 1,
+          "artifact_record_missing": 1,
+          "carrier_digest_mismatch": 2,
+          "carrier_id_mismatch": 1,
+          "event_not_found": 1,
+          "invalid_evidence": 3,
+          "joined": 1
+        },
+        "records": 10,
+        "joined": 1,
+        "joined_research_producer_artifacts": 1,
+        "joined_fixture_only": 0,
+        "joined_observed_application": 0,
+        "binding_verified": 0,
+        "full_verified": 0,
+        "full_verified_research_producer_artifacts": 0,
+        "full_verified_observed_application": 0,
+        "joined_but_binding_failed": 1,
+        "producer_binding_parse_errors": 0,
+        "artifact_read_errors": 0
+      }
+    },
+    {
+      "name": "negative_full_verified_0",
+      "ok": true,
+      "detail": {
+        "by_status": {
+          "artifact_file_digest_mismatch": 1,
+          "artifact_record_missing": 1,
+          "carrier_digest_mismatch": 2,
+          "carrier_id_mismatch": 1,
+          "event_not_found": 1,
+          "invalid_evidence": 3,
+          "joined": 1
+        },
+        "records": 10,
+        "joined": 1,
+        "joined_research_producer_artifacts": 1,
+        "joined_fixture_only": 0,
+        "joined_observed_application": 0,
+        "binding_verified": 0,
+        "full_verified": 0,
+        "full_verified_research_producer_artifacts": 0,
+        "full_verified_observed_application": 0,
+        "joined_but_binding_failed": 1,
+        "producer_binding_parse_errors": 0,
+        "artifact_read_errors": 0
+      }
+    },
+    {
+      "name": "fresh_artifact_matches_c18",
+      "ok": true,
+      "detail": "a404102be05bec39f3d769df898a26fa3429343fdf7a15055981d17bd5b29573"
+    },
+    {
+      "name": "fresh_evidence_matches_c18",
+      "ok": true,
+      "detail": "fd19d6a932f6b1b353d2d1a65057166134e3abf22f68203dda79f7ca6979a477"
+    },
+    {
+      "name": "fresh_producer_full_verified_3",
+      "ok": true,
+      "detail": {
+        "by_status": {
+          "joined": 3
+        },
+        "records": 3,
+        "joined": 3,
+        "joined_research_producer_artifacts": 3,
+        "joined_fixture_only": 0,
+        "joined_observed_application": 0,
+        "binding_verified": 3,
+        "full_verified": 3,
+        "full_verified_research_producer_artifacts": 3,
+        "full_verified_observed_application": 0,
+        "joined_but_binding_failed": 0,
+        "producer_binding_parse_errors": 0,
+        "artifact_read_errors": 0
+      }
+    },
+    {
+      "name": "c13_rebuild_byte_identical",
+      "ok": true,
+      "detail": "bd7c6015240dc757f656e3721eef46905617274c128339fecf8ebf6bae58bd64"
+    },
+    {
+      "name": "c13_rebuild_counts",
+      "ok": true,
+      "detail": {
+        "events": 1576,
+        "identity_copies": 1575,
+        "fidelity_gate_loss": 602,
+        "selection_gate_loss": 150,
+        "frame_labels": 1,
+        "side_table_entries": 1576,
+        "side_table_sha256": "bd7c6015240dc757f656e3721eef46905617274c128339fecf8ebf6bae58bd64"
+      }
+    },
+    {
+      "name": "only_research_c20_files_changed_vs_a5a1036",
+      "ok": true,
+      "detail": [
+        "research/meme_lineage_c20/C20_MERGE_CONTRACT.md",
+        "research/meme_lineage_c20/C20_PRODUCTION_MERGE.md",
+        "research/meme_lineage_c20/build_c20_offline.bat",
+        "research/meme_lineage_c20/evidence/fresh_producer_audit.json",
+        "research/meme_lineage_c20/evidence/negative_audit.json",
+        "research/meme_lineage_c20/evidence/positive_audit.json",
+        "research/meme_lineage_c20/evidence/positive_details.jsonl",
+        "research/meme_lineage_c20/evidence/rebuilt_full_graph_audit.json",
+        "research/meme_lineage_c20/evidence/test_report.json",
+        "research/meme_lineage_c20/meme_lineage_application_side_table.cpp",
+        "research/meme_lineage_c20/meme_lineage_application_side_table.hpp",
+        "research/meme_lineage_c20/meme_lineage_c20_README.md",
+        "research/meme_lineage_c20/meme_lineage_c20_merge_test.py",
+        "research/meme_lineage_c20/meme_lineage_research_producer.py",
+        "research/meme_lineage_c20/meme_lineage_sidecar.cpp"
+      ]
+    },
+    {
+      "name": "host_and_data_layer_unchanged",
+      "ok": true,
+      "detail": [
+        "main.cpp",
+        "compile.bat",
+        "compile_gtest.bat",
+        "memetic_frame.hpp",
+        "memetic_frame.cpp",
+        "memetic_generator.hpp",
+        "memetic_generator.cpp",
+        "meme_producer.hpp",
+        "meme_producer.cpp",
+        "replica_trace.hpp",
+        "memetic_existence.hpp"
+      ]
+    },
+    {
+      "name": "no_fixture_kind_in_positive_evidence",
+      "ok": true,
+      "detail": "C18 real producer outputs contain no fixture kind"
+    },
+    {
+      "name": "no_c19_in_merged_inputs",
+      "ok": true,
+      "detail": "C19 quarantine not referenced"
+    }
+  ],
+  "ok": true
+}
