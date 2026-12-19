@@ -440,15 +440,20 @@ class ServerState:
 
     def _load_audio_encoder(self) -> Any:
         if not self._is_hf_dir_set("audio_model_dir"):
-            onnx_path = self.args.audio_encoder_onnx or DEFAULT_AUDIO_ENCODER_ONNX
-            if Path(onnx_path).is_file():
-                feature_extractor_dir = DEFAULT_AUDIO_FEATURE_EXTRACTOR_DIR
-                if feature_extractor_dir.is_dir():
-                    return self._load_audio_encoder_onnx(onnx_path)
+            onnx_path = Path(self.args.audio_encoder_onnx or DEFAULT_AUDIO_ENCODER_ONNX)
+            feature_extractor_dir = (
+                Path(self.args.audio_feature_extractor)
+                if self.args.audio_feature_extractor
+                else DEFAULT_AUDIO_FEATURE_EXTRACTOR_DIR
+            )
+            if onnx_path.is_file() and feature_extractor_dir.is_dir():
+                return self._load_audio_encoder_onnx(onnx_path, feature_extractor_dir)
 
         return self._load_audio_encoder_full()
 
-    def _load_audio_encoder_onnx(self, onnx_path: Path) -> Dict[str, Any]:
+    def _load_audio_encoder_onnx(
+        self, onnx_path: Path, feature_extractor_dir: Optional[Path] = None
+    ) -> Dict[str, Any]:
         try:
             import onnxruntime as ort
         except Exception as e:
@@ -460,10 +465,11 @@ class ServerState:
             raise RuntimeError(f"transformers is required to load the audio feature extractor: {e}")
 
         feature_extractor = None
-        if DEFAULT_AUDIO_FEATURE_EXTRACTOR_DIR.is_dir():
+        fe_dir = feature_extractor_dir or DEFAULT_AUDIO_FEATURE_EXTRACTOR_DIR
+        if fe_dir.is_dir():
             try:
                 feature_extractor = AutoFeatureExtractor.from_pretrained(
-                    str(DEFAULT_AUDIO_FEATURE_EXTRACTOR_DIR)
+                    str(fe_dir)
                 )
             except Exception as e:
                 log.warning("Could not load audio feature extractor: %s", e)
@@ -788,22 +794,6 @@ def _whisper_feature_extractor_to_input(
     )
 
 
-def _real_audio_output_length(feature_extractor: Any, n_real_samples: int) -> int:
-    """Estimate the number of non-padding audio tokens after the audio tower.
-
-    This mirrors the internal helper used by Qwen2Audio.
-    """
-    hop_length = getattr(feature_extractor, "hop_length", 160)
-    n_fft = getattr(feature_extractor, "n_fft", 400)
-    n_mel_frames = max(0, (n_real_samples - n_fft) // hop_length + 1)
-
-    # After conv2 (k=3, s=2, p=1): (L - 1) // 2 + 1
-    after_conv2 = (n_mel_frames - 1) // 2 + 1
-    # After avg_pool1d(2, stride=2): (L - 2) // 2 + 1
-    after_pool = (after_conv2 - 2) // 2 + 1
-    return after_pool
-
-
 def _encode_image(state: ServerState, payload: Dict[str, Any]) -> Dict[str, Any]:
     try:
         raw_img = b64_decode(payload.get("image", ""))
@@ -905,14 +895,6 @@ def _encode_audio(state: ServerState, payload: Dict[str, Any]) -> Dict[str, Any]
             audio_features = _extract_qwen_audio_features(enc["model"], input_features)
             feats = audio_features.detach().cpu().float().numpy()
 
-            # If we have a real audio length, mask the padding tokens so the mean
-            # is computed only over the actual content.
-            if "feature_attention_mask" in inputs:
-                real_len = _real_audio_output_length(feature_extractor, real_sample_count)
-                real_len = min(real_len, feats.shape[1])
-                if real_len > 0:
-                    feats = feats[:, :real_len, :]
-
         elif enc["type"] == "onnx":
             feature_extractor = enc.get("feature_extractor")
             if feature_extractor is None:
@@ -930,6 +912,15 @@ def _encode_audio(state: ServerState, payload: Dict[str, Any]) -> Dict[str, Any]
     except Exception as e:
         log.exception("audio encoding failed")
         return {"ok": False, "error": f"audio encoding failed: {e}"}
+
+    # The feature extractor pads every clip to 30 s (750 frames).  Trim the
+    # padding to the real audio duration: one unit query per 40 ms frame
+    # (25 fps), the same rule used by tools/audio_signal_matrix.py::QwenFrontend
+    # for the async matrix producer.  Without this the mean over padding rows
+    # corrupts the semantic vector and n_queries is always 750.
+    n_real = max(1, int(round(real_sample_count / 16000.0 * 1000.0 / 40.0)))
+    n_real = min(n_real, feats.shape[1])
+    feats = feats[:, :n_real, :]
 
     # feats shape: (batch, T, 4096)
     if feats.shape[0] != 1:
@@ -1317,6 +1308,11 @@ def _build_parser() -> argparse.ArgumentParser:
         "--audio-encoder-onnx",
         default=str(DEFAULT_AUDIO_ENCODER_ONNX),
         help="Optional exported audio encoder ONNX path",
+    )
+    parser.add_argument(
+        "--audio-feature-extractor",
+        default="",
+        help="Local Qwen2-Audio Whisper feature extractor dir; overrides the runtime_store default",
     )
 
     parser.add_argument(
