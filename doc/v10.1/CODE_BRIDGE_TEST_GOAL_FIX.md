@@ -1,5 +1,10 @@
 # Code bridge test-only goal loop — root cause and fix (2026-12-20 17:19)
 
+> **SUPERSEDED 2026-12-20 17:25:** the user directed removal of A-side
+> restrictions. Tests are editable again; the test-only preflight was removed
+> and the test goal restored. This file is retained as incident history.
+> Current state: `doc/v10.1/A_SIDE_RESTRICTIONS_REMOVED_20261220.md`.
+
 ## Observed
 
 - `tr-1-1` started 16:57:08 with the short goal

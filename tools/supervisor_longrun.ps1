@@ -1213,7 +1213,7 @@ if ($ProbeEverySec -gt 0) {
 # (the evolution), so evolution is exercised inside the train phase.
 $shortGoals = @(
     'clarify the surpriseema expected behaviour in active_inference.cpp',
-    'make normalizeVector handle empty input explicitly in semantic_unit.cpp',
+    'add a test for the empty vector in normalizeVector',
     'fix the mission pressure comment in mission_layer.md',
     'document the tokenizer stem fallback in emotion_system.hpp',
     'make the plannedEditCount lround comment exact',
