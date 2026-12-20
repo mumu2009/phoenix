@@ -1215,7 +1215,7 @@ $shortGoals = @(
     'clarify the surpriseema expected behaviour in active_inference.cpp',
     'add a test for the empty vector in normalizeVector',
     'fix the mission pressure comment in mission_layer.md',
-    'document the tokenizer stem fallback in emotion_system.hpp',
+    'make tokenizeText reserve its token vector in emotion_system.cpp',
     'make the plannedEditCount lround comment exact',
     'add a guard for n<=0 in plannedEditCount'
 )
