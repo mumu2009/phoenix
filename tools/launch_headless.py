@@ -29,28 +29,19 @@ def load_config(root: Path) -> dict:
 
 
 def kill_stale(root: Path) -> None:
-    print("[headless] killing stale phoenix_main.exe / bug_shooter.exe ...", flush=True)
-    for name in ["phoenix_main.exe", "bug_shooter.exe"]:
+    # Process isolation: stop ONLY processes launched from this workspace.
+    # No taskkill /IM phoenix_main.exe (kills A5/A1.4/B), and no port-based
+    # kill of :8082 (a shared shim/llama-server owned by another line).
+    print("[headless] stopping only this workspace's stale processes ...", flush=True)
+    helper = Path(__file__).resolve().parent / "stop_own_processes.ps1"
+    if helper.exists():
         subprocess.run(
-            ["taskkill", "/IM", name, "/F"],
+            ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(helper),
+             "-Root", str(root), "-Name", "phoenix_main.exe,bug_shooter.exe", "-Quiet"],
             cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
         )
-    # Kill anything listening on 8082 (llamacpp adapter)
-    try:
-        out = subprocess.check_output(
-            ["netstat", "-ano"], text=True, stderr=subprocess.DEVNULL, cwd=root
-        )
-        for line in out.splitlines():
-            if ":8082 " in line and "LISTENING" in line:
-                parts = line.split()
-                pid = parts[-1]
-                print(f"[headless] killing PID {pid} on port 8082", flush=True)
-                subprocess.run(
-                    ["taskkill", "/PID", pid, "/F"],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
-                )
-    except Exception:
-        pass
+    else:
+        print("[headless] WARNING: tools/stop_own_processes.ps1 missing; no process stopped", flush=True)
     time.sleep(2)
 
 

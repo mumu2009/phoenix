@@ -1770,20 +1770,9 @@ def ollama_command() -> str:
 
 
 def kill_ollama_processes() -> int:
-    if psutil is not None:
-        killed = 0
-        for proc in psutil.process_iter(["name"]):
-            try:
-                name = str(proc.info.get("name") or "").lower()
-                if "ollama" in name:
-                    proc.kill()
-                    killed += 1
-            except Exception:
-                continue
-        return killed
-    if Path("C:/Windows/System32/taskkill.exe").exists():
-        subprocess.run(["taskkill", "/IM", "ollama.exe", "/F"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
-        return 1
+    # Process isolation: OLLAMA is a shared service that may belong to another
+    # line.  Never kill it by image name; the profile run must not reset it.
+    print("[prof] refusing to kill shared ollama processes (process isolation)", flush=True)
     return 0
 
 

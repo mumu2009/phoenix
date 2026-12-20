@@ -84,8 +84,8 @@ if not exist "%PHOENIX_EXE%" (
     exit /b 6
 )
 
-echo [INFO] Cleaning stale phoenix_main.exe processes
-taskkill /IM phoenix_main.exe /F >nul 2>&1
+echo [INFO] Cleaning stale processes launched from THIS workspace (scoped, no image-name kill)
+powershell -NoProfile -ExecutionPolicy Bypass -File "%REPO_ROOT%tools\stop_own_processes.ps1" -Root "%REPO_ROOT%" -Name phoenix_main.exe -Quiet >nul 2>&1
 timeout /t 2 /nobreak >nul
 
 echo [INFO] Starting phoenix_main.exe with documented args
@@ -97,7 +97,7 @@ if errorlevel 1 (
     exit /b 7
 )
 
-set "PHOENIX_SERVER_KILL_CMD=taskkill /IM phoenix_main.exe /F"
+set "PHOENIX_SERVER_KILL_CMD=powershell -NoProfile -ExecutionPolicy Bypass -File tools\stop_own_processes.ps1 -Root . -Name phoenix_main.exe -Quiet"
 set "PHOENIX_SERVER_EXE=%PHOENIX_EXE%"
 set "PHOENIX_SERVER_ARGS=%PHOENIX_ARGS%"
 set "PHOENIX_SERVER_START_CMD=cmd /c start \"\" /B \"%PHOENIX_EXE%\" %PHOENIX_ARGS%"

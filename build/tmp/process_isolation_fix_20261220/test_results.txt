@@ -1,0 +1,77 @@
+PASS  repo key is workspace-specific
+PASS  mutex name is workspace-specific
+PASS  foreign-workspace record is refused
+PASS  foreign-workspace process is still alive
+PASS  mismatched start time (pid reuse) is refused
+PASS  mismatched-start process is still alive
+PASS  missing/absent record is refused
+PASS  owned record is accepted and stopped
+PASS  owned process exited after verified stop
+PASS  foreign listener observed on probe port
+PASS  port is reported not free
+PASS  foreign listener left alive by read-only port lookup
+PASS  shared port 8082 is rejected for owned services
+PASS  shared port 8093 is rejected for owned services
+PASS  B perf window acquired by first owner
+PASS  second owner is denied while B window is active
+PASS  status reports B owner and active pid
+PASS  wrong token cannot release B window
+PASS  B window still present after wrong-token release
+PASS  build_guard defers during B window (exit 75)
+PASS  B owner process still alive after guard deferral
+PASS  B token releases the window
+PASS  lock file removed after owner release
+PASS  build_guard is clear after release
+PASS  scoped stop does not touch another workspace process
+PASS  scoped stop stops its own workspace process
+PASS  supervisor has no gateway StartGw
+PASS  supervisor has no Check-Gateway
+PASS  supervisor has no Request-Recycle
+PASS  supervisor writes no recycle.request
+PASS  supervisor has no Get-NetTCPConnection / Stop-Process
+PASS  supervisor has no bootWatchdog parameter/logic
+PASS  supervisor uses per-workspace mutex helper
+PASS  supervisor owns services by private port + record
+PASS  supervisor defers to cooperative perf window
+PASS  supervisor has no global supervisor mutex literal
+PASS  tools/supervisor_longrun.ps1 mirrors the fixed supervisor
+PASS  gateway wrapper has no recycle.request channel
+PASS  gateway wrapper has no Stop-Process/taskkill
+PASS  gateway wrapper stops own child only
+PASS  gateway wrapper has human-only stop sentinel
+PASS  compile.bat has no taskkill
+PASS  compile.bat runs scoped build_guard
+PASS  compile.bat has no /IM phoenix_main
+PASS  oneclick has no global taskkill /IM
+PASS  oneclick uses scoped stop helper
+PASS  launcher has no taskkill
+PASS  launcher uses scoped stop helper
+PASS  bridge build defers to perf window
+PASS  bridge build is below-normal priority by default
+PASS  warm ONNX start never kills a shared service
+PASS  warm ONNX stop requires workspace proof or -Force
+PASS  window5 apply no longer sweeps gateway_loop/phoenix_main by name
+PASS  launch_headless has no taskkill and no :8082 port kill
+PASS  host_full_flow_main45.ps1 has no global phoenix_main Stop-Process
+PASS  host_full_flow_questionaire.ps1 has no global phoenix_main Stop-Process
+PASS  host_scope_soak_2h.ps1 has no global phoenix_main Stop-Process
+PASS  run_memory_tier_benchmark_phoenix_llamaserver.ps1 has no global ollama/llama-server sweep
+PASS  run_tri_sequential.ps1 has no global ollama/llama-server sweep
+PASS  auto_tune has no global taskkill/wmic sweep
+PASS  runtest.bat has no taskkill /IM
+PASS  run_backend_matrix.bat has no taskkill /IM
+PASS  test/apis/main.py has no default global taskkill
+PASS  test/prof/main.py no longer kills shared ollama by image name
+PASS  test/prof/offline_matrix.py uses scoped stop only
+PASS  parse ok: supervisor.ps1
+PASS  parse ok: gateway_loop.ps1
+PASS  parse ok: phoenix_process_ownership.ps1
+PASS  parse ok: perf_window.ps1
+PASS  parse ok: install_gateway_task.ps1
+PASS  parse ok: build_guard.ps1
+PASS  parse ok: stop_own_processes.ps1
+PASS  parse ok: start_production.ps1
+PASS  parse ok: start_warm_onnx.ps1
+PASS  parse ok: stop_warm_onnx.ps1
+PASS  parse ok: window5_apply.ps1
+RESULT: passes=76 failures=0

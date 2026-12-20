@@ -462,11 +462,18 @@ def launch_process(root: Path, options: LaunchOptions) -> tuple[subprocess.Popen
     gguf_dir = Path(resolve_path(root, str(options.values.get("gguf_models_dir", ""))))
     if transformer_mode in {"llamacpp", "llama.cpp", "llama_cpp"} and not gguf_dir.exists():
         raise FileNotFoundError(f"GGUF directory not found: {gguf_dir}")
-    # Kill all phoenix_main.exe processes (including frontend-only processes)
-    subprocess.run(["taskkill", "/IM", "phoenix_main.exe", "/F"], cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
-    subprocess.run(["taskkill", "/IM", "bug_shooter.exe", "/F"], cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
-    # Kill external adapter processes
-    subprocess.run(["taskkill", "/IM", "python.exe", "/FI", "WINDOWTITLE eq external_model_adapter*", "/F"], cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+    # Process isolation: stop ONLY processes launched from THIS workspace.
+    # The old taskkill /IM phoenix_main.exe / bug_shooter.exe / python.exe
+    # killed other lines (A5/A1.4/A-B/B) sharing the same image names.
+    scope_script = root / "tools" / "stop_own_processes.ps1"
+    if scope_script.exists():
+        subprocess.run([
+            "powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
+            "-File", str(scope_script),
+            "-Root", str(root),
+            "-Name", "phoenix_main.exe,bug_shooter.exe",
+            "-CommandLineMatch", "external_model_adapter",
+        ], cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
     # Wait a moment to ensure processes are fully terminated
     import time
     time.sleep(2)

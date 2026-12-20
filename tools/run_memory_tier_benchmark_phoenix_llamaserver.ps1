@@ -51,10 +51,15 @@ function Stop-ManagedProcesses {
   }
 }
 
-Get-CimInstance Win32_Process |
-  Where-Object { $_.Name -ieq 'python.exe' -and $_.CommandLine -like '*memory_tier_benchmark_v1.py*' } |
-  ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
-Get-Process ollama,llama-server,phoenix_main -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue }
+# Process isolation: clean only this benchmark's own workspace processes.
+# No global Get-Process image-name sweep (it killed A5/A1.4/B gateways/shims).
+$benchRoot = Split-Path -Parent $PSScriptRoot
+$stopper = Join-Path $PSScriptRoot 'stop_own_processes.ps1'
+if (Test-Path -LiteralPath $stopper) {
+  & $stopper -Root $benchRoot -Name 'phoenix_main.exe,llama-server.exe' -CommandLineMatch 'memory_tier_benchmark_v1.py' -Quiet
+} else {
+  throw 'stop_own_processes.ps1 missing; refusing global image-name cleanup'
+}
 
 $llamaServerArgs = @(
   '-m', $LlamaServerModelPath,

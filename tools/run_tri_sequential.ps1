@@ -29,9 +29,14 @@ function Wait-TcpPort {
   return $false
 }
 
-# Clean old processes.
-Get-CimInstance Win32_Process | Where-Object { $_.Name -ieq 'python.exe' -and $_.CommandLine -like '*investor_benchmark_v3_tri.py*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
-Get-Process ollama,llama-server,phoenix_main -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.Id -Force }
+# Clean old processes from THIS workspace only (no global image-name sweep).
+$triRoot = Split-Path -Parent $PSScriptRoot
+$stopper = Join-Path $PSScriptRoot 'stop_own_processes.ps1'
+if (Test-Path -LiteralPath $stopper) {
+  & $stopper -Root $triRoot -Name 'phoenix_main.exe,llama-server.exe' -CommandLineMatch 'investor_benchmark_v3_tri.py' -Quiet
+} else {
+  throw 'stop_own_processes.ps1 missing; refusing global image-name cleanup'
+}
 
 # Phase 1: Ollama + Phoenix (llama-server disabled).
 $env:OLLAMA_LOAD_TIMEOUT = '15m'

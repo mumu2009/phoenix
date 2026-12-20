@@ -45,6 +45,28 @@ where conan >nul 2>&1 || (
 
 if not exist "build" mkdir "build"
 
+REM ---------------------------------------------------------------------------
+REM Process-isolation preflight (2026-12-20).
+REM No taskkill /IM phoenix_main.exe / llama-server.exe / bug_shooter.exe: that
+REM killed OTHER lines' gateways/shims in different physical copies (A5, A1.4,
+REM A/B, B).  This build never stops any process.  It refuses to overwrite a
+REM binary that a process launched from THIS workspace is running, and defers
+REM while a cooperative B perf window is held.
+REM   exit 75 = perf window active (defer)
+REM   exit 3  = own process still running (human stops its own task/PID)
+REM ---------------------------------------------------------------------------
+echo [STEP] Isolation preflight (no cross-line kill, no port-based PID kill)
+powershell -NoProfile -ExecutionPolicy Bypass -File "%CD%\tools\build_guard.ps1" -Root "%CD%" -PerfLock "%PHOENIX_PERF_WINDOW_LOCK%"
+if errorlevel 75 (
+  echo [INFO] Cooperative B perf window is active - build DEFERRED; retry after the owner releases it.
+  exit /b 75
+)
+if errorlevel 1 (
+  echo [ERROR] Build preflight refused: a process launched from THIS workspace is running, or the guard failed.
+  echo [ERROR] Stop your own task/PID, then retry. No process was killed.
+  exit /b 3
+)
+
 if /I "%PHOENIX_KEEP_LLAMA%"=="1" echo [INFO] PHOENIX_KEEP_LLAMA=1: skip llama-server rebuild
 if /I "%PHOENIX_KEEP_LLAMA%"=="1" goto :after_llama_rebuild
 echo [STEP] Rebuild llama-server (enc/infer/dec split)
@@ -86,14 +108,10 @@ if "%PHOENIX_LLAMA_SERVER_OK%"=="0" (
 )
 
 :after_llama_rebuild
-echo [STEP] Stop stale runtime processes
-taskkill /IM phoenix_main.exe /F >nul 2>&1
-if /I not "%PHOENIX_KEEP_LLAMA%"=="1" (
-  taskkill /IM llama-server.exe /F >nul 2>&1
-) else (
-  echo [INFO] PHOENIX_KEEP_LLAMA=1: llama-server.exe left running
-)
-taskkill /IM bug_shooter.exe /F >nul 2>&1
+REM Process isolation: image-name taskkill was REMOVED.  The preflight above
+REM already refused to build if a process from THIS workspace is running;
+REM other lines' phoenix_main/llama-server processes are never touched.
+echo [STEP] Runtime process guard already enforced by preflight (no image-name kill)
 
 if not defined CONAN_HOME set "CONAN_HOME=%CD%\build\conan_home"
 if not exist "%CONAN_HOME%" mkdir "%CONAN_HOME%"

@@ -438,10 +438,19 @@ def has_any_gguf(gguf_root: Optional[Path] = None) -> bool:
 
 
 def kill_named_processes(names: Sequence[str]) -> None:
+    # Process isolation: stop only processes launched from THIS workspace.
+    # The old taskkill /IM sweep could kill A5/A1.4/B gateways.
     if sys.platform != "win32":
         return
-    for name in names:
-        subprocess.run(["taskkill", "/IM", name, "/F"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+    root = Path(__file__).resolve().parents[2]
+    helper = root / "tools" / "stop_own_processes.ps1"
+    if not helper.exists():
+        return
+    subprocess.run(
+        ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(helper),
+         "-Root", str(root), "-Name", ",".join(names), "-Quiet"],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
+    )
 
 
 def build_system_args(preset: Dict[str, Any], system_url: str) -> List[str]:

@@ -1,41 +1,51 @@
-# v10.1 quantity-based long-run supervisor + ops hardening (2026-11-23).
+# v10.2 long-run supervisor + PROCESS ISOLATION (2026-12-20).
 # Rotation is driven by COMPLETED WORK UNITS, not wall-clock: each phase
 # finishes a fixed count of items, then rotates.  No idle sleep between
 # items (only the health probe every few items), so no time is wasted on
 # timers.  The training phase is sized to run ~2h per round (60 items).
 #
-# Ops hardening (doc/v10.1/ops_hardening.md):
-#   1a. STALL action: StallThreshold (3) consecutive STALL probes within
-#       StallWindowSec (600 s) => write runtime_store/long_run/recycle.request
-#       so the WRAPPER recycles ITS OWN child pid.  Never kill by image name
-#       (a name sweep also matches iso/cov instances).  A single STALL probe
-#       still only logs (2026-11-21 lesson).
-#   1b. BOOT WATCHDOG: no listener on the chosen port BootWatchdogSec (300 s)
-#       after the wrapper logged "gateway started pid=<pid>" => capture
-#       `gdb -p <pid> -batch -ex "thread apply all bt"` into
-#       runtime_store/long_run/stacks/<stamp>.txt, then recycle via the wrapper.
-#   4.  8B death log: when the :8082 child disappears without a crash line,
-#       log "8B gone pid=... exitCode=..." (parent-side) then restart as before.
+# OWNERSHIP MODEL (doc/v10.1/PROCESS_ISOLATION_FIX.md):
+#   * This supervisor owns ONLY processes it starts itself: bounded eval /
+#     code-bridge children, and optionally an explicitly enabled 8B/coder on
+#     a PRIVATE port >= 20000 (-Own8B / -OwnCoder plus -8BPort / -CoderPort).
+#   * It NEVER starts, restarts, recycles or kills the production gateway.
+#     The gateway has its own independent owner task (gateway_loop.ps1);
+#     boot-watchdog / stall / recycle.request ownership was REMOVED here.
+#   * No port-based PID discovery or killing.  No image-name kill.  A foreign
+#     listener/PID is read-only information: log it and leave it alone.
+#   * Shared ports 5080/5081/5096/5101/5118/5181/5183/5185/8082/8085/8093/
+#     8097/8199 are external services (shims, warm ONNX, coder, MMLU CPU
+#     server).  The supervisor may health-probe them read-only but never
+#     owns or stops them.
+#   * The single-instance mutex is PER WORKSPACE (repo path hash), not a
+#     global lock; A5 / A1.4 / B / production lines cannot block each other.
+#   * The only intentional cross-line serialization is the cooperative B
+#     perf window (phoenix_process_ownership.ps1): a file lease that heavy
+#     work checks and defers to.  It is never a kill.
 #
 # Rehearsal knobs (defaults are production values; see the doc for evidence):
 #   -RepoRoot <dir>        run against an isolated copy (own cwd/ports)
 #   -ProbeEverySec <n>     probe-only loop (no mission traffic), every n s
-#   -No8B                  do not touch :8082
-#   -NoCoder               do not touch :8093
 #   -LogHealthy            log every successful gateway probe
-#   -MutexName             distinct single-instance guard for an isolated copy
+#   -MutexName             override the auto per-workspace mutex name
+#   -Own8B / -8BPort       manage an 8B server THIS supervisor starts (port >= 20000)
+#   -OwnCoder / -CoderPort manage a coder server THIS supervisor starts (port >= 20000)
+#   -No8B / -NoCoder       compatibility switches; management is already off by default
 param(
     [string]$RepoRoot = '',
-    [string]$MutexName = 'Global\PhoenixLongRunSupervisor',
+    [string]$MutexName = '',
     [int]$DefaultGatewayPort = 5096,
-    [int]$BootWatchdogSec = 300,
-    [int]$StallThreshold = 3,
-    [int]$StallWindowSec = 600,
     [int]$ProbeTimeoutSec = 15,
     [int]$ProbeEverySec = 0,
     [switch]$No8B,
     [switch]$NoCoder,
+    [switch]$Own8B,
+    [int]$8BPort = 0,
+    [switch]$OwnCoder,
+    [int]$CoderPort = 0,
     [switch]$LogHealthy,
+    [bool]$RespectPerfWindow = $true,
+    [string]$PerfWindowLockPath = '',
     [switch]$SelfTest8B,
     [switch]$SelfTestFatal,
     # ---- 2026-12-04 watchdog false-positive fix ---------------------------
@@ -46,7 +56,13 @@ param(
     [int]$SelfTestBlockSec = 0,     # simulate a blocking call (writer still beats)
     [int]$SelfTestAgeSec = 0,       # pretend the last main-loop progress was N s ago
     [int]$SelfTestEvalSec = 0,      # run Invoke-BoundedCommand against a sleeping child
-    [string]$SelfTestPhase = 'mmlu'
+    [string]$SelfTestPhase = 'mmlu',
+    # ---- ShortGoal code bridge (off by default; MVP copy only) ------------
+    [switch]$CodeBridge,            # route SELF-MOD shortGoals to the full-copy edit path
+    [string]$CodeBridgeRoot = '',   # bridge harness dir (default tools\code_bridge)
+    [string]$CodeBridgeWorkspace = '', # full-copy tree to edit (default: this repo)
+    [int]$CodeBridgeMaxItems = 1,   # 0 = unlimited; 1 bounds the MVP proof
+    [string]$CodeBridgeBEvaluation = '' # optional B evidence JSON for adoptElite
 )
 # v10.1 SILENT-EXIT FIX (2026-11-30 incident, doc/v10.1/supervisor_silent_exit_20261130.md)
 # --------------------------------------------------------------------------------
@@ -92,10 +108,13 @@ param(
 #      instead of blocking forever;
 #   4. the main loop keeps publishing its own beat as a fallback, so a failed
 #      writer only degrades the beat to the old (loop-rate) behaviour.
-$Manage8B = -not $No8B
-$ManageCoder = -not $NoCoder
+# Management is opt-in.  Shared 8082/8093 are EXTERNAL by default; a line
+# that wants owned llama-servers must pass -Own8B/-OwnCoder with a private
+# port >= 20000.  -No8B/-NoCoder remain accepted for old task XMLs.
+$Manage8B = ($Own8B -and -not $No8B)
+$ManageCoder = ($OwnCoder -and -not $NoCoder)
 $ErrorActionPreference = 'Continue'
-$script:SupVersion = 'v10.1-fpfix-20261204'
+$script:SupVersion = 'v10.2-isolation-20261220'
 $script:SupStartedAt = Get-Date
 $script:Loop = 0
 $script:LogCount = 0
@@ -265,6 +284,23 @@ trap {
     Write-FatalRecord -ErrorRecord $_ -Origin 'trap' -Code 90
     exit 90
 }
+
+# ---- shared ownership / cooperative perf-window primitives -----------------
+# Fail closed: without the ownership helper the supervisor cannot prove that a
+# stop targets its own child, so it must not run at all.
+$ownershipHelper = Join-Path $PSScriptRoot 'phoenix_process_ownership.ps1'
+if (-not (Test-Path -LiteralPath $ownershipHelper)) {
+    # tools\supervisor_longrun.ps1 is a mirror; the shared helper lives under
+    # build\tmp so both launch paths use the same ownership implementation.
+    $ownershipHelper = Join-Path $repo 'build\tmp\phoenix_process_ownership.ps1'
+}
+if (-not (Test-Path -LiteralPath $ownershipHelper)) {
+    Log ('[fatal] ownership helper missing: ' + $ownershipHelper)
+    throw ('ownership helper missing: ' + $ownershipHelper)
+}
+. $ownershipHelper
+$script:LineKey = Get-PhoenixRepoKey -RepoRoot $repo
+Log ('process-isolation ownership helper loaded; lineKey={0}' -f $script:LineKey)
 
 # ---- heartbeat: independent background writer + main-loop fallback --------
 # doc/v10.1/watchdog_false_positive_20261204.md
@@ -584,6 +620,9 @@ function Invoke-BoundedCommand {
         Log ("[$Tag] start FAILED: " + $_.Exception.Message)
         return $result
     }
+    # Exact owned-child record: the timeout stop below may only target this
+    # child pid, never a process discovered by port/image/name.
+    $ownedChild = New-PhoenixOwnedRecord -Process $p -Workspace $repo -Role ('bounded:' + $Tag) -AllowExternalExe
     while ($true) {
         $exited = $false
         try { $p.Refresh(); $exited = [bool]$p.HasExited } catch { $exited = $true }
@@ -592,11 +631,10 @@ function Invoke-BoundedCommand {
         Start-SleepHeartbeat -Seconds 5 -Phase $Phase
     }
     if ($result.timedOut) {
-        try {
-            Stop-Process -Id $p.Id -Force -ErrorAction Stop
-            Log ("[{0}] exceeded {1}s -> killed pid={2}" -f $Tag, $MaxSec, $p.Id)
-        } catch {
-            Log ("[{0}] exceeded {1}s and kill FAILED: {2}" -f $Tag, $MaxSec, $_.Exception.Message)
+        if (Stop-PhoenixOwnedProcess -Record $ownedChild -Workspace $repo) {
+            Log ("[{0}] exceeded {1}s -> stopped OWN child pid={2}" -f $Tag, $MaxSec, $p.Id)
+        } else {
+            Log ("[{0}] exceeded {1}s but owned-record verification failed for pid={2}; refusing to stop a possibly-reused/foreign pid" -f $Tag, $MaxSec, $p.Id)
         }
         Start-Sleep -Seconds 1
     }
@@ -633,25 +671,22 @@ function Start-SleepHeartbeat {
 # ---- main body: any terminating error here is logged and exits 90 ----------
 try {
 $script:gwPort = $DefaultGatewayPort
-# The gateway wrapper rotates ports when a dead process leaks its listening
-# socket; read the live port so every API call follows the gateway.
+# Service discovery only: the independent gateway owner rotates the port and
+# publishes it here.  The supervisor reads it; it never starts/stops the
+# gateway or writes a recycle request.
 $portFile = Join-Path $runDir 'port.txt'
-$recycleFile = Join-Path $runDir 'recycle.request'
-$childFile = Join-Path $runDir 'gateway_child.json'
-$stacksDir = Join-Path $runDir 'stacks'
 
 $script:gwPort = $DefaultGatewayPort
 $script:base = "http://127.0.0.1:$DefaultGatewayPort"
 $script:Phase = 'startup'
-$script:stallCount = 0
-$script:stallWindowStart = $null
-$script:stallActionPid = 0
-$script:stallActions = 0
-$script:bootActionPid = 0
-$script:bootActions = 0
-$script:bootArmedPid = 0
-$script:lastDownLoggedPid = -1
-$script:childFirstSeen = @{}
+if ($Manage8B -and (Test-PhoenixSharedPort -Port $8BPort)) {
+    Log ("8B management DISABLED: port {0} is shared/reserved; pass -Own8B -8BPort <private >= 20000>" -f $8BPort)
+    $Manage8B = $false
+}
+if ($ManageCoder -and (Test-PhoenixSharedPort -Port $CoderPort)) {
+    Log ("coder management DISABLED: port {0} is shared/reserved; pass -OwnCoder -CoderPort <private >= 20000>" -f $CoderPort)
+    $ManageCoder = $false
+}
 
 # ---- startup banner: proves WHO started WHICH script WHEN ------------------
 # (Task Scheduler's own log is disabled on this host; this is the only
@@ -660,26 +695,26 @@ Log ('=== supervisor starting === version={0} pid={1} ps={2} repo={3}' -f $scrip
 try { Log ('script=' + $PSCommandPath) } catch {}
 try { Log ('cmdline=' + [Environment]::CommandLine) } catch {}
 Log ('heartbeat={0} supervisorLog={1} fatalLog={2}' -f $heartbeatFile, $supLog, $supErrLog)
-Log ('manage8B={0} manageCoder={1} probeEverySec={2} mutex={3} bootWatchdogSec={4}' -f $Manage8B, $ManageCoder, $ProbeEverySec, $MutexName, $BootWatchdogSec)
+Log ('manage8B={0} port={1} manageCoder={2} port={3} probeEverySec={4} mutex={5} respectPerfWindow={6}' -f $Manage8B, $8BPort, $ManageCoder, $CoderPort, $ProbeEverySec, $MutexName, $RespectPerfWindow)
+Log ('ownership: gateway lifecycle=EXTERNAL (no start/stop/recycle in this script); process stop requires verified owned record')
 # NOTE: the heartbeat is published only AFTER the single-instance guard.  A
 # duplicate instance must never overwrite the live heartbeat with its own pid
 # (the watchdog would read "pid gone" and restart a perfectly healthy
 # supervisor).
 
-# Single instance guard: two supervisors would double the health-check/restart
-# rate and spawn duplicate gateways (the 2026-11-09 zombie accumulation).
-# A rehearsal passes a distinct -MutexName so it cannot collide with LIVE.
-# The old code exited silently (Write-Host only) when the mutex was taken; now
-# the duplicate is logged and the mutex itself is guarded (a mutex failure is
-# fatal and must not be silent).
+# Single-instance guard for THIS WORKSPACE ONLY.  The mutex name is derived
+# from the physical repo path, so A5 / A1.4 / B / production lines never
+# collide (the old Global\PhoenixLongRunSupervisor name blocked every line).
+# A rehearsal may still pass an explicit -MutexName.
 if (-not $SelfTest8B) {
     try {
+        if (-not $MutexName) { $MutexName = Get-PhoenixMutexName -RepoRoot $repo -Kind 'LongRunSupervisor' }
         $mutex = New-Object System.Threading.Mutex($false, $MutexName)
         if (-not $mutex.WaitOne(0)) {
-            Log ("another supervisor instance holds mutex '{0}' (pid={1}) -> exit 0, nothing touched" -f $MutexName, $PID)
+            Log ("another supervisor instance holds this workspace mutex '{0}' (pid={1}) -> exit 0, nothing touched" -f $MutexName, $PID)
             exit 0
         }
-        Log ("single-instance mutex acquired '{0}'" -f $MutexName)
+        Log ("per-workspace single-instance mutex acquired '{0}'" -f $MutexName)
     } catch {
         Log ("mutex setup FAILED for '{0}': {1} - refusing to run without the single-instance guard" -f $MutexName, $_.Exception.Message)
         throw
@@ -719,40 +754,11 @@ public static class PhoenixProcHandle {
     Log "exit-code helper unavailable: $($_.Exception.Message) (8B exit codes will be 'unavailable')"
 }
 $script:eightBHandle = [IntPtr]::Zero
+$script:eightBRecord = $null
+$script:coderProcess = $null
+$script:coderRecord = $null
 function Probe($url) {
     try { $r = Invoke-RestMethod $url -TimeoutSec 6; return "$r" -ne '' } catch { return $false }
-}
-function GwPortUp {
-    param([int]$Port)
-    # Get-NetTCPConnection is absent/blocked on some hosts; a missing cmdlet is a
-    # terminating CommandNotFound, so it must not be able to escape the loop.
-    try {
-        $c = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
-        return ($null -ne $c)
-    } catch {
-        LogThrottled 'gwportup' 300 "port probe unavailable on $Port : $($_.Exception.Message)"
-        return $false
-    }
-}
-function ProbeGwTimed {
-    # Returns @{ok; ms}.  ok=false + port listening == STALL, not death.
-    # Liveness uses the unauthenticated /api/health allowlist: it must never
-    # depend on an auth flag/token (a 401 here would be counted as a STALL and
-    # recycle a healthy gateway - the v10.1 Finding B activation hazard).
-    $sw = [System.Diagnostics.Stopwatch]::StartNew()
-    $ok = $false
-    try {
-        Invoke-RestMethod "$script:base/api/health" -TimeoutSec $ProbeTimeoutSec | Out-Null
-        $ok = $true
-    } catch {
-        $ok = $false
-    }
-    $sw.Stop()
-    return [pscustomobject]@{ ok = $ok; ms = [int]$sw.ElapsedMilliseconds }
-}
-function ProbeGw {
-    # Kept for callers/tests: boolean form of ProbeGwTimed.
-    return (ProbeGwTimed).ok
 }
 function Sync-GatewayPort {
     $p2 = $DefaultGatewayPort
@@ -769,301 +775,36 @@ function Sync-GatewayPort {
     $script:gwPort = $p2
     $script:base = "http://127.0.0.1:$p2"
 }
-function Get-WrapperProcess {
-    $wrapperPath = Join-Path $repo 'build\tmp\gateway_loop.ps1'
-    try {
-        $procs = Get-CimInstance Win32_Process -Filter "Name='powershell.exe' OR Name='pwsh.exe'" -ErrorAction SilentlyContinue
-    } catch {
-        LogThrottled 'wrapper-cim' 300 "CIM enumeration failed: $($_.Exception.Message)"
-        return @()
-    }
-    return @($procs | Where-Object {
-        $_.CommandLine -and
-        $_.CommandLine.IndexOf($wrapperPath, [System.StringComparison]::OrdinalIgnoreCase) -ge 0
-    })
-}
-$script:wrapperPid = 0
-function WrapperRunning {
-    # CIM enumeration can lag a just-started powershell; remember the pid we
-    # started (and the wrapper's own gateway_wrapper.pid) so the supervisor
-    # never spawns a duplicate wrapper.
-    if ($script:wrapperPid -gt 0 -and (Get-Process -Id $script:wrapperPid -ErrorAction SilentlyContinue)) { return $true }
-    $hits = Get-WrapperProcess
-    if ($hits.Count -gt 0) {
-        $script:wrapperPid = [int]$hits[0].ProcessId
+function Test-PerfWindowDeferral {
+    # Cooperative B perf window: heavy work DEFERS while the lease is held.
+    # It never kills, suspends or signals the other line.
+    param([string]$What)
+    if (-not $RespectPerfWindow) { return $false }
+    $st = Get-PhoenixPerfWindowStatus -LockPath $PerfWindowLockPath
+    if ($st.active) {
+        LogThrottled ('perf-defer-' + $What) 300 ("{0} deferred: cooperative perf window held by {1} pid={2} workspace={3} expires={4}" -f $What, $st.ownerLine, $st.pid, $st.workspace, $st.expiresAt)
         return $true
-    }
-    $pidFile = Join-Path $runDir 'gateway_wrapper.pid'
-    if (Test-Path -LiteralPath $pidFile) {
-        try {
-            $raw = (Get-Content -LiteralPath $pidFile -Raw -ErrorAction Stop).Trim()
-            if ($raw -match '^\d+$' -and (Get-Process -Id ([int]$raw) -ErrorAction SilentlyContinue)) {
-                $script:wrapperPid = [int]$raw
-                return $true
-            }
-        } catch {
-            LogThrottled 'wrapper-pidfile' 300 "gateway_wrapper.pid unreadable: $($_.Exception.Message)"
-        }
     }
     return $false
 }
-function Read-WrapperChild {
-    if (Test-Path -LiteralPath $childFile) {
-        try {
-            $j = Get-Content -LiteralPath $childFile -Raw -ErrorAction Stop | ConvertFrom-Json
-            if ($j -and $j.pid) { return $j }
-        } catch {
-            # A corrupt child file used to be swallowed; log it (throttled) so a
-            # broken wrapper state is visible instead of silently disabling the
-            # boot watchdog path.
-            LogThrottled 'child-json' 600 "gateway_child.json unreadable: $($_.Exception.Message)"
-        }
-    }
-    # Fallback for an older wrapper: last "gateway started pid=<pid>" line.
-    $wl = Join-Path $runDir 'gateway_loop.log'
-    if (Test-Path -LiteralPath $wl) {
-        try {
-            $m = Select-String -Path $wl -Pattern 'gateway started pid=(\d+)' -ErrorAction Stop | Select-Object -Last 1
-            if ($m) { return [pscustomobject]@{ pid = [int]$m.Matches[0].Groups[1].Value; bornUtc = $null; port = $null } }
-        } catch {
-            LogThrottled 'child-log' 600 "gateway_loop.log unreadable: $($_.Exception.Message)"
-        }
-    }
-    return $null
-}
-function Get-ChildAgeSec {
-    param($Child)
-    if (-not $Child -or -not $Child.pid) { return $null }
-    $pid2 = [int]$Child.pid
-    if ($Child.bornUtc) {
-        try {
-            $born = [datetime]$Child.bornUtc
-            $age = [int]((Get-Date).ToUniversalTime() - $born.ToUniversalTime()).TotalSeconds
-            if ($age -lt 0) { $age = 0 }
-            return $age
-        } catch {}
-    }
-    if (-not $script:childFirstSeen.ContainsKey($pid2)) { $script:childFirstSeen[$pid2] = Get-Date }
-    return [int]((Get-Date) - $script:childFirstSeen[$pid2]).TotalSeconds
-}
-function Invoke-GdbCapture {
-    # Read-only stack capture; the exact command that identified the WAL wedge.
-    # Every step (Start-Job/Receive-Job/file write) is guarded: a failed capture
-    # must never abort the health loop, and it must say so in the log.
-    param([int]$TargetPid, [string]$OutFile)
-    $lines = New-Object System.Collections.Generic.List[string]
-    $lines.Add('# Phoenix ops-hardening stack capture')
-    $lines.Add('capturedAt=' + (Get-Date -Format o))
-    $lines.Add('targetPid=' + $TargetPid)
-    $lines.Add('command=gdb -p ' + $TargetPid + ' -batch -ex "thread apply all bt"')
-    $lines.Add('')
-    try {
-        $gdb = Get-Command gdb -ErrorAction SilentlyContinue
-        if (-not $gdb) {
-            $lines.Add('gdb not found on PATH; capture skipped')
-            Set-Content -LiteralPath $OutFile -Value $lines -Encoding utf8 -ErrorAction Stop
-            return
-        }
-        $lines.Add('gdbPath=' + $gdb.Source)
-        $job = $null
-        try {
-            $job = Start-Job -ScriptBlock {
-                param($Gdb, $Pid2)
-                & $Gdb -p $Pid2 -batch -ex "thread apply all bt" 2>&1 | Out-String
-            } -ArgumentList $gdb.Source, $TargetPid
-            $done = Wait-Job -Job $job -Timeout 45
-            if ($done) {
-                $out = Receive-Job -Job $job
-                if ($out) { $lines.Add($out) }
-            } else {
-                $lines.Add('gdb attach TIMED OUT after 45s (target may be parked in kernel I/O)')
-            }
-        } catch {
-            $lines.Add('gdb capture FAILED: ' + $_.Exception.Message)
-        } finally {
-            if ($job) { try { Remove-Job -Job $job -Force -ErrorAction SilentlyContinue } catch {} }
-        }
-    } catch {
-        $lines.Add('stack capture setup FAILED: ' + $_.Exception.Message)
-        Log "gdb capture failed pid=$TargetPid : $($_.Exception.Message)"
-    }
-    try {
-        Set-Content -LiteralPath $OutFile -Value $lines -Encoding utf8 -ErrorAction Stop
-    } catch {
-        Log "stack capture write failed ($OutFile): $($_.Exception.Message)"
-    }
-}
-function Request-Recycle {
-    # Ask the WRAPPER to recycle its own child (it owns the pid).  The
-    # supervisor never kills the gateway; only the wrapper does.
-    param([string]$Reason, [int]$TargetPid, [string]$Detail)
-    $alive = $false
-    if ($TargetPid -gt 0) {
-        $alive = $null -ne (Get-Process -Id $TargetPid -ErrorAction SilentlyContinue)
-    }
-    if (-not $alive) {
-        Log "[recycle-request] skipped reason=$Reason targetPid=$TargetPid (target already gone)"
-        return $false
-    }
-    $req = [pscustomobject]@{
-        schema      = 1
-        reason      = $Reason
-        requestedAt = (Get-Date -Format o)
-        requestedBy = "supervisor:$PID"
-        targetPid   = $TargetPid
-        gatewayPort = $script:gwPort
-        detail      = $Detail
-    }
-    $tmp = Join-Path $runDir 'recycle.request.tmp'
-    try {
-        $req | ConvertTo-Json -Compress | Set-Content -LiteralPath $tmp -Encoding utf8 -ErrorAction Stop
-        Move-Item -LiteralPath $tmp -Destination $recycleFile -Force -ErrorAction Stop
-    } catch {
-        Log "[recycle-request] FAILED reason=$Reason targetPid=$TargetPid : $($_.Exception.Message)"
-        return $false
-    }
-    Log "[recycle-request] reason=$Reason targetPid=$TargetPid port=$($script:gwPort) detail=$Detail"
-    return $true
-}
-function Stop-RecordedChild {
-    # Only for the case "wrapper gone, its child still alive": the child is an
-    # orphan and there is no wrapper to ask.  Kills the RECORDED pid (with a
-    # start-time guard against pid reuse) - never by image name.
-    param($Child)
-    if (-not $Child -or -not $Child.pid) { return }
-    $pid2 = [int]$Child.pid
-    $proc = Get-Process -Id $pid2 -ErrorAction SilentlyContinue
-    if (-not $proc) { Log "recorded child pid=$pid2 already gone"; return }
-    if ($Child.bornUtc) {
-        try {
-            $born = ([datetime]$Child.bornUtc).ToLocalTime()
-            $delta = [math]::Abs(($proc.StartTime - $born).TotalSeconds)
-            if ($delta -gt 90) {
-                Log "recorded child pid=$pid2 start-time mismatch (delta=${delta}s) -> refusing to kill (pid reuse)"
-                return
-            }
-        } catch {}
-    }
-    Log "stopping recorded orphan child pid=$pid2 (by recorded pid, never by image name)"
-    try {
-        Stop-Process -Id $pid2 -Force -ErrorAction Stop
-        Start-Sleep -Seconds 2
-    } catch {
-        Log "orphan stop failed pid=$pid2 : $($_.Exception.Message)"
-    }
-    if (Get-Process -Id $pid2 -ErrorAction SilentlyContinue) {
-        Log "TERMINATION-HUNG pid=$pid2 still alive after Stop-Process -Force (kernel I/O); wrapper rotates port on respawn"
-    }
-}
-function Invoke-BootWatchdog {
-    param($Child, [int]$AgeSec)
-    $childPid = [int]$Child.pid
-    $script:bootActionPid = $childPid
-    New-Item -ItemType Directory -Force $stacksDir | Out-Null
-    $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
-    $stackFile = Join-Path $stacksDir ("boot_{0}_pid{1}.txt" -f $stamp, $childPid)
-    Log "[boot-watchdog] port $($script:gwPort) has no listener ageSec=$AgeSec after 'gateway started pid=$childPid' (>${BootWatchdogSec}s) -> gdb capture $stackFile"
-    Invoke-GdbCapture -TargetPid $childPid -OutFile $stackFile
-    if (Request-Recycle -Reason 'boot-watchdog' -TargetPid $childPid -Detail "no listener on port $($script:gwPort) ${AgeSec}s after gateway start") {
-        Log "[boot-watchdog] wrapper recycle requested pid=$childPid (stack=$stackFile)"
-        $script:bootActions = $script:bootActions + 1
-    }
-}
-function Check-Gateway {
-    $wrapperUp = WrapperRunning
-    if (-not $wrapperUp) {
-        $child0 = Read-WrapperChild
-        if ($child0 -and $child0.pid -and (Get-Process -Id ([int]$child0.pid) -ErrorAction SilentlyContinue)) {
-            Log "gateway wrapper not running but recorded child pid=$($child0.pid) is alive -> recycle orphan by recorded pid"
-            Stop-RecordedChild $child0
-        }
-        StartGw
-        Start-Sleep -Seconds 1
-    }
-    $child = Read-WrapperChild
-    $childPid = 0
-    if ($child -and $child.pid) { $childPid = [int]$child.pid }
-    $childAlive = $false
-    if ($childPid -gt 0) {
-        $childAlive = $null -ne (Get-Process -Id $childPid -ErrorAction SilentlyContinue)
-    }
-    if ($childAlive -and $script:bootArmedPid -ne $childPid) {
-        $script:bootArmedPid = $childPid
-        Log "boot watchdog armed pid=$childPid port=$($script:gwPort) bootWatchdogSec=$BootWatchdogSec (recycles only if no listener by deadline)"
-    }
-    $portUp = GwPortUp $script:gwPort
-    if (-not $portUp) {
-        # No listener: either still booting or dead.  A single probe never
-        # restarts; the wrapper's child is recycled only after the boot
-        # watchdog window ("gateway started pid=<pid>" + BootWatchdogSec).
-        if ($script:stallCount -gt 0) {
-            $script:stallCount = 0
-            $script:stallWindowStart = $null
-        }
-        $ageSec = Get-ChildAgeSec $child
-        if ($childAlive -and $ageSec -ne $null -and $ageSec -ge $BootWatchdogSec) {
-            if ($script:bootActionPid -ne $childPid) { Invoke-BootWatchdog $child ([int]$ageSec) }
-        } elseif ($script:lastDownLoggedPid -ne $childPid) {
-            $ageText = 'unknown'
-            if ($ageSec -ne $null) { $ageText = "$ageSec" }
-            Log "gateway port DOWN pid=$childPid ageSec=$ageText -> boot watch (recycle only after ${BootWatchdogSec}s)"
-            $script:lastDownLoggedPid = $childPid
-        }
-        return
-    }
-    $script:lastDownLoggedPid = 0
-    $r = ProbeGwTimed
-    if ($r.ok) {
-        if ($script:stallCount -gt 0) {
-            Log "gateway recovered after $($script:stallCount) consecutive STALL probe(s) (no restart)"
-        }
-        $script:stallCount = 0
-        $script:stallWindowStart = $null
-        if ($LogHealthy) { Log "gateway healthy pid=$childPid port=$($script:gwPort) probeMs=$($r.ms)" }
-        return
-    }
-    # Port listening + request slow == STALL.  2026-11-21 lesson: a single slow
-    # probe must NEVER restart a healthy process; only StallThreshold
-    # consecutive STALL probes within StallWindowSec ask the wrapper to recycle.
-    if ($null -eq $script:stallWindowStart) { $script:stallWindowStart = Get-Date }
-    $script:stallCount = $script:stallCount + 1
-    $windowSec = [int]((Get-Date) - $script:stallWindowStart).TotalSeconds
-    Log "gateway STALL (port listening, request slow) -> no restart (consecutive=$($script:stallCount)/$StallThreshold windowSec=$windowSec latencyMs=$($r.ms) pid=$childPid)"
-    if ($script:stallCount -lt $StallThreshold) { return }
-    if ($windowSec -gt $StallWindowSec) {
-        Log "[stall-action] window ${StallWindowSec}s exceeded; counter restarts at 1 (no restart)"
-        $script:stallWindowStart = Get-Date
-        $script:stallCount = 1
-        return
-    }
-    if ($script:stallActionPid -eq $childPid -and $childPid -gt 0) {
-        Log "[stall-action] suppressed: a recycle was already requested for pid=$childPid"
-        return
-    }
-    New-Item -ItemType Directory -Force $stacksDir | Out-Null
-    $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
-    $stackFile = Join-Path $stacksDir ("stall_{0}_pid{1}.txt" -f $stamp, $childPid)
-    Invoke-GdbCapture -TargetPid $childPid -OutFile $stackFile
-    if (Request-Recycle -Reason 'stall-action' -TargetPid $childPid -Detail "$($script:stallCount) consecutive STALL probes in ${windowSec}s latencyMs=$($r.ms)") {
-        Log "[stall-action] $($script:stallCount) consecutive STALL probes -> wrapper recycle pid=$childPid (stack=$stackFile)"
-        $script:stallActionPid = $childPid
-        $script:stallActions = $script:stallActions + 1
-    }
-    $script:stallCount = 0
-    $script:stallWindowStart = $null
-}
 function Start8B {
-    $env:PATH = 'C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.5\bin\x64;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.5\bin;' + $env:PATH
-    # kill only the process that owns port 8082 (never by image name: a name
-    # sweep also matches iso/cov instances)
-    try {
-        Get-NetTCPConnection -LocalPort 8082 -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique | ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }
-    } catch {
-        LogThrottled 'start8b-port' 300 "8082 owner lookup failed: $($_.Exception.Message)"
+    # Optional OWNED 8B.  Shared :8082 is external by default.  This path only
+    # runs with -Own8B -8BPort <private >=20000>; it never kills a listener.
+    if (-not $Manage8B) { Log '8B management disabled (external service); no action'; return $false }
+    if (Test-PhoenixSharedPort -Port $8BPort) {
+        Log ("8B NOT started: port {0} is shared/reserved; -Own8B requires a private port >= 20000" -f $8BPort)
+        return $false
     }
+    $owner = Get-PhoenixPortOwner -Port $8BPort
+    if ($owner -gt 0) {
+        Log ("8B NOT started: port {0} is held by foreign pid={1}; leaving it untouched (no port-based kill)" -f $8BPort, $owner)
+        return $false
+    }
+    $env:PATH = 'C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.5\bin\x64;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.5\bin;' + $env:PATH
     if ($script:eightBProcess) {
         try { $script:eightBProcess.Dispose() } catch {}
         $script:eightBProcess = $null
+        $script:eightBRecord = $null
     }
     if ($script:eightBHandle -ne [IntPtr]::Zero -and $script:exitCodeHelper) {
         try { [PhoenixProcHandle]::CloseHandle($script:eightBHandle) | Out-Null } catch {}
@@ -1071,11 +812,9 @@ function Start8B {
     }
     try {
         $p = Start-Process -FilePath (Join-Path $repo 'outsides\llamacpp\build-cuda\bin\Release\llama-server.exe') `
-            -ArgumentList @('-m', (Join-Path $repo 'GGUF_models\blobs\sha256-667b0c1932bc6ffc593ed1d03f895bf2dc8dc6df21db3042284a6f4416b06a29'), '--host','127.0.0.1','--port','8082','--ctx-size','2048','--parallel','3','--threads','8','--n-gpu-layers','99') `
+            -ArgumentList @('-m', (Join-Path $repo 'GGUF_models\blobs\sha256-667b0c1932bc6ffc593ed1d03f895bf2dc8dc6df21db3042284a6f4416b06a29'), '--host','127.0.0.1','--port',"$8BPort",'--ctx-size','2048','--parallel','3','--threads','8','--n-gpu-layers','99') `
             -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $runDir '8b.log') -RedirectStandardError (Join-Path $runDir '8b.err.log') -ErrorAction Stop
     } catch {
-        # A missing llama-server.exe used to throw out of HealthCheck; now it is
-        # a logged failure and the loop continues (never a silent exit).
         Log "8B start FAILED: $($_.Exception.Message)"
         return $false
     }
@@ -1085,51 +824,46 @@ function Start8B {
         $script:eightBProcess = $p
         $script:eightBPid = $p.Id
         $script:eightBStartedAt = Get-Date
+        $script:eightBRecord = New-PhoenixOwnedRecord -Process $p -Workspace $repo -Role '8b' -Port $8BPort
         if ($script:exitCodeHelper) {
             try { $script:eightBHandle = [PhoenixProcHandle]::OpenProcess(0x1000, $false, [uint32]$p.Id) } catch {}
         }
-        Log "8B started pid=$($p.Id)"
+        Log ("8B started OWNED pid={0} port={1} workspace={2}" -f $p.Id, $8BPort, $repo)
         return $true
     }
     return $false
 }
 function StartCoder {
+    # Optional OWNED coder.  Shared :8093 is external by default.  Only runs
+    # with -OwnCoder -CoderPort <private >=20000>; never kills a listener.
+    if (-not $ManageCoder) { Log 'coder management disabled (external service); no action'; return $false }
+    if (Test-PhoenixSharedPort -Port $CoderPort) {
+        Log ("coder NOT started: port {0} is shared/reserved; -OwnCoder requires a private port >= 20000" -f $CoderPort)
+        return $false
+    }
+    $owner = Get-PhoenixPortOwner -Port $CoderPort
+    if ($owner -gt 0) {
+        Log ("coder NOT started: port {0} is held by foreign pid={1}; leaving it untouched (no port-based kill)" -f $CoderPort, $owner)
+        return $false
+    }
     $env:PATH = 'C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.5\bin\x64;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.5\bin;' + $env:PATH
     try {
-        Get-NetTCPConnection -LocalPort 8093 -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique | ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }
-    } catch {
-        LogThrottled 'startcoder-port' 300 "8093 owner lookup failed: $($_.Exception.Message)"
-    }
-    try {
-        $p = Start-Process -FilePath (Join-Path $repo 'outsides\llamacpp\build-cuda\bin\Release\llama-server.exe') `
-            -ArgumentList @('-m', (Join-Path $repo 'GGUF_models\qwen2.5-coder-1.5b-instruct-q4_k_m.gguf'), '--host','127.0.0.1','--port','8093','--ctx-size','2048','--parallel','3','--threads','8','--n-gpu-layers','0','-dev','none') `
+        $p = Start-Process -FilePath (Join-Path $repo 'outsides\llamacpp\build-gcc\bin\llama-server.exe') `
+            -ArgumentList @('-m', (Join-Path $repo 'GGUF_models\qwen2.5-coder-1.5b-instruct-q4_k_m.gguf'), '--host','127.0.0.1','--port',"$CoderPort",'--ctx-size','2048','--parallel','3','--threads','8','--n-gpu-layers','0') `
             -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $runDir 'coder.log') -RedirectStandardError (Join-Path $runDir 'coder.err.log') -ErrorAction Stop
     } catch {
         Log "coder start FAILED: $($_.Exception.Message)"
         return $false
     }
-    Log "coder started pid=$($p.Id)"
-    if ($p) { $p.Dispose() }
-    return $true
-}
-function StartGw {
-    # Start the ONE respawn wrapper (gateway_loop.ps1); it owns the gateway
-    # child and reaps it on every exit, so restarts never leak process
-    # handles or inherited listening sockets (the 2026-11-09 zombie pile).
-    $existing = Get-WrapperProcess
-    if ($existing.Count -gt 0) { Log "gateway wrapper already running pid=$($existing[0].ProcessId)"; return }
-    $wrapperPath = Join-Path $repo 'build\tmp\gateway_loop.ps1'
-    $argLine = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "{0}"' -f $wrapperPath
-    try {
-        $p = Start-Process -FilePath 'powershell' -ArgumentList $argLine -WindowStyle Hidden -PassThru -ErrorAction Stop
-    } catch {
-        Log "gateway wrapper start FAILED: $($_.Exception.Message)"
-        return $false
+    if ($p) {
+        $script:coderProcess = $p
+        $script:coderPid = $p.Id
+        $script:coderStartedAt = Get-Date
+        $script:coderRecord = New-PhoenixOwnedRecord -Process $p -Workspace $repo -Role 'coder' -Port $CoderPort
+        Log ("coder started OWNED pid={0} port={1} workspace={2}" -f $p.Id, $CoderPort, $repo)
+        return $true
     }
-    if ($p) { $script:wrapperPid = $p.Id }
-    Log "gateway wrapper started pid=$($p.Id)"
-    if ($p) { $p.Dispose() }
-    return $true
+    return $false
 }
 function Get-8BCrashLine {
     # A "crash line" = the child itself said why it died.  When there is none,
@@ -1176,27 +910,53 @@ function Check8BDeath {
     $script:eightBProcess = $null
     $script:eightBPid = 0
     $script:eightBStartedAt = $null
+    $script:eightBRecord = $null
 }
 function HealthCheck {
     Sync-GatewayPort
     if ($Manage8B) {
         if ($script:eightBProcess) { Check8BDeath }
-        if (-not (Probe 'http://127.0.0.1:8082/health')) {
-            if ($script:eightBProcess) {
-                Log '8B health probe failed but recorded child is alive -> restart (existing path)'
-            } else {
-                Log '8B down -> restart'
-            }
+        $alive8B = $false
+        if ($script:eightBRecord) { $alive8B = Test-PhoenixOwnedRecord -Record $script:eightBRecord -Workspace $repo }
+        if (-not $alive8B) {
+            Log 'owned 8B not running (record absent or own child exited) -> start own'
             if (Start8B) { Start-SleepHeartbeat -Seconds 60 -Phase '8b-boot' }
+        } elseif (-not (Probe "http://127.0.0.1:$8BPort/health")) {
+            # A failed health probe is never a kill/restart trigger for a live
+            # own child (kills caused cross-line surprises); only an exited own
+            # child is relaunched above.
+            LogThrottled '8b-health' 300 ("owned 8B pid={0} on private port {1} is not healthy; NOT killed/restarted by this probe" -f $script:eightBPid, $8BPort)
         }
     }
     if ($ManageCoder) {
-        if (-not (Probe 'http://127.0.0.1:8093/health')) {
-            Log 'coder down -> restart'
+        if ($script:coderProcess) {
+            try {
+                $script:coderProcess.Refresh()
+                if ($script:coderProcess.HasExited) {
+                    Log ("owned coder gone pid={0} exitCode={1} -> restart own" -f $script:coderPid, $script:coderProcess.ExitCode)
+                    try { $script:coderProcess.Dispose() } catch {}
+                    $script:coderProcess = $null
+                    $script:coderPid = 0
+                    $script:coderStartedAt = $null
+                    $script:coderRecord = $null
+                }
+            } catch {}
+        }
+        $aliveCoder = $false
+        if ($script:coderRecord) { $aliveCoder = Test-PhoenixOwnedRecord -Record $script:coderRecord -Workspace $repo }
+        if (-not $aliveCoder) {
+            Log 'owned coder not running (record absent or own child exited) -> start own'
             if (StartCoder) { Start-SleepHeartbeat -Seconds 60 -Phase 'coder-boot' }
+        } elseif (-not (Probe "http://127.0.0.1:$CoderPort/health")) {
+            LogThrottled 'coder-health' 300 ("owned coder pid={0} on private port {1} is not healthy; NOT killed/restarted by this probe" -f $script:coderPid, $CoderPort)
         }
     }
-    Check-Gateway
+    # The production gateway's lifecycle is EXTERNAL (independent task).  This
+    # probe is read-only: no start, no recycle request, no boot watchdog, no
+    # stall action, no kill.  A missing gateway just makes API calls fail/log.
+    if (-not (Probe "http://127.0.0.1:$($script:gwPort)/api/health")) {
+        LogThrottled 'gateway-external' 300 ("external gateway not healthy on port {0}; no action (independent gateway_loop owns it)" -f $script:gwPort)
+    }
     # Heartbeat after the (potentially slow) health/restart work so a legit
     # 60 s llama-server boot never looks like a wedged supervisor.
     Write-Heartbeat 'health'
@@ -1244,6 +1004,100 @@ function AssignMission($id, $goal) {
             -ContentType 'application/json' -Body $body -TimeoutSec 20 | Out-Null
         return $true
     } catch { return $false }
+}
+
+# ---- ShortGoal code bridge + adoptElite (v12.0 MVP) ----------------------
+# The old train loop put SELF-MOD shortGoals into the text mission workspace,
+# where the model had no code tool and wrote suggestions only.  With
+# -CodeBridge, shortGoals go to the A1.4 free-A edit harness against a full
+# physical copy.  The build is real, and adoptElite is evidence-gated: no B
+# evidence means "experiment", never "adopted".  No production merge happens.
+function Get-CodeBridgeRoot {
+    if ($CodeBridgeRoot) {
+        try { return (Resolve-Path -LiteralPath $CodeBridgeRoot -ErrorAction Stop).Path } catch {}
+    }
+    return (Join-Path $repo 'tools\code_bridge')
+}
+function Get-CodeBridgeWorkspace {
+    if ($CodeBridgeWorkspace) {
+        try { return (Resolve-Path -LiteralPath $CodeBridgeWorkspace -ErrorAction Stop).Path } catch {}
+    }
+    return $repo
+}
+function Invoke-ShortGoalCodeBridge {
+    param([string]$Id, [string]$Goal)
+    $bridgeRoot = Get-CodeBridgeRoot
+    $runner = Join-Path $bridgeRoot 'harness\run_shortgoal_bridge.py'
+    if (-not (Test-Path -LiteralPath $runner)) {
+        Log "code-bridge: runner missing at $runner"
+        return $null
+    }
+    $workspace = Get-CodeBridgeWorkspace
+    if (Test-PerfWindowDeferral -What 'code-bridge') { return $null }
+    $pythonExe = Join-Path $repo 'Python314\python.exe'
+    if (-not (Test-Path -LiteralPath $pythonExe)) { $pythonExe = 'python' }
+    $cbRun = Join-Path $runDir ('code_bridge\' + $Id)
+    try { New-Item -ItemType Directory -Force -Path $cbRun -ErrorAction Stop | Out-Null } catch {}
+    $cbArgs = @($runner, '--goal', $Goal, '--workspace', $workspace,
+                '--root', $bridgeRoot, '--run-dir', $cbRun)
+    Log ("code-bridge start id={0} workspace={1}" -f $Id, $workspace)
+    $r = Invoke-BoundedCommand -FilePath $pythonExe -Arguments $cbArgs `
+        -MaxSec 5400 -Phase 'code-bridge' -Tag ('cb-' + $Id)
+    $resultPath = Join-Path $cbRun 'bridge_result.json'
+    if (Test-Path -LiteralPath $resultPath) {
+        try {
+            $br = Get-Content -LiteralPath $resultPath -Raw -ErrorAction Stop | ConvertFrom-Json
+            Log ("code-bridge done id={0} status={1} editFiles={2} buildOk={3} sec={4}" -f `
+                $Id, $br.status, [int]$br.edit.n_files, [bool]$br.build.ok, $r.sec)
+            return $br
+        } catch { Log ("code-bridge result parse failed id={0}: {1}" -f $Id, $_.Exception.Message) }
+    } else {
+        Log ("code-bridge no result id={0} exit={1} timedOut={2} sec={3}" -f `
+            $Id, $r.exitCode, $r.timedOut, $r.sec)
+    }
+    return $null
+}
+function Adopt-EliteCandidate {
+    param([string]$Id, $BridgeResult, [string]$BEvaluation = '')
+    $bridgeRoot = Get-CodeBridgeRoot
+    $adopt = Join-Path $bridgeRoot 'tools\adopt_elite.py'
+    if (-not (Test-Path -LiteralPath $adopt)) {
+        Log "adoptElite: gate missing at $adopt"
+        return $null
+    }
+    if ($null -eq $BridgeResult) { return $null }
+    if (-not $BEvaluation) { $BEvaluation = $CodeBridgeBEvaluation }
+    $buildEvidence = ''
+    if ($BridgeResult.build_evidence) { $buildEvidence = [string]$BridgeResult.build_evidence }
+    if (-not $buildEvidence) {
+        $buildEvidence = Join-Path (Join-Path $runDir ('code_bridge\' + $Id)) 'candidate_build.json'
+    }
+    $adoptOut = Join-Path (Join-Path $runDir ('code_bridge\' + $Id)) 'adoption.json'
+    $pythonExe = Join-Path $repo 'Python314\python.exe'
+    if (-not (Test-Path -LiteralPath $pythonExe)) { $pythonExe = 'python' }
+    $adoptArgs = @($adopt, '--build', $buildEvidence, '--out', $adoptOut)
+    if ($BEvaluation) { $adoptArgs += @('--b-eval', $BEvaluation) }
+    $r = Invoke-BoundedCommand -FilePath $pythonExe -Arguments $adoptArgs `
+        -MaxSec 300 -Phase 'adopt-elite' -Tag ('adopt-' + $Id)
+    if (Test-Path -LiteralPath $adoptOut) {
+        try {
+            $ad = Get-Content -LiteralPath $adoptOut -Raw -ErrorAction Stop | ConvertFrom-Json
+            $ledger = Join-Path $runDir 'code_bridge\adoption_ledger.jsonl'
+            try {
+                $line = @{ ts = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'); id = $Id;
+                           status = $ad.status; adopted = [bool]$ad.adopted;
+                           reasons = $ad.reasons; build_sha256 = $ad.build_exe_sha256;
+                           production_merge = $false } | ConvertTo-Json -Compress -Depth 6
+                Add-Content -LiteralPath $ledger -Value $line -Encoding utf8 -ErrorAction SilentlyContinue
+            } catch {}
+            Log ("adoptElite id={0} status={1} adopted={2} reasons={3}" -f `
+                $Id, $ad.status, [bool]$ad.adopted, (@($ad.reasons) -join ','))
+            return $ad
+        } catch { Log ("adoptElite parse failed id={0}: {1}" -f $Id, $_.Exception.Message) }
+    } else {
+        Log ("adoptElite no decision id={0} exit={1}" -f $Id, $r.exitCode)
+    }
+    return $null
 }
 
 # ---- parent-side 8B self-test (ops verification; never touches :8082) -----
@@ -1341,7 +1195,7 @@ if ($SelfTestEvalSec -gt 0) {
 
 # ---- probe-only mode (rehearsal / on-demand verification) ---------------
 if ($ProbeEverySec -gt 0) {
-    Log "probe-only mode every ${ProbeEverySec}s (rehearsal; Manage8B=$Manage8B ManageCoder=$ManageCoder BootWatchdogSec=$BootWatchdogSec StallThreshold=$StallThreshold/$StallWindowSec s)"
+    Log "probe-only mode every ${ProbeEverySec}s (rehearsal; Manage8B=$Manage8B ManageCoder=$ManageCoder; gateway lifecycle external; no kills)"
     while ($true) {
         $script:Loop = $script:Loop + 1
         $script:Phase = 'probe'
@@ -1383,7 +1237,19 @@ $phase = 'train'
 $phaseDone = 0
 $round = 0
 $trainItems = 60
+$script:CodeBridgeDone = 0
+$script:CodeBridgeAdopted = 0
+# 2026-12-11: the 40-item MMLU phase was 51.7% of wall time and had produced ZERO scores since
+# 2026-12-08 (178 consecutive timeout cycles, 14.1 GPU-hours wasted); even 8 items still timed out at
+# 900 s because the eval queues behind the exclusive /phx gate.
+# 2026-12-12 (S2, doc/v10.1/decode_mmlu_route_20261212.md): the eval's URL was never the gateway -
+# it already calls :8082/v1 directly; the stall is the /phx gate owning ctx, which starves the slot
+# path regardless of URL.  A private CPU llama-server on :8199 (same GGUF, --n-gpu-layers 0) is off
+# the gate: 8/8 MMLU items completed in 60.5 s with a real score vs 1/8 requests served in 300 s on
+# :8082.  The eval now passes --base-url explicitly.  ACTIVATED 2026-12-12: the :8199 CPU server is
+# provisioned and measured (8 items in 34.9 s, 40 items ~3-6 min, well under EvalMaxSec=900).
 $testItems = 40
+$mmluBaseUrl = 'http://127.0.0.1:8199/v1'   # S2: private CPU server, never the /phx gate
 $item = 0
 while ($true) {
     $script:Loop = $script:Loop + 1
@@ -1398,6 +1264,12 @@ while ($true) {
     # Heartbeat FIRST, then work: a loop that wedges inside HealthCheck still
     # leaves a stale timestamp for the watchdog to act on.
     Write-Heartbeat ('loop:' + $phase)
+    # Cooperative B perf window: pause all mission/build work while another
+    # line holds the quiet window.  No kill, no lane break; just defer.
+    if (Test-PerfWindowDeferral -What 'main-loop') {
+        Start-SleepHeartbeat -Seconds 30 -Phase 'perf-window-wait'
+        continue
+    }
     try {
         # follow the wrapper's rotated port
         Sync-GatewayPort
@@ -1441,6 +1313,24 @@ while ($true) {
                         $n = $phaseDone + $b
                         $isLong = ($n % 5 -eq 4)   # every fifth item is a long mission
                         $goal = if ($isLong) { $longGoals[$n % $longGoals.Count] } else { $shortGoals[$n % $shortGoals.Count] }
+                        # ShortGoal code bridge (opt-in): the text mission path has
+                        # no code tool, so route short SELF-MOD work to a real full
+                        # copy with the A1.4 edit harness, then run the evidence-gated
+                        # adoptElite step.  If max items is reached, fall through to
+                        # the historical mission assignment.
+                        if ($CodeBridge -and -not $isLong -and `
+                            ($CodeBridgeMaxItems -le 0 -or $script:CodeBridgeDone -lt $CodeBridgeMaxItems)) {
+                            $script:CodeBridgeDone++
+                            $cb = Invoke-ShortGoalCodeBridge -Id "tr-$round-$n" -Goal $goal
+                            if ($null -ne $cb -and $cb.status -eq 'edit_and_build_ok') {
+                                $ad = Adopt-EliteCandidate -Id "tr-$round-$n" -BridgeResult $cb
+                                if ($null -ne $ad -and $ad.adopted) {
+                                    $script:CodeBridgeAdopted++
+                                }
+                                $oks++
+                            }
+                            continue
+                        }
                         # The iteration tag changes the field text so the expert
                         # re-arms (it trains on a CHANGED goal, throttled 5 min).
                         if (AssignMission "tr-$round-$n" "SELF-MOD: $goal [iter $round-$n]") { $oks++ }
@@ -1486,28 +1376,50 @@ while ($true) {
                 if ($phaseDone -ge $trainItems) { Log "train phase complete ($phaseDone items)"; $phase = 'test'; $phaseDone = 0 }
             }
             'test' {
+                if ($testItems -le 0) {
+                    # STILL DISABLED.  S2 is evidence-complete (doc/v10.1/decode_mmlu_route_20261212.md):
+                    # :8082 is already the direct server URL and is still starved by the /phx gate,
+                    # while the :8199 CPU server completes 8/8 items in 60.5 s.  Enabling requires the
+                    # :8199 CPU llama-server to be provisioned first (activation step in the doc);
+                    # then set $testItems back to 40 and this guard becomes the health check below.
+                    Log 'mmlu disabled (testItems=0; S2 evidence done, enable after :8199 CPU server is provisioned)'
+                    $phase = 'train'; $phaseDone = 0
+                    break
+                }
                 try {
                     # v10.1-fpfix: the MMLU eval used to block the ONLY heartbeat
                     # publisher for its whole run:
                     #   $out = & $pythonExe $mmluScript --n $testItems 2>&1 | Out-String
                     # It is now bounded + polled: the beat continues every 5 s and
                     # a runaway eval is killed at EvalMaxSec instead of hanging.
-                    Set-SupPhase -Phase 'mmlu' -Label 'mmlu-eval' -Busy
-                    Write-Heartbeat 'mmlu'
+                    # S2 (2026-12-12): the eval is pointed at the private CPU server
+                    # explicitly and only runs when that server is healthy.  The old
+                    # default (:8082/v1) is the same GPU server that owns the /phx
+                    # gate, so it starved: 0/3 requests in 40 s each, 1 request in
+                    # 300 s.  :8199 has no /phx traffic and completed 8 items in 60.5 s.
                     $pythonExe = Join-Path $repo 'Python314\python.exe'
                     $mmluScript = Join-Path $repo 'tools\mmlu_subset_eval.py'
-                    if (-not (Test-Path -LiteralPath $pythonExe)) { Log ("mmlu skipped: python not found at {0}" -f $pythonExe) }
-                    $eval = Invoke-BoundedCommand -FilePath $pythonExe -Arguments @($mmluScript, '--n', "$testItems") -MaxSec $EvalMaxSec -Phase 'mmlu' -Tag 'mmlu'
-                    Write-Heartbeat 'mmlu-done'
-                    if ($eval.timedOut) { Log ("mmlu eval TIMED OUT at ${EvalMaxSec}s -> child killed, supervisor continues") }
-                    if ($eval.error) { Log ("mmlu start failed: " + $eval.error) }
-                    $out = [string]$eval.text
-                    $m = [regex]::Match($out, 'baseline mmlu subset: (\d+)/(\d+) = ([\d\.]+)')
-                    if ($m.Success) {
-                        $rec = @{ ts = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'); correct = [int]$m.Groups[1].Value; total = [int]$m.Groups[2].Value; score = [double]$m.Groups[3].Value } | ConvertTo-Json -Compress
-                        Add-Content -LiteralPath $mmluHist -Value $rec -Encoding utf8
-                        Log "mmlu $($m.Value) (evalSec=$($eval.sec) timedOut=$($eval.timedOut))"
-                    } else { Log ("mmlu parse failed (evalSec={0} timedOut={1})" -f $eval.sec, $eval.timedOut) }
+                    $mmluHealth = ($mmluBaseUrl -replace '/v1$', '/health')
+                    if (Test-PerfWindowDeferral -What 'mmlu') {
+                        Log 'mmlu deferred: cooperative perf window active (no kill, retry next test phase)'
+                    } elseif (-not (Probe $mmluHealth)) {
+                        Log ("mmlu skipped: S2 CPU server not healthy at {0} (start llama-server --port 8199 first)" -f $mmluHealth)
+                    } else {
+                        Set-SupPhase -Phase 'mmlu' -Label 'mmlu-eval' -Busy
+                        Write-Heartbeat 'mmlu'
+                        if (-not (Test-Path -LiteralPath $pythonExe)) { Log ("mmlu skipped: python not found at {0}" -f $pythonExe) }
+                        $eval = Invoke-BoundedCommand -FilePath $pythonExe -Arguments @($mmluScript, '--n', "$testItems", '--base-url', $mmluBaseUrl) -MaxSec $EvalMaxSec -Phase 'mmlu' -Tag 'mmlu'
+                        Write-Heartbeat 'mmlu-done'
+                        if ($eval.timedOut) { Log ("mmlu eval TIMED OUT at ${EvalMaxSec}s -> child killed, supervisor continues") }
+                        if ($eval.error) { Log ("mmlu start failed: " + $eval.error) }
+                        $out = [string]$eval.text
+                        $m = [regex]::Match($out, 'baseline mmlu subset: (\d+)/(\d+) = ([\d\.]+)')
+                        if ($m.Success) {
+                            $rec = @{ ts = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'); correct = [int]$m.Groups[1].Value; total = [int]$m.Groups[2].Value; score = [double]$m.Groups[3].Value } | ConvertTo-Json -Compress
+                            Add-Content -LiteralPath $mmluHist -Value $rec -Encoding utf8
+                            Log "mmlu $($m.Value) (evalSec=$($eval.sec) timedOut=$($eval.timedOut) url=$mmluBaseUrl)"
+                        } else { Log ("mmlu parse failed (evalSec={0} timedOut={1})" -f $eval.sec, $eval.timedOut) }
+                    }
                 } catch { Log "mmlu err: $($_.Exception.GetType().FullName): $($_.Exception.Message)" }
                 finally { Set-SupPhase -Phase 'test' -Label 'mmlu-done' -NotBusy }
                 $phaseDone++
