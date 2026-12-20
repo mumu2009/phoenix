@@ -66,6 +66,18 @@ param(
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 
+# Production protected /api/* rejects the retired local-verify token.  Mint a
+# fresh signed internal token for each request when auth.jwtSecret exists;
+# keep the static token as the explicit fallback for isolated/test instances.
+$script:StabilityOpsAuthReady = $false
+$stabilityOpsAuth = Join-Path $RepoRoot 'build\tmp\phoenix_ops_auth.ps1'
+if (Test-Path -LiteralPath $stabilityOpsAuth) {
+  try {
+    . $stabilityOpsAuth
+    $script:StabilityOpsAuthReady = $true
+  } catch { }
+}
+
 # --------------------------------------------------------------------------
 # small helpers
 # --------------------------------------------------------------------------
@@ -111,6 +123,12 @@ function Resolve-ProcessPath([int]$procId) {
 }
 
 function Get-AuthHeaders {
+  if ($script:StabilityOpsAuthReady) {
+    try {
+      $h = Get-PhoenixAuthHeaders $RepoRoot
+      if ($h -and $h['Authorization']) { return $h }
+    } catch { }
+  }
   return @{ Authorization = "Bearer $AuthToken" }
 }
 
