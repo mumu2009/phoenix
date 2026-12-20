@@ -54,6 +54,23 @@ def _is_under(p: Path, root: Path) -> bool:
         return False
 
 
+def sha256_file(path: Path | None) -> str | None:
+    if not path or not path.is_file():
+        return None
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _as_int(value, default=0):
+    try:
+        return int(value)
+    except Exception:
+        return default
+
+
 def health_ok(base_url: str, timeout: float = 2.0) -> bool:
     health = base_url.rstrip("/")
     if health.endswith("/v1"):
@@ -137,7 +154,13 @@ def build_messages(goal: str, head: str, option_a: str, option_b: str):
             {"role": "user", "content": user}]
 
 
-def call_model(base_url: str, messages, timeout: float):
+def call_model_with_raw(base_url: str, messages, timeout: float):
+    """Return (parsed JSON, full raw response text).
+
+    The raw text is persisted by run_b_eval so an adoption decision can be
+    audited against what the shim actually returned, not just the fields we
+    happened to parse.
+    """
     body = {
         "model": MODEL,
         "messages": messages,
@@ -152,12 +175,19 @@ def call_model(base_url: str, messages, timeout: float):
                  "Authorization": "Bearer local"},
         method="POST")
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read().decode("utf-8", "replace"))
+        raw = r.read().decode("utf-8", "replace")
+    return json.loads(raw), raw
+
+
+def call_model(base_url: str, messages, timeout: float):
+    return call_model_with_raw(base_url, messages, timeout)[0]
 
 
 def run_b_eval(build_path: Path, out_path: Path, *, shim_url: str, pairs: int,
                seed: int, timeout: float, run_dir: Path | None,
-               shim_log: Path | None, root: Path | None, shim_port: int):
+               shim_log: Path | None, root: Path | None, shim_port: int,
+               run_id: str | None = None):
+    out_path = out_path.resolve()
     build = load_json(build_path)
     if build.get("kind") != "code_bridge_candidate_build":
         raise SystemExit("not code_bridge_candidate_build evidence: " + str(build_path))
@@ -167,6 +197,26 @@ def run_b_eval(build_path: Path, out_path: Path, *, shim_url: str, pairs: int,
         if _is_under(exe, PRODUCTION_ROOT) or (str(build.get("workspace")) and
                                                 _is_under(workspace, PRODUCTION_ROOT)):
             raise SystemExit("refusing production path in B evidence: " + str(build_path))
+        if root is not None and _is_under(Path(root), PRODUCTION_ROOT):
+            raise SystemExit("refusing production root: " + str(root))
+        if _is_under(out_path, PRODUCTION_ROOT):
+            raise SystemExit("refusing production output path: " + str(out_path))
+
+    if not run_id:
+        run_id = str(build.get("run_id") or out_path.parent.name)
+
+    # Fail closed BEFORE spending provider calls if the candidate evidence is
+    # internally inconsistent.  These reasons are exported in the B result and
+    # are also rechecked by adopt_elite.py.
+    preflight = []
+    if not build.get("ok") or _as_int(build.get("rc", 1), 1) != 0:
+        preflight.append("BUILD_NOT_OK")
+    if not exe.is_file():
+        preflight.append("BUILD_EXE_MISSING")
+    elif build.get("exe_sha256") != sha256_file(exe):
+        preflight.append("BUILD_EXE_HASH_MISMATCH")
+    if build.get("run_id") and str(build.get("run_id")) != str(run_id):
+        preflight.append("BUILD_RUN_ID_MISMATCH")
 
     goal = str(build.get("goal", ""))
     head = str(build.get("source_head", ""))
@@ -174,6 +224,8 @@ def run_b_eval(build_path: Path, out_path: Path, *, shim_url: str, pairs: int,
     patch = ""
     if patch_path.is_file():
         patch = patch_path.read_text(encoding="utf-8", errors="replace")
+    if not patch.strip():
+        preflight.append("CANDIDATE_PATCH_MISSING")
     candidate_text = (
         "Candidate change (full build passed; exe sha256 "
         f"{build.get('exe_sha256')}):\n" + (patch[:6000] or "(no patch text available)"))
@@ -188,56 +240,69 @@ def run_b_eval(build_path: Path, out_path: Path, *, shim_url: str, pairs: int,
 
     lock_path = (run_dir / "a_agent.lock") if run_dir else None
     a_lock_before = bool(lock_path and lock_path.exists())
-    log_path = shim_log if shim_log else None
+    log_path = shim_log
     log_lines_before = None
     if log_path and log_path.is_file():
         log_lines_before = len(log_path.read_text(encoding="utf-8", errors="replace").splitlines())
 
     records = []
+    raw_records = []
     provider_errors = 0
     model_violations = 0
     valid = 0
     candidate_wins = 0
     started_shim = ensure_shim(shim_url, root, shim_port)
     try:
-        for i in range(pairs):
-            order = orders[i]
-            if order == "candidate_first":
-                option_a, option_b = candidate_text, baseline_text
-                cand_pos = "A"
-            else:
-                option_a, option_b = baseline_text, candidate_text
-                cand_pos = "B"
-            msgs = build_messages(goal, head, option_a, option_b)
-            rec = {"pair": i + 1, "order": order, "candidate_position": cand_pos,
-                   "prompt_sha256": sha256_text(json.dumps(msgs, ensure_ascii=False)),
-                   "ok": False}
-            try:
-                resp = call_model(shim_url, msgs, timeout)
-                ch0 = (resp.get("choices") or [{}])[0]
-                content = str((ch0.get("message") or {}).get("content") or "")
-                model = str(resp.get("model") or "")
-                rec["response_model"] = model
-                rec["response_content"] = content[:500]
-                if model != MODEL:
-                    model_violations += 1
-                    rec["error"] = "model_violation"
+        if preflight:
+            raw_records.append({"pair": 0, "phase": "preflight",
+                                "error": "preflight rejected before provider calls",
+                                "preflight_reasons": preflight})
+        else:
+            for i in range(pairs):
+                order = orders[i]
+                if order == "candidate_first":
+                    option_a, option_b = candidate_text, baseline_text
+                    cand_pos = "A"
                 else:
-                    choice = parse_choice(content)
-                    rec["choice"] = choice
-                    if choice is None:
-                        rec["error"] = "unparseable_choice"
+                    option_a, option_b = baseline_text, candidate_text
+                    cand_pos = "B"
+                msgs = build_messages(goal, head, option_a, option_b)
+                prompt_sha = sha256_text(json.dumps(msgs, ensure_ascii=False))
+                rec = {"pair": i + 1, "order": order, "candidate_position": cand_pos,
+                       "prompt_sha256": prompt_sha, "ok": False}
+                raw_rec = {"pair": i + 1, "order": order, "candidate_position": cand_pos,
+                           "endpoint": shim_url.rstrip("/") + "/chat/completions",
+                           "model_requested": MODEL, "prompt_sha256": prompt_sha,
+                           "raw_response": None}
+                try:
+                    resp, raw = call_model_with_raw(shim_url, msgs, timeout)
+                    raw_rec["raw_response"] = raw
+                    ch0 = (resp.get("choices") or [{}])[0]
+                    content = str((ch0.get("message") or {}).get("content") or "")
+                    model = str(resp.get("model") or "")
+                    rec["response_model"] = model
+                    rec["response_content"] = content[:500]
+                    if model != MODEL:
+                        model_violations += 1
+                        rec["error"] = "model_violation"
                     else:
-                        rec["ok"] = True
-                        valid += 1
-                        win = (choice == cand_pos)
-                        rec["candidate_win"] = win
-                        if win:
-                            candidate_wins += 1
-            except Exception as exc:  # provider/network/timeout failure is evidence
-                provider_errors += 1
-                rec["error"] = f"{type(exc).__name__}: {exc}"
-            records.append(rec)
+                        choice = parse_choice(content)
+                        rec["choice"] = choice
+                        if choice is None:
+                            rec["error"] = "unparseable_choice"
+                        else:
+                            rec["ok"] = True
+                            valid += 1
+                            win = (choice == cand_pos)
+                            rec["candidate_win"] = win
+                            if win:
+                                candidate_wins += 1
+                except Exception as exc:  # provider/network/timeout failure is evidence
+                    provider_errors += 1
+                    rec["error"] = f"{type(exc).__name__}: {exc}"
+                    raw_rec["error"] = rec["error"]
+                records.append(rec)
+                raw_records.append(raw_rec)
     finally:
         if started_shim is not None:
             try:
@@ -250,32 +315,55 @@ def run_b_eval(build_path: Path, out_path: Path, *, shim_url: str, pairs: int,
                     pass
 
     a_lock_after = bool(lock_path and lock_path.exists())
-    log_delta_ok = True
+    log_observed = bool(log_path and log_path.is_file())
     log_lines_after = None
-    if log_path and log_lines_before is not None and log_path.is_file():
+    log_delta = None
+    log_delta_ok = False
+    if log_observed:
         log_lines_after = len(log_path.read_text(encoding="utf-8", errors="replace").splitlines())
-        # Every shim call during the B window must be one of our B calls.
-        log_delta_ok = (log_lines_after - log_lines_before) <= pairs
+        if log_lines_before is None:
+            log_delta = log_lines_after
+        else:
+            log_delta = log_lines_after - log_lines_before
+        # Every shim call during the B window must be one of our B calls, and
+        # the call log must actually have been observed with exactly one line
+        # per B pair.  A missing/unwritable/partial log is NOT treated as
+        # "no A calls".
+        log_delta_ok = (log_delta == pairs)
 
-    no_a_calls = (not a_lock_before) and (not a_lock_after) and log_delta_ok
+    no_a_calls = (not a_lock_before) and (not a_lock_after) and log_observed and log_delta_ok
     no_provider_error = provider_errors == 0
     no_model_violation = model_violations == 0
     passed = bool(
-        pairs >= 4 and valid >= pairs and valid >= 4
+        not preflight
+        and pairs >= 4 and valid >= pairs and valid >= 4
         and no_provider_error and no_model_violation and no_a_calls
         and candidate_wins * 2 > valid)
     verdict = "KEEP" if passed else "REJECT"
 
     pairs_evidence = out_path.parent / (out_path.stem + "_pairs.jsonl")
+    raw_evidence = out_path.parent / (out_path.stem + "_raw.jsonl")
     pairs_evidence.parent.mkdir(parents=True, exist_ok=True)
     with pairs_evidence.open("w", encoding="utf-8") as fh:
         for rec in records:
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    with raw_evidence.open("w", encoding="utf-8") as fh:
+        for rec in raw_records:
+            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+    evidence_files = [str(pairs_evidence), str(raw_evidence)]
+    evidence_manifest = [{
+        "path": str(p),
+        "sha256": sha256_file(p),
+        "bytes": p.stat().st_size,
+    } for p in (pairs_evidence, raw_evidence)]
 
     result = {
         "kind": "B_EVALUATION",
         "evaluated": started,
         "finished": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "run_id": str(run_id),
+        "build_evidence_sha256": sha256_file(build_path),
         "model": MODEL,
         "model_pin": MODEL,
         "shim_url": shim_url,
@@ -287,14 +375,18 @@ def run_b_eval(build_path: Path, out_path: Path, *, shim_url: str, pairs: int,
         "order_control": len(set(orders)) > 1,
         "no_a_calls_during_b": no_a_calls,
         "a_agent_lock_absent": (not a_lock_before) and (not a_lock_after),
+        "shim_log_observed": log_observed,
+        "shim_log_delta": log_delta,
         "no_provider_error": no_provider_error,
         "provider_errors": provider_errors,
         "no_model_violation": no_model_violation,
         "model_violations": model_violations,
+        "preflight_reasons": preflight,
         "passed": passed,
         "verdict": verdict,
         "candidate_build_sha256": build.get("exe_sha256"),
-        "evidence_files": [str(pairs_evidence)],
+        "evidence_files": evidence_files,
+        "evidence_manifest": evidence_manifest,
         "pairs": records,
         "production_merge": False,
     }
@@ -316,11 +408,18 @@ def main():
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--timeout", type=float, default=120.0)
     ap.add_argument("--run-dir", default="")
+    ap.add_argument("--run-id", default="")
     ap.add_argument("--shim-log", default="")
     a = ap.parse_args()
-    out = Path(a.out)
-    run_dir = Path(a.run_dir) if a.run_dir else out.parent
-    root = Path(a.root) if a.root else None
+    out = Path(a.out).resolve()
+    run_dir = Path(a.run_dir).resolve() if a.run_dir else out.parent
+    root = Path(a.root).resolve() if a.root else None
+    if not os.environ.get("BRIDGE_ALLOW_PRODUCTION") == "1":
+        for p in (out, run_dir):
+            if _is_under(p, PRODUCTION_ROOT):
+                raise SystemExit("refusing production path: " + str(p))
+        if root is not None and _is_under(root, PRODUCTION_ROOT):
+            raise SystemExit("refusing production root: " + str(root))
     shim_url = a.shim_url or os.environ.get("BRIDGE_SHIM_URL") or \
         f"http://127.0.0.1:{a.shim_port}/v1"
     if a.shim_log:
@@ -334,10 +433,10 @@ def main():
     res = run_b_eval(
         Path(a.build), out, shim_url=shim_url, pairs=a.pairs, seed=seed,
         timeout=a.timeout, run_dir=run_dir,
-        shim_log=shim_log if shim_log.is_file() else None,
-        root=root, shim_port=a.shim_port)
+        shim_log=shim_log, root=root, shim_port=a.shim_port,
+        run_id=a.run_id or None)
     print(json.dumps({k: res[k] for k in (
-        "kind", "model", "target_pairs", "valid_pairs", "candidate_wins",
+        "kind", "run_id", "model", "target_pairs", "valid_pairs", "candidate_wins",
         "order_control", "no_a_calls_during_b", "no_provider_error",
         "no_model_violation", "passed", "verdict")}, ensure_ascii=False),
         flush=True)

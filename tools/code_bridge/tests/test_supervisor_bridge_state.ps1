@@ -42,6 +42,46 @@ try {
     Assert-True ($nextRound -eq 5) 'next round is 5, never tr-1-0 again'
     Assert-True ($r2.Identity.epoch -eq $r1.Identity.epoch) 'epoch persists across restart'
 
+    # 2b. stale bridge_result/build/adoption in the active tree: restart must
+    # archive all of them untouched and ownership must reject them as current.
+    $staleRun = Join-Path $td 'stale_restart'
+    $staleCb = Join-Path $staleRun 'code_bridge\tr-9-4'
+    New-Item -ItemType Directory -Force -Path $staleCb | Out-Null
+    $staleResult = Join-Path $staleCb 'bridge_result.json'
+    $staleBuild = Join-Path $staleCb 'candidate_build.json'
+    $staleAdopt = Join-Path $staleCb 'adoption.json'
+    [System.IO.File]::WriteAllText($staleResult, (@{
+        run_id = 'tr-9-4'; run_dir = $staleCb; status = 'edit_and_build_ok'
+        build = @{ ok = $true; exe_sha256 = ('a' * 64) }
+    } | ConvertTo-Json -Depth 6))
+    [System.IO.File]::WriteAllText($staleBuild, (@{
+        kind = 'code_bridge_candidate_build'; ok = $true; run_id = 'tr-9-4'
+    } | ConvertTo-Json -Depth 6))
+    [System.IO.File]::WriteAllText($staleAdopt, (@{
+        kind = 'adoptElite_decision'; adopted = $true; status = 'adopted_for_merge_review'
+    } | ConvertTo-Json -Depth 6))
+    $hashesBefore = @{}
+    foreach ($f in @($staleResult, $staleBuild, $staleAdopt)) {
+        $hashesBefore[$f] = (Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash
+    }
+    $staleObj = [pscustomobject]@{ run_id = 'tr-9-4'; run_dir = $staleCb }
+    $rs = Initialize-BridgeRunState -RunDir $staleRun
+    Assert-True ([bool]$rs.ArchivePath) 'stale active bridge tree archived on restart'
+    Assert-True ($rs.Identity.lastRound -eq 9) 'stale max round recovered (9)'
+    Assert-True (@(Get-ChildItem -LiteralPath $rs.Paths.BridgeDir -Force).Count -eq 0) 'fresh tree after stale restart is empty'
+    foreach ($leaf in @('bridge_result.json', 'candidate_build.json', 'adoption.json')) {
+        $archived = Join-Path (Join-Path $rs.ArchivePath 'tr-9-4') $leaf
+        Assert-True (Test-Path -LiteralPath $archived) "stale $leaf preserved"
+        $beforeKey = @($hashesBefore.Keys | Where-Object { $_ -like ('*\' + $leaf) })[0]
+        Assert-True ((Get-FileHash -LiteralPath $archived -Algorithm SHA256).Hash -eq $hashesBefore[$beforeKey]) "stale $leaf bytes unchanged"
+    }
+    Assert-True (-not (Test-BridgeResultOwnedByRun -BridgeResult $staleObj -RunDir $staleRun -RunId 'tr-10-0')) 'stale bridge_result rejected for new round'
+    $freshCb = Join-Path $rs.Paths.BridgeDir 'tr-10-0'
+    $freshObj = [pscustomobject]@{ run_id = 'tr-10-0'; run_dir = $freshCb }
+    Assert-True (Test-BridgeResultOwnedByRun -BridgeResult $freshObj -RunDir $staleRun -RunId 'tr-10-0') 'current bridge_result accepted'
+    Assert-True (-not (Test-BridgeEvidenceOwnedByRun -Path $staleResult -RunDir $staleRun -RunId 'tr-10-0')) 'archived stale evidence is not current evidence'
+    Assert-True (Test-BridgeEvidenceOwnedByRun -Path (Join-Path $freshCb 'candidate_build.json') -RunDir $staleRun -RunId 'tr-10-0') 'current-round evidence accepted'
+
     # 3. completed-goal ledger persists and selection skips completed goals
     $goals = @('goal A', 'goal B', 'goal C')
     $ledger = Get-BridgeGoalLedger -RunDir $run
@@ -53,6 +93,12 @@ try {
     Assert-True (-not (Test-BridgeGoalCompleted -Ledger $ledgerReload -Goal 'goal B')) 'uncompleted goal not in ledger'
     $sel2 = Select-BridgeGoal -Goals $goals -Ledger $ledgerReload -Cursor 0
     Assert-True ($sel2.Goal -eq 'goal B' -and $sel2.Index -eq 1) 'selection skips completed goal A'
+    # Simulate another supervisor restart after goal A was persisted.
+    $restartAfterLedger = Initialize-BridgeRunState -RunDir $run
+    $ledgerReload = Get-BridgeGoalLedger -RunDir $run
+    Assert-True (Test-BridgeGoalCompleted -Ledger $ledgerReload -Goal 'goal A') 'completed goal survives restart'
+    Assert-True ((Select-BridgeGoal -Goals $goals -Ledger $ledgerReload -Cursor 0).Goal -eq 'goal B') 'post-restart selection still skips completed goal A'
+    Assert-True ((Select-BridgeGoal -Goals $goals -Ledger $ledgerReload -Cursor 0).Goal -ne 'goal A') 'completed goal is never repeated after restart'
     $sel3 = Select-BridgeGoal -Goals $goals -Ledger $ledgerReload -Cursor $sel2.Cursor
     Assert-True ($sel3.Goal -eq 'goal C') 'selection continues to goal C'
     $ledgerReload = Set-BridgeGoalCompleted -RunDir $run -Goal 'goal B' -Status 'mission_completed' -Ledger $ledgerReload
@@ -78,7 +124,8 @@ try {
     Assert-True ($supTools -eq $supTmp) 'tools and build/tmp supervisor copies identical'
     foreach ($needle in @('Initialize-BridgeRunState', 'Save-BridgeRunIdentity',
                            'Select-BridgeGoal', 'Set-BridgeGoalCompleted',
-                           'b_evaluation', 'Get-BridgeGoalLedger')) {
+                           'b_evaluation', 'Get-BridgeGoalLedger',
+                           'Test-BridgeResultOwnedByRun', 'Test-BridgeEvidenceOwnedByRun')) {
         Assert-True ($supTools.Contains($needle)) "supervisor wires $needle"
     }
     # both copies must parse cleanly

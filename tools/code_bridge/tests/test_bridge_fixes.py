@@ -102,7 +102,7 @@ class MockShim:
         self.server.server_close()
 
 
-def make_build_fixture(d: Path, workspace: Path | None = None):
+def make_build_fixture(d: Path, workspace: Path | None = None, run_id: str = "run"):
     exe = d / "phoenix_main.exe"
     exe.write_bytes(b"fixture-candidate-binary")
     log = d / "build.log"
@@ -115,6 +115,7 @@ def make_build_fixture(d: Path, workspace: Path | None = None):
         "kind": "code_bridge_candidate_build",
         "ok": True, "rc": 0, "exe": str(exe),
         "exe_sha256": adopt_elite.sha256(exe), "log": str(log),
+        "run_id": run_id,
         "goal": "make the comment exact",
         "workspace": str(workspace or d / "workspace"),
         "edit_patch": str(patch),
@@ -123,6 +124,55 @@ def make_build_fixture(d: Path, workspace: Path | None = None):
     bp = d / "candidate_build.json"
     bp.write_text(json.dumps(build), encoding="utf-8")
     return bp, build
+
+
+def make_b_evidence_fixture(d: Path, build: dict, build_path: Path,
+                            run_id: str = "run", verdict: str = "KEEP"):
+    """Write internally consistent pair/raw evidence + manifest for gate tests."""
+    run_dir = d / "run"
+    run_dir.mkdir(exist_ok=True)
+    pairs = run_dir / "b_evaluation_pairs.jsonl"
+    raw = run_dir / "b_evaluation_raw.jsonl"
+    pair_rows, raw_rows = [], []
+    win = verdict == "KEEP"
+    for i in range(4):
+        order = "candidate_first" if i % 2 == 0 else "baseline_first"
+        pos = "A" if order == "candidate_first" else "B"
+        choice = pos if win else ("B" if pos == "A" else "A")
+        content = json.dumps({"choice": choice})
+        pair_rows.append({
+            "pair": i + 1, "order": order, "candidate_position": pos,
+            "ok": True, "choice": choice, "candidate_win": win,
+            "response_model": MODEL, "response_content": content,
+        })
+        raw_rows.append({
+            "pair": i + 1, "order": order, "candidate_position": pos,
+            "raw_response": json.dumps({
+                "model": MODEL,
+                "choices": [{"message": {"content": content}}],
+            }),
+        })
+    pairs.write_text("".join(json.dumps(r) + "\n" for r in pair_rows), encoding="utf-8")
+    raw.write_text("".join(json.dumps(r) + "\n" for r in raw_rows), encoding="utf-8")
+    b = {
+        "kind": "B_EVALUATION", "model": MODEL, "model_pin": MODEL,
+        "run_id": run_id, "target_pairs": 4, "valid_pairs": 4,
+        "candidate_wins": 4 if win else 0,
+        "order_control": True, "no_a_calls_during_b": True,
+        "shim_log_observed": True, "shim_log_delta": 4,
+        "no_provider_error": True, "no_model_violation": True,
+        "passed": win, "verdict": verdict,
+        "candidate_build_sha256": build["exe_sha256"],
+        "build_evidence_sha256": adopt_elite.sha256(build_path),
+        "evidence_files": [str(pairs), str(raw)],
+        "evidence_manifest": [
+            {"path": str(p), "sha256": adopt_elite.sha256(p), "bytes": p.stat().st_size}
+            for p in (pairs, raw)
+        ],
+    }
+    bpath = run_dir / "b_evaluation.json"
+    bpath.write_text(json.dumps(b), encoding="utf-8")
+    return bpath, b
 
 
 class BridgeFixTests(unittest.TestCase):
@@ -176,29 +226,24 @@ class BridgeFixTests(unittest.TestCase):
             no_b = adopt_elite.evaluate(bp, None)
             self.assertFalse(no_b["adopted"])
             self.assertIn("B_EVIDENCE_NOT_RUN", no_b["reasons"])
-            b = {
-                "kind": "B_EVALUATION", "model": MODEL, "model_pin": MODEL,
-                "target_pairs": 4, "valid_pairs": 4, "order_control": True,
-                "no_a_calls_during_b": True, "no_provider_error": True,
-                "no_model_violation": True, "passed": True, "verdict": "KEEP",
-                "candidate_build_sha256": build["exe_sha256"],
-                "evidence_files": ["fixture"],
-            }
-            bpath = d / "b.json"
-            bpath.write_text(json.dumps(b), encoding="utf-8")
+            bpath, _ = make_b_evidence_fixture(d, build, bp)
             keep = adopt_elite.evaluate(bp, bpath)
-            self.assertTrue(keep["adopted"])
+            self.assertTrue(keep["adopted"], keep)
             self.assertEqual(keep["status"], "adopted_for_merge_review")
             # a build evidence whose workspace is production must never adopt
             prod_build = dict(build, workspace=r"E:\079\v6.0Alixander\phoenix")
             pp = d / "prod_build.json"
             pp.write_text(json.dumps(prod_build), encoding="utf-8")
-            prod = adopt_elite.evaluate(pp, bpath)
+            prod_bpath, _ = make_b_evidence_fixture(d, prod_build, pp, run_id="run")
+            prod = adopt_elite.evaluate(pp, prod_bpath)
             self.assertFalse(prod["adopted"])
             self.assertIn("BUILD_WORKSPACE_IS_PRODUCTION_PATH", prod["reasons"])
 
     def _run_b_eval(self, shim: MockShim, d: Path, *, lock: bool = False,
-                    pairs: int = 4, seed: int = 7):
+                    pairs: int = 4, seed: int = 7, observe_log: bool = True):
+        # b_eval now requires an observed shim call log (fail closed on an
+        # unobservable/missing log).  Point the mock shim at root/evidence.
+        shim.log_path = (d / "evidence" / "shim_calls.jsonl") if observe_log else None
         bp, build = make_build_fixture(d)
         run_dir = d / "run"
         run_dir.mkdir(exist_ok=True)
@@ -287,6 +332,10 @@ class BridgeFixTests(unittest.TestCase):
                 root = d / "bridge"
                 (root / "harness").mkdir(parents=True)
                 (root / "tools").mkdir(parents=True)
+                log_path = root / "evidence" / "shim_calls.jsonl"
+                log_path.parent.mkdir(parents=True)
+                log_path.write_text("", encoding="utf-8")
+                shim.log_path = log_path
                 # stub compiler: emits a candidate binary and exits 0
                 (root / "harness" / "build_candidate.py").write_text(
                     "import sys, pathlib\n"
@@ -323,6 +372,16 @@ class BridgeFixTests(unittest.TestCase):
                 self.assertEqual(b["kind"], "B_EVALUATION")
                 self.assertEqual(b["verdict"], "KEEP")
                 self.assertEqual(b["candidate_build_sha256"], br["build"]["exe_sha256"])
+                self.assertEqual(b["run_id"], "run")
+                self.assertEqual(b["build_evidence_sha256"],
+                                 adopt_elite.sha256(run_dir / "candidate_build.json"))
+                self.assertTrue(b["evidence_files"])
+                self.assertEqual(len(b["evidence_manifest"]), 2)
+                raw = [Path(p) for p in b["evidence_files"] if p.endswith("_raw.jsonl")][0]
+                self.assertTrue(raw.is_file())
+                raw_rows = [json.loads(x) for x in raw.read_text(encoding="utf-8").splitlines()]
+                self.assertEqual(len(raw_rows), 4)
+                self.assertTrue(all(r["raw_response"] for r in raw_rows))
                 self.assertTrue(br["b"]["passed"])
                 dec = adopt_elite.evaluate(run_dir / "candidate_build.json",
                                            Path(br["b_evaluation"]))
@@ -389,6 +448,81 @@ class BridgeFixTests(unittest.TestCase):
                 dec = adopt_elite.evaluate(bp, d / "run" / "b_evaluation.json")
                 self.assertFalse(dec["adopted"])
                 self.assertIn("B_NOT_KEEP", dec["reasons"])
+        finally:
+            shim.close()
+
+
+    def test_adopt_rejects_stale_or_tampered_b_evidence(self):
+        with tempfile.TemporaryDirectory(prefix="adopt_stale_") as td:
+            base = Path(td)
+            for case in ("stale_run_id", "missing_raw", "tampered_pairs",
+                         "unobserved_log"):
+                d = base / case
+                d.mkdir()
+                bp, build = make_build_fixture(d)
+                bpath, b = make_b_evidence_fixture(d, build, bp)
+                if case == "stale_run_id":
+                    b["run_id"] = "tr-old-run"
+                    reasons = ["B_RUN_ID_MISMATCH"]
+                    bpath.write_text(json.dumps(b), encoding="utf-8")
+                elif case == "unobserved_log":
+                    b["shim_log_observed"] = False
+                    b["shim_log_delta"] = 0
+                    reasons = ["B_SHIM_LOG_NOT_OBSERVED", "B_SHIM_LOG_COUNT_MISMATCH"]
+                    bpath.write_text(json.dumps(b), encoding="utf-8")
+                elif case == "missing_raw":
+                    Path(b["evidence_files"][1]).unlink()
+                    reasons = ["B_EVIDENCE_FILE_MISSING"]
+                else:
+                    pairs = Path(b["evidence_files"][0])
+                    pairs.write_text(pairs.read_text(encoding="utf-8") + '{"pair":99}\n',
+                                     encoding="utf-8")
+                    reasons = ["B_EVIDENCE_HASH_MISMATCH"]
+                dec = adopt_elite.evaluate(bp, bpath)
+                self.assertFalse(dec["adopted"], (case, dec))
+                for reason in reasons:
+                    self.assertIn(reason, dec["reasons"], (case, dec["reasons"]))
+
+    def test_b_eval_missing_patch_fails_closed_with_raw_preflight(self):
+        shim = MockShim()
+        try:
+            with tempfile.TemporaryDirectory(prefix="b_preflight_") as td:
+                d = Path(td)
+                shim.log_path = d / "evidence" / "shim_calls.jsonl"
+                bp, build = make_build_fixture(d)
+                build["edit_patch"] = str(d / "missing.patch")
+                bp.write_text(json.dumps(build), encoding="utf-8")
+                out = d / "run" / "b_evaluation.json"
+                p = subprocess.run(
+                    [sys.executable, str(BRIDGE_ROOT / "tools" / "b_eval.py"),
+                     "--build", str(bp), "--out", str(out), "--root", str(d),
+                     "--shim-url", shim.url, "--run-dir", str(out.parent),
+                     "--pairs", "4", "--seed", "7", "--timeout", "20"],
+                    capture_output=True, text=True, timeout=90)
+                self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+                res = json.loads(out.read_text(encoding="utf-8"))
+                self.assertEqual(res["valid_pairs"], 0)
+                self.assertFalse(res["passed"])
+                self.assertEqual(res["verdict"], "REJECT")
+                self.assertIn("CANDIDATE_PATCH_MISSING", res["preflight_reasons"])
+                self.assertEqual(len(shim.requests), 0)
+                raw = Path(res["evidence_files"][1])
+                self.assertTrue(raw.is_file())
+                first = json.loads(raw.read_text(encoding="utf-8").splitlines()[0])
+                self.assertIn("CANDIDATE_PATCH_MISSING", first["preflight_reasons"])
+                self.assertFalse(adopt_elite.evaluate(bp, out)["adopted"])
+        finally:
+            shim.close()
+
+    def test_b_eval_missing_shim_log_is_not_treated_as_no_a_calls(self):
+        shim = MockShim()
+        try:
+            with tempfile.TemporaryDirectory(prefix="b_log_missing_") as td:
+                res, _ = self._run_b_eval(shim, Path(td), observe_log=False)
+                self.assertFalse(res["shim_log_observed"])
+                self.assertFalse(res["no_a_calls_during_b"])
+                self.assertEqual(res["verdict"], "REJECT")
+                self.assertFalse(res["passed"])
         finally:
             shim.close()
 

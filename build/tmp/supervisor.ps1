@@ -1062,15 +1062,39 @@ function Invoke-ShortGoalCodeBridge {
     if (-not (Test-Path -LiteralPath $pythonExe)) { $pythonExe = 'python' }
     $cbRun = Join-Path $runDir ('code_bridge\' + $Id)
     try { New-Item -ItemType Directory -Force -Path $cbRun -ErrorAction Stop | Out-Null } catch {}
+    $resultPath = Join-Path $cbRun 'bridge_result.json'
+    $resultHashBefore = ''
+    if (Test-Path -LiteralPath $resultPath) {
+        try { $resultHashBefore = (Get-FileHash -LiteralPath $resultPath -Algorithm SHA256 -ErrorAction Stop).Hash } catch {}
+    }
     $cbArgs = @($runner, '--goal', $Goal, '--workspace', $workspace,
                 '--root', $bridgeRoot, '--run-dir', $cbRun)
     Log ("code-bridge start id={0} workspace={1}" -f $Id, $workspace)
     $r = Invoke-BoundedCommand -FilePath $pythonExe -Arguments $cbArgs `
         -MaxSec 14400 -Phase 'code-bridge' -Tag ('cb-' + $Id)
-    $resultPath = Join-Path $cbRun 'bridge_result.json'
+    if ($r.timedOut) {
+        Log ("code-bridge timeout id={0} sec={1}" -f $Id, $r.sec)
+        return $null
+    }
+    if ($null -ne $r.exitCode -and [int]$r.exitCode -ne 0) {
+        Log ("code-bridge failed id={0} exit={1}; refusing any pre-existing bridge_result" -f `
+            $Id, $r.exitCode)
+        return $null
+    }
     if (Test-Path -LiteralPath $resultPath) {
         try {
+            # A stale result from an earlier process must never be reported as
+            # this run's success, even if the runner refused to overwrite it.
+            $resultHashAfter = (Get-FileHash -LiteralPath $resultPath -Algorithm SHA256 -ErrorAction Stop).Hash
+            if ($resultHashBefore -and $resultHashAfter -eq $resultHashBefore) {
+                Log ("code-bridge stale result id={0}: bridge_result.json was not rewritten" -f $Id)
+                return $null
+            }
             $br = Get-Content -LiteralPath $resultPath -Raw -ErrorAction Stop | ConvertFrom-Json
+            if (-not (Test-BridgeResultOwnedByRun -BridgeResult $br -RunDir $runDir -RunId $Id)) {
+                Log ("code-bridge stale result id={0}: run_id/run_dir does not belong to this round" -f $Id)
+                return $null
+            }
             Log ("code-bridge done id={0} status={1} editFiles={2} buildOk={3} sec={4}" -f `
                 $Id, $br.status, [int]$br.edit.n_files, [bool]$br.build.ok, $r.sec)
             return $br
@@ -1090,9 +1114,20 @@ function Adopt-EliteCandidate {
         return $null
     }
     if ($null -eq $BridgeResult) { return $null }
+    if (-not (Test-BridgeResultOwnedByRun -BridgeResult $BridgeResult -RunDir $runDir -RunId $Id)) {
+        Log ("adoptElite stale result id={0}: run_id/run_dir does not belong to this round" -f $Id)
+        return $null
+    }
     if (-not $BEvaluation) { $BEvaluation = $CodeBridgeBEvaluation }
     $buildEvidence = ''
-    if ($BridgeResult.build_evidence) { $buildEvidence = [string]$BridgeResult.build_evidence }
+    if ($BridgeResult.build_evidence) {
+        $candidateBuild = [string]$BridgeResult.build_evidence
+        if (Test-BridgeEvidenceOwnedByRun -Path $candidateBuild -RunDir $runDir -RunId $Id) {
+            $buildEvidence = $candidateBuild
+        } else {
+            Log ("adoptElite ignored build evidence outside current round id={0}: {1}" -f $Id, $candidateBuild)
+        }
+    }
     if (-not $buildEvidence) {
         $buildEvidence = Join-Path (Join-Path $runDir ('code_bridge\' + $Id)) 'candidate_build.json'
     }
@@ -1100,21 +1135,46 @@ function Adopt-EliteCandidate {
     # successful build.  Use it unless the operator pinned one explicitly.
     if (-not $BEvaluation) {
         if ($BridgeResult.b_evaluation) {
-            $BEvaluation = [string]$BridgeResult.b_evaluation
+            $candidateB = [string]$BridgeResult.b_evaluation
+            if (Test-BridgeEvidenceOwnedByRun -Path $candidateB -RunDir $runDir -RunId $Id) {
+                $BEvaluation = $candidateB
+            } else {
+                Log ("adoptElite ignored B evidence outside current round id={0}: {1}" -f $Id, $candidateB)
+            }
         } elseif ($BridgeResult.run_dir) {
             $autoB = Join-Path ([string]$BridgeResult.run_dir) 'b_evaluation.json'
-            if (Test-Path -LiteralPath $autoB) { $BEvaluation = $autoB }
+            if ((Test-BridgeEvidenceOwnedByRun -Path $autoB -RunDir $runDir -RunId $Id) -and
+                (Test-Path -LiteralPath $autoB)) { $BEvaluation = $autoB }
         }
     }
     $adoptOut = Join-Path (Join-Path $runDir ('code_bridge\' + $Id)) 'adoption.json'
+    $adoptHashBefore = ''
+    if (Test-Path -LiteralPath $adoptOut) {
+        try { $adoptHashBefore = (Get-FileHash -LiteralPath $adoptOut -Algorithm SHA256 -ErrorAction Stop).Hash } catch {}
+    }
     $pythonExe = Join-Path $repo 'Python314\python.exe'
     if (-not (Test-Path -LiteralPath $pythonExe)) { $pythonExe = 'python' }
     $adoptArgs = @($adopt, '--build', $buildEvidence, '--out', $adoptOut)
     if ($BEvaluation) { $adoptArgs += @('--b-eval', $BEvaluation) }
     $r = Invoke-BoundedCommand -FilePath $pythonExe -Arguments $adoptArgs `
         -MaxSec 300 -Phase 'adopt-elite' -Tag ('adopt-' + $Id)
+    if ($r.timedOut) {
+        Log ("adoptElite timeout id={0} sec={1}; refusing any pre-existing adoption.json" -f $Id, $r.sec)
+        return $null
+    }
+    if ($null -ne $r.exitCode -and [int]$r.exitCode -ne 0) {
+        Log ("adoptElite failed id={0} exit={1}; refusing any pre-existing adoption.json" -f $Id, $r.exitCode)
+        return $null
+    }
     if (Test-Path -LiteralPath $adoptOut) {
         try {
+            # A stale adopted=true decision from an earlier attempt must not be
+            # re-reported as this attempt's decision.
+            $adoptHashAfter = (Get-FileHash -LiteralPath $adoptOut -Algorithm SHA256 -ErrorAction Stop).Hash
+            if ($adoptHashBefore -and $adoptHashAfter -eq $adoptHashBefore) {
+                Log ("adoptElite stale decision id={0}: adoption.json was not rewritten" -f $Id)
+                return $null
+            }
             $ad = Get-Content -LiteralPath $adoptOut -Raw -ErrorAction Stop | ConvertFrom-Json
             $ledger = Join-Path $runDir 'code_bridge\adoption_ledger.jsonl'
             try {

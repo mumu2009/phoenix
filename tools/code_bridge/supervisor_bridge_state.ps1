@@ -171,6 +171,53 @@ function Initialize-BridgeRunState {
     }
 }
 
+function Test-BridgePathWithinRoot {
+    param(
+        [Parameter(Mandatory = $true)][string]$Path,
+        [Parameter(Mandatory = $true)][string]$Root
+    )
+    if (-not $Path -or -not $Root) { return $false }
+    try {
+        $full = [System.IO.Path]::GetFullPath($Path)
+        $rootFull = [System.IO.Path]::GetFullPath($Root).TrimEnd([char[]]@('\', '/'))
+        if ($full.Equals($rootFull, [System.StringComparison]::OrdinalIgnoreCase)) { return $true }
+        return $full.StartsWith($rootFull + [System.IO.Path]::DirectorySeparatorChar,
+            [System.StringComparison]::OrdinalIgnoreCase)
+    } catch { return $false }
+}
+
+function Test-BridgeResultOwnedByRun {
+    # A bridge_result.json is only accepted when its run_id and run_dir point at
+    # THIS round's code_bridge/<id> directory.  A stale result surviving a
+    # restart (or passed in from an archived run) can therefore never be
+    # mistaken for a successful new candidate.
+    param(
+        [Parameter(Mandatory = $true)]$BridgeResult,
+        [Parameter(Mandatory = $true)][string]$RunDir,
+        [Parameter(Mandatory = $true)][string]$RunId
+    )
+    try {
+        if (-not $BridgeResult.run_id -or [string]$BridgeResult.run_id -ne $RunId) { return $false }
+        if (-not $BridgeResult.run_dir) { return $false }
+        $expected = Join-Path (Join-Path $RunDir 'code_bridge') $RunId
+        $actualFull = [System.IO.Path]::GetFullPath([string]$BridgeResult.run_dir)
+        $expectedFull = [System.IO.Path]::GetFullPath($expected)
+        return $actualFull.Equals($expectedFull, [System.StringComparison]::OrdinalIgnoreCase)
+    } catch { return $false }
+}
+
+function Test-BridgeEvidenceOwnedByRun {
+    # Build/B evidence must live under the current round's active directory,
+    # never under an archive or a previous round.
+    param(
+        [Parameter(Mandatory = $true)][string]$Path,
+        [Parameter(Mandatory = $true)][string]$RunDir,
+        [Parameter(Mandatory = $true)][string]$RunId
+    )
+    $expected = Join-Path (Join-Path $RunDir 'code_bridge') $RunId
+    return (Test-BridgePathWithinRoot -Path $Path -Root $expected)
+}
+
 function Get-BridgeGoalLedger {
     param([Parameter(Mandatory = $true)][string]$RunDir)
     $paths = Get-BridgeStatePaths -RunDir $RunDir

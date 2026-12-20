@@ -302,6 +302,7 @@ def main():
         build_evidence = run_dir / "candidate_build.json"
         build_evidence.write_text(
             json.dumps({"kind": "code_bridge_candidate_build", **build,
+                        "run_id": run_dir.name,
                         "goal": a.goal, "workspace": str(ws),
                         "edit_patch": result["edit"].get("patch"),
                         "source_head": head.strip()}, indent=2,
@@ -320,7 +321,8 @@ def main():
                  "--build", str(build_evidence), "--out", str(b_out),
                  "--root", str(root), "--shim-port", str(a.shim_port),
                  "--shim-url", f"http://127.0.0.1:{a.shim_port}/v1",
-                 "--run-dir", str(run_dir), "--pairs", str(a.b_pairs)]
+                 "--run-dir", str(run_dir), "--run-id", run_dir.name,
+                 "--pairs", str(a.b_pairs)]
         if a.b_seed is not None:
             b_cmd += ["--seed", str(a.b_seed)]
         try:
