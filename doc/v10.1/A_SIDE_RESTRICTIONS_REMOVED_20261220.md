@@ -46,3 +46,8 @@
 - Supervisor parse check: 0 errors; mirror hashes equal.
 - A5 parallel run process started; first arm directory `A5-ON-r1` created at
   17:25. No 8B.
+- Live test of the removed test ban: `tr-1-1` ran
+  `add a test for the empty vector in normalizeVector`; the unrestricted agent
+  made 1 edit to `tests/gtest/unit/multimodal/test_semantic_unit.cpp` in 7
+  calls / 158 s (18:15:17) and started the build. A5-ON r2 was valid while
+  this bridge build was active.
