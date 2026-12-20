@@ -42,11 +42,20 @@ ramp. No 8B.
 - Evidence:
   `E:\phx_data\research\side1_ab_20261219\a5_quality_ab_20261220\LEGACY-r2\arm_verify.json`.
 
+## A5-ON r3 — valid
+
+- Started 18:29:47, completed 18:45:53 (16 min), exit 0.
+- `assigned=8/8`, `outline_ok=8/8`, `a5_gate=8/8`, `producer=277`,
+  `outline_in_prompt=127`, `outline_marker=78`, `delivered_parents=8/8`.
+- VERDICT: `valid dryRun=False`.
+- Evidence:
+  `E:\phx_data\research\side1_ab_20261219\a5_quality_ab_20261220\A5-ON-r3\arm_verify.json`.
+
 ## Current state
 
 - Valid arms so far: `LEGACY-r1`, `A5-OFF-r1`, `A5-ON-r1`, `A5-OFF-r2`,
-  `A5-ON-r2`, `LEGACY-r2`.
-- `A5-ON r3` started at 18:29:47 on port 5185.
+  `A5-ON-r2`, `LEGACY-r2`, `A5-ON-r3`.
+- `LEGACY r3` started at 18:45:53 on port 5181.
 - The pre-existing independent partials/contaminated arms remain archived and
   are not counted.
 - No 8B; no production default/enable change.
