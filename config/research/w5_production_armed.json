@@ -1185,7 +1185,8 @@
       "unitPosition": "tip",
       "_unitPositionWhy": "Merge order for unit rows in the vendored /phx/generate. instruction_head (default) = prepend [units, text] (legacy). tip / append_before_tip = [text, units, repeated text tip], the only placement where the A2 rig decodes row content (doc/v10.1/append_before_tip_impl.md). Production default stays instruction_head; opt in per research profile.",
       "_requireDeliveryWhy": "A1 hard delivery gate: true = a tick that sends soft positions but whose response reports context_units_used==0 FAILS the request; false = the same event is logged as [io-matrix] delivery-gate miss (counter). Default false keeps production behaviour; A/B arms should set true.",
-      "requireDelivery": true
+      "requireDelivery": true,
+      "direct": true
     },
     "decomp": {
       "enabled": true,
