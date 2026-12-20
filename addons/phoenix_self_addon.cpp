@@ -34,6 +34,8 @@ public:
 
     AddonResult handle(const std::string &text, const json &payload) override {
         AddonResult out;
+        if (!payload.is_object())
+            return out;
         const std::string addonType =
             lowerCopy(payload.value("__addonType", std::string()));
         /* Only an explicit phoenix request is handled.  An untagged addon run
@@ -56,11 +58,18 @@ public:
         request.text = text;
         request.sessionId = payload.value("sessionId", std::string());
         request.purpose = payload.value("purpose", std::string("self-call"));
-        request.authToken = payload.value("__selfCallToken",
-                                         payload.value("authToken", std::string()));
+        /* Only the gateway-injected internal credential is trusted.  A
+           caller-supplied "authToken" field is never promoted to a credential;
+           the gateway strips caller credentials and mints __selfCallToken. */
+        request.authToken = payload.value("__selfCallToken", std::string());
         request.maxDepth = std::max(
             1, std::min(4, phoenix::cfgOr<int>("addons.phoenixSelfCall.maxDepth", 1)));
         request.options = payload;
+        /* Keep the credential out of the handler's option bag. */
+        if (request.options.is_object()) {
+            request.options.erase("__selfCallToken");
+            request.options.erase("authToken");
+        }
 
         phoenix::selfcall::SelfCallResult result = module->invoke(request);
 

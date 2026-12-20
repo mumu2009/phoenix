@@ -5916,13 +5916,22 @@ private:
       toolPayload["__addonType"] = typeLower;
     if (typeLower == "phoenix" || typeLower == "phoenix-self" ||
         typeLower == "self") {
-      /* Mint the short-lived internal credential the self-call module's
-         authorizer verifies.  Nothing is minted when the secret is empty. */
+      /* Credentials are gateway-minted only: drop anything the caller put in
+         the payload, then mint the short-lived internal token the self-call
+         module's authorizer verifies.  If minting fails (e.g. empty secret)
+         the call is denied rather than falling back to caller-supplied data. */
+      toolPayload.erase("__selfCallToken");
+      toolPayload.erase("authToken");
       std::string selfCallToken;
       std::string tokenError;
-      if (phoenix::auth::createInternalToken(
-              jwtSecret_, 60, "gateway-self-call", selfCallToken, &tokenError))
-        toolPayload["__selfCallToken"] = selfCallToken;
+      if (!phoenix::auth::createInternalToken(
+              jwtSecret_, 60, "gateway-self-call", selfCallToken, &tokenError)) {
+        result.meta = json{{"addon", "phoenix"},
+                           {"ok", false},
+                           {"error", "token-mint-failed"}};
+        return false;
+      }
+      toolPayload["__selfCallToken"] = selfCallToken;
     }
     result = runtime->runAddonTool(call.input, toolPayload);
     addon::sealAddonResultUnits(result);

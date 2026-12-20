@@ -47,10 +47,13 @@ std::atomic<std::uint64_t> &sessionSequence() {
 thread_local int t_selfCallDepth = 0;
 
 struct DepthGuard {
-    explicit DepthGuard(int next) { t_selfCallDepth = next; }
-    ~DepthGuard() { t_selfCallDepth -= 1; }
+    explicit DepthGuard(int next) : previous(t_selfCallDepth) {
+        t_selfCallDepth = next;
+    }
+    ~DepthGuard() { t_selfCallDepth = previous; }
     DepthGuard(const DepthGuard &) = delete;
     DepthGuard &operator=(const DepthGuard &) = delete;
+    int previous;
 };
 
 std::string sanitizeSegment(const std::string &raw, size_t maxLen) {
@@ -86,6 +89,16 @@ public:
     SelfCallResult invoke(const SelfCallRequest &request) override {
         SelfCallResult res;
         res.meta = json{{"module", "phoenix-self-call"}, {"nested", true}};
+
+        /* Fail closed before anything else: an unauthenticated request must
+           not learn whether a handler is installed or whether the text is
+           well-formed, and must never reach the nested handler. */
+        if (!authorized(request)) {
+            res.error = "unauthorized";
+            res.meta["error"] = res.error;
+            return res;
+        }
+
         if (request.text.empty()) {
             res.error = "empty-text";
             res.meta["error"] = res.error;
@@ -103,12 +116,6 @@ public:
             return res;
         }
 
-        if (!authorized(request)) {
-            res.error = "unauthorized";
-            res.meta["error"] = res.error;
-            return res;
-        }
-
         int limit = std::max(1, std::min(request.maxDepth, 4));
         const int depth = t_selfCallDepth + 1;
         if (depth > limit) {
@@ -122,6 +129,13 @@ public:
         const std::uint64_t seq = ++sessionSequence();
         const std::string parent = sanitizeSegment(request.sessionId, 48);
         SelfCallRequest nestedRequest = request;
+        /* Keep credentials out of the option bag; authToken stays on the
+           request because a trusted handler re-invoking with a copy of the
+           request still has to pass the authorizer for recursion. */
+        if (nestedRequest.options.is_object()) {
+            nestedRequest.options.erase("__selfCallToken");
+            nestedRequest.options.erase("authToken");
+        }
         nestedRequest.isolatedSessionId =
             std::string("selfcall:") + (parent.empty() ? "anon" : parent) + ":" +
             std::to_string(seq);
@@ -135,7 +149,7 @@ public:
 
         json nested;
         try {
-            nested = handler(nestedRequest, request.options);
+            nested = handler(nestedRequest, nestedRequest.options);
         } catch (const std::exception &e) {
             res.error = std::string("handler-exception: ") + e.what();
             res.meta["error"] = res.error;
@@ -171,10 +185,13 @@ public:
 
 struct PhoenixSelfCallFactoryRegistrar {
     PhoenixSelfCallFactoryRegistrar() {
-        module_mount::registerPhoenixSelfCallFactory(
-            []() -> std::shared_ptr<phoenix::selfcall::IPhoenixSelfCall> {
-                return phoenix::selfcall::sharedPhoenixSelfCall();
-            });
+        /* install-if-absent: a module_overrides static registration wins
+           regardless of static-initialization order. */
+        module_mount::ModuleRegistry::instance()
+            .installDefaultPhoenixSelfCallFactory(
+                []() -> std::shared_ptr<phoenix::selfcall::IPhoenixSelfCall> {
+                    return phoenix::selfcall::sharedPhoenixSelfCall();
+                });
     }
 };
 

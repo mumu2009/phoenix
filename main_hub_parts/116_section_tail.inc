@@ -2103,11 +2103,15 @@ private:
             return unauthorized(cb);
           bool parsed = true;
           json body = parseRequestBody(req, parsed);
-          if (!parsed)
+          if (!parsed || !body.is_object())
             return badRequest(cb, "invalid json");
-          const std::string text = body.value("text", std::string());
+          if (!body.contains("text") || !body["text"].is_string())
+            return badRequest(cb, "text required");
+          const std::string text = body["text"].get<std::string>();
           if (text.empty())
             return badRequest(cb, "text required");
+          if (text.size() > 65536)
+            return badRequest(cb, "text too large");
           AddonToolCall call;
           call.requested = true;
           call.type = "phoenix";

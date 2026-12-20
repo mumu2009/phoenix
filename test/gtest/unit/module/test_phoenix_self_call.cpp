@@ -1,10 +1,21 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <cstddef>
 #include <memory>
+#include <mutex>
+#include <set>
+#include <stdexcept>
 #include <string>
+#include <thread>
+#include <vector>
 
 #include "addon.hpp"
+#include "addons/builtin_registry.hpp"
 #include "addons/phoenix_self_addon.hpp"
+#include "auth_internal_token.hpp"
 #include "autonomy_stack.hpp"
 #include "module_mount.hpp"
 #include "phoenix_self_call.hpp"
@@ -273,4 +284,551 @@ TEST_F(PhoenixSelfCallTest, AddonRoutesExplicitPhoenixRequestThroughModuleFactor
   addon::AddonResult untagged = mgr->run("just math please 1+1", json::object());
   EXPECT_EQ(handlerCalls, 1);
   EXPECT_TRUE(untagged.meta.value("addon", std::string()) != "phoenix");
+}
+
+/* ---------------------------------------------------------------------------
+ * v2 independent hardening tests
+ * ------------------------------------------------------------------------- */
+
+namespace {
+
+template <typename Factory>
+void expectInstallIfAbsent(module_mount::ModuleRegistry &registry,
+                           const char *key,
+                           Factory (module_mount::ModuleRegistry::*getter)() const,
+                           void (module_mount::ModuleRegistry::*setter)(Factory),
+                           void (module_mount::ModuleRegistry::*installer)(Factory)) {
+  const Factory saved = (registry.*getter)();
+  int existingCalls = 0;
+  int fallbackCalls = 0;
+  Factory existing = [&existingCalls](auto &&...) -> std::nullptr_t {
+    ++existingCalls;
+    return nullptr;
+  };
+  Factory fallback = [&fallbackCalls](auto &&...) -> std::nullptr_t {
+    ++fallbackCalls;
+    return nullptr;
+  };
+
+  // An existing (override) factory is never overwritten.
+  (registry.*setter)(existing);
+  (registry.*installer)(fallback);
+  auto current = (registry.*getter)();
+  ASSERT_TRUE(static_cast<bool>(current)) << key;
+  EXPECT_EQ(current.target_type(), existing.target_type()) << key;
+  EXPECT_TRUE(registry.factoryPresence().value(key, false)) << key;
+
+  // An empty slot is filled by the default installer.
+  (registry.*setter)(Factory{});
+  EXPECT_FALSE(registry.factoryPresence().value(key, true)) << key;
+  (registry.*installer)(fallback);
+  current = (registry.*getter)();
+  ASSERT_TRUE(static_cast<bool>(current)) << key;
+  EXPECT_EQ(current.target_type(), fallback.target_type()) << key;
+  EXPECT_TRUE(registry.factoryPresence().value(key, false)) << key;
+
+  (void)existingCalls;
+  (void)fallbackCalls;
+  (registry.*setter)(saved);
+}
+
+} // namespace
+
+TEST(ModuleFactoryRegistry, AllTenSlotsPresenceAndInstallIfAbsent) {
+  auto &registry = module_mount::ModuleRegistry::instance();
+  const json presence = registry.factoryPresence();
+  ASSERT_TRUE(presence.is_object());
+  EXPECT_EQ(presence.size(), 10u);
+  for (const char *key :
+       {"redisSynchronizer", "studyEngine", "snapshotManager",
+        "personaForestAverager", "sparkArray", "reinforcementLearner",
+        "adversarialLearner", "gnnGaLearner", "gatewayServer",
+        "phoenixSelfCall"})
+    EXPECT_TRUE(presence.contains(key)) << key;
+
+  using R = module_mount::ModuleRegistry;
+  expectInstallIfAbsent<module_mount::RedisSynchronizerFactory>(
+      registry, "redisSynchronizer", &R::redisSynchronizerFactory,
+      &R::setRedisSynchronizerFactory,
+      &R::installDefaultRedisSynchronizerFactory);
+  expectInstallIfAbsent<module_mount::StudyEngineFactory>(
+      registry, "studyEngine", &R::studyEngineFactory,
+      &R::setStudyEngineFactory, &R::installDefaultStudyEngineFactory);
+  expectInstallIfAbsent<module_mount::SnapshotManagerFactory>(
+      registry, "snapshotManager", &R::snapshotManagerFactory,
+      &R::setSnapshotManagerFactory,
+      &R::installDefaultSnapshotManagerFactory);
+  expectInstallIfAbsent<module_mount::PersonaForestAveragerFactory>(
+      registry, "personaForestAverager", &R::personaForestAveragerFactory,
+      &R::setPersonaForestAveragerFactory,
+      &R::installDefaultPersonaForestAveragerFactory);
+  expectInstallIfAbsent<module_mount::SparkArrayFactory>(
+      registry, "sparkArray", &R::sparkArrayFactory,
+      &R::setSparkArrayFactory, &R::installDefaultSparkArrayFactory);
+  expectInstallIfAbsent<module_mount::ReinforcementLearnerFactory>(
+      registry, "reinforcementLearner", &R::reinforcementLearnerFactory,
+      &R::setReinforcementLearnerFactory,
+      &R::installDefaultReinforcementLearnerFactory);
+  expectInstallIfAbsent<module_mount::AdversarialLearnerFactory>(
+      registry, "adversarialLearner", &R::adversarialLearnerFactory,
+      &R::setAdversarialLearnerFactory,
+      &R::installDefaultAdversarialLearnerFactory);
+  expectInstallIfAbsent<module_mount::GnnGaLearnerFactory>(
+      registry, "gnnGaLearner", &R::gnnGaLearnerFactory,
+      &R::setGnnGaLearnerFactory, &R::installDefaultGnnGaLearnerFactory);
+  expectInstallIfAbsent<module_mount::GatewayServerFactory>(
+      registry, "gatewayServer", &R::gatewayServerFactory,
+      &R::setGatewayServerFactory,
+      &R::installDefaultGatewayServerFactory);
+  expectInstallIfAbsent<module_mount::PhoenixSelfCallFactory>(
+      registry, "phoenixSelfCall", &R::phoenixSelfCallFactory,
+      &R::setPhoenixSelfCallFactory,
+      &R::installDefaultPhoenixSelfCallFactory);
+
+  // The built-in self-call factory must still be usable after the round-trip.
+  auto module = module_mount::createPhoenixSelfCall();
+  EXPECT_NE(module, nullptr);
+}
+
+TEST(ModuleFactoryRegistry, RegistrationTokensAreGenerationChecked) {
+  using namespace phoenix::selfcall;
+  (void)setPhoenixSelfCallHandler(nullptr);
+  (void)setPhoenixSelfCallAuthorizer(nullptr);
+
+  const RegistrationToken h1 = setPhoenixSelfCallHandler(
+      [](const SelfCallRequest &, const json &) { return json::object(); });
+  const RegistrationToken h2 = setPhoenixSelfCallHandler(
+      [](const SelfCallRequest &, const json &) { return json::object(); });
+  EXPECT_NE(h1, h2);
+  EXPECT_FALSE(clearPhoenixSelfCallHandler(0));
+  EXPECT_FALSE(clearPhoenixSelfCallHandler(h1)); // stale token
+  EXPECT_TRUE(phoenixSelfCallHandlerInstalled());
+  EXPECT_TRUE(clearPhoenixSelfCallHandler(h2));
+  EXPECT_FALSE(phoenixSelfCallHandlerInstalled());
+  EXPECT_FALSE(clearPhoenixSelfCallHandler(h2)); // already cleared
+
+  const RegistrationToken a1 = setPhoenixSelfCallAuthorizer(
+      [](const SelfCallRequest &) { return false; });
+  const RegistrationToken a2 = setPhoenixSelfCallAuthorizer(
+      [](const SelfCallRequest &) { return false; });
+  EXPECT_NE(a1, a2);
+  EXPECT_FALSE(clearPhoenixSelfCallAuthorizer(0));
+  EXPECT_FALSE(clearPhoenixSelfCallAuthorizer(a1));
+  EXPECT_TRUE(phoenixSelfCallAuthorizerInstalled());
+  EXPECT_TRUE(clearPhoenixSelfCallAuthorizer(a2));
+  EXPECT_FALSE(phoenixSelfCallAuthorizerInstalled());
+  EXPECT_FALSE(clearPhoenixSelfCallAuthorizer(a2));
+}
+
+TEST_F(PhoenixSelfCallTest, UnauthenticatedNeverProbesHandlerOrText) {
+  auto module = module_mount::createPhoenixSelfCall();
+  ASSERT_NE(module, nullptr);
+
+  // No handler, no authorizer => unauthorized (not "no-handler").
+  SelfCallRequest request;
+  request.text = "ping";
+  SelfCallResult res = module->invoke(request);
+  EXPECT_FALSE(res.ok);
+  EXPECT_FALSE(res.handled);
+  EXPECT_EQ(res.error, "unauthorized");
+
+  // Handler installed, empty text, still no authorizer => unauthorized.
+  int calls = 0;
+  (void)phoenix::selfcall::setPhoenixSelfCallHandler(
+      [&calls](const SelfCallRequest &, const json &) {
+        ++calls;
+        return json{{"ok", true}};
+      });
+  request.text.clear();
+  res = module->invoke(request);
+  EXPECT_FALSE(res.ok);
+  EXPECT_FALSE(res.handled);
+  EXPECT_EQ(res.error, "unauthorized");
+  EXPECT_EQ(calls, 0);
+
+  // Authorizer installed, handler removed => no-handler only after auth.
+  (void)phoenix::selfcall::setPhoenixSelfCallHandler(nullptr);
+  (void)phoenix::selfcall::setPhoenixSelfCallAuthorizer(
+      [](const SelfCallRequest &) { return true; });
+  request.text = "ping";
+  res = module->invoke(request);
+  EXPECT_FALSE(res.ok);
+  EXPECT_FALSE(res.handled);
+  EXPECT_EQ(res.error, "no-handler");
+
+  // Authorizer installed, empty text => empty-text (auth passed first).
+  (void)phoenix::selfcall::setPhoenixSelfCallHandler(
+      [&calls](const SelfCallRequest &, const json &) {
+        ++calls;
+        return json{{"ok", true}};
+      });
+  request.text.clear();
+  res = module->invoke(request);
+  EXPECT_FALSE(res.ok);
+  EXPECT_EQ(res.error, "empty-text");
+  EXPECT_EQ(calls, 0);
+}
+
+TEST_F(PhoenixSelfCallTest, AuthorizerExceptionFailsClosed) {
+  auto module = module_mount::createPhoenixSelfCall();
+  int calls = 0;
+  (void)phoenix::selfcall::setPhoenixSelfCallHandler(
+      [&calls](const SelfCallRequest &, const json &) {
+        ++calls;
+        return json{{"ok", true}};
+      });
+  (void)phoenix::selfcall::setPhoenixSelfCallAuthorizer(
+      [](const SelfCallRequest &) -> bool {
+        throw std::runtime_error("authorizer exploded");
+      });
+  SelfCallRequest request;
+  request.text = "ping";
+  request.authToken = "anything";
+  SelfCallResult res = module->invoke(request);
+  EXPECT_FALSE(res.ok);
+  EXPECT_FALSE(res.handled);
+  EXPECT_EQ(res.error, "unauthorized");
+  EXPECT_EQ(calls, 0);
+  EXPECT_EQ(phoenix::selfcall::phoenixSelfCallDepth(), 0);
+}
+
+TEST_F(PhoenixSelfCallTest, InternalTokenAuthRejectsMalformedTamperedAndExpired) {
+  auto module = module_mount::createPhoenixSelfCall();
+  ASSERT_NE(module, nullptr);
+  const std::string secret = "unit-test-selfcall-secret";
+  (void)phoenix::selfcall::setPhoenixSelfCallAuthorizer(
+      [secret](const SelfCallRequest &r) {
+        std::string subject;
+        std::string error;
+        return phoenix::auth::verifyInternalToken(
+            r.authToken, secret, phoenix::auth::kInternalAudience, &subject,
+            &error);
+      });
+  int calls = 0;
+  (void)phoenix::selfcall::setPhoenixSelfCallHandler(
+      [&calls](const SelfCallRequest &r, const json &) {
+        ++calls;
+        return json{{"ok", true}, {"reply", "token-ok:" + r.text}};
+      });
+
+  SelfCallRequest request;
+  request.text = "ping";
+  std::string valid;
+  std::string err;
+  ASSERT_TRUE(phoenix::auth::createInternalToken(secret, 60, "tester", valid,
+                                                 &err))
+      << err;
+  request.authToken = valid;
+  SelfCallResult res = module->invoke(request);
+  ASSERT_TRUE(res.ok) << res.error;
+  EXPECT_EQ(calls, 1);
+
+  std::string wrongSecret;
+  ASSERT_TRUE(phoenix::auth::createInternalToken("other-secret", 60, "tester",
+                                                 wrongSecret, &err));
+  long long nowSec =
+      std::chrono::duration_cast<std::chrono::seconds>(
+          std::chrono::system_clock::now().time_since_epoch())
+          .count();
+  std::string expired;
+  ASSERT_TRUE(phoenix::auth::createInternalToken(
+      secret, 60, "tester", expired, &err, nowSec - 3600));
+  std::string tampered = valid;
+  const size_t dot = tampered.rfind('.');
+  ASSERT_NE(dot, std::string::npos);
+  tampered[dot - 3] = (tampered[dot - 3] == 'A') ? 'B' : 'A';
+
+  const std::string algNone =
+      "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0."
+      "eyJhdWQiOiJpbnRlcm5hbCIsImV4cCI6OTk5OTk5OTk5OSwic3ViIjoieCJ9.";
+
+  for (const std::string &bad :
+       {std::string(), std::string("not-a-jwt"), std::string("a.b"),
+        expired, wrongSecret, tampered, algNone}) {
+    request.authToken = bad;
+    SelfCallResult denied = module->invoke(request);
+    EXPECT_FALSE(denied.ok) << bad;
+    EXPECT_FALSE(denied.handled) << bad;
+    EXPECT_EQ(denied.error, "unauthorized") << bad;
+  }
+  EXPECT_EQ(calls, 1);
+}
+
+TEST_F(PhoenixSelfCallTest, DepthClampAndExceptionRestore) {
+  auto module = module_mount::createPhoenixSelfCall();
+  ASSERT_NE(module, nullptr);
+  (void)phoenix::selfcall::setPhoenixSelfCallAuthorizer(
+      [](const SelfCallRequest &) { return true; });
+
+  struct State {
+    int calls = 0;
+    int maxSeen = 0;
+  } state;
+  (void)phoenix::selfcall::setPhoenixSelfCallHandler(
+      [&](const SelfCallRequest &r, const json &) -> json {
+        ++state.calls;
+        state.maxSeen =
+            std::max(state.maxSeen, phoenix::selfcall::phoenixSelfCallDepth());
+        SelfCallResult inner = module->invoke(r);
+        if (!inner.ok && inner.error == "recursion-limit")
+          return json{{"ok", true}, {"reply", "leaf"},
+                      {"result", json{{"limitHit", true}}}};
+        json out{{"ok", inner.ok}, {"reply", inner.reply},
+                 {"result", inner.meta}};
+        if (!inner.error.empty()) out["error"] = inner.error;
+        return out;
+      });
+
+  SelfCallRequest request;
+  request.text = "recurse";
+
+  // maxDepth 0 clamps to 1: only the top-level handler runs.
+  state = State{};
+  request.maxDepth = 0;
+  SelfCallResult res = module->invoke(request);
+  ASSERT_TRUE(res.ok) << res.error;
+  EXPECT_EQ(state.calls, 1);
+  EXPECT_EQ(state.maxSeen, 1);
+  EXPECT_EQ(phoenix::selfcall::phoenixSelfCallDepth(), 0);
+
+  // Huge maxDepth clamps to 4.
+  state = State{};
+  request.maxDepth = 99;
+  res = module->invoke(request);
+  ASSERT_TRUE(res.ok) << res.error;
+  EXPECT_EQ(state.calls, 4);
+  EXPECT_EQ(state.maxSeen, 4);
+  EXPECT_EQ(phoenix::selfcall::phoenixSelfCallDepth(), 0);
+
+  // Exception at nested depth restores the thread-local depth and allows a
+  // subsequent call.
+  int throwCalls = 0;
+  (void)phoenix::selfcall::setPhoenixSelfCallHandler(
+      [&](const SelfCallRequest &r, const json &) -> json {
+        ++throwCalls;
+        if (phoenix::selfcall::phoenixSelfCallDepth() >= 2)
+          throw std::runtime_error("nested-boom");
+        SelfCallResult inner = module->invoke(r);
+        json out{{"ok", inner.ok}, {"reply", inner.reply}};
+        if (!inner.error.empty()) out["error"] = inner.error;
+        return out;
+      });
+  request.maxDepth = 2;
+  res = module->invoke(request);
+  EXPECT_FALSE(res.ok);
+  EXPECT_NE(res.error.find("handler-exception"), std::string::npos) << res.error;
+  EXPECT_EQ(throwCalls, 2);
+  EXPECT_EQ(phoenix::selfcall::phoenixSelfCallDepth(), 0);
+
+  (void)phoenix::selfcall::setPhoenixSelfCallHandler(
+      [](const SelfCallRequest &, const json &) {
+        return json{{"ok", true}, {"reply", "after-throw"}};
+      });
+  res = module->invoke(request);
+  ASSERT_TRUE(res.ok) << res.error;
+  EXPECT_EQ(res.reply, "after-throw");
+}
+
+TEST_F(PhoenixSelfCallTest, HandlerNonObjectAndNestedFailureAreReported) {
+  auto module = module_mount::createPhoenixSelfCall();
+  (void)phoenix::selfcall::setPhoenixSelfCallAuthorizer(
+      [](const SelfCallRequest &) { return true; });
+  SelfCallRequest request;
+  request.text = "ping";
+
+  (void)phoenix::selfcall::setPhoenixSelfCallHandler(
+      [](const SelfCallRequest &, const json &) { return json::array({1, 2}); });
+  SelfCallResult res = module->invoke(request);
+  EXPECT_FALSE(res.ok);
+  EXPECT_EQ(res.error, "handler-non-object");
+  EXPECT_EQ(phoenix::selfcall::phoenixSelfCallDepth(), 0);
+
+  (void)phoenix::selfcall::setPhoenixSelfCallHandler(
+      [](const SelfCallRequest &, const json &) {
+        return json{{"ok", false}, {"error", "nested-rejected"}};
+      });
+  res = module->invoke(request);
+  EXPECT_FALSE(res.ok);
+  EXPECT_EQ(res.error, "nested-rejected");
+  EXPECT_EQ(res.meta.value("nestedOk", true), false);
+}
+
+TEST_F(PhoenixSelfCallTest, ConcurrentCallsGetUniqueIsolatedScopes) {
+  auto module = module_mount::createPhoenixSelfCall();
+  ASSERT_NE(module, nullptr);
+  (void)phoenix::selfcall::setPhoenixSelfCallAuthorizer(
+      [](const SelfCallRequest &r) { return r.authToken == "ok"; });
+
+  std::mutex mu;
+  std::set<std::string> ids;
+  (void)phoenix::selfcall::setPhoenixSelfCallHandler(
+      [&](const SelfCallRequest &r, const json &) {
+        std::this_thread::sleep_for(std::chrono::microseconds(100));
+        {
+          std::lock_guard<std::mutex> lk(mu);
+          ids.insert(r.isolatedSessionId);
+        }
+        return json{{"ok", true},
+                    {"reply", r.isolatedSessionId},
+                    {"result", json{{"isolated", r.isolatedSessionId}}}};
+      });
+
+  const int threads = 8;
+  const int perThread = 40;
+  std::atomic<int> okCalls{0};
+  std::vector<std::thread> workers;
+  for (int t = 0; t < threads; ++t) {
+    workers.emplace_back([&, t]() {
+      for (int i = 0; i < perThread; ++i) {
+        SelfCallRequest req;
+        req.text = "concurrent-" + std::to_string(t) + "-" + std::to_string(i);
+        req.sessionId = "shared-caller";
+        req.authToken = "ok";
+        SelfCallResult res = module->invoke(req);
+        if (res.ok && res.handled &&
+            res.reply == res.meta.value("isolatedSessionId", std::string()) &&
+            res.reply.rfind("selfcall:shared-caller:", 0) == 0)
+          ++okCalls;
+      }
+    });
+  }
+  for (auto &w : workers)
+    w.join();
+  EXPECT_EQ(okCalls.load(), threads * perThread);
+  EXPECT_EQ(ids.size(), static_cast<size_t>(threads * perThread));
+  EXPECT_EQ(phoenix::selfcall::phoenixSelfCallDepth(), 0);
+}
+
+TEST_F(PhoenixSelfCallTest, AddonDoesNotTrustCallerSuppliedAuthToken) {
+  auto mgr = addon::createDefaultAddons();
+  ASSERT_TRUE(mgr);
+  int calls = 0;
+  (void)phoenix::selfcall::setPhoenixSelfCallAuthorizer(
+      [](const SelfCallRequest &r) { return r.authToken == "gateway-minted"; });
+  (void)phoenix::selfcall::setPhoenixSelfCallHandler(
+      [&calls](const SelfCallRequest &r, const json &) {
+        ++calls;
+        return json{{"ok", true}, {"reply", "route-ok:" + r.text}};
+      });
+
+  // Caller-supplied authToken must not be promoted to a credential.
+  addon::AddonResult res =
+      mgr->run("hello", json{{"__addonType", "phoenix"},
+                             {"authToken", "gateway-minted"}});
+  EXPECT_TRUE(res.handled);
+  EXPECT_FALSE(res.meta.value("ok", true));
+  EXPECT_EQ(res.meta.value("error", std::string()), "unauthorized");
+  EXPECT_EQ(calls, 0);
+
+  // The gateway-injected token is accepted; aliases route to the same module.
+  for (const char *type : {"phoenix", "phoenix-self", "self"}) {
+    res = mgr->run("hello", json{{"__addonType", type},
+                                 {"__selfCallToken", "gateway-minted"}});
+    ASSERT_TRUE(res.handled) << type;
+    EXPECT_TRUE(res.meta.value("ok", false)) << type;
+    EXPECT_EQ(res.meta.value("addon", std::string()), "phoenix") << type;
+  }
+  EXPECT_EQ(calls, 3);
+
+  // The credential must not be visible to the nested handler options.
+  (void)phoenix::selfcall::setPhoenixSelfCallHandler(
+      [](const SelfCallRequest &r, const json &opts) {
+        return json{{"ok", !r.options.contains("__selfCallToken") &&
+                             !r.options.contains("authToken") &&
+                             !opts.contains("__selfCallToken") &&
+                             !opts.contains("authToken")},
+                    {"reply", "sanitized"}};
+      });
+  res = mgr->run("hello", json{{"__addonType", "phoenix"},
+                               {"__selfCallToken", "gateway-minted"}});
+  EXPECT_TRUE(res.meta.value("ok", false));
+  EXPECT_EQ(res.reply, "sanitized");
+}
+
+TEST_F(PhoenixSelfCallTest, AddonNeverSelfOffersAndReportsHandlerErrors) {
+  auto phoenix = addon::builtins::createBuiltinAddon("phoenix", "phoenix", nullptr);
+  ASSERT_NE(phoenix, nullptr);
+  EXPECT_EQ(phoenix->type(), "phoenix");
+  EXPECT_FLOAT_EQ(phoenix->consider(json{{"text", "please call phoenix"}}), 0.f);
+  // Non-object direct payloads are ignored rather than throwing.
+  const auto nonObject = phoenix->handle("hello", json::array({1, 2}));
+  EXPECT_FALSE(nonObject.handled);
+
+  auto mgr = addon::createDefaultAddons();
+  ASSERT_TRUE(mgr);
+  const auto offers = mgr->collectOffers(
+      json{{"text", "call phoenix self-call"}, {"goal", "call phoenix"}}, 0.0f,
+      50);
+  for (const auto &offer : offers)
+    EXPECT_NE(offer.name, "phoenix");
+
+  (void)phoenix::selfcall::setPhoenixSelfCallAuthorizer(
+      [](const SelfCallRequest &) { return true; });
+  (void)phoenix::selfcall::setPhoenixSelfCallHandler(
+      [](const SelfCallRequest &, const json &) -> json {
+        throw std::runtime_error("addon-boom");
+      });
+  addon::AddonResult res =
+      mgr->run("hello", json{{"__addonType", "phoenix"},
+                             {"__selfCallToken", "any"}});
+  EXPECT_TRUE(res.handled);
+  EXPECT_FALSE(res.meta.value("ok", true));
+  EXPECT_NE(res.meta.value("error", std::string()).find("handler-exception"),
+            std::string::npos);
+  EXPECT_EQ(phoenix::selfcall::phoenixSelfCallDepth(), 0);
+}
+
+TEST_F(PhoenixSelfCallTest, RepeatedNestedCognitionCallsUseDistinctScopes) {
+  auto module = module_mount::createPhoenixSelfCall();
+  auto cognition = std::make_shared<autonomy::CognitionAutonomyManager>();
+  (void)phoenix::selfcall::setPhoenixSelfCallAuthorizer(
+      [](const SelfCallRequest &r) { return r.authToken == "good-token"; });
+  (void)phoenix::selfcall::setPhoenixSelfCallHandler(
+      [cognition](const SelfCallRequest &r, const json &) {
+        const std::string scope = r.isolatedSessionId;
+        const json worldState{{"graphContext", ""}};
+        const json observed = cognition->observe(
+            json{{"sessionId", scope},
+                 {"contextTag", scope},
+                 {"memoryKind", "chat"},
+                 {"reply", r.text},
+                 {"autonomySource", "phoenix-self-call-test"}},
+            worldState);
+        const json iterated = cognition->iterate(
+            json{{"sessionId", scope},
+                 {"contextTag", scope},
+                 {"memoryKind", "chat"},
+                 {"userPrompt", r.text},
+                 {"graphContext", ""}},
+            worldState);
+        json out{{"ok", observed.value("ok", false) &&
+                            iterated.value("ok", false)},
+                 {"result", iterated.value("result", json::object())}};
+        if (!out["ok"].get<bool>())
+          out["error"] = "nested-cognition-failed";
+        out["reply"] = out["result"].dump();
+        return out;
+      });
+
+  SelfCallRequest request;
+  request.text = "explain the module registry";
+  request.sessionId = "outer-shared";
+  request.authToken = "good-token";
+
+  SelfCallResult first = module->invoke(request);
+  ASSERT_TRUE(first.ok) << first.error;
+  SelfCallResult second = module->invoke(request);
+  ASSERT_TRUE(second.ok) << second.error;
+
+  const std::string scope1 = first.result.value("memoryScope", std::string());
+  const std::string scope2 = second.result.value("memoryScope", std::string());
+  ASSERT_FALSE(scope1.empty());
+  ASSERT_FALSE(scope2.empty());
+  EXPECT_EQ(scope1.rfind("chat:selfcall:outer-shared:", 0), 0u) << scope1;
+  EXPECT_EQ(scope2.rfind("chat:selfcall:outer-shared:", 0), 0u) << scope2;
+  EXPECT_NE(scope1, scope2);
+  EXPECT_NE(scope1, "chat:outer-shared");
+  EXPECT_NE(scope2, "chat:outer-shared");
+  EXPECT_NE(first.meta.value("isolatedSessionId", std::string()),
+            second.meta.value("isolatedSessionId", std::string()));
 }

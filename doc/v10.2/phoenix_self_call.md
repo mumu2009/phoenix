@@ -52,10 +52,15 @@ The model-facing tool path uses the same chain: an addon tool call with type
 ## Factory registry improvements
 
 `ModuleRegistry` keeps its 9 original slots plus the new self-call slot. At
-startup `main.cpp` installs the built-in concrete factory for each slot with
-`installDefault*Factory` (set only if still empty), so `module_overrides`
-static registrations still win while the registry no longer silently falls back
-with null slots. Runtime presence is exposed by:
+startup `main.cpp` installs built-in concrete factories with `installDefault*Factory`
+(set only if still empty) for redis sync, study engine, snapshot manager,
+persona forest, spark array, gateway server and the self-call module; the three
+learner slots are supplied by static registrations in `module_overrides/*`
+(their TUs are linked by every build list).  Static registrations therefore win
+over the built-in defaults, and the registry no longer silently falls back with
+null slots.  The self-call factory's own static registrar also uses
+install-if-absent, so a future `module_overrides` registration cannot lose to
+static-initialization order.  Runtime presence is exposed by:
 
 * `module_mount::ModuleRegistry::instance().factoryPresence()` (adds
   `phoenixSelfCall`), and
@@ -101,6 +106,41 @@ PhoenixSelfCallTest.AddonRoutesExplicitPhoenixRequestThroughModuleFactory
 Regression run against the new code: the same runner also passed
 `AddonOffers` (4/4), `ModuleResourceCrud` (11/11), and `SecurityPluginTest`
 (15/15); 37/37 total.
+
+## v2 independent hardening (same call path, tighter fail-closed edges)
+
+The module/addon path above is unchanged; the following edges were tightened
+after an independent review and adversarial test pass:
+
+* **Auth runs first**: `PhoenixSelfCallModule::invoke` calls `authorized()`
+  before checking text or handler presence.  An unauthenticated caller always
+  gets `unauthorized` (never `no-handler`/`empty-text`), so it cannot probe
+  which parts of the path are installed, and a handler is never reached.
+* **Credentials are gateway-minted only**: the `phoenix` addon reads only
+  `__selfCallToken`; the old caller-controlled `authToken` fallback is removed,
+  and both keys are erased from the handler's `options` bag.  (`authToken`
+  remains on the request object because a trusted handler that re-invokes with
+  a copy of the request must still pass the authorizer for recursion.)  The gateway's
+  `invokeAddonTool` strips `__selfCallToken`/`authToken` from the caller payload,
+  mints a fresh 60 s `aud=internal` token, and if minting fails (e.g. empty
+  secret) denies the call with `token-mint-failed` instead of falling back.
+* **Depth guard restores the previous depth** (RAII value restore, not a
+  counter decrement), so handler exceptions at any nesting level leave the
+  thread-local depth at 0 and later calls are unaffected.
+* **HTTP route input validation**: `/api/phoenix/self-call` requires a JSON
+  object with a string `text`, rejects empty text and text > 64 KiB.
+* **Extra tests** (all in `test/gtest/unit/module/test_phoenix_self_call.cpp`):
+  all ten factory slots' presence + install-if-absent round-trip; registration
+  tokens generation-checked; unauthenticated calls never probe handler/text;
+  authorizer exception fails closed; real internal-JWT cases (valid, empty,
+  malformed, tampered, wrong secret, expired, `alg=none`); depth clamps
+  (0 -> 1, 99 -> 4) and exception restore; handler non-object/nested failure;
+  8-thread × 40 concurrent calls with unique isolated scope ids; addon rejects
+  caller-supplied `authToken`, doesn't leak credentials to options, never
+  self-offers, reports handler exceptions; repeated nested cognition calls use
+  distinct `chat:selfcall:<caller>:<seq>` scopes.
+* The existing 7 tests, `AddonOffers` (4), `ModuleResourceCrud` (11) and
+  `SecurityPluginTest` (15) still pass: 48/48 in the lane's runner.
 
 ## Live smoke (candidate binary, no production restart)
 
