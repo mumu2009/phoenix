@@ -4,6 +4,7 @@
 
 #include "peer_hot_update.hpp"
 #include "mission_attachments.hpp"
+#include "mission_outline_gate.hpp"
 
 #ifdef PHOENIX_COVERAGE
 /* Coverage sidecar only: libgcov's exit-time flush did not run on the
@@ -1323,8 +1324,14 @@ public:
                        mission's theme would bleed those keywords into
                        this mission's prompt. Skip it when it shares no
                        vocabulary with the goal at all. */
-                    if (outline.find("\n1. ") != std::string::npos &&
-                        phoenix::memory::ccmOverlap(goalClip, outline) > 0.0) {
+                    /* Pure helper: explicit prompt opt-in overrides the RAG
+                       relevance guard; flag-off keeps the historical skip. */
+                    if (phoenix::mission::shouldAppendOutlineToPrompt(
+                            outline.find("\n1. ") != std::string::npos,
+                            phoenix::cfgOr<bool>("mission.outlineInPrompt",
+                                                 false),
+                            phoenix::memory::ccmOverlap(goalClip, outline) >
+                                0.0)) {
                       phoenix::inference::appendUnitQuery(
                           missionMemorySnippets,
                           phoenix::inference::unitQueryFromText(outline,
@@ -3210,12 +3217,30 @@ public:
               }
               if (!missionOutlineForPrompt.empty() &&
                   phoenix::cfgOr<bool>("mission.outlineInPrompt", false)) {
+                const size_t outlineStaticBefore = staticPrompt.size();
                 if (!staticPrompt.empty())
                   staticPrompt += "\n\n";
                 staticPrompt += missionOutlineForPrompt;
-                if (config_.httpLog)
+                const size_t outlineStaticAfter = staticPrompt.size();
+                /* Per-goal delivery instrumentation: carry the mission scope to
+                   llamaTextChat so its prompt-marker line can be attributed to
+                   this mission (see delivery_scope=). */
+                opts["a5_delivery_scope"] = scope;
+                if (config_.httpLog) {
                   std::cout << "[mission-deliberate] outline_in_prompt chars="
-                            << missionOutlineForPrompt.size() << std::endl;
+                            << missionOutlineForPrompt.size()
+                            << " scope=" << scope << std::endl;
+                  std::cout << "[a5-delivery] static_prompt outline_chars="
+                            << missionOutlineForPrompt.size()
+                            << " before=" << outlineStaticBefore
+                            << " after=" << outlineStaticAfter
+                            << " delta=" << (outlineStaticAfter - outlineStaticBefore)
+                            << std::endl;
+                }
+              } else if (!missionOutlineForPrompt.empty() && config_.httpLog) {
+                std::cout << "[a5-delivery] outline_not_in_prompt chars="
+                          << missionOutlineForPrompt.size()
+                          << " scope=" << scope << std::endl;
               }
               opts["system_content"] = staticPrompt;
               /* Code has to keep its spaces. The global pack/ngram path

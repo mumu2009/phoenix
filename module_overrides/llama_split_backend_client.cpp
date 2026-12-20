@@ -2293,6 +2293,30 @@ json llamaTextChat(const std::string &baseUrl, int timeoutMs,
                 host, port);
 
   json opts = inferenceOptions.is_object() ? inferenceOptions : json::object();
+  /* A5 delivery instrument: the text path cannot consume context_units at
+     all (only the row-oriented /phx path can).  Count the text-only units
+     that are silently dropped here so an A5 run cannot mistake outline
+     generation for outline consumption.  Observability only. */
+  int contextUnitsTotal = 0;
+  int contextUnitsTextOnly = 0;
+  int contextUnitsRowBearing = 0;
+  if (opts.contains("context_units") && opts["context_units"].is_array()) {
+    for (const auto &u : opts["context_units"]) {
+      if (!u.is_object())
+        continue;
+      ++contextUnitsTotal;
+      const bool hasRows =
+          u.contains("rows") && u["rows"].is_array() && !u["rows"].empty();
+      if (hasRows)
+        ++contextUnitsRowBearing;
+      else
+        ++contextUnitsTextOnly;
+    }
+  }
+  const std::string deliveryScope =
+      opts.contains("a5_delivery_scope") && opts["a5_delivery_scope"].is_string()
+          ? opts["a5_delivery_scope"].get<std::string>()
+          : std::string();
   int effectiveMaxTokens = std::max(minPredictTokens(), maxTokens);
   if (opts.contains("num_predict") && opts["num_predict"].is_number_integer())
     effectiveMaxTokens =
@@ -2313,6 +2337,21 @@ json llamaTextChat(const std::string &baseUrl, int timeoutMs,
   if (opts.contains("resume_suffix") && opts["resume_suffix"].is_string()) {
     const std::string resume = opts["resume_suffix"].get<std::string>();
     if (!resume.empty()) prompt = assembleCausalText(prompt, resume);
+  }
+  const bool outlineMarkerInPrompt =
+      prompt.find("[OUTLINE - stable key-meme skeleton from long-term memory]") !=
+      std::string::npos;
+  if (outlineMarkerInPrompt ||
+      (std::getenv("AI_A5_DELIVERY_LOG") != nullptr && contextUnitsTotal > 0)) {
+    std::cerr << "[a5-delivery] llamaTextChat context_units total="
+              << contextUnitsTotal
+              << " text_only_dropped=" << contextUnitsTextOnly
+              << " row_bearing_dropped=" << contextUnitsRowBearing
+              << " prompt_chars=" << prompt.size()
+              << " outline_marker=" << (outlineMarkerInPrompt ? 1 : 0)
+              << " delivery_scope="
+              << (deliveryScope.empty() ? std::string("-") : deliveryScope)
+              << std::endl;
   }
   if (prompt.empty()) {
     out["ok"] = false;

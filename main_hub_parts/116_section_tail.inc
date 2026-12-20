@@ -9380,6 +9380,27 @@ inline std::string GatewayServer::buildMissionOutline(const std::string &goal) {
       }
       oss << "[OUTLINE END]";
       outline = oss.str();
+      /* A5 delivery instrument: one line per generated (cache-miss) outline.
+         `a5=1` means the dedicated graph-window branch supplied seeds; the
+         FNV fingerprint identifies the exact text.  The subsequent
+         outline_in_prompt/llamaTextChat lines prove whether it reached the
+         model.  This is observability only; no behavior changes. */
+      {
+        uint64_t outlineFp = 1469598103934665603ULL;
+        for (unsigned char ch : outline) {
+          outlineFp ^= static_cast<uint64_t>(ch);
+          outlineFp *= 1099511628211ULL;
+        }
+        int outlineItems = static_cast<int>(
+            std::count(outline.begin(), outline.end(), '\n')) - 1;
+        if (outlineItems < 0)
+          outlineItems = 0;
+        if (config_.httpLog)
+          std::cout << "[a5-delivery] outline_generated chars=" << outline.size()
+                    << " items=" << outlineItems
+                    << " a5=" << (memeSeedIds.empty() ? 0 : 1)
+                    << " fnv=" << std::hex << outlineFp << std::dec << std::endl;
+      }
       if (outline.size() > 2048)
         outline.resize(2048);
     }
