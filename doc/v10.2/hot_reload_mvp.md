@@ -15,13 +15,21 @@ from `config/phoenix.json`, without restarting the gateway:
 | `io.matrix.direct` | `matrixDirectEnabled()` in `external_mixed_modal_io.cpp` | false | already resolved per packet; now gets fresh snapshot automatically |
 | `io.decomp.graphWindow` (and `io.decomp.*` knobs) | `GatewayServer::buildMissionOutline` / A4 path in `main_hub_parts/116_section_tail.inc` | false | startup-cached helper changed to generation-aware `io::decomp::live()` |
 | `io.lineageHostHook.enabled` (C21 host hook) | `LineageHostHook` / `meme_lineage_host_hook.cpp` | false | first-use configuration changed to refresh on config generation |
-| `main.configHotReload` (watcher switch) | gateway startup | true (existing) | existing default preserved |
+| `main.configHotReload` (legacy watcher switch) | gateway startup | true (existing) | existing default preserved |
+| `main.configHotReloadOptIn` (deployment opt-in) | gateway startup | false (absent in production config) | watcher starts only when both this and the legacy switch are true |
 
 The same mechanism also covers the immediate knobs validated in the hot-key
 schema: `io.matrix.enabled`, `io.matrix.requireDelivery`, `io.decomp.enabled`,
 `io.decomp.send128`, `io.decomp.unitQueryDim`, `io.decomp.maxHitsPerFrame`,
 `io.decomp.minWeight`, `io.decomp.graphRadius`, `io.decomp.aliasTable`,
 `io.decomp.audioEnv.*`, and the other `io.lineageHostHook.*` fields.
+
+**Deployment opt-in:** the production merge keeps hot reload off. The gateway
+installs the watcher only when `main.configHotReload` (legacy switch, default
+true) **and** `main.configHotReloadOptIn` (default false, absent from the
+production base config and profile) are both true. The opt-in is read at
+gateway startup, so turning it on requires the deployment restart. No config
+file is changed by the merge itself.
 
 ### Non-goals for this MVP
 
@@ -88,7 +96,8 @@ schema: `io.matrix.enabled`, `io.matrix.requireDelivery`, `io.decomp.enabled`,
 
 The reload validates the JSON type of every present hot key:
 
-- bool: `main.configHotReload`, `io.matrix.{enabled,direct,requireDelivery}`,
+- bool: `main.configHotReload`, `main.configHotReloadOptIn`,
+  `io.matrix.{enabled,direct,requireDelivery}`,
   `io.decomp.{enabled,graphWindow,send128}`,
   `io.decomp.audioEnv.enabled`, and the C21 boolean switches;
 - integer/number/string: the immediate `io.decomp.*` and C21 path knobs listed
@@ -111,7 +120,11 @@ Log formats:
 
 - `startConfigReloadWatcher(shouldStop, intervalMs=2000)` is the single watcher
   loop shared by the gateway and the probe/tests. The gateway's default 2 s
-  cadence is unchanged.
+  cadence is unchanged. The gateway starts it only when
+  `phoenix::configHotReloadOptedIn()` is true (both the legacy switch and the
+  deployment opt-in key); the probe/unit tests can start it directly.
+- The opt-in is read at gateway startup and is not itself hot-toggleable: use
+  the deployment restart to opt in or out.
 - On POSIX a SIGHUP handler only sets an atomic request flag
   (`requestReload()`); the watcher thread performs the file I/O, validation and
   hook application. On Windows there is no SIGHUP, so the file watcher is the

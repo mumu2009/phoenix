@@ -296,6 +296,7 @@ class PhoenixConfig {
   static const std::vector<HotKeySpec>& hotKeySchema() {
     static const std::vector<HotKeySpec> schema = {
         {"main.configHotReload", HotKeySpec::Kind::Bool},
+        {"main.configHotReloadOptIn", HotKeySpec::Kind::Bool},
         {"io.matrix.enabled", HotKeySpec::Kind::Bool},
         {"io.matrix.direct", HotKeySpec::Kind::Bool},
         {"io.matrix.requireDelivery", HotKeySpec::Kind::Bool},
@@ -648,6 +649,18 @@ inline T cfg(const std::string& dotPath) {
 template <typename T>
 inline T cfgOr(const std::string& dotPath, const T& fallback) {
   return PhoenixConfig::instance().getOr<T>(dotPath, fallback);
+}
+
+/* Deployment opt-in for the config watcher.  The legacy switch
+   main.configHotReload (default true) AND the explicit opt-in
+   main.configHotReloadOptIn (default false) must both be true.  Production
+   config has no opt-in key, so the watcher stays off after a merge/deploy
+   until an operator adds main.configHotReloadOptIn=true (requires a restart;
+   the opt-in is read at gateway startup). */
+inline bool configHotReloadOptedIn() {
+  return PhoenixConfig::instance().getOr<bool>("main.configHotReload", true) &&
+         PhoenixConfig::instance().getOr<bool>("main.configHotReloadOptIn",
+                                                false);
 }
 
 // Parse an environment-variable string into a typed value.

@@ -227,11 +227,14 @@ public:
        diversity, summon anneal, slot counts, plugin thresholds ...) is already
        hot.  The parameters below are the ones CACHED at startup, so they need
        an explicit re-apply: AGI, subconscious, the study layers, and the
-       autonomy-loop cadence.  A watcher thread stats the base config and the
-       research profile every 2 s and only fires on an mtime change; a failed
+       autonomy-loop cadence.  A watcher thread hashes the base config and the
+       research profile every 2 s and only fires on a content change; a failed
        parse keeps the previous snapshot (a half-written file cannot break a
-       running gateway). */
-    if (phoenix::cfgOr<bool>("main.configHotReload", true)) {
+       running gateway).  Opt-in: the watcher is installed only when both the
+       legacy main.configHotReload switch and main.configHotReloadOptIn are
+       true.  The opt-in key is absent (default false) in production config, so
+       a merge/deploy that has not enabled it runs with hot reload off. */
+    if (phoenix::configHotReloadOptedIn()) {
       phoenix::PhoenixConfig::instance().setReloadHook([this] {
         try {
           json agiCfg;

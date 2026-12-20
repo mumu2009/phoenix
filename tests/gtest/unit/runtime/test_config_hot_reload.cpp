@@ -173,6 +173,35 @@ TEST_F(ConfigHotReloadMvpTest, ContentFingerprintAndSignalRequestsDriveReload) {
   EXPECT_TRUE(phoenix::cfgOr<bool>("io.matrix.direct", false));
 }
 
+TEST_F(ConfigHotReloadMvpTest, WatcherOptInDefaultsOff) {
+  using phoenix::PhoenixConfig;
+  auto& pc = PhoenixConfig::instance();
+
+  /* SetUp writes only the legacy switch (true), no opt-in key: off. */
+  EXPECT_FALSE(phoenix::configHotReloadOptedIn());
+
+  auto withOptIn = makeConfig(false, false, false);
+  withOptIn["main"]["configHotReloadOptIn"] = true;
+  writeConfig(withOptIn);
+  ASSERT_TRUE(pc.reloadNow().applied);
+  EXPECT_TRUE(phoenix::configHotReloadOptedIn());
+
+  /* The legacy switch can still force it off even when opted in. */
+  auto legacyOff = makeConfig(false, false, false);
+  legacyOff["main"]["configHotReload"] = false;
+  legacyOff["main"]["configHotReloadOptIn"] = true;
+  writeConfig(legacyOff);
+  ASSERT_TRUE(pc.reloadNow().applied);
+  EXPECT_FALSE(phoenix::configHotReloadOptedIn());
+
+  /* Opt-in false + legacy true is off as well. */
+  auto optInOff = makeConfig(false, false, false);
+  optInOff["main"]["configHotReloadOptIn"] = false;
+  writeConfig(optInOff);
+  ASSERT_TRUE(pc.reloadNow().applied);
+  EXPECT_FALSE(phoenix::configHotReloadOptedIn());
+}
+
 TEST_F(ConfigHotReloadMvpTest, HostHookRefreshesOnlyWhenSettingsChange) {
   using phoenix::PhoenixConfig;
   using phoenix::memetic::lineage_host::lineageHostHook;
