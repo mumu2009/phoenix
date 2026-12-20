@@ -66,6 +66,20 @@ def main():
     run_dir = Path(a.run_dir) if a.run_dir else root / "runs" / time.strftime(
         "shortgoal_%Y%m%d_%H%M%S")
     run_dir.mkdir(parents=True, exist_ok=True)
+    # The agent prompt carries a TASK BRIEF.  It must be generated for THIS
+    # goal; the shared static brief is stale after the supervisor advances and
+    # previously contradicted the active ShortGoal, making the agent search for
+    # two different tasks.  Keep a per-run brief next to the run evidence.
+    brief = run_dir / "shortgoal_bridge_brief.md"
+    brief.write_text(
+        "# ShortGoal bridge brief (current run)\n\n"
+        f"**ShortGoal:** {a.goal}\n\n"
+        "This is the current supervisor SELF-MOD shortGoal list entry. The "
+        "workspace is a full physical copy of Phoenix. Apply a real edit for "
+        "this ShortGoal. The TASK BRIEF is this same ShortGoal; it is not a "
+        "second task. Do not claim a B result.\n",
+        encoding="utf-8",
+    )
     evidence = root / "evidence"
     evidence.mkdir(parents=True, exist_ok=True)
     if not ws.is_dir():
@@ -158,7 +172,7 @@ def main():
             "BRIDGE_WORKSPACE": str(ws),
             "BRIDGE_RUN_DIR": str(run_dir),
             "BRIDGE_GOAL": a.goal,
-            "BRIDGE_BRIEF": str(root / "shortgoal_bridge_brief.md"),
+            "BRIDGE_BRIEF": str(run_dir / "shortgoal_bridge_brief.md"),
             "BRIDGE_SHIM_URL": shim_url,
             "BRIDGE_SHIM_KEY": "local",
         })
