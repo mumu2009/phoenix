@@ -1,0 +1,7 @@
+PROBE_STATE {"seq":1,"tag":"initial","pid":115580,"generation":1,"matrixDirect":false,"graphWindow":false,"hostHookEnabled":false,"matrixDirectEnv":false,"graphWindowEnv":false,"hostHookEnv":false}
+[config] hot reload applied generation=2 contentChanged=true changed=[io.matrix.direct:false->true io.decomp.graphWindow:false->true io.lineageHostHook.enabled:false->true] path=E:\079\phoenix_hot_reload_mvp\build\tmp\hot_reload_mvp\phoenix_probe.json
+PROBE_STATE {"seq":2,"tag":"reload_hook","pid":115580,"generation":2,"matrixDirect":true,"graphWindow":true,"hostHookEnabled":true,"matrixDirectEnv":false,"graphWindowEnv":false,"hostHookEnv":false}
+[config] hot reload rejected: base: invalid JSON: [json.exception.parse_error.101] parse error at line 1, column 19: syntax error while parsing value - unexpected end of input; expected '[', '{', or a literal; keeping generation=2 (last-good)
+[config] hot reload rejected: invalid type for io.matrix.direct (expected bool); keeping generation=2 (last-good)
+[config] hot reload applied generation=3 contentChanged=true changed=[io.matrix.direct:true->false io.decomp.graphWindow:true->false io.lineageHostHook.enabled:true->false] path=E:\079\phoenix_hot_reload_mvp\build\tmp\hot_reload_mvp\phoenix_probe.json
+PROBE_STATE {"seq":3,"tag":"reload_hook","pid":115580,"generation":3,"matrixDirect":false,"graphWindow":false,"hostHookEnabled":false,"matrixDirectEnv":false,"graphWindowEnv":false,"hostHookEnv":false}

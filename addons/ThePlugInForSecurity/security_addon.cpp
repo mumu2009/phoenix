@@ -33,9 +33,9 @@ public:
     {
       std::vector<std::string> ex = phoenix::security::defaultExemptPrefixes();
       try {
-        if (const auto *j = phoenix::PhoenixConfig::instance().getJsonPtr(
-                "addons.security.exemptPrefixes");
-            j && j->is_array()) {
+        const auto j = phoenix::PhoenixConfig::instance().findJson(
+            "addons.security.exemptPrefixes");
+        if (j && j->is_array()) {
           for (const auto &e : *j)
             if (e.is_string()) ex.push_back(e.get<std::string>());
         }

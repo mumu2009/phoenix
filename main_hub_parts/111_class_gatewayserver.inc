@@ -290,8 +290,15 @@ public:
                     phoenix::cfgOr<int>("autonomyLoop.maxMissionsPerTick", 8)},
                    {"deliberateMaxTokens",
                     phoenix::cfgOr<int>("mission.deliberateMaxTokens", 256)}});
+          /* C21: refresh the host hook's cached settings.  This only
+             reconfigures when the effective io.lineageHostHook.* values
+             changed, so unrelated config reloads do not reset its counters. */
+          if (phoenix::memetic::lineage_host::lineageHostHook()
+                  .refreshFromConfig()) {
+            std::cout << "[config] C21 host hook settings refreshed" << std::endl;
+          }
           std::cout << "[config] hot reload applied (agi/subconscious/study/"
-                       "autonomyLoop)" << std::endl;
+                       "autonomyLoop/C21)" << std::endl;
         } catch (const std::exception &ex) {
           std::cout << "[config] hot reload apply failed: " << ex.what()
                     << std::endl;
@@ -299,17 +306,11 @@ public:
           std::cout << "[config] hot reload apply failed" << std::endl;
         }
       });
-      std::thread([this] {
-        for (;;) {
-          std::this_thread::sleep_for(std::chrono::seconds(2));
-          if (phoenix::inference::shutdownRequested()) return;
-          try {
-            if (phoenix::PhoenixConfig::instance().reloadIfChanged())
-              phoenix::PhoenixConfig::instance().fireReloadHook();
-          } catch (...) {
-          }
-        }
-      }).detach();
+      /* v10.2 config/feature hot reload watcher (same helper as the hot-reload
+         probe/tests).  On POSIX it also installs the SIGHUP handler, whose
+         atomic request flag reloadIfChanged() drains on the watcher thread. */
+      phoenix::startConfigReloadWatcher(
+          [] { return phoenix::inference::shutdownRequested(); });
     }
     /* v7.0 mission layer: load mission.* config (disabled by default).  When
        enabled AND a goal is configured, this instance is born as a Meeseeks:

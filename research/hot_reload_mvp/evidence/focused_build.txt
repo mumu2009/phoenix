@@ -1,0 +1,3 @@
+[hot-reload-mvp] compiling probe
+[hot-reload-mvp] compiling gtest
+[hot-reload-mvp] build OK

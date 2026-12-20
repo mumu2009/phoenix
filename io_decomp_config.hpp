@@ -39,6 +39,7 @@
 */
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -63,8 +64,10 @@ struct Config {
 /* Pure defaults (unit-testable without touching config/env). */
 inline Config defaults() { return Config{}; }
 
-/* Resolve config/env -> defaults. Call sites cache this per operation; the
-   values are cheap snapshots and the flag is not hot-reloaded mid-call. */
+/* Resolve config/env -> defaults.  Call sites that need product flags to be
+   hot-reloadable use live(): a thread-local snapshot re-resolved whenever
+   PhoenixConfig's generation changes.  load() remains the explicit
+   one-shot snapshot for startup banners and tests. */
 inline Config load() {
   Config c;
   c.enabled = phoenix::resolveConfig<bool>("io.decomp.enabled", false,
@@ -82,6 +85,21 @@ inline Config load() {
   c.aliasTable = phoenix::resolveConfig<std::string>(
       "io.decomp.aliasTable", std::string(), "AI_IO_DECOMP_ALIAS_TABLE");
   return c;
+}
+
+/* Hot-reloadable view: one atomic generation check per call, re-resolve only
+   after a config swap.  The returned reference points at thread-local storage
+   and stays valid on the calling thread; a reload on another thread is picked
+   up on the next call. */
+inline const Config& live() {
+  thread_local std::uint64_t cachedGeneration = static_cast<std::uint64_t>(-1);
+  thread_local Config cached;
+  const std::uint64_t gen = phoenix::PhoenixConfig::instance().generation();
+  if (gen != cachedGeneration) {
+    cached = load();
+    cachedGeneration = gen;
+  }
+  return cached;
 }
 
 /* -------------------------------------------------------------------------

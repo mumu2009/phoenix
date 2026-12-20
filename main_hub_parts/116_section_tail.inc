@@ -503,13 +503,11 @@
         dst, e.text, e.modality.empty() ? "text" : e.modality);
   }
 
-  /* A4 (v10.1 io-decomp): do not consume the flag through hot-path config
-     lookups on every packet; snapshot once per process (same lifetime as the
-     option defaults, which are not hot-reloaded mid-call). */
+  /* A4/A5 (v10.1 io-decomp): the flag snapshot is thread-local and keyed by
+     the config generation, so io.decomp.* (including graphWindow) is hot
+     without a JSON lookup per packet. */
   static const phoenix::io::decomp::Config &ioDecompConfig() {
-    static const phoenix::io::decomp::Config cfg =
-        phoenix::io::decomp::load();
-    return cfg;
+    return phoenix::io::decomp::live();
   }
 
   /* One banner per process so an isolated flag-on run proves the path was
