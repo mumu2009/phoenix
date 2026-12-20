@@ -64,6 +64,10 @@ param(
     [int]$CodeBridgeMaxItems = 1,   # 0 = unlimited; 1 bounds the MVP proof
     [string]$CodeBridgeBEvaluation = '' # optional B evidence JSON for adoptElite
 )
+# The bridge runner refuses production paths unless explicitly allowed.  This
+# supervisor process is the explicit production launcher; allow only when the
+# code-bridge phase is requested.  Lane/test runs keep the default refusal.
+if ($CodeBridge) { $env:BRIDGE_ALLOW_PRODUCTION = '1' }
 # v10.1 SILENT-EXIT FIX (2026-11-30 incident, doc/v10.1/supervisor_silent_exit_20261130.md)
 # --------------------------------------------------------------------------------
 # The 2026-11-30 14:04 silent death was NOT a script bug: the Scheduled Task
