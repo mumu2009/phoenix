@@ -32,7 +32,7 @@ LAST8_JSON = ROOT / "harness" / "a1_last8.json"
 EXEMPLARS_JSON = ROOT / "harness" / "a1_exemplars.json"
 DOCS_INDEX_JSON = ROOT / "harness" / "a1_docs_index.json"
 RUN_DIR = Path(os.environ.get("BRIDGE_RUN_DIR", str(ROOT / "runs" / "current")))
-DESIGN_BRIEF_PATH = Path(os.environ.get("BRIDGE_BRIEF", str(ROOT / "shortgoal_bridge_brief.md")))
+DESIGN_BRIEF_PATH = Path(os.environ.get("BRIDGE_BRIEF", str(RUN_DIR / "shortgoal_bridge_brief.md")))
 # Retained archive used by history() for compact, verbatim KEEP diff evidence.
 PATCH_DIR = Path(r"E:\phx_data\research\side1_ab_20261219\archive\ALL_CANDIDATES")
 KEEP_DIR = Path(r"E:\phx_data\research\side1_ab_20261219\archive\BY_OUTCOME\KEEP")
