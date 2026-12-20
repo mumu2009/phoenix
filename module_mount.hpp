@@ -12,6 +12,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include "phoenix_self_call.hpp"
+
 class ControllerPoolBase;
 class RuntimeBase;
 class ShardManager;
@@ -130,6 +132,7 @@ using GatewayServerFactory = std::function<std::shared_ptr<IGatewayServer>(std::
                                                                            std::shared_ptr<IStudyEngine>,
                                                                            std::shared_ptr<Database079>,
                                                                            const Config &)>;
+using PhoenixSelfCallFactory = std::function<std::shared_ptr<phoenix::selfcall::IPhoenixSelfCall>()>;
 
 /* Module registry for factory functions */
 class ModuleRegistry {
@@ -149,6 +152,21 @@ public:
     void setAdversarialLearnerFactory(AdversarialLearnerFactory f) { std::lock_guard<std::mutex> lk(mu_); advFactory_ = std::move(f); }
     void setGnnGaLearnerFactory(GnnGaLearnerFactory f) { std::lock_guard<std::mutex> lk(mu_); gnnGaFactory_ = std::move(f); }
     void setGatewayServerFactory(GatewayServerFactory f) { std::lock_guard<std::mutex> lk(mu_); gatewayFactory_ = std::move(f); }
+    void setPhoenixSelfCallFactory(PhoenixSelfCallFactory f) { std::lock_guard<std::mutex> lk(mu_); selfCallFactory_ = std::move(f); }
+
+    /* Install a default factory only when no factory (built-in or override) is
+       registered yet.  main.cpp uses these at startup so the registry carries
+       working defaults while module_overrides registrations still win. */
+    void installDefaultRedisSynchronizerFactory(RedisSynchronizerFactory f) { std::lock_guard<std::mutex> lk(mu_); if (!redisSyncFactory_) redisSyncFactory_ = std::move(f); }
+    void installDefaultStudyEngineFactory(StudyEngineFactory f) { std::lock_guard<std::mutex> lk(mu_); if (!studyFactory_) studyFactory_ = std::move(f); }
+    void installDefaultSnapshotManagerFactory(SnapshotManagerFactory f) { std::lock_guard<std::mutex> lk(mu_); if (!snapshotFactory_) snapshotFactory_ = std::move(f); }
+    void installDefaultPersonaForestAveragerFactory(PersonaForestAveragerFactory f) { std::lock_guard<std::mutex> lk(mu_); if (!personaFactory_) personaFactory_ = std::move(f); }
+    void installDefaultSparkArrayFactory(SparkArrayFactory f) { std::lock_guard<std::mutex> lk(mu_); if (!sparkFactory_) sparkFactory_ = std::move(f); }
+    void installDefaultReinforcementLearnerFactory(ReinforcementLearnerFactory f) { std::lock_guard<std::mutex> lk(mu_); if (!rlFactory_) rlFactory_ = std::move(f); }
+    void installDefaultAdversarialLearnerFactory(AdversarialLearnerFactory f) { std::lock_guard<std::mutex> lk(mu_); if (!advFactory_) advFactory_ = std::move(f); }
+    void installDefaultGnnGaLearnerFactory(GnnGaLearnerFactory f) { std::lock_guard<std::mutex> lk(mu_); if (!gnnGaFactory_) gnnGaFactory_ = std::move(f); }
+    void installDefaultGatewayServerFactory(GatewayServerFactory f) { std::lock_guard<std::mutex> lk(mu_); if (!gatewayFactory_) gatewayFactory_ = std::move(f); }
+    void installDefaultPhoenixSelfCallFactory(PhoenixSelfCallFactory f) { std::lock_guard<std::mutex> lk(mu_); if (!selfCallFactory_) selfCallFactory_ = std::move(f); }
 
     /* Get factory functions */
     RedisSynchronizerFactory redisSynchronizerFactory() const { std::lock_guard<std::mutex> lk(mu_); return redisSyncFactory_; }
@@ -160,6 +178,7 @@ public:
     AdversarialLearnerFactory adversarialLearnerFactory() const { std::lock_guard<std::mutex> lk(mu_); return advFactory_; }
     GnnGaLearnerFactory gnnGaLearnerFactory() const { std::lock_guard<std::mutex> lk(mu_); return gnnGaFactory_; }
     GatewayServerFactory gatewayServerFactory() const { std::lock_guard<std::mutex> lk(mu_); return gatewayFactory_; }
+    PhoenixSelfCallFactory phoenixSelfCallFactory() const { std::lock_guard<std::mutex> lk(mu_); return selfCallFactory_; }
 
     /* Presence flags only — no factory invocation, no inference state. */
     nlohmann::json factoryPresence() const {
@@ -173,7 +192,8 @@ public:
             {"reinforcementLearner", (bool)rlFactory_},
             {"adversarialLearner", (bool)advFactory_},
             {"gnnGaLearner", (bool)gnnGaFactory_},
-            {"gatewayServer", (bool)gatewayFactory_}};
+            {"gatewayServer", (bool)gatewayFactory_},
+            {"phoenixSelfCall", (bool)selfCallFactory_}};
     }
 
 private:
@@ -189,6 +209,7 @@ private:
     AdversarialLearnerFactory advFactory_; /* Adversarial learner factory */
     GnnGaLearnerFactory gnnGaFactory_;  /* GNN GA learner factory */
     GatewayServerFactory gatewayFactory_; /* Gateway server factory */
+    PhoenixSelfCallFactory selfCallFactory_; /* Phoenix self-call module factory */
 };
 
 /* Inline registration functions */
@@ -201,6 +222,7 @@ inline void registerReinforcementLearnerFactory(const ReinforcementLearnerFactor
 inline void registerAdversarialLearnerFactory(const AdversarialLearnerFactory &f) { ModuleRegistry::instance().setAdversarialLearnerFactory(f); }
 inline void registerGnnGaLearnerFactory(const GnnGaLearnerFactory &f) { ModuleRegistry::instance().setGnnGaLearnerFactory(f); }
 inline void registerGatewayServerFactory(const GatewayServerFactory &f) { ModuleRegistry::instance().setGatewayServerFactory(f); }
+inline void registerPhoenixSelfCallFactory(const PhoenixSelfCallFactory &f) { ModuleRegistry::instance().setPhoenixSelfCallFactory(f); }
 
 /* Convenience create* helpers used by unit tests.
    Returns nullptr if the factory has not been registered (e.g. in pure unit test
@@ -233,6 +255,32 @@ createGnnGALearner(std::shared_ptr<ControllerPoolBase> pool,
                    const std::filesystem::path &testsDir = {}) {
     return createGnnGaLearner(std::move(pool), testsDir);
 }
+
+/* Returns the registered self-call module, or nullptr when no factory is
+   installed (fail closed at the caller). */
+inline std::shared_ptr<phoenix::selfcall::IPhoenixSelfCall>
+createPhoenixSelfCall() {
+    auto f = ModuleRegistry::instance().phoenixSelfCallFactory();
+    return f ? f() : nullptr;
+}
+
+/* Default self-call factory registration (header-only, like the module
+   itself): install-if-absent, so a module_overrides static registration wins
+   regardless of static-initialization order.  Because this is an inline
+   variable in a header every TU that includes module_mount.hpp shares the one
+   instance, and the self-call module needs no entry in the shared
+   compile.bat / compile_gtest.bat source list. */
+namespace detail {
+inline bool registerDefaultPhoenixSelfCallFactory() {
+    ModuleRegistry::instance().installDefaultPhoenixSelfCallFactory(
+        []() -> std::shared_ptr<phoenix::selfcall::IPhoenixSelfCall> {
+            return phoenix::selfcall::sharedPhoenixSelfCall();
+        });
+    return true;
+}
+inline const bool g_defaultPhoenixSelfCallFactoryRegistered =
+    registerDefaultPhoenixSelfCallFactory();
+} // namespace detail
 
 } // namespace module_mount
 

@@ -17,6 +17,11 @@
 extern "C" void __gcov_dump(void);
 #endif
 
+/* Additive self-call integration hook (handler/authorizer binding + addon
+   credential helper).  Kept in its own header so the self-call changes do not
+   overlap the blocker-repair lane's edits in this file. */
+#include "phoenix_self_call_gateway.hpp"
+
 class GatewayServer : public IGatewayServer {
 public:
   /* Forward decl only - definition is out-of-line after GatewayServer closes
@@ -146,6 +151,10 @@ public:
     jwtSecret_ = phoenix::resolveConfig<std::string>(
         "auth.jwtSecret", "dev-secret-change-me", "AI_AUTH_JWT_SECRET",
         "AUTH_JWT_SECRET");
+    /* Phoenix self-call module: the handler performs a real nested Phoenix
+       cognition cycle (observe + iterate) on the isolated self-call scope; the
+       authorizer verifies the gateway-minted internal token. */
+    selfCallBinding_.install(jwtSecret_, cognitionManager_);
     cognitionAutonomyEnabled_ =
         phoenix::resolveConfig<bool>("main.cognitionAutonomyEnabled", true, "AI_ENABLE_COGNITION_AUTONOMY");
     /* v7.0 active inference / MPC: load agi.* config and configure the
@@ -5431,6 +5440,9 @@ private:
   bool authEnabled_{true};
   bool acceptLocalToken_{true};
   std::string jwtSecret_;
+  /* Self-call handler/authorizer binding: installs on construction and clears
+     on destruction (generation-checked); see phoenix_self_call_gateway.hpp. */
+  phoenix::selfcall::gateway::GatewaySelfCallBinding selfCallBinding_;
   std::shared_ptr<MemeBarrier> barrier_;
   LoggerCXX &logger_{LoggerCXX::instance()};
   bool rlDisabled_{false};
@@ -5899,7 +5911,8 @@ private:
         typeLower != "research" && typeLower != "web" &&
         typeLower != "computer" && typeLower != "shell" &&
         typeLower != "cli-json" && typeLower != "cli" &&
-        typeLower != "script")
+        typeLower != "script" && typeLower != "phoenix" &&
+        typeLower != "phoenix-self" && typeLower != "self")
       return false;
     auto controller = pool_->getActive();
     if (!controller)
@@ -5911,6 +5924,11 @@ private:
     json toolPayload = payload;
     if (!typeLower.empty())
       toolPayload["__addonType"] = typeLower;
+    /* Self-call credential hook: strips caller-supplied token fields, mints
+       (or reuses) the gateway internal token, and fails closed on mint error.
+       Non-self-call addon types pass through untouched. */
+    if (!selfCallBinding_.prepareAddonTool(typeLower, toolPayload, result))
+      return false;
     result = runtime->runAddonTool(call.input, toolPayload);
     addon::sealAddonResultUnits(result);
     if (result.handled && logger_.enabled()) {
