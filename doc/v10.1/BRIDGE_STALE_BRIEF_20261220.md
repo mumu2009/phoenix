@@ -24,6 +24,16 @@ agent reasoning showed:
 `BRIDGE_BRIEF` to it. It no longer reads the shared static file whose goal may
 be stale. Committed `ec128b5`. `py_compile` passed.
 
-The current `tr-2-2` was started before this fix and still has the old brief in
-its prompt; its real edit is preserved. It is allowed to finish rather than
-being killed; subsequent runs get the matching brief.
+The current `tr-2-2` was started before this fix and still had the old brief in
+its prompt. Even with its real edit, it ran 54 steps / 28.5 min without a
+`bridge_result`. At 18:51:20 it was stopped; its partial evidence is at
+`runtime_store/long_run/code_bridge/tr-2-2.partial-20261220_185119` and the
+mission-pressure diff is preserved at
+`runtime_store/long_run/code_bridge/tr-2-2/mission_layer_edit.patch`. The
+supervisor immediately started `tr-2-3` with the grounded goal
+`make tokenizeText reserve its token vector in emotion_system.cpp`; its
+per-run brief now contains that exact goal.
+
+The agent's default brief path is now the run-local
+`shortgoal_bridge_brief.md` (`shortgoal_agent.py`); the shared static file was
+deleted. Committed `6b1be0d`.
