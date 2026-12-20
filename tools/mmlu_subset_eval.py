@@ -4,6 +4,7 @@ questions (deterministic seed), ask the model with the 4 choices, grade by
 the letter.  Prints per-subject and total accuracy.  Non-destructive."""
 import argparse
 import random
+import re
 
 import pandas as pd
 from openai import OpenAI
@@ -14,7 +15,7 @@ def main():
     ap.add_argument("--n", type=int, default=60)
     ap.add_argument("--seed", type=int, default=20261108)
     ap.add_argument("--base-url", default="http://127.0.0.1:8082/v1")
-    ap.add_argument("--model", default="llama3.1-8b")
+    ap.add_argument("--model", default="deepseek-v4.1-flash-1214")
     args = ap.parse_args()
 
     df = pd.read_csv(args.csv)
@@ -27,25 +28,23 @@ def main():
     by_subject = {}
     for _, row in sample.iterrows():
         question = (
-            f"{row['Question']}\nA) {row['A']}\nB) {row['B']}\n"
-            f"C) {row['C']}\nD) {row['D']}\nAnswer:"
+            f"Question: {row['Question']}\nA. {row['A']}\nB. {row['B']}\n"
+            f"C. {row['C']}\nD. {row['D']}\n"
+            "Answer with exactly one letter (A, B, C or D)."
         )
         try:
             r = client.chat.completions.create(
                 model=args.model,
                 messages=[{"role": "user", "content": question}],
-                max_tokens=8,
+                max_tokens=1024,
                 temperature=0,
             )
-            ans = r.choices[0].message.content.strip()
+            ans = (r.choices[0].message.content or "").strip()
         except Exception as e:
             print(f"ERR {e}")
             continue
-        letter = None
-        for ch in ans:
-            if ch.upper() in "ABCD":
-                letter = ch.upper()
-                break
+        letters = re.findall(r"[A-Da-d]", ans)
+        letter = letters[-1].upper() if letters else ""
         gold = str(row["Answer"]).strip().upper()
         subj = str(row["Subject"])
         ok = letter == gold
