@@ -1,0 +1,14 @@
+stage_build_exit=0
+stage_build_elapsed_sec=1435.5
+stage_exe=E:\079\phoenix_stage_hot_reload\phoenix_main_stage.exe
+stage_exe_sha256=64D4A6F8611F46B28BE40338E59AFC046EA26EB161C02C9D6882FFB2C48EF10C
+stage_exe_bytes=50236869
+stage_build_time=2026-12-20T16:34:56+08:00
+compiler=g++ (Rev5, Built by MSYS2 project) 16.1.0
+source_head=901aa8e5d32899efc7afd53cf84081d7ec068223
+stage_gtest=5/5 passed (see gtest_run.txt)
+stage_probe_proof=passed; PID 69240; generation 1->2->3; see proof.json
+production_runtime_untouched_at_stage_verification=true
+production_gateway_pids_at_verification=101032,48376
+deployment_performed=false
+hot_reload_default_off_until_opt_in=true
