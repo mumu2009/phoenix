@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -18,6 +19,23 @@ from pathlib import Path
 
 ROOT = Path(r"E:\phx_rsi_code_bridge_20261220")
 DEFAULT_WS = ROOT / "workspace"
+
+# The bridge's tests/ tree is an immutable evaluation surface.  A goal whose
+# requested deliverable is adding/editing tests can never be completed by the
+# agent (shortgoal_agent.py enforces the same ban) and otherwise burns the
+# supervisor's whole code-bridge slot in a search loop.  Reject that invalid
+# goal before starting the agent/LLM; source-only goals are untouched.
+TEST_ONLY_GOAL_RE = re.compile(
+    r"^\s*(?:please\s+)?"
+    r"(?:(?:add|write|create|implement|update|modify|edit|delete|remove|expand|extend|improve|increase|cover|provide)\b"
+    r"[^\n]{0,160}\b(?:tests?|unit tests?|test cases?|test coverage)\b"
+    r"|(?:unit\s+)?tests?\s+(?:for|covering)\b)",
+    re.IGNORECASE,
+)
+
+
+def is_test_only_goal(goal: str) -> bool:
+    return bool(TEST_ONLY_GOAL_RE.search(goal or ""))
 
 
 def sha256(p: Path) -> str:
@@ -92,6 +110,20 @@ def main():
         "no_production_restart": True,
         "no_production_merge": True,
     }
+
+    if is_test_only_goal(a.goal):
+        result["status"] = "rejected_tests_readonly"
+        result["reason"] = (
+            "goal requests adding or editing tests; the bridge's tests/ tree is "
+            "a read-only evaluation surface, so no agent/edit/build was started"
+        )
+        result["finished"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+        (run_dir / "bridge_result.json").write_text(
+            json.dumps(result, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        print("rejected_tests_readonly: " + a.goal, flush=True)
+        return 0
 
     if a.reuse_agent_run:
         prev_dir = Path(a.reuse_agent_run)
