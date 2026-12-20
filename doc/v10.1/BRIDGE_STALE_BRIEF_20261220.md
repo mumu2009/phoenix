@@ -37,3 +37,16 @@ per-run brief now contains that exact goal.
 The agent's default brief path is now the run-local
 `shortgoal_bridge_brief.md` (`shortgoal_agent.py`); the shared static file was
 deleted. Committed `6b1be0d`.
+
+## Verified with the next run
+
+- `tr-2-3` used the exact per-run brief `make tokenizeText reserve its token
+  vector in emotion_system.cpp`.
+- Agent: 6 calls / 110.3 s, 1 edit to `emotion_system.cpp`; 18:59:54
+  `edit_and_build_ok`, editFiles=1, buildOk=true, build 514 s. `adoptElite`
+  stayed `experiment` (`B_EVIDENCE_NOT_RUN`).
+- Training then logged a new phase at 19:00:16 (`phase=train round=2 batch=2`).
+- `tr-3-5` started 19:00:17 (`add a guard for n<=0 in plannedEditCount`); its
+  agent finished in 5 calls with 1 edit to `replica_trace.hpp` and entered the
+  build. (The guard already exists; the edit is a comment refinement.)
+
