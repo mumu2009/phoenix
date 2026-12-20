@@ -2,6 +2,7 @@
 
 #include "tiny_expert.hpp"
 
+#include "runtime_paths.hpp"
 #include "study_unit_learn.hpp"
 #include "summon_registry.hpp"
 
@@ -50,9 +51,9 @@ nlohmann::json TinyExpert::configureLocked(const nlohmann::json &payload) {
     if (p.contains("lr")) lr_ = clampf(p.value("lr", lr_), 0.f, 2.f);
     if (p.contains("epochs")) epochs_ = std::max(1, std::min(32, p.value("epochs", epochs_)));
     if (p.contains("corpusPath") && p["corpusPath"].is_string())
-        corpusPath_ = p["corpusPath"].get<std::string>();
+        corpusPath_ = phoenix::runtime_paths::resolveString(p["corpusPath"].get<std::string>());
     if (p.contains("weightsPath") && p["weightsPath"].is_string())
-        weightsPath_ = p["weightsPath"].get<std::string>();
+        weightsPath_ = phoenix::runtime_paths::resolveString(p["weightsPath"].get<std::string>());
     if (p.contains("goal") && p["goal"].is_string()) goal_ = p["goal"].get<std::string>();
     if (shapeChanged || p.value("reset", false) || W1_.empty()) initWeightsLocked(p.value("seed", 1));
     auto st = nlohmann::json{{"ok", true},
@@ -184,6 +185,7 @@ nlohmann::json TinyExpert::trainForGoal(const nlohmann::json &payload) {
         mode = "next-unit";
         std::string path = p.value("corpusPath", corpusPath_);
         if (path.empty()) return nlohmann::json{{"ok", false}, {"ran", false}, {"reason", "no-corpus"}};
+        path = phoenix::runtime_paths::resolveString(path);
         const std::string text = readCap(path, 120000);
         if (text.size() < 64) return nlohmann::json{{"ok", false}, {"ran", false}, {"reason", "corpus-short"}};
         const std::filesystem::path provPath = std::filesystem::path(path).parent_path() / "PROVENANCE.json";
@@ -286,6 +288,7 @@ nlohmann::json TinyExpert::trainForGoal(const nlohmann::json &payload) {
                        {"hidden", hidden_},
                        {"classes", classes_}};
     std::string outPath = p.value("weightsPath", weightsPath_);
+    outPath = phoenix::runtime_paths::resolveString(outPath);
     if (!outPath.empty()) weightsPath_ = outPath;
     lock.unlock();
     if (!outPath.empty()) {
@@ -331,17 +334,19 @@ nlohmann::json TinyExpert::predictLocked(const std::vector<float> &x) const {
 
 nlohmann::json TinyExpert::save(const std::string &path) const {
     if (path.empty() || !ready_) return nlohmann::json{{"ok", false}, {"reason", "not-ready"}};
+    const std::string resolved = phoenix::runtime_paths::resolveString(path);
     std::error_code ec;
-    std::filesystem::create_directories(std::filesystem::path(path).parent_path(), ec);
-    std::ofstream out(path, std::ios::trunc);
+    std::filesystem::create_directories(std::filesystem::path(resolved).parent_path(), ec);
+    std::ofstream out(resolved, std::ios::trunc);
     if (!out) return nlohmann::json{{"ok", false}, {"reason", "io"}};
     out << toJson().dump();
-    return nlohmann::json{{"ok", true}, {"path", path}, {"paramCount", paramCount()}};
+    return nlohmann::json{{"ok", true}, {"path", resolved}, {"paramCount", paramCount()}};
 }
 
 nlohmann::json TinyExpert::load(const std::string &path) {
     std::lock_guard<std::mutex> lock(mu_);
-    std::ifstream in(path);
+    const std::string resolved = phoenix::runtime_paths::resolveString(path);
+    std::ifstream in(resolved);
     if (!in) return nlohmann::json{{"ok", false}, {"reason", "io"}};
     try {
         const auto j = nlohmann::json::parse(in);
@@ -349,8 +354,8 @@ nlohmann::json TinyExpert::load(const std::string &path) {
     } catch (const std::exception &e) {
         return nlohmann::json{{"ok", false}, {"reason", e.what()}};
     }
-    weightsPath_ = path;
-    return nlohmann::json{{"ok", ready_}, {"paramCount", paramCount()}, {"path", path}};
+    weightsPath_ = resolved;
+    return nlohmann::json{{"ok", ready_}, {"paramCount", paramCount()}, {"path", resolved}};
 }
 
 bool TinyExpert::registerSummon(const std::string &name) const {
@@ -420,8 +425,10 @@ void TinyExpert::fromJsonLocked(const nlohmann::json &j) {
     goal_ = j.value("goal", std::string());
     source_ = j.value("source", std::string());
     license_ = j.value("license", std::string());
-    weightsPath_ = j.value("weightsPath", std::string());
-    corpusPath_ = j.value("corpusPath", std::string());
+    weightsPath_ = phoenix::runtime_paths::resolveString(
+        j.value("weightsPath", std::string()));
+    corpusPath_ = phoenix::runtime_paths::resolveString(
+        j.value("corpusPath", std::string()));
     lastLoss_ = j.value("lastLoss", -1.0);
     auto take = [](const nlohmann::json &arr, std::vector<float> &dst) {
         dst.clear();
@@ -492,6 +499,11 @@ std::string reversedWords(const std::string &text) {
 }
 
 nlohmann::json TinyExpert::trainProjectTree(const std::string &root) {
+    /* Resolve the scan root against the project root: production may run with
+       cwd=system32, where "." contains no project files and training returns
+       too-few-paths forever. */
+    const std::string scanRoot =
+        phoenix::runtime_paths::resolvePath(root.empty() ? std::string(".") : root).string();
     std::vector<std::string> paths;
     const char *fixed[] = {
         "emotion_system.cpp", "instinct.cpp", "autonomy_stack.cpp",
@@ -499,12 +511,12 @@ nlohmann::json TinyExpert::trainProjectTree(const std::string &root) {
         "memetic_existence.hpp", "tiny_expert.cpp"};
     for (const char *rel : fixed) {
         std::error_code ec;
-        const std::string path = root.empty() ? rel : root + "/" + rel;
+        const std::string path = scanRoot + "/" + rel;
         if (std::filesystem::is_regular_file(path, ec))
             paths.push_back(rel);
     }
     std::error_code ec;
-    const std::string dir = root.empty() ? "main_hub_parts" : root + "/main_hub_parts";
+    const std::string dir = scanRoot + "/main_hub_parts";
     if (std::filesystem::is_directory(dir, ec)) {
         int n = 0;
         for (const auto &ent : std::filesystem::directory_iterator(dir, ec)) {

@@ -2,6 +2,7 @@
 
 #include "autonomy_stack.hpp"
 #include "replica_trace.hpp"
+#include "runtime_paths.hpp"
 #include "inference_abort.hpp"
 #include "mission_reply_parse.hpp"
 #include "mission_workspace.hpp"
@@ -943,6 +944,7 @@ json CognitionAutonomyManager::status() const {
     size_t sessionsTracked = 0;
     size_t mixedModalInputSize = 0;
     size_t mixedModalOutputSize = 0;
+    json lastExpertTrain = json::object();
     {
         std::lock_guard<std::mutex> lock(mu_);
         sessionsVec.reserve(sessions_.size());
@@ -965,6 +967,7 @@ json CognitionAutonomyManager::status() const {
         sessionsTracked = sessions_.size();
         mixedModalInputSize = inputBuffer_.size();
         mixedModalOutputSize = outputQueue_.size();
+        lastExpertTrain = lastExpertTrain_;
     }
     json sessions = json::array();
     for (const auto &entry : sessionsVec) {
@@ -1002,7 +1005,12 @@ json CognitionAutonomyManager::status() const {
                                 {"selfMind", selfMind_.status()},
                                 {"study", json{{"unitLearn", unitLearner_.status()},
                                                {"population", population_.status()},
-                                               {"expert", tinyExpert_.status()}}},
+                                               {"expert", tinyExpert_.status()},
+                                               {"expertTraining",
+                                                json{{"busy", trainBusy_.load(std::memory_order_relaxed)},
+                                                     {"jobsDone", trainJobsDone_.load(std::memory_order_relaxed)},
+                                                     {"pending", trainingPending()},
+                                                     {"last", lastExpertTrain}}}}},
                                 {"agiActions", agiActions},
                                 {"agiGoals", goals},
                                 {"mixedModalInputSize", mixedModalInputSize},
@@ -2976,7 +2984,8 @@ void CognitionAutonomyManager::trainingWorkerLoop() {
         trainBusy_.store(true, std::memory_order_relaxed);
         json trained = json::object();
         try {
-            trained = tinyExpert_.trainProjectTree(".");
+            trained = tinyExpert_.trainProjectTree(
+                phoenix::runtime_paths::projectRoot().string());
             if (!trained.value("ok", false)) {
                 trained = summonTinyExpert(
                     json{{"goal", slice}, {"name", std::string("tiny-expert")}});
@@ -3858,6 +3867,7 @@ json CognitionAutonomyManager::stopAutonomyLoop() {
 
 json CognitionAutonomyManager::autonomyLoopStatus() const {
     std::lock_guard<std::mutex> lock(mu_);
+    const int stage = loopStage_.load(std::memory_order_acquire);
     return json{{"ok", true},
                 {"result", json{{"enabled", loopEnabled_},
                                 {"running", loopRunning_.load(std::memory_order_acquire)},
@@ -3866,7 +3876,11 @@ json CognitionAutonomyManager::autonomyLoopStatus() const {
                                 {"persistEveryTicks", loopPersistEveryTicks_},
                                 {"persistPath", loopPersistPath_},
                                 {"tickCount", loopTickCount_.load()},
-                                {"lastTickAtMs", loopLastTickAtMs_.load()}}}};
+                                {"lastTickAtMs", loopLastTickAtMs_.load()},
+                                {"stage", stage},
+                                {"stageName", loopStageName(stage)},
+                                {"stageAtMs", loopStageAtMs_.load(std::memory_order_acquire)},
+                                {"stageTick", loopStageTick_.load(std::memory_order_acquire)}}}};
 }
 
 void CognitionAutonomyManager::ensureHeartbeatSession() {

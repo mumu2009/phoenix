@@ -328,12 +328,12 @@ if not "%OVERRIDE_SOURCES%"=="" (
         echo !src! >> "%COMPILE_SOURCES_FILE%"
     )
 )
-echo [CMD] "%GXX_EXE%" -o phoenix_main.exe -std=c++20 -Wa,-mbig-obj -DAI_EXTERNAL_BACKEND_COMPAT=1 -DAI_EXTERNAL_LEARNER_BRIDGE=1 -DHAVE_SQLITE %EDGE_CFLAGS% %OUTSIDES_LINK_CFLAGS% @"%CONAN_CFLAGS_FILE%" -I"%CD%\poppler-25.12.0\Library\include" -I"%PY_INC%" %OUTSIDES_CFLAGS% -I"%CD%" main.cpp @"%COMPILE_SOURCES_FILE%" -Wl,--start-group @"%CONAN_LIBS_FILE%" -Wl,--end-group "%CD%\poppler-25.12.0\Library\lib\poppler-cpp.lib" "%CD%\poppler-25.12.0\Library\lib\poppler.lib" -L"%PY_LIB%" -l%PY_LINK_NAME% -lws2_32 %OUTSIDES_LINK_LIBS% -Wl,--wrap,__emutls_get_address -Wl,-Map=phoenix_main.map -O3
+echo [CMD] "%GXX_EXE%" -o phoenix_main.exe -std=c++20 -Wa,-mbig-obj -DAI_EXTERNAL_BACKEND_COMPAT=1 -DAI_EXTERNAL_LEARNER_BRIDGE=1 -DHAVE_SQLITE %EDGE_CFLAGS% %OUTSIDES_LINK_CFLAGS% @"%CONAN_CFLAGS_FILE%" -I"%CD%\poppler-25.12.0\Library\include" -I"%PY_INC%" %OUTSIDES_CFLAGS% -I"%CD%" main.cpp @"%COMPILE_SOURCES_FILE%" -Wl,--start-group @"%CONAN_LIBS_FILE%" -Wl,--end-group "%CD%\poppler-25.12.0\Library\lib\poppler-cpp.lib" "%CD%\poppler-25.12.0\Library\lib\poppler.lib" -L"%PY_LIB%" -l%PY_LINK_NAME% -lws2_32 -liphlpapi %OUTSIDES_LINK_LIBS% -Wl,--wrap,__emutls_get_address -Wl,-Map=phoenix_main.map -O3
 (
-  echo "%GXX_EXE%" -o phoenix_main.exe -std=c++20 -Wa,-mbig-obj -DAI_EXTERNAL_BACKEND_COMPAT=1 -DAI_EXTERNAL_LEARNER_BRIDGE=1 -DHAVE_SQLITE %EDGE_CFLAGS% %OUTSIDES_LINK_CFLAGS% @"%CONAN_CFLAGS_FILE%" -I"%CD%\poppler-25.12.0\Library\include" -I"%PY_INC%" %OUTSIDES_CFLAGS% -I"%CD%" main.cpp @"%COMPILE_SOURCES_FILE%" -Wl,--start-group @"%CONAN_LIBS_FILE%" -Wl,--end-group "%CD%\poppler-25.12.0\Library\lib\poppler-cpp.lib" "%CD%\poppler-25.12.0\Library\lib\poppler.lib" -L"%PY_LIB%" -l%PY_LINK_NAME% -lws2_32 %OUTSIDES_LINK_LIBS% -Wl,--wrap,__emutls_get_address -Wl,-Map=phoenix_main.map -O3
+  echo "%GXX_EXE%" -o phoenix_main.exe -std=c++20 -Wa,-mbig-obj -DAI_EXTERNAL_BACKEND_COMPAT=1 -DAI_EXTERNAL_LEARNER_BRIDGE=1 -DHAVE_SQLITE %EDGE_CFLAGS% %OUTSIDES_LINK_CFLAGS% @"%CONAN_CFLAGS_FILE%" -I"%CD%\poppler-25.12.0\Library\include" -I"%PY_INC%" %OUTSIDES_CFLAGS% -I"%CD%" main.cpp @"%COMPILE_SOURCES_FILE%" -Wl,--start-group @"%CONAN_LIBS_FILE%" -Wl,--end-group "%CD%\poppler-25.12.0\Library\lib\poppler-cpp.lib" "%CD%\poppler-25.12.0\Library\lib\poppler.lib" -L"%PY_LIB%" -l%PY_LINK_NAME% -lws2_32 -liphlpapi %OUTSIDES_LINK_LIBS% -Wl,--wrap,__emutls_get_address -Wl,-Map=phoenix_main.map -O3
 ) > "%COMPILE_CMD_FILE%"
 echo [INFO] compile command saved: %COMPILE_CMD_FILE%
-"%GXX_EXE%" -o phoenix_main.exe -std=c++20 -Wa,-mbig-obj -DAI_EXTERNAL_BACKEND_COMPAT=1 -DAI_EXTERNAL_LEARNER_BRIDGE=1 -DHAVE_SQLITE %EDGE_CFLAGS% %OUTSIDES_LINK_CFLAGS% @"%CONAN_CFLAGS_FILE%" -I"%CD%\poppler-25.12.0\Library\include" -I"%PY_INC%" %OUTSIDES_CFLAGS% -I"%CD%" main.cpp @"%COMPILE_SOURCES_FILE%" -Wl,--start-group @"%CONAN_LIBS_FILE%" -Wl,--end-group "%CD%\poppler-25.12.0\Library\lib\poppler-cpp.lib" "%CD%\poppler-25.12.0\Library\lib\poppler.lib" -L"%PY_LIB%" -l%PY_LINK_NAME% -lws2_32 %OUTSIDES_LINK_LIBS% -Wl,--wrap,__emutls_get_address -Wl,-Map=phoenix_main.map -O3
+"%GXX_EXE%" -o phoenix_main.exe -std=c++20 -Wa,-mbig-obj -DAI_EXTERNAL_BACKEND_COMPAT=1 -DAI_EXTERNAL_LEARNER_BRIDGE=1 -DHAVE_SQLITE %EDGE_CFLAGS% %OUTSIDES_LINK_CFLAGS% @"%CONAN_CFLAGS_FILE%" -I"%CD%\poppler-25.12.0\Library\include" -I"%PY_INC%" %OUTSIDES_CFLAGS% -I"%CD%" main.cpp @"%COMPILE_SOURCES_FILE%" -Wl,--start-group @"%CONAN_LIBS_FILE%" -Wl,--end-group "%CD%\poppler-25.12.0\Library\lib\poppler-cpp.lib" "%CD%\poppler-25.12.0\Library\lib\poppler.lib" -L"%PY_LIB%" -l%PY_LINK_NAME% -lws2_32 -liphlpapi %OUTSIDES_LINK_LIBS% -Wl,--wrap,__emutls_get_address -Wl,-Map=phoenix_main.map -O3
 set "PHOENIX_COMPILE_RESULT=%errorlevel%"
 set "PHOENIX_NEW_BUILD=0"
 if %PHOENIX_COMPILE_RESULT% neq 0 (
@@ -361,7 +361,7 @@ if exist "%SCRIPT_DIR%phoenix_main.exe" (
 )
 
 echo [STEP] Compile bug_shooter.exe
-"%GXX_EXE%" -o bug_shooter.exe -std=c++20 -Wa,-mbig-obj @"%CONAN_CFLAGS_FILE%" bug_shooter.cpp -Wl,--start-group @"%CONAN_LIBS_FILE%" -Wl,--end-group -lpsapi -lws2_32 -O2
+"%GXX_EXE%" -o bug_shooter.exe -std=c++20 -Wa,-mbig-obj @"%CONAN_CFLAGS_FILE%" bug_shooter.cpp -Wl,--start-group @"%CONAN_LIBS_FILE%" -Wl,--end-group -lpsapi -lws2_32 -liphlpapi -O2
 if errorlevel 1 (
   echo [WARN] bug_shooter compile failed. Continuing with phoenix_main.exe compilation.
 ) else (
@@ -369,7 +369,7 @@ if errorlevel 1 (
 )
 
 echo [STEP] Compile phoenix_sql_cli.exe
-"%GXX_EXE%" -o phoenix_sql_cli.exe -std=c++20 -Wa,-mbig-obj @"%CONAN_CFLAGS_FILE%" phoenix_sql_cli.cpp phoenix_sql_cli_main.cpp -Wl,--start-group @"%CONAN_LIBS_FILE%" -Wl,--end-group -lws2_32 -O2
+"%GXX_EXE%" -o phoenix_sql_cli.exe -std=c++20 -Wa,-mbig-obj @"%CONAN_CFLAGS_FILE%" phoenix_sql_cli.cpp phoenix_sql_cli_main.cpp -Wl,--start-group @"%CONAN_LIBS_FILE%" -Wl,--end-group -lws2_32 -liphlpapi -O2
 if errorlevel 1 (
   echo [WARN] phoenix_sql_cli compile failed. Continuing with DLL copy.
 ) else (

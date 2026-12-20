@@ -2,6 +2,7 @@
    strings stay UTF-8 regardless of the compiler execution charset. */
 
 #include "self_mind.hpp"
+#include "runtime_paths.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -582,8 +583,12 @@ nlohmann::json SelfMind::ingestLocked(const nlohmann::json &payload, bool allowP
     int ingested = 0;
     nlohmann::json fileReport = nlohmann::json::object();
     if (allowPath && payload.is_object() && payload.contains("path") && payload["path"].is_string()) {
-        const std::string path = payload["path"].get<std::string>();
-        if (path.empty()) return nlohmann::json{{"ok", false}, {"error", "empty path"}};
+        const std::string rawPath = payload["path"].get<std::string>();
+        if (rawPath.empty()) return nlohmann::json{{"ok", false}, {"error", "empty path"}};
+        /* Config carries relative runtime_store paths; the production gateway
+           may run with cwd=system32.  Resolve against the project root so the
+           corpus is found regardless of process cwd. */
+        const std::string path = phoenix::runtime_paths::resolveString(rawPath);
         std::ifstream in(path, std::ios::binary);
         if (!in.good()) {
             lastError_ = "cannot open corpus";
@@ -713,7 +718,8 @@ nlohmann::json SelfMind::configureLocked(const nlohmann::json &payload) {
     nlohmann::json loaded = nlohmann::json::object();
     if (payload.contains("corpusPath") && payload["corpusPath"].is_string()) {
         corpusPath_ = payload["corpusPath"].get<std::string>();
-        if (!corpusPath_.empty() && corpusPath_ != loadedCorpusPath_) {
+        if (!corpusPath_.empty() &&
+            phoenix::runtime_paths::resolveString(corpusPath_) != loadedCorpusPath_) {
             loaded = ingestLocked(nlohmann::json{{"path", corpusPath_}}, true);
         }
     }

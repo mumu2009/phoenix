@@ -5,6 +5,9 @@
 #include "peer_hot_update.hpp"
 #include "mission_attachments.hpp"
 #include "mission_outline_gate.hpp"
+#include "mission_done_gate.hpp"
+#include "runtime_paths.hpp"
+#include "llama_ownership.hpp"
 
 #ifdef PHOENIX_COVERAGE
 /* Coverage sidecar only: libgcov's exit-time flush did not run on the
@@ -3922,7 +3925,8 @@ public:
                        parent merges its file). */
                     if (act.contains("done") && act["done"].is_boolean() &&
                         act["done"].get<bool>() &&
-                        (codeMission || selfModGoal)) {
+                        phoenix::mission::selfVerdictBlockedByMissionKind(
+                            codeMission, selfModGoal)) {
                       learnReply(reply, -0.2f);
                       return std::string();
                     }
@@ -4925,9 +4929,11 @@ public:
           const bool blocked = lowered.find("qwen3-30b") != std::string::npos ||
                                lowered.find("deepseek") != std::string::npos;
           std::error_code moeEc;
+          const std::string modelPathResolved =
+              phoenix::runtime_paths::resolveString(modelPath);
           const bool ggufPresent =
-              !modelPath.empty() &&
-              std::filesystem::is_regular_file(modelPath, moeEc);
+              !modelPathResolved.empty() &&
+              std::filesystem::is_regular_file(modelPathResolved, moeEc);
           const std::string envName =
               summonMoe.value("moeEnv", std::string("LLAMA_FORCE_MOE_EXPERT"));
           const std::string envValue =
@@ -4947,15 +4953,54 @@ public:
             launchReason = "port missing";
           else if (autoStart) {
 #ifdef _WIN32
-            const auto serverExe = std::filesystem::absolute(
-                "outsides/llamacpp/build-gcc/bin/llama-server.exe", moeEc);
-            const auto modelAbs = std::filesystem::absolute(modelPath, moeEc);
-            if (moeEc || !std::filesystem::is_regular_file(serverExe)) {
+            const auto serverExe = std::filesystem::path(
+                phoenix::runtime_paths::resolveString(
+                    "outsides/llamacpp/build-gcc/bin/llama-server.exe"));
+            const auto modelAbs = std::filesystem::path(modelPathResolved);
+            std::error_code serverEc;
+            if (!std::filesystem::is_regular_file(serverExe, serverEc)) {
               launchReason = "llama-server.exe missing";
             } else {
-              std::filesystem::create_directories("runtime_store", moeEc);
-              const std::string errPath =
-                  "runtime_store/moe_8100_gateway.err.log";
+              const std::string errPath = phoenix::runtime_paths::resolveString(
+                  "runtime_store/moe_8100_gateway.err.log");
+              const std::string pidPath = phoenix::runtime_paths::resolveString(
+                  "runtime_store/moe_8100_gateway.pid");
+              /* Deterministic ownership: adopt a listener that already owns
+                 the port, and terminate only our own stale non-listening
+                 duplicate before considering a spawn.  Never leave a second
+                 llama-server that failed to bind. */
+              const long long listenerPid =
+                  phoenix::llama_ownership::tcpListenerPid(moePort);
+              const bool portListening =
+                  listenerPid > 0 ||
+                  phoenix::llama_ownership::tcpPortListening(moePort);
+              const long long ownedPid =
+                  phoenix::llama_ownership::readPidFile(pidPath);
+              const bool ownedAlive =
+                  phoenix::llama_ownership::processAlive(ownedPid);
+              phoenix::llama_ownership::Inputs ownIn;
+              ownIn.portListening = portListening;
+              ownIn.listenerPidKnown = listenerPid > 0;
+              ownIn.listenerPid = listenerPid;
+              ownIn.ownedPidPresent = ownedPid > 0;
+              ownIn.ownedPidAlive = ownedAlive;
+              ownIn.ownedPid = ownedPid;
+              const auto ownership =
+                  phoenix::llama_ownership::decide(ownIn);
+              if (ownership.terminateOwned) {
+                phoenix::llama_ownership::terminateProcess(ownedPid);
+                std::error_code rmEc;
+                std::filesystem::remove(pidPath, rmEc);
+              }
+              if (!ownership.spawn) {
+                launch = 0;
+                launchPid = static_cast<int>(
+                    listenerPid > 0 ? listenerPid
+                                    : (ownedAlive ? ownedPid : 0));
+                launchReason = ownership.reason;
+              } else {
+              std::filesystem::create_directories(
+                  std::filesystem::path(errPath).parent_path(), moeEc);
               SECURITY_ATTRIBUTES sa{};
               sa.nLength = sizeof(sa);
               sa.bInheritHandle = TRUE;
@@ -5033,8 +5078,7 @@ public:
                 CloseHandle(pi.hThread);
                 CloseHandle(pi.hProcess);
                 {
-                  std::ofstream pidf("runtime_store/moe_8100_gateway.pid",
-                                     std::ios::trunc);
+                  std::ofstream pidf(pidPath, std::ios::trunc);
                   if (pidf)
                     pidf << launchPid;
                 }
@@ -5043,6 +5087,13 @@ public:
                 for (int wait = 0; wait < 120 && !(sawPin && sawLoaded);
                      ++wait) {
                   Sleep(500);
+                  if (!phoenix::llama_ownership::processAlive(launchPid)) {
+                    launchReason = "spawned process exited";
+                    launch = 0;
+                    std::error_code rmEc;
+                    std::filesystem::remove(pidPath, rmEc);
+                    break;
+                  }
                   HANDLE hRead = CreateFileA(
                       errPath.c_str(), GENERIC_READ,
                       FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
@@ -5063,6 +5114,12 @@ public:
                   if (log.find("failed to bind") != std::string::npos ||
                       log.find("address already in use") != std::string::npos) {
                     launchReason = "port busy";
+                    /* Lost a startup race: never leave the newcomer alive as a
+                       duplicate non-listening process. */
+                    phoenix::llama_ownership::terminateProcess(launchPid);
+                    launch = 0;
+                    std::error_code rmEc;
+                    std::filesystem::remove(pidPath, rmEc);
                     break;
                   }
                 }
@@ -5075,6 +5132,7 @@ public:
                 CloseHandle(hNul);
               if (hErr != INVALID_HANDLE_VALUE)
                 CloseHandle(hErr);
+              } /* ownership.spawn */
             }
 #else
             launchReason = "autoStart spawn is implemented on Windows";
