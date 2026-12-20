@@ -1,0 +1,89 @@
+/* phoenix_self_addon.cpp - addon-side entry of the Phoenix self-call path. */
+
+#include "phoenix_self_addon.hpp"
+
+#include "../module_mount.hpp"
+#include "../phoenix_config.hpp"
+#include "../phoenix_self_call.hpp"
+
+#include <algorithm>
+#include <cctype>
+
+namespace addon::builtins {
+
+namespace {
+
+using json = nlohmann::json;
+
+std::string lowerCopy(std::string value) {
+    std::transform(value.begin(), value.end(), value.begin(),
+                   [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+    return value;
+}
+
+class PhoenixSelfAddon final : public Addon {
+public:
+    explicit PhoenixSelfAddon(std::string name) : name_(std::move(name)) {}
+
+    std::string name() const override { return name_; }
+    std::string type() const override { return "phoenix"; }
+
+    /* Never offer itself: a self-call must be an explicit request, so the
+       offer/contribute broadcast cannot recurse into Phoenix by accident. */
+    float consider(const json &) const override { return 0.f; }
+
+    AddonResult handle(const std::string &text, const json &payload) override {
+        AddonResult out;
+        const std::string addonType =
+            lowerCopy(payload.value("__addonType", std::string()));
+        /* Only an explicit phoenix request is handled.  An untagged addon run
+           must not turn every utterance into a self-call. */
+        if (addonType != "phoenix" && addonType != "phoenix-self" &&
+            addonType != "self")
+            return out;
+
+        auto module = module_mount::createPhoenixSelfCall();
+        if (!module) {
+            out.handled = true;
+            out.reply = "phoenix self-call module unavailable";
+            out.meta = json{{"addon", "phoenix"},
+                            {"ok", false},
+                            {"error", "module-unavailable"}};
+            return out;
+        }
+
+        phoenix::selfcall::SelfCallRequest request;
+        request.text = text;
+        request.sessionId = payload.value("sessionId", std::string());
+        request.purpose = payload.value("purpose", std::string("self-call"));
+        request.authToken = payload.value("__selfCallToken",
+                                         payload.value("authToken", std::string()));
+        request.maxDepth = std::max(
+            1, std::min(4, phoenix::cfgOr<int>("addons.phoenixSelfCall.maxDepth", 1)));
+        request.options = payload;
+
+        phoenix::selfcall::SelfCallResult result = module->invoke(request);
+
+        out.handled = true;
+        out.reply = result.reply;
+        out.meta = result.meta.is_object() ? result.meta : json::object();
+        out.meta["addon"] = "phoenix";
+        out.meta["ok"] = result.ok;
+        if (!result.error.empty()) out.meta["error"] = result.error;
+        if (result.result.is_object() || result.result.is_array())
+            out.meta["result"] = result.result;
+        return out;
+    }
+
+private:
+    std::string name_;
+};
+
+} // namespace
+
+std::shared_ptr<Addon> createPhoenixSelfAddon(const std::string &name) {
+    return std::make_shared<PhoenixSelfAddon>(
+        name.empty() ? std::string("phoenix") : name);
+}
+
+} // namespace addon::builtins

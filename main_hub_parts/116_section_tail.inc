@@ -2092,6 +2092,35 @@ private:
         },
         {drogon::Get, drogon::Post});
 
+    /* Phoenix self-call: authenticated HTTP entry into the module/addon
+       path (invokeAddonTool -> "phoenix" addon -> module_mount self-call
+       factory -> nested observe/iterate on an isolated scope). */
+    drogon::app().registerHandler(
+        "/api/phoenix/self-call",
+        [this](const drogon::HttpRequestPtr &req,
+               std::function<void(const drogon::HttpResponsePtr &)> &&cb) {
+          if (!authOK(req))
+            return unauthorized(cb);
+          bool parsed = true;
+          json body = parseRequestBody(req, parsed);
+          if (!parsed)
+            return badRequest(cb, "invalid json");
+          const std::string text = body.value("text", std::string());
+          if (text.empty())
+            return badRequest(cb, "text required");
+          AddonToolCall call;
+          call.requested = true;
+          call.type = "phoenix";
+          call.input = text;
+          addon::AddonResult result;
+          const bool handled = invokeAddonTool(call, body, result);
+          respondJson(cb, json{{"ok", handled && result.meta.value("ok", false)},
+                               {"handled", handled},
+                               {"reply", result.reply},
+                               {"meta", result.meta}});
+        },
+        {drogon::Post});
+
     drogon::app().registerHandler(
         "/api/graph/chat",
         [this](const drogon::HttpRequestPtr &req,
@@ -10278,6 +10307,58 @@ int main(int argc, char **argv) {
   auto modernContextManager = std::make_shared<phoenix::context::ModernContextManager>(contextConfig);
 
   std::cout << "Advanced systems initialized successfully." << std::endl;
+
+  /* module_mount defaults: install the built-in concrete implementation for
+     every factory slot unless a module_overrides static registration already
+     supplied one.  Overrides always win (install-if-absent); the slots are no
+     longer null at runtime, which makes factoryPresence() truthful. */
+  {
+    auto &registry = module_mount::ModuleRegistry::instance();
+    registry.installDefaultRedisSynchronizerFactory(
+        [](std::shared_ptr<ControllerPoolBase> p, const std::string &url,
+           const std::string &channel) -> std::shared_ptr<IRedisSynchronizer> {
+          return std::make_shared<RedisSynchronizer>(std::move(p), url, channel);
+        });
+    registry.installDefaultStudyEngineFactory(
+        [](std::shared_ptr<ControllerPoolBase> p,
+           std::shared_ptr<IRedisSynchronizer> redis) -> std::shared_ptr<IStudyEngine> {
+          return std::make_shared<StudyEngine>(std::move(p), std::move(redis));
+        });
+    registry.installDefaultSnapshotManagerFactory(
+        [](std::shared_ptr<RuntimeBase> runtime,
+           const std::filesystem::path &dir) -> std::shared_ptr<ISnapshotManager> {
+          return std::make_shared<SnapshotManager>(std::move(runtime), dir);
+        });
+    registry.installDefaultPersonaForestAveragerFactory(
+        [](const nlohmann::json &options) -> std::shared_ptr<IPersonaForestAverager> {
+          return std::make_shared<PersonaForestAverager>(options);
+        });
+    registry.installDefaultSparkArrayFactory(
+        [](std::shared_ptr<ControllerPoolBase> p,
+           std::shared_ptr<ShardManager> shards,
+           const nlohmann::json &options) -> std::shared_ptr<ISparkArray> {
+          return std::make_shared<SparkArray>(std::move(p), std::move(shards),
+                                              options);
+        });
+    registry.installDefaultGatewayServerFactory(
+        [](std::shared_ptr<ControllerPoolBase> p,
+           std::shared_ptr<ISnapshotManager> snapshots,
+           std::shared_ptr<IRedisSynchronizer> redis,
+           std::shared_ptr<RotationManager> rotation,
+           std::shared_ptr<IStudyEngine> study,
+           std::shared_ptr<Database079> db,
+           const Config &cfg) -> std::shared_ptr<IGatewayServer> {
+          return std::make_shared<GatewayServer>(
+              std::move(p), std::move(snapshots), std::move(redis),
+              std::move(rotation), std::move(study), std::move(db), cfg);
+        });
+    registry.installDefaultPhoenixSelfCallFactory(
+        []() -> std::shared_ptr<phoenix::selfcall::IPhoenixSelfCall> {
+          return phoenix::selfcall::sharedPhoenixSelfCall();
+        });
+    std::cout << "[module_mount] factoryPresence="
+              << registry.factoryPresence().dump() << std::endl;
+  }
 
   std::shared_ptr<ControllerPoolBase> pool;
   std::shared_ptr<IRedisSynchronizer> redisSync;

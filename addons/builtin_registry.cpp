@@ -6,6 +6,7 @@
 #include "code_edit_addon.hpp"
 #include "computer_shell_addon.hpp"
 #include "math_addon.hpp"
+#include "phoenix_self_addon.hpp"
 #include "search_addon.hpp"
 #include "ThePlugInForSecurity/security_addon.hpp"
 #include "phoenix_config.hpp"
@@ -88,6 +89,9 @@ std::shared_ptr<Addon> createBuiltinAddon(const std::string &type, const std::st
 	    type == "memebarrier-security") {
 		return createSecurityAddon(name.empty() ? std::string("security") : name);
 	}
+	if (type == "phoenix" || type == "phoenix-self" || type == "self") {
+		return createPhoenixSelfAddon(name.empty() ? std::string("phoenix") : name);
+	}
 	if (error) *error = "unsupported addon type";
 	return nullptr;
 }
@@ -106,6 +110,11 @@ std::vector<std::shared_ptr<Addon>> createDefaultBuiltinAddons(const std::string
 	}
 	if (wantsAddon(selected, "cli-json") || wantsAddon(selected, "cli")) {
 		out.push_back(createCliJsonAddon("cli-json"));
+	}
+	/* Phoenix self-call addon: always mounted, explicit requests only
+	   (consider() returns 0, so it never self-offers). */
+	if (wantsAddon(selected, "phoenix")) {
+		out.push_back(createPhoenixSelfAddon("phoenix"));
 	}
 	/* Security is optional. Default off unless env/config/selection asks. */
 	const char *secEnv = std::getenv("PHOENIX_SECURITY_ENABLED");
