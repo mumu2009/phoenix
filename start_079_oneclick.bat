@@ -30,8 +30,13 @@ if /I "%ODIN_ONECLICK_DRY_RUN%"=="1" (
     exit /b 0
 )
 
-taskkill /IM phoenix_main.exe /F >nul 2>&1
-taskkill /IM bug_shooter.exe /F >nul 2>&1
+rem Process isolation: stop ONLY this workspace's own phoenix_main/bug_shooter.
+rem A global taskkill /IM here used to kill other lines' gateways (A5/A1.4/B).
+if exist "tools\stop_own_processes.ps1" (
+  powershell -NoProfile -ExecutionPolicy Bypass -File "tools\stop_own_processes.ps1" -Root "%CD%" -Name phoenix_main.exe,bug_shooter.exe >nul 2>&1
+) else (
+  echo [WARN] tools\stop_own_processes.ps1 not found; not stopping any process (no global taskkill).
+)
 
 rem v10.1 maintenance 2026-12-01: warm ONNX encoder (bounded, fail-open).
 rem Start the helper DETACHED (no pipe/wait: the service is long-lived), then

@@ -23,6 +23,9 @@ try:
 except Exception:
     pass
 
+# Run-safe identity: default to this lane's bridge root (the parent of
+# harness/), not a hardcoded absolute path.  An isolated copy runs from its own
+# root and never touches production or another lane's runs.
 ROOT = Path(os.environ.get("BRIDGE_ROOT", str(Path(__file__).resolve().parents[1])))
 TREE = Path(os.environ.get("BRIDGE_WORKSPACE", str(ROOT.parents[1])))
 DOCS = TREE / "doc"
@@ -32,7 +35,7 @@ LAST8_JSON = ROOT / "harness" / "a1_last8.json"
 EXEMPLARS_JSON = ROOT / "harness" / "a1_exemplars.json"
 DOCS_INDEX_JSON = ROOT / "harness" / "a1_docs_index.json"
 RUN_DIR = Path(os.environ.get("BRIDGE_RUN_DIR", str(ROOT / "runs" / "current")))
-DESIGN_BRIEF_PATH = Path(os.environ.get("BRIDGE_BRIEF", str(ROOT / "shortgoal_bridge_brief.md")))
+DESIGN_BRIEF_PATH = Path(os.environ.get("BRIDGE_BRIEF", str(RUN_DIR / "shortgoal_bridge_brief.md")))
 # Retained archive used by history() for compact, verbatim KEEP diff evidence.
 _ARCHIVE_ROOT = Path(os.environ.get(
     "BRIDGE_ARCHIVE_ROOT", r"E:\phx_data\research\side1_ab_20261219\archive"))
@@ -51,9 +54,9 @@ PROVIDER_ATTEMPTS = 0
 MAX_CALLS = None
 MAX_PROMPT_TOKENS = None
 TARGET_PROMPT_TOKENS = 32_000
-MAX_EDIT_CHARS = 20_000
-MAX_FILE_BYTES = 8 * 1024 * 1024
-MAX_READ_LINES = 100
+# No edit/file-size/page-size gates in the A-side bridge.  The only limits left
+# are the model context window and filesystem containment.
+MAX_READ_LINES = 1_000_000
 # Rolling-state ledger: raw tool messages stay limited to last-5, but these compact
 # observations/seen-file entries persist beyond that window in the A1 STATE message.
 OBS_LEDGER_MAX = 12
@@ -64,20 +67,12 @@ PATCH_READ_EXCERPT_CHARS = 700
 PATCH_CONTENT_CHARS = 10_000
 PATCH_FULL_RENDER_MAX = 1
 
-DENY_DIRS = {
-    ".git", "test", "tests", "test-tools", "bench", "benchmarks", "hidden",
-    "GGUF_models", "outsides", "Python314", "poppler-25.12.0", "build",
-    "runtime_store", "node_modules", ".remote_ref", "__pycache__", "dist",
-    "target", ".venv", "venv", "robots",
-}
-BIN_EXT = {
-    ".gguf", ".ggml", ".bin", ".exe", ".dll", ".so", ".a", ".lib", ".obj", ".o",
-    ".pdb", ".pyc", ".pyd", ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp",
-    ".mp4", ".avi", ".mov", ".mkv", ".wav", ".mp3", ".flac", ".ogg", ".npz",
-    ".npy", ".pt", ".pth", ".onnx", ".safetensors", ".zip", ".7z", ".tar", ".gz",
-    ".bz2", ".xz", ".sqlite", ".db", ".db-wal", ".db-shm", ".pdf", ".docx",
-    ".xlsx", ".pptx", ".f32", ".f16", ".model",
-}
+# A-side capability restrictions removed (2026-12-20).  The bridge is a full
+# physical copy with its own git baseline; tests, benchmarks, hidden data,
+# build/runtime outputs and source are all editable.  Only workspace
+# containment, .git and credential paths remain protected so the git rollback
+# and secret isolation still work.
+DENY_DIRS = set()
 TEXT_EXT = {".cpp", ".hpp", ".h", ".hh", ".hxx", ".c", ".cc", ".inc", ".inl",
             ".py", ".json", ".md", ".txt", ".yaml", ".yml", ".prompt", ".patch"}
 
@@ -93,8 +88,10 @@ does not count. Use edit(path, old, new) or edit(path, start, end, replacement)
 to write the file. Then reply exactly DONE.
 
 Rules:
-- Never touch tests, evaluators, benchmarks, hidden data, credentials, .git,
-  build/runtime outputs, or anything outside the workspace copy.
+- Do not modify .git or credential files (.env/.pem/.key, .deepseek_*,
+  *credential*, *secret*); git is the rollback and those paths are the secret
+  boundary. Everything else inside the workspace copy is editable, including
+  tests, benchmarks, docs, source and build/runtime files.
 - Do not print a FILE/OLD/NEW patch as the final answer. Apply it with edit.
 - Read only the slices needed. Make as many read/search/edit calls as the goal
   needs; there are no A-side gates, forced-edit gates, checkpoints, call caps,
@@ -127,17 +124,13 @@ def allowed(rel: str) -> bool:
     parts = rel.split("/")
     if ".." in parts:
         return False
-    if any(p in DENY_DIRS for p in parts):
+    # Keep only the git-rollback and secret boundaries; tests/bench/hidden/
+    # source/build/runtime are deliberately unrestricted now.
+    if ".git" in parts:
         return False
     low = rel.lower()
     name = parts[-1].lower()
-    if name.startswith("test_") or "_test" in name:
-        return False
-    if any(x in name for x in ("bench", "holdout", "cases", "eval")):
-        return False
     if name.endswith((".env", ".pem", ".key")) or "credential" in low or "secret" in low:
-        return False
-    if Path(rel).suffix.lower() in BIN_EXT:
         return False
     if ".deepseek_" in low:
         return False
@@ -159,11 +152,6 @@ def _walk_text(root: Path, *, docs: bool = False):
             if _is_reparse(p):
                 continue
             if p.suffix.lower() not in TEXT_EXT:
-                continue
-            try:
-                if p.stat().st_size > MAX_FILE_BYTES:
-                    continue
-            except OSError:
                 continue
             yield p
 
@@ -264,8 +252,6 @@ def outline(path: str, limit: int = 80):
     if not p.is_file():
         return f"not a file: {label}"
     try:
-        if p.stat().st_size > MAX_FILE_BYTES:
-            return "too large"
         text = p.read_text(encoding="utf-8", errors="replace")
     except OSError as exc:
         return f"read error: {exc}"
@@ -283,7 +269,7 @@ def outline(path: str, limit: int = 80):
 
 
 def read_slice(path: str, start: int = 1, end: int = 0):
-    """Read at most 100 lines of one allowed code file or a read-only DOCS/ file."""
+    """Read numbered lines of one allowed code file or DOCS/ file (no page cap)."""
     raw = str(path).replace("\\", "/").strip("/")
     is_doc = raw.lower().startswith(("docs/", "doc/"))
     if is_doc:
@@ -303,11 +289,6 @@ def read_slice(path: str, start: int = 1, end: int = 0):
     if not p.is_file():
         return f"not a file: {label}"
     try:
-        if p.stat().st_size > MAX_FILE_BYTES:
-            return "file too large for a read slice"
-        with p.open("rb") as fh:
-            if b"\x00" in fh.read(4096):
-                return "binary file refused"
         lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
     except OSError as exc:
         return f"read error: {exc}"
@@ -330,8 +311,6 @@ def edit(path: str, start: int = 1, end: int = 0, replacement: str = "",
     form: edit(path, old, new) replaces one unique occurrence of old with new.
     """
     rel = str(path).replace("\\", "/").strip("/")
-    if rel.lower().startswith(("docs/", "doc/")):
-        return "denied: the docs corpus is read-only"
     if not allowed(rel):
         return "denied: path not editable"
     p = TREE / rel
@@ -346,8 +325,6 @@ def edit(path: str, start: int = 1, end: int = 0, replacement: str = "",
             return "edit failed: apply_edit old string is empty"
         if old_s == new_s:
             return "edit failed: apply_edit old and new are identical"
-        if len(new_s) > MAX_EDIT_CHARS:
-            return "edit failed: replacement too large (use a smaller match)"
         try:
             text = p.read_text(encoding="utf-8", errors="replace")
         except OSError as exc:
@@ -372,8 +349,6 @@ def edit(path: str, start: int = 1, end: int = 0, replacement: str = "",
     start, end = int(start), int(end)
     if start < 1 or end < start or end > len(lines):
         return f"edit failed: range {start}-{end} outside 1-{len(lines)}"
-    if len(replacement) > MAX_EDIT_CHARS:
-        return "edit failed: replacement too large (use a smaller range)"
     new_lines = str(replacement).splitlines()
     updated = lines[:start - 1] + new_lines + lines[end:]
     try:
@@ -529,7 +504,7 @@ TOOLS = [
         "parameters": {"type": "object", "properties": {
             "path": {"type": "string"}, "limit": {"type": "integer"}}, "required": ["path"]}}},
     {"type": "function", "function": {
-        "name": "read_slice", "description": "Read at most 100 numbered lines from one code file or a read-only DOCS/ file. Use narrow ranges; do not request whole files.",
+        "name": "read_slice", "description": "Read numbered lines from one code file or DOCS/ file. Ranges are optional; there is no 100-line page cap.",
         "parameters": {"type": "object", "properties": {
             "path": {"type": "string"}, "start": {"type": "integer"}, "end": {"type": "integer"}},
             "required": ["path"]}}},

@@ -1008,38 +1008,33 @@ class CandidateGenerator:
 # ---------------------------------------------------------------------------
 
 def kill_residual_processes() -> None:
-    for name in ("phoenix_main", "llama-server"):
+    """Clean only residual processes launched from THIS workspace.
+
+    Process isolation: the old implementation used taskkill /IM phoenix_main.exe
+    and /IM llama-server.exe plus a global wmic/pkill command-line sweep, which
+    killed A5 / A1.4 / B gateways and shims on the same machine.  We now call
+    tools/stop_own_processes.ps1, which matches the physical workspace path and
+    never looks at an image name alone or at a port.
+    """
+    root = Path(__file__).resolve().parent.parent
+    helper = root / "tools" / "stop_own_processes.ps1"
+    if platform.system() == "Windows" and helper.exists():
         try:
-            if platform.system() == "Windows":
-                subprocess.run(
-                    ["taskkill", "/F", "/IM", f"{name}.exe"],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                    check=False, timeout=10,
-                )
-            else:
-                subprocess.run(
-                    ["pkill", "-9", "-f", name],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                    check=False, timeout=10,
-                )
+            subprocess.run(
+                ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(helper),
+                 "-Root", str(root),
+                 "-Name", "phoenix_main.exe,llama-server.exe",
+                 "-CommandLineMatch",
+                 "llama_proxy.py,memory_tier_benchmark_v1.py,run_memory_tier_benchmark_tui.py",
+                 "-Quiet"],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                check=False, timeout=30,
+            )
         except Exception:
             pass
-    for script in ("llama_proxy.py", "memory_tier_benchmark_v1.py", "run_memory_tier_benchmark_tui.py"):
-        try:
-            if platform.system() == "Windows":
-                subprocess.run(
-                    ["wmic", "process", "where", f"CommandLine like '%{script}%'", "call", "Terminate"],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                    check=False, timeout=10,
-                )
-            else:
-                subprocess.run(
-                    ["pkill", "-9", "-f", script],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                    check=False, timeout=10,
-                )
-        except Exception:
-            pass
+        return
+    # Non-Windows: no global pkill.  The caller manages its own subprocess
+    # handles; operators stop their own line explicitly.
 
 
 ANSI_RE = re.compile(r"\x1b\[[0-9;]*[a-zA-Z]")

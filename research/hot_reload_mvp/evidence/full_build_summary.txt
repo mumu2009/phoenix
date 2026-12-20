@@ -1,0 +1,19 @@
+Full gateway link summary
+=========================
+Date: 2026-12-20
+Workspace: E:\079\phoenix_hot_reload_mvp
+Output: build\hot_reload_mvp\phoenix_main_mvp.exe (111,644,489 bytes)
+Command: production compile command redirected to the copy, (-O0), using
+  build\conan_cflags_1216211387.txt and
+  build\hot_reload_mvp\compile_sources_with_hook.txt
+Result: FULL_BUILD2_EXIT=0 elapsed_sec=1002.9
+Log: build\hot_reload_mvp\full_build2.log (only pre-existing warnings)
+
+First attempt: build\hot_reload_mvp\full_build.log
+  FULL_BUILD_EXIT=1 (link only)
+  undefined reference: phoenix::memetic::lineage_host::lineageHostHook()
+  undefined reference: LineageHostHook::refreshFromConfig()
+  Cause: copied build\compile_sources.txt is stale and omits
+  meme_lineage_host_hook.cpp. compile.bat COMMON_SOURCES includes that source
+  (and regenerates compile_sources.txt on every compile.bat run).
+  Corrected response file added the omission; retry linked successfully.

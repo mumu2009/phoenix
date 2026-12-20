@@ -91,12 +91,10 @@ try {
     $h = Health
     if ($h -and $h.ok) {
         if ($h.model -and ($h.model -ne $Model)) {
-            # same port, different model -> recycle the service we can see
-            try {
-                if (-not $Quiet) { Write-Output ("[warm-onnx] model changed ({0} -> {1}); stopping pid {2}" -f $h.model, $Model, $h.pid) }
-                Stop-Process -Id ([int]$h.pid) -Force -ErrorAction SilentlyContinue
-                Start-Sleep -Milliseconds 800
-            } catch { }
+            # Process isolation: the warm service on this shared port may have
+            # been started by another line.  Never stop it automatically; fail
+            # open to the one-shot ONNX path instead.
+            throw ("port {0} already serves a different warm model ({1} != {2}); shared service left running; one-shot ONNX fallback stays active" -f $Port, $h.model, $Model)
         } else {
             $script:svcPid = [int]$h.pid
             $env:AI_WARM_ONNX = '1'
@@ -104,7 +102,8 @@ try {
             $envOk = '1'
             try {
                 @{ pid = $script:svcPid; port = $Port; model = $Model;
-                   url = $url; reused = $true; at = (Get-Date).ToString('o') } |
+                   url = $url; reused = $true; owner = 'warm_onnx_service';
+                   workspace = $repo; at = (Get-Date).ToString('o') } |
                     ConvertTo-Json -Compress | Set-Content -LiteralPath $pidFile -Encoding utf8
             } catch { }
             if (-not $Quiet) { Write-Output ("[warm-onnx] reused pid={0} port={1}" -f $script:svcPid, $Port) }
@@ -163,7 +162,8 @@ try {
     $envOk = '1'
     try {
         @{ pid = $script:svcPid; port = $Port; model = $Model; url = $url;
-           reused = $false; at = (Get-Date).ToString('o') } |
+           reused = $false; owner = 'warm_onnx_service';
+           workspace = $repo; at = (Get-Date).ToString('o') } |
             ConvertTo-Json -Compress | Set-Content -LiteralPath $pidFile -Encoding utf8
     } catch { }
     if (-not $Quiet) {

@@ -77,10 +77,8 @@ set "LLAMA_SERVER_EXE=%REPO_ROOT%outsides\llamacpp\build-gcc\bin\llama-server.ex
 set "LLAMA_MODEL=%REPO_ROOT%GGUF_models\blobs\sha256-667b0c1932bc6ffc593ed1d03f895bf2dc8dc6df21db3042284a6f4416b06a29"
 set "TINYLLAMA_MODEL=%REPO_ROOT%GGUF_models\tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf"
 
-echo [INFO] Cleaning stale phoenix_main.exe processes
-taskkill /IM phoenix_main.exe /F >nul 2>&1
-taskkill /IM llama-server.exe /F >nul 2>&1
-taskkill /IM bitnet-server.exe /F >nul 2>&1
+echo [INFO] Cleaning stale processes launched from THIS workspace (scoped, no image-name kill)
+powershell -NoProfile -ExecutionPolicy Bypass -File "%REPO_ROOT%tools\stop_own_processes.ps1" -Root "%REPO_ROOT%" -Name "phoenix_main.exe,llama-server.exe,bitnet-server.exe" -Quiet >nul 2>&1
 timeout /t 2 /nobreak >nul
 
 if not exist "%LLAMA_SERVER_EXE%" (
@@ -111,7 +109,7 @@ if errorlevel 1 (
     exit /b 7
 )
 
-set "PHOENIX_SERVER_KILL_CMD=taskkill /IM phoenix_main.exe /F"
+set "PHOENIX_SERVER_KILL_CMD=powershell -NoProfile -ExecutionPolicy Bypass -File tools\stop_own_processes.ps1 -Root . -Name phoenix_main.exe -Quiet"
 set "PHOENIX_SERVER_EXE=%PHOENIX_EXE%"
 set "PHOENIX_SERVER_ARGS=%PHOENIX_ARGS%"
 set "PHOENIX_SERVER_START_CMD=cmd /c start "" /B "%PHOENIX_EXE%" %PHOENIX_ARGS%"
@@ -143,9 +141,8 @@ set "EXITCODE=%ERRORLEVEL%"
 echo [INFO] Logs: "%LOG_DIR%\backend_matrix.log"
 echo [INFO] Report: "%LOG_DIR%\backend_matrix_report.json"
 
-echo [INFO] Stopping backend matrix helper processes
-taskkill /IM llama-server.exe /F >nul 2>&1
-taskkill /IM phoenix_main.exe /F >nul 2>&1
+echo [INFO] Stopping backend matrix helper processes (scoped to this workspace)
+powershell -NoProfile -ExecutionPolicy Bypass -File "%REPO_ROOT%tools\stop_own_processes.ps1" -Root "%REPO_ROOT%" -Name "llama-server.exe,phoenix_main.exe" -Quiet >nul 2>&1
 
 popd
 exit /b %EXITCODE%

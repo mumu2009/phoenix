@@ -1,0 +1,4 @@
+E:\079\v6.0Alixander\phoenix\tests\gtest\unit\runtime\test_config_hot_reload.cpp:19:10: fatal error: io_decomp_config.hpp: No such file or directory
+   19 | #include "io_decomp_config.hpp"
+      |          ^~~~~~~~~~~~~~~~~~~~~~
+compilation terminated.

@@ -66,6 +66,18 @@ param(
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 
+# Production protected /api/* rejects the retired local-verify token.  Mint a
+# fresh signed internal token for each request when auth.jwtSecret exists;
+# keep the static token as the explicit fallback for isolated/test instances.
+$script:StabilityOpsAuthReady = $false
+$stabilityOpsAuth = Join-Path $RepoRoot 'build\tmp\phoenix_ops_auth.ps1'
+if (Test-Path -LiteralPath $stabilityOpsAuth) {
+  try {
+    . $stabilityOpsAuth
+    $script:StabilityOpsAuthReady = $true
+  } catch { }
+}
+
 # --------------------------------------------------------------------------
 # small helpers
 # --------------------------------------------------------------------------
@@ -111,6 +123,12 @@ function Resolve-ProcessPath([int]$procId) {
 }
 
 function Get-AuthHeaders {
+  if ($script:StabilityOpsAuthReady) {
+    try {
+      $h = Get-PhoenixAuthHeaders $RepoRoot
+      if ($h -and $h['Authorization']) { return $h }
+    } catch { }
+  }
   return @{ Authorization = "Bearer $AuthToken" }
 }
 
@@ -1717,7 +1735,7 @@ function Write-Summary {
   $md += "| GPU mem max / temp max | $(if ($samples | Where-Object { $_.gpuMemUsedMB }) { (@($samples | Where-Object { $_.gpuMemUsedMB } | ForEach-Object { $_.gpuMemUsedMB }) | Measure-Object -Maximum).Maximum } else { 'n/a' }) MB / $(if ($samples | Where-Object { $_.gpuTempC }) { (@($samples | Where-Object { $_.gpuTempC } | ForEach-Object { $_.gpuTempC }) | Measure-Object -Maximum).Maximum } else { 'n/a' }) C | context |"
   $md += "| gateway RSS first / last / max | $(if ($gwRss.Count) { $gwRss[0] }) / $(if ($gwRss.Count) { $gwRss[-1] }) / $(if ($gwRss.Count) { ($gwRss | Measure-Object -Maximum).Maximum }) MB | growth is a watch item, not a criterion |"
   $md += "| gateway process uptime (start -> end) | $(if ($G.ContinuousStart) { $G.ContinuousStart.uptimeHours } else { 'n/a' }) h -> $(if ($continuousBlock) { $continuousBlock.hoursAtEnd } else { 'n/a' }) h | OS StartTime of pid $($G.LivePidStart); continuity evidence for S3 |"
-  $md += "| llama-server RSS (last) | $($samples[-1].llamaRssMB) MB over $($samples[-1].llamaProcCount) procs | 8B + coder + granite |"
+  $md += "| llama-server RSS (last) | $($samples[-1].llamaRssMB) MB over $($samples[-1].llamaProcCount) procs | all llama-server procs (models in process list) |"
   $md += "| zombie phoenix_main images | min $zombieMin / max $zombieMax | 0-thread ~32KB images; excluded from identity/up-rate |"
   $md += "| crash events (WER + fatal_runtime) | $($G.Crashes.Count) (wer=$(($G.Crashes | Where-Object { $_.kind -eq 'wer_application_error' }).Count) fatalRuntime=$(($G.Crashes | Where-Object { $_.kind -eq 'fatal_runtime_seh' }).Count)) | 0 required; two channels (see Forensics hook) |"
   $md += "| wrapper restarts / pid changes | $($G.Counters.wrapperStarted) / $($G.PidChanges) | restarts reset the exposure clock |"

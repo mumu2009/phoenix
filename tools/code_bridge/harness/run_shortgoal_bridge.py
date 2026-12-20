@@ -81,7 +81,9 @@ def main():
     ap.add_argument("--goal", required=True)
     ap.add_argument("--workspace", default=str(DEFAULT_WS))
     ap.add_argument("--root", default=str(ROOT))
-    ap.add_argument("--jobs", type=int, default=8)
+    # Process isolation: 4 below-normal compile jobs by default (build_candidate
+    # also enforces below-normal priority).
+    ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--incremental", action="store_true",
                     help="use build_candidate incremental mode instead of --full")
     ap.add_argument("--build-timeout", type=int, default=5400)
@@ -97,6 +99,16 @@ def main():
                     help="max independent B pairs in flight (1 = serial)")
     ap.add_argument("--b-seed", type=int, default=None)
     a = ap.parse_args()
+    # Cooperative B perf window: do not start an agent/build while another
+    # line's performance window is active.  Defer; never kill/suspend it.
+    if os.environ.get("BRIDGE_IGNORE_PERF_WINDOW") != "1":
+        try:
+            from perf_window_lock import status as perf_status, defer_message
+            if perf_status().get("active"):
+                print(defer_message(), flush=True)
+                return 75
+        except Exception as exc:
+            print(f"perf-window check unavailable: {exc}", flush=True)
     root = Path(a.root).resolve()
     ws = Path(a.workspace).resolve()
     if not os.environ.get("BRIDGE_ALLOW_PRODUCTION") == "1":
@@ -112,6 +124,20 @@ def main():
             "refusing to overwrite existing run artifacts: {0} (archive it or pass a new --run-dir)"
             .format(run_dir))
     run_dir.mkdir(parents=True, exist_ok=True)
+    # The agent prompt carries a TASK BRIEF.  It must be generated for THIS
+    # goal; the shared static brief is stale after the supervisor advances and
+    # previously contradicted the active ShortGoal, making the agent search for
+    # two different tasks.  Keep a per-run brief next to the run evidence.
+    brief = run_dir / "shortgoal_bridge_brief.md"
+    brief.write_text(
+        "# ShortGoal bridge brief (current run)\n\n"
+        f"**ShortGoal:** {a.goal}\n\n"
+        "This is the current supervisor SELF-MOD shortGoal list entry. The "
+        "workspace is a full physical copy of Phoenix. Apply a real edit for "
+        "this ShortGoal. The TASK BRIEF is this same ShortGoal; it is not a "
+        "second task. Do not claim a B result.\n",
+        encoding="utf-8",
+    )
     evidence = root / "evidence"
     evidence.mkdir(parents=True, exist_ok=True)
     if not ws.is_dir():
@@ -213,7 +239,7 @@ def main():
             "BRIDGE_WORKSPACE": str(ws),
             "BRIDGE_RUN_DIR": str(run_dir),
             "BRIDGE_GOAL": a.goal,
-            "BRIDGE_BRIEF": str(root / "shortgoal_bridge_brief.md"),
+            "BRIDGE_BRIEF": str(run_dir / "shortgoal_bridge_brief.md"),
             "BRIDGE_SHIM_URL": shim_url,
             "BRIDGE_SHIM_KEY": "local",
         })

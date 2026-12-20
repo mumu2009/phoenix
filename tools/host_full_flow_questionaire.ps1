@@ -107,7 +107,9 @@ function Wait-Port([string]$url, [int]$sec) {
 }
 
 Write-Host '==== full-flow questionnaire: restart phoenix_main only, keep llama ===='
-Get-Process -Name phoenix_main -ErrorAction SilentlyContinue | Stop-Process -Force
+# Process isolation: restart only phoenix_main launched from THIS workspace.
+$stopper = Join-Path $PSScriptRoot 'stop_own_processes.ps1'
+if (Test-Path -LiteralPath $stopper) { & $stopper -Root $Phoenix -Name phoenix_main.exe -Quiet } else { throw 'stop_own_processes.ps1 missing; refusing global Stop-Process by image name' }
 Start-Sleep -Seconds 2
 if (Get-Process -Name llama-server -ErrorAction SilentlyContinue) {
   Write-Host 'llama-server still up'

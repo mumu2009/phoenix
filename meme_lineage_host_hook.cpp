@@ -221,6 +221,22 @@ HostHookSettings loadHostHookSettings() {
   return s;
 }
 
+namespace {
+
+std::uint64_t currentConfigGeneration() {
+  return phoenix::PhoenixConfig::instance().generation();
+}
+
+bool hostHookSettingsEqual(const HostHookSettings& a,
+                           const HostHookSettings& b) {
+  return a.enabled == b.enabled && a.sideTablePath == b.sideTablePath &&
+         a.outputDir == b.outputDir &&
+         a.observedInApplication == b.observedInApplication &&
+         a.allowRuntimeStoreWrites == b.allowRuntimeStoreWrites;
+}
+
+}  // namespace
+
 struct LineageHostHook::Impl {
   struct Entry {
     std::string event_id;
@@ -232,6 +248,7 @@ struct LineageHostHook::Impl {
 
   mutable std::mutex mu;
   bool configured{false};
+  std::uint64_t config_generation{0};
   HostHookSettings settings;
   bool side_table_loaded{false};
   std::map<std::string, Entry> entries;
@@ -260,6 +277,7 @@ struct LineageHostHook::Impl {
   bool configureLocked(const HostHookSettings& s, std::string* detail) {
     settings = s;
     configured = true;
+    config_generation = currentConfigGeneration();
     side_table_loaded = false;
     entries.clear();
     emitted_ids.clear();
@@ -293,6 +311,21 @@ struct LineageHostHook::Impl {
     }
     output_guard = "ok";
     rebuildStatusLocked();
+    return true;
+  }
+
+  /* Re-read io.lineageHostHook.* only when the config generation moved or the
+     effective settings differ.  Reconfiguring clears the side-table mirror;
+     an unrelated config reload therefore does not reset C21 counters. */
+  bool refreshLocked() {
+    const std::uint64_t gen = currentConfigGeneration();
+    const HostHookSettings s = loadHostHookSettings();
+    if (configured && hostHookSettingsEqual(settings, s)) {
+      config_generation = gen;
+      return false;
+    }
+    std::string detail;
+    configureLocked(s, &detail);
     return true;
   }
 
@@ -576,8 +609,17 @@ void LineageHostHook::configure(const HostHookSettings& settings) {
   impl_->configureLocked(settings, &detail);
 }
 
+bool LineageHostHook::refreshFromConfig() {
+  std::lock_guard<std::mutex> lock(impl_->mu);
+  return impl_->refreshLocked();
+}
+
 bool LineageHostHook::enabled() const {
   std::lock_guard<std::mutex> lock(impl_->mu);
+  if (!impl_->configured ||
+      impl_->config_generation != currentConfigGeneration()) {
+    impl_->refreshLocked();
+  }
   return impl_->settings.enabled;
 }
 
@@ -587,6 +629,10 @@ bool LineageHostHook::inert() const {
 
 std::string LineageHostHook::status() const {
   std::lock_guard<std::mutex> lock(impl_->mu);
+  if (!impl_->configured ||
+      impl_->config_generation != currentConfigGeneration()) {
+    impl_->refreshLocked();
+  }
   if (!impl_->configured) impl_->rebuildStatusLocked();
   return impl_->status_json;
 }
@@ -594,16 +640,11 @@ std::string LineageHostHook::status() const {
 bool LineageHostHook::observeNewArtifactLine(
     const std::string& artifactFile, const std::string& recordLine,
     std::string* detail) {
-  HostHookSettings settings;
   {
     std::lock_guard<std::mutex> lock(impl_->mu);
-    if (!impl_->configured) {
-      settings = loadHostHookSettings();
-      std::string d;
-      if (!impl_->configureLocked(settings, &d)) {
-        if (detail) *detail = d;
-        return false;
-      }
+    if (!impl_->configured ||
+        impl_->config_generation != currentConfigGeneration()) {
+      impl_->refreshLocked();
     }
     if (!impl_->settings.enabled) {
       if (detail) *detail = "disabled";
@@ -655,13 +696,9 @@ bool LineageHostHook::observeNewArtifact(const std::string& artifactFile,
                                          std::string* detail) {
   {
     std::lock_guard<std::mutex> lock(impl_->mu);
-    if (!impl_->configured) {
-      const HostHookSettings settings = loadHostHookSettings();
-      std::string d;
-      if (!impl_->configureLocked(settings, &d)) {
-        if (detail) *detail = d;
-        return false;
-      }
+    if (!impl_->configured ||
+        impl_->config_generation != currentConfigGeneration()) {
+      impl_->refreshLocked();
     }
     if (!impl_->settings.enabled) {
       if (detail) *detail = "disabled";

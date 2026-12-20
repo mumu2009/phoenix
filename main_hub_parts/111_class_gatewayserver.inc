@@ -239,11 +239,14 @@ public:
        diversity, summon anneal, slot counts, plugin thresholds ...) is already
        hot.  The parameters below are the ones CACHED at startup, so they need
        an explicit re-apply: AGI, subconscious, the study layers, and the
-       autonomy-loop cadence.  A watcher thread stats the base config and the
-       research profile every 2 s and only fires on an mtime change; a failed
+       autonomy-loop cadence.  A watcher thread hashes the base config and the
+       research profile every 2 s and only fires on a content change; a failed
        parse keeps the previous snapshot (a half-written file cannot break a
-       running gateway). */
-    if (phoenix::cfgOr<bool>("main.configHotReload", true)) {
+       running gateway).  Opt-in: the watcher is installed only when both the
+       legacy main.configHotReload switch and main.configHotReloadOptIn are
+       true.  The opt-in key is absent (default false) in production config, so
+       a merge/deploy that has not enabled it runs with hot reload off. */
+    if (phoenix::configHotReloadOptedIn()) {
       phoenix::PhoenixConfig::instance().setReloadHook([this] {
         try {
           json agiCfg;
@@ -302,8 +305,15 @@ public:
                     phoenix::cfgOr<int>("autonomyLoop.maxMissionsPerTick", 8)},
                    {"deliberateMaxTokens",
                     phoenix::cfgOr<int>("mission.deliberateMaxTokens", 256)}});
+          /* C21: refresh the host hook's cached settings.  This only
+             reconfigures when the effective io.lineageHostHook.* values
+             changed, so unrelated config reloads do not reset its counters. */
+          if (phoenix::memetic::lineage_host::lineageHostHook()
+                  .refreshFromConfig()) {
+            std::cout << "[config] C21 host hook settings refreshed" << std::endl;
+          }
           std::cout << "[config] hot reload applied (agi/subconscious/study/"
-                       "autonomyLoop)" << std::endl;
+                       "autonomyLoop/C21)" << std::endl;
         } catch (const std::exception &ex) {
           std::cout << "[config] hot reload apply failed: " << ex.what()
                     << std::endl;
@@ -311,17 +321,11 @@ public:
           std::cout << "[config] hot reload apply failed" << std::endl;
         }
       });
-      std::thread([this] {
-        for (;;) {
-          std::this_thread::sleep_for(std::chrono::seconds(2));
-          if (phoenix::inference::shutdownRequested()) return;
-          try {
-            if (phoenix::PhoenixConfig::instance().reloadIfChanged())
-              phoenix::PhoenixConfig::instance().fireReloadHook();
-          } catch (...) {
-          }
-        }
-      }).detach();
+      /* v10.2 config/feature hot reload watcher (same helper as the hot-reload
+         probe/tests).  On POSIX it also installs the SIGHUP handler, whose
+         atomic request flag reloadIfChanged() drains on the watcher thread. */
+      phoenix::startConfigReloadWatcher(
+          [] { return phoenix::inference::shutdownRequested(); });
     }
     /* v7.0 mission layer: load mission.* config (disabled by default).  When
        enabled AND a goal is configured, this instance is born as a Meeseeks:

@@ -116,12 +116,21 @@ class SmartHttpClient:
         self.session = requests.Session()
 
     def _try_restart_server(self) -> bool:
-        kill_cmd = os.getenv("PHOENIX_SERVER_KILL_CMD", "taskkill /IM phoenix_main.exe /F")
         start_cmd = os.getenv("PHOENIX_SERVER_START_CMD", "")
         server_exe = os.getenv("PHOENIX_SERVER_EXE", "phoenix_main.exe")
         server_args = os.getenv("PHOENIX_SERVER_ARGS", "").strip()
         cwd = os.getenv("PHOENIX_SERVER_CWD", str(Path(__file__).resolve().parents[2]))
         ready_wait_sec = float(os.getenv("PHOENIX_SERVER_READY_WAIT_SEC", "12"))
+        # Process isolation: do not default to a global image-name kill.  The
+        # default stops only phoenix_main launched from this workspace.
+        kill_cmd = os.getenv("PHOENIX_SERVER_KILL_CMD", "")
+        if not kill_cmd:
+            helper = Path(cwd) / "tools" / "stop_own_processes.ps1"
+            kill_cmd = (
+                'powershell -NoProfile -ExecutionPolicy Bypass -File "'
+                + str(helper)
+                + '" -Root "' + str(cwd) + '" -Name phoenix_main.exe -Quiet'
+            )
 
         try:
             self.logger.warn("Triggering server recovery: kill + restart")

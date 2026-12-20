@@ -1,0 +1,359 @@
+{
+  "schema": "phoenix.stability.v1",
+  "protocol": "doc/v10.1/stability_protocol.md",
+  "generatedAt": "2026-12-20T20:08:32.9718848+08:00",
+  "runId": "20261220-170813-iso-hotreload-20261220-r2",
+  "label": "iso-hotreload-20261220-r2",
+  "status": "completed",
+  "command": "pwsh -NoProfile -File tools\\stability_run.ps1 -Minutes 180 -Label iso-hotreload-20261220-r2",
+  "host": "DESKTOP-3HFBT5N",
+  "user": "Administrator",
+  "run": {
+    "startedAt": "2026-12-20T17:08:13.8564975+08:00",
+    "endedAt": "2026-12-20T20:08:30.5409180+08:00",
+    "plannedMinutes": 180,
+    "actualMinutes": 180.09,
+    "intervalSec": 60,
+    "samples": 181,
+    "expectedSamples": 181,
+    "liveGatewayUrl": "http://127.0.0.1:5096",
+    "liveGatewayPort": 5096,
+    "liveGatewayPidAtStart": 89248,
+    "liveGatewayPidAtEnd": 89248,
+    "lifecycleMode": "auto",
+    "lifecycleDriver": "sidecar",
+    "lifecycleStage": "completed",
+    "sidecarPort": 5100,
+    "sidecarPid": 0,
+    "sidecarHealthy": true
+  },
+  "observedWindow": {
+    "firstSampleTs": "2026-12-20T17:08:24.9455974+08:00",
+    "lastSampleTs": "2026-12-20T20:08:24.9089099+08:00",
+    "sampledMinutes": 180.09,
+    "plannedMinutes": 180,
+    "intervalSec": 60,
+    "samples": 181,
+    "definition": "wall-clock observation window of this run (not exposure: see exposure block)"
+  },
+  "continuousWindow": {
+    "pid": 89248,
+    "startTime": "2026-12-20T16:45:16.7417105+08:00",
+    "valid": true,
+    "validityNote": "same gateway PID at run end, 0 PID changes; pre-run interval corroborated by WER/fatal_runtime/wrapper logs since process start",
+    "zeroEventsSinceProcessStart": true,
+    "hoursAtStart": 0.383,
+    "hoursAtEnd": 3.387,
+    "minutesAtEnd": 203.22,
+    "evidenceSinceProcessStart": {
+      "werApplicationErrors": 0,
+      "fatalRuntimeUnhandled": 0,
+      "wrapperExitsOfThisPid": 0
+    },
+    "werEventList": [],
+    "fatalRuntimeLineList": [],
+    "wrapperExitList": [],
+    "lambdaUpper95PerHour": 0.886,
+    "rung": "S1",
+    "rungLabel": "S1: 3h zero-crash = no new problem found (rung at >= 179 min: 3h - one-sample tolerance; raw exposure printed separately)",
+    "eta": {
+      "s1At": "2026-12-20T19:45:16.7417105+08:00",
+      "s2At": "2026-12-21T04:45:16.7417105+08:00",
+      "s3At": "2026-12-21T22:45:16.7417105+08:00",
+      "s3CountdownHours": 26.613
+    },
+    "note": "CONTINUOUS uptime is reported for the S3 continuation decision; the headline verdict below uses the OBSERVED window only"
+  },
+  "build": {
+    "phoenixVersion": "\"10.1.0\"",
+    "versionHppMtime": "2026-12-08T21:26:58.9663605+08:00",
+    "phoenixExe": {
+      "path": "E:\\079\\v6.0Alixander\\phoenix\\phoenix_main.exe",
+      "sizeBytes": 50236869,
+      "mtimeLocal": "2026-12-20 16:34:56",
+      "mtime": "2026-12-20T16:34:56.3001964+08:00",
+      "sha256": "64D4A6F8611F46B28BE40338E59AFC046EA26EB161C02C9D6882FFB2C48EF10C"
+    },
+    "map": {
+      "path": "phoenix_main.map",
+      "sizeBytes": 24449008,
+      "mtime": "2026-12-19T08:42:46.2523194+08:00"
+    },
+    "os": "Microsoft Windows NT 10.0.19045.0",
+    "psVersion": "7.6.11",
+    "llamaServers": [
+      {
+        "pid": 104284,
+        "path": "E:\\079\\v6.0Alixander\\phoenix\\outsides\\llamacpp\\build-gcc\\bin\\llama-server.exe"
+      },
+      {
+        "pid": 115348,
+        "path": "E:\\079\\v6.0Alixander\\phoenix\\outsides\\llamacpp\\build-gcc\\bin\\llama-server.exe"
+      },
+      {
+        "pid": 116120,
+        "path": "E:\\phx_mergebuild\\phoenix_direct_20261219\\outsides\\llamacpp\\build-gcc\\bin\\llama-server.exe"
+      }
+    ]
+  },
+  "criteria": [
+    {
+      "id": "C1_no_crash",
+      "ok": true,
+      "value": "crashEvents=0 (wer=0 fatalRuntime=0)",
+      "threshold": "0 crash events: WER Id=1000 + fatal_runtime.log unhandled exceptions",
+      "note": "WER Application Error Id=1000 AND runtime_store/logs/fatal_runtime.log unhandled-exception lines for phoenix_main/llama-server/sidecar"
+    },
+    {
+      "id": "C2_up_rate",
+      "ok": true,
+      "value": "181/181 = 1",
+      "threshold": ">= 0.99",
+      "note": "live gateway /api/health within 15s; zombie images ignored (RSS<100MB+0 threads do not count)"
+    },
+    {
+      "id": "C3_consecutive_misses",
+      "ok": true,
+      "value": "0",
+      "threshold": "<= 2",
+      "note": "at 60s sampling a 3-miss run is >=3 min without a serving gateway"
+    },
+    {
+      "id": "C4_mission_completed",
+      "ok": true,
+      "value": "finalState=2 stage=completed driver=sidecar",
+      "threshold": ">= 1 mission reaching Completed (state=2)",
+      "note": "lifecycle driver mission; report/complete is part of the exercised lifecycle"
+    },
+    {
+      "id": "C5_lifecycle_steps",
+      "ok": true,
+      "value": "assign>running>work>report>completed",
+      "threshold": "assign>running>work>report>completed all observed",
+      "note": "work evidence = a non-empty deliverable was produced while the mission was Running"
+    },
+    {
+      "id": "C6_sample_coverage",
+      "ok": true,
+      "value": "181/181 = 1",
+      "threshold": ">= 0.99",
+      "note": "timer drift / harness stalls would reduce coverage"
+    },
+    {
+      "id": "C7_gpu_reported",
+      "ok": true,
+      "value": "181/181 samples",
+      "threshold": "GPU mean+max reported (no util threshold)",
+      "note": "GPU utilisation is workload-dependent; a threshold would encode the workload, not stability"
+    },
+    {
+      "id": "C8_exposure_reported",
+      "ok": true,
+      "value": "exposureMin=180 exposureHours=3 lambdaUpper95=1/h rung=S1 rungToleranceMin=1",
+      "threshold": "up AND ticking minutes/hours split by PID must be reported, with raw exposure in minutes",
+      "note": "wall-clock is not exposure; restarts reset the clock per PID; rung gets a one-sample tolerance, lambda is computed from RAW exposure"
+    }
+  ],
+  "verdict": {
+    "overall": "PASS (S1)",
+    "pass": true,
+    "sRung": "S1",
+    "sLabel": "S1: 3h zero-crash = no new problem found (rung at >= 179 min: 3h - one-sample tolerance; raw exposure printed separately)",
+    "stabilityClaimEligible": true,
+    "lambdaUpper95PerHour": 1.0,
+    "exposureMinutes": 180.0,
+    "exposureHours": 3.0,
+    "rungToleranceMin": 1.0,
+    "rungThresholdsMin": {
+      "s1": 179.0,
+      "s2": 719.0,
+      "s3": 1799.0
+    },
+    "maxContinuousWindowSec": 10740.0,
+    "continuousRung": "S1",
+    "note": "S1: 3h zero-crash = no new problem found (rung at >= 179 min: 3h - one-sample tolerance; raw exposure printed separately)"
+  },
+  "exposure": {
+    "definition": "sum over samples of intervalSec where gateway health=up AND ticking, split by gateway PID; restart resets the window",
+    "tickingDefinition": "gateway process CPU time advanced >50ms over the interval OR supervisor training rounds advanced OR persisted autonomy iteration advanced",
+    "totalHours": 3.0,
+    "maxContinuousWindowSec": 10740.0,
+    "byPid": [
+      {
+        "pid": 89248,
+        "upTickingSamples": 180,
+        "upSamples": 181,
+        "samples": 181,
+        "maxWindowSec": 10740.0146576,
+        "currentWindowSec": 10740.0146576,
+        "windowStart": "2026-12-20T17:09:24.8942523+08:00"
+      }
+    ],
+    "restartCount": 0,
+    "pidChanges": 0
+  },
+  "metrics": {
+    "upRate": 1.0,
+    "upSamples": 181,
+    "downSamples": 0,
+    "maxConsecutiveMiss": 0,
+    "httpMs": {
+      "min": 8.0,
+      "p50": 16,
+      "p95": 342,
+      "max": 2866.0,
+      "samples": 181
+    },
+    "gpu": {
+      "reported": true,
+      "meanUtil": 0.8,
+      "maxUtil": 7.0,
+      "memUsedMBMax": 2411.0,
+      "tempCMax": 42.0,
+      "samples": 181
+    },
+    "gatewayRssMB": {
+      "first": 316,
+      "last": 421,
+      "mean": 607.0,
+      "max": 1289.0
+    },
+    "llamaRssMBLast": 1276,
+    "zombieImages": {
+      "min": 0,
+      "max": 0,
+      "last": [],
+      "note": "WS<100MB and 0 threads; excluded from gateway identity/up-rate"
+    },
+    "crashEvents": 0,
+    "crashEventsWer": 0,
+    "crashEventsFatalRuntime": 0,
+    "restartEvents": 0,
+    "wrapperRestarts": 0,
+    "pidChanges": 0,
+    "slotBusyEvents": 0,
+    "missionLlmFailures": 1,
+    "supervisorRestarts": {
+      "gateway": 0,
+      "llama": 0
+    },
+    "missionCounts": {
+      "persistedRunningAtEnd": 0,
+      "persistedRecentlyFinishedAtEnd": 64,
+      "authoritativeCompletedAtEnd": true,
+      "authoritativeLast": {
+        "running": 2,
+        "completed": 0,
+        "failed": 0,
+        "idle": 0,
+        "total": 2,
+        "httpMs": 11,
+        "sampledAt": "2026-12-20T20:08:33.0146805+08:00"
+      }
+    },
+    "expertWeights": {
+      "path": "runtime_store/experts/study_tiny/weights.json",
+      "lastMtime": "2026-12-20T13:30:45.7743407+08:00",
+      "updatesDuringRun": 0
+    },
+    "population": {
+      "goalsRunStart": 239388,
+      "goalsRunEnd": 239388,
+      "goalsRunDelta": 0
+    }
+  },
+  "lifecycle": {
+    "mode": "auto",
+    "driver": "sidecar",
+    "missionId": "stab-20261220-170813-iso-hotreload-20261220-r2-m1",
+    "baseUrl": "http://127.0.0.1:5100",
+    "assignedAt": "2026-12-20T17:08:24.8485989+08:00",
+    "reportedAt": "2026-12-20T17:09:30.2745952+08:00",
+    "completedAt": "2026-12-20T17:09:31.1422582+08:00",
+    "finalState": 2,
+    "autoCompleted": false,
+    "workEvidence": {
+      "seen": true,
+      "deliverableChars": 712,
+      "pressureAtWork": 0.0017880682135000825,
+      "excerpt": "A software watchdog monitors a running process or service by periodically checking for a heartbeat signal, and if the process stops responding within a configured timeout, the watchdog restarts it automatically so the system recovers without human intervention. This works well for isolated crashes, but when a process fails immediately after every restart, a naive watchdog will loop endlessly, burning CPU, flooding logs, and repeatedly hitting downstream dependencies. Backoff solves this by increasing the delay between successive restart attempts, giving transient faults time to clear and preve"
+    },
+    "fallbackReason": "",
+    "error": "",
+    "steps": [
+      {
+        "at": "2026-12-20T17:08:24.8737848+08:00",
+        "elapsedSec": 0,
+        "stage": "assign",
+        "detail": "driver=sidecar url=http://127.0.0.1:5100 id=stab-20261220-170813-iso-hotreload-20261220-r2-m1 httpMs=14",
+        "extra": {
+          "goal": "STABILITY-PROBE 20261220-170813-iso-hotreload-20261220-r2: in one short paragraph (about 120 words), explain what a software watchdog does and why a restart loop needs backoff. Keep it on topic."
+        }
+      },
+      {
+        "at": "2026-12-20T17:08:29.6113212+08:00",
+        "elapsedSec": 5,
+        "stage": "running",
+        "detail": "state=Running deliverable=0 pressure=0.000131521795992739 source=sidecar/api/mission/status+workspace",
+        "extra": null
+      },
+      {
+        "at": "2026-12-20T17:09:29.2155830+08:00",
+        "elapsedSec": 64,
+        "stage": "work",
+        "detail": "deliverable grew to 712 chars while Running (pressure=0.00178806821350008) - deliberator produced work",
+        "extra": null
+      },
+      {
+        "at": "2026-12-20T17:09:30.2761966+08:00",
+        "elapsedSec": 64,
+        "stage": "report",
+        "detail": "goalAchieved=true (work-observed) httpMs=1052",
+        "extra": null
+      },
+      {
+        "at": "2026-12-20T17:09:31.1451264+08:00",
+        "elapsedSec": 64,
+        "stage": "completed",
+        "detail": "report accepted; state verified Completed (state=2, deliverable=712 chars)",
+        "extra": null
+      }
+    ]
+  },
+  "forensics": {
+    "hooks": "WER Application Error scan each sample; dump lookup in CrashDumps + WER ReportQueue/Archive; tools/dump_stack_resolve.py --map phoenix_main.map",
+    "dumpResolver": "tools/dump_stack_resolve.py",
+    "map": "phoenix_main.map",
+    "crashes": [],
+    "gaps": []
+  },
+  "learningContext": {
+    "note": "MMLU/other learning metrics are CONTEXT ONLY (noisy, LLM-limited); never a pass/fail criterion",
+    "mmluHistoryPath": "runtime_store/long_run/mmlu_history.jsonl",
+    "newRecords": 0,
+    "meanScore": null,
+    "maxScore": null,
+    "minScore": null,
+    "records": []
+  },
+  "harness": {
+    "version": "stability_run.ps1 v2 (protocol rev 2: rung tolerance + continuous window)",
+    "cleanup": {
+      "sidecarStopped": true,
+      "sidecarDirRemoved": true,
+      "cleanupAt": "2026-12-20T17:09:35.3945832+08:00"
+    },
+    "liveUntouched": "yes (same live gateway pid before/after)",
+    "errors": []
+  },
+  "artifacts": {
+    "harnessLog": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\stability\\20261220-170813-iso-hotreload-20261220-r2\\harness.log",
+    "samplesJsonl": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\stability\\20261220-170813-iso-hotreload-20261220-r2\\samples.jsonl",
+    "samplesCsv": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\stability\\20261220-170813-iso-hotreload-20261220-r2\\samples.csv",
+    "lifecycleJsonl": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\stability\\20261220-170813-iso-hotreload-20261220-r2\\lifecycle.jsonl",
+    "forensicsDir": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\stability\\20261220-170813-iso-hotreload-20261220-r2\\forensics",
+    "summaryJson": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\stability\\20261220-170813-iso-hotreload-20261220-r2\\summary.json",
+    "summaryMd": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\stability\\20261220-170813-iso-hotreload-20261220-r2\\summary.md",
+    "cleanupJson": "E:\\079\\v6.0Alixander\\phoenix\\runtime_store\\stability\\20261220-170813-iso-hotreload-20261220-r2\\cleanup.json"
+  }
+}

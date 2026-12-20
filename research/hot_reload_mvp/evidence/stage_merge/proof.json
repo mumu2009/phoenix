@@ -1,0 +1,118 @@
+{
+  "schema_version": "phoenix-hot-reload-mvp-proof/1",
+  "generated_at": "2026-12-20T08:35:54.455135+00:00",
+  "host": "DESKTOP-3HFBT5N",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "python": "3.14.6",
+  "probe_exe": "E:\\079\\phoenix_stage_hot_reload\\proof\\build\\hot_reload_probe.exe",
+  "probe_exe_sha256": "21b05e1a45a16453e8cd39249c9ab94b05a6822661b7bc2ebe258886348dbbb1",
+  "working_config": "E:\\079\\phoenix_stage_hot_reload\\proof\\build\\tmp\\hot_reload_mvp\\phoenix_probe.json",
+  "working_config_sha256_initial_and_final": "5ad831cc564fcffb92bd18d93bbbdfc609de636fff62ca45e135a3e7c9b0e873",
+  "template_config": "E:\\079\\phoenix_stage_hot_reload\\proof\\config\\phoenix.json",
+  "template_config_sha256_before": "5fb2ca2aa8abed7a6cafb837a34156451385139ec9058a00ea3e458c4da97057",
+  "template_config_sha256_after": "5fb2ca2aa8abed7a6cafb837a34156451385139ec9058a00ea3e458c4da97057",
+  "template_modified": false,
+  "env_overrides_absent": [
+    "AI_IO_MATRIX_DIRECT",
+    "AI_IO_DECOMP_GRAPH_WINDOW",
+    "AI_LINEAGE_HOST_HOOK_ENABLED"
+  ],
+  "watcher_interval_ms": 2000,
+  "probe_pid": 69240,
+  "pid_unchanged_through_all_steps": true,
+  "no_restart": true,
+  "timestamps": {
+    "start": "2026-12-20T08:35:33.151016+00:00",
+    "enable_config_write": "2026-12-20T08:35:33.185527+00:00",
+    "invalid_json_write": "2026-12-20T08:35:35.202947+00:00",
+    "wrong_type_write": "2026-12-20T08:35:41.684086+00:00",
+    "rollback_config_write": "2026-12-20T08:35:47.734077+00:00",
+    "end": "2026-12-20T08:35:54.730919+00:00"
+  },
+  "observed_states": [
+    {
+      "seq": 1,
+      "tag": "initial",
+      "pid": 69240,
+      "generation": 1,
+      "matrixDirect": false,
+      "graphWindow": false,
+      "hostHookEnabled": false,
+      "matrixDirectEnv": false,
+      "graphWindowEnv": false,
+      "hostHookEnv": false
+    },
+    {
+      "seq": 2,
+      "tag": "reload_hook",
+      "pid": 69240,
+      "generation": 2,
+      "matrixDirect": true,
+      "graphWindow": true,
+      "hostHookEnabled": true,
+      "matrixDirectEnv": false,
+      "graphWindowEnv": false,
+      "hostHookEnv": false
+    },
+    {
+      "seq": 3,
+      "tag": "reload_hook",
+      "pid": 69240,
+      "generation": 3,
+      "matrixDirect": false,
+      "graphWindow": false,
+      "hostHookEnabled": false,
+      "matrixDirectEnv": false,
+      "graphWindowEnv": false,
+      "hostHookEnv": false
+    }
+  ],
+  "steps": {
+    "initial": {
+      "seq": 1,
+      "tag": "initial",
+      "pid": 69240,
+      "generation": 1,
+      "matrixDirect": false,
+      "graphWindow": false,
+      "hostHookEnabled": false,
+      "matrixDirectEnv": false,
+      "graphWindowEnv": false,
+      "hostHookEnv": false
+    },
+    "enabled": {
+      "seq": 2,
+      "tag": "reload_hook",
+      "pid": 69240,
+      "generation": 2,
+      "matrixDirect": true,
+      "graphWindow": true,
+      "hostHookEnabled": true,
+      "matrixDirectEnv": false,
+      "graphWindowEnv": false,
+      "hostHookEnv": false
+    },
+    "final_rollback": {
+      "seq": 3,
+      "tag": "reload_hook",
+      "pid": 69240,
+      "generation": 3,
+      "matrixDirect": false,
+      "graphWindow": false,
+      "hostHookEnabled": false,
+      "matrixDirectEnv": false,
+      "graphWindowEnv": false,
+      "hostHookEnv": false
+    }
+  },
+  "assertions": {
+    "flags_false_to_true_in_same_pid": true,
+    "invalid_json_rejected_last_good_kept": true,
+    "invalid_type_rejected_last_good_kept": true,
+    "rollback_true_to_false_in_same_pid_": true,
+    "production_config_unchanged": true
+  },
+  "probe_exit_code": 0,
+  "log_line_count": 7,
+  "raw_log": "E:\\079\\phoenix_stage_hot_reload\\proof\\research\\hot_reload_mvp\\evidence\\probe_stdout.txt"
+}
