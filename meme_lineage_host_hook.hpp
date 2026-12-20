@@ -53,8 +53,14 @@ class LineageHostHook {
 
   /* Explicit configure is optional.  The host path configures itself lazily
      from loadHostHookSettings() on first observation, so host startup needs no
-     change. */
+     change.  When the config generation changes, observe()/enabled()/status()
+     refresh lazily, so a hot reload of io.lineageHostHook.enabled takes effect
+     without a process restart. */
   void configure(const HostHookSettings& settings);
+
+  /* Hot reload: re-read io.lineageHostHook.* and reconfigure only when the
+     effective settings changed.  Returns true when it reconfigured. */
+  bool refreshFromConfig();
 
   bool enabled() const;
   bool inert() const;

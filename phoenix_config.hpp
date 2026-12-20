@@ -1,7 +1,20 @@
 /* phoenix_config.hpp
    Single source of truth for Phoenix runtime parameters that were previously
    hard-coded.  The authoritative values live in config/phoenix.json; this
-   header only exposes them.  There are no fallbacks in production code. */
+   header only exposes them.  There are no fallbacks in production code.
+
+   v10.2 hot reload (MVP, config/feature flags only):
+     * readers load an immutable snapshot through an atomic shared_ptr, so a
+       reload never mutates memory a reader is using;
+     * reloadNow() is serialized, reads a stable file (size/mtime checked),
+       parses, deep-merges overlays, validates the hot-reload feature keys and
+       only then atomically swaps the snapshot; any failure keeps the previous
+       last-good snapshot;
+     * reloadIfChanged() is the file-watcher entry point (mtime + an explicit
+       request flag used by the POSIX SIGHUP handler);
+     * startConfigReloadWatcher() is the single watcher loop shared by the
+       gateway and the hot-reload probe/tests.
+   Code hot swap is deliberately out of scope for this MVP. */
 
 #ifndef PHOENIX_CONFIG_HPP
 #define PHOENIX_CONFIG_HPP
@@ -11,19 +24,38 @@
 #include <algorithm>
 #include <atomic>
 #include <cctype>
+#include <chrono>
+#include <csignal>
+#include <cstdint>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <functional>
 #include <iostream>
 #include <memory>
+#include <mutex>
+#include <optional>
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <thread>
 #include <type_traits>
 #include <vector>
 
 namespace phoenix {
+
+/* Result of one reload attempt.  `applied` means a fresh snapshot passed
+   parsing + validation and is now live; `error` is non-empty only when the
+   attempt was rejected and the last-good snapshot was kept. */
+struct ReloadResult {
+  bool applied{false};
+  bool contentChanged{false};
+  std::uint64_t generation{0};
+  std::string error;
+  std::vector<std::string> changedHotKeys;
+
+  explicit operator bool() const { return applied; }
+};
 
 class PhoenixConfig {
  public:
@@ -33,6 +65,7 @@ class PhoenixConfig {
   }
 
   void load(const std::filesystem::path& path) {
+    std::lock_guard<std::mutex> lock(reloadMu_);
     if (!std::filesystem::exists(path)) {
       throw std::runtime_error("Phoenix config not found: " + path.string());
     }
@@ -40,9 +73,12 @@ class PhoenixConfig {
     if (!f.good()) {
       throw std::runtime_error("Cannot open Phoenix config: " + path.string());
     }
-    f >> base_;
+    nlohmann::json base;
+    f >> base;
+    base_ = std::move(base);
     basePath_ = path;
     baseMtime_ = mtimeOf(path);
+    lastSeenBaseState_ = fileState(path);
     loaded_ = true;
     rebuild();
   }
@@ -53,6 +89,7 @@ class PhoenixConfig {
      file or any production code path.  Object leaves merge recursively;
      everything else is replaced. */
   void loadOverlay(const std::filesystem::path& path) {
+    std::lock_guard<std::mutex> lock(reloadMu_);
     std::ifstream f(path);
     if (!f.good()) {
       std::cerr << "[config] research profile missing: " << path.string()
@@ -70,6 +107,7 @@ class PhoenixConfig {
     profile_ = std::move(ov);
     profilePath_ = path;
     profileMtime_ = mtimeOf(path);
+    lastSeenProfileState_ = fileState(path);
     rebuild();
   }
 
@@ -78,6 +116,7 @@ class PhoenixConfig {
      a named tab is a parameter combination held inside config/phoenix.json,
      selected by one key instead of a separate file + env var. */
   void applyOverlay(const nlohmann::json& ov) {
+    std::lock_guard<std::mutex> lock(reloadMu_);
     if (!ov.is_object()) {
       std::cerr << "[config] feature tab overlay is not an object (ignored)"
                 << std::endl;
@@ -88,70 +127,78 @@ class PhoenixConfig {
   }
 
   /* ---- v10.2 hot reload ------------------------------------------------
-     cfgOr() used to read a snapshot taken once at startup, so every
-     hyper-parameter needed a process restart.  The live config is now a
-     copy-on-write shared_ptr: readers take the atomic pointer (no lock on the
-     hot path), and reload() swaps in a freshly merged object.  A failed parse
-     keeps the previous snapshot, so a half-written file cannot break a
-     running system. */
-  bool reloadNow() {
-    if (basePath_.empty()) return false;
-    nlohmann::json base;
-    try {
-      std::ifstream f(basePath_);
-      if (!f.good()) return false;
-      f >> base;
-    } catch (...) {
-      return false;
-    }
-    nlohmann::json prof = profile_;
-    if (!profilePath_.empty()) {
-      try {
-        std::ifstream f(profilePath_);
-        if (f.good()) {
-          nlohmann::json o;
-          f >> o;
-          prof = std::move(o);
-        }
-      } catch (...) {
-        /* keep the previous profile on a bad edit */
-      }
-    }
-    base_ = std::move(base);
-    profile_ = std::move(prof);
-    baseMtime_ = mtimeOf(basePath_);
-    profileMtime_ = mtimeOf(profilePath_);
-    rebuild();
-    return true;
+     cfgOr() reads a snapshot taken at startup in the old implementation.
+     The live config is now a copy-on-write shared_ptr: readers take the
+     atomic pointer (no lock on the hot path), and reloadNow() swaps in a
+     freshly merged object.  A failed parse/validation keeps the previous
+     snapshot, so a half-written or mistyped file cannot break a running
+     system. */
+  ReloadResult reloadNow() {
+    std::lock_guard<std::mutex> lock(reloadMu_);
+    return reloadLocked();
   }
 
-  /* Cheap check used by the watcher thread: returns true when a watched file
-     changed and the reload succeeded. */
-  bool reloadIfChanged() {
-    const auto bm = mtimeOf(basePath_);
-    const auto pm = mtimeOf(profilePath_);
-    if (bm == baseMtime_ && pm == profileMtime_) return false;
-    return reloadNow();
+  /* File-watcher entry point: reload only when a watched file's content
+     fingerprint (exists/size/hash) moved since the last attempt or someone
+     called requestReload().  A hash is used instead of mtime alone because
+     filesystem file times can be coarse: two edits inside one tick must not
+     be silently missed.  Failed attempts do not re-fire every polling
+     interval; the next write or an explicit reload/SIGHUP retries. */
+  ReloadResult reloadIfChanged() {
+    std::lock_guard<std::mutex> lock(reloadMu_);
+    const FileState bs = fileState(basePath_);
+    const FileState ps = fileState(profilePath_);
+    const bool signalled = takeReloadRequest();
+    const bool changed =
+        (bs != lastSeenBaseState_) || (ps != lastSeenProfileState_);
+    if (!signalled && !changed) return ReloadResult{};
+    lastSeenBaseState_ = bs;
+    lastSeenProfileState_ = ps;
+    return reloadLocked();
+  }
+
+  /* Signal-safe request: the watcher thread performs the actual reload. */
+  static void requestReload() {
+    reloadRequestFlag().store(true, std::memory_order_release);
+  }
+
+  static void sighupHandler(int) { requestReload(); }
+
+  static void installSignalHandler() {
+#ifndef _WIN32
+    std::signal(SIGHUP, &PhoenixConfig::sighupHandler);
+#endif
   }
 
   void setReloadHook(std::function<void()> hook) {
+    std::lock_guard<std::mutex> lock(reloadHookMu_);
     reloadHook_ = std::move(hook);
   }
 
-  /* Called by reloadNow() users after the swap so startup-cached subsystems
-     can re-read their parameters. */
+  /* Called by the watcher after a successful swap so startup-cached
+     subsystems can re-read their parameters.  Exceptions are contained: a
+     failed subsystem apply must not take down the gateway. */
   void fireReloadHook() {
-    if (reloadHook_) {
-      try {
-        reloadHook_();
-      } catch (...) {
-      }
+    std::function<void()> hook;
+    {
+      std::lock_guard<std::mutex> lock(reloadHookMu_);
+      hook = reloadHook_;
+    }
+    if (!hook) return;
+    try {
+      hook();
+    } catch (const std::exception& e) {
+      std::cerr << "[config] reload hook failed: " << e.what() << std::endl;
+    } catch (...) {
+      std::cerr << "[config] reload hook failed" << std::endl;
     }
   }
 
   bool loaded() const { return loaded_; }
 
-  const nlohmann::json& raw() const { return *snap_.load(); }
+  /* Snapshot access.  The returned copy is safe to use for as long as the
+     caller keeps it; no pointer into the mutable snapshot escapes. */
+  nlohmann::json raw() const { return *snap_.load(); }
 
   template <typename T>
   T get(const std::string& dotPath) const {
@@ -181,13 +228,324 @@ class PhoenixConfig {
     }
   }
 
-  const nlohmann::json* getJsonPtr(const std::string& dotPath) const {
+  /* Copy a value out while holding the snapshot alive.  Prefer this over a
+     raw pointer when the caller needs the value after the call. */
+  std::optional<nlohmann::json> findJson(const std::string& dotPath) const {
     const auto snap = snap_.load();
-    return getPathIn(*snap, dotPath);
+    const nlohmann::json* p = getPathIn(*snap, dotPath);
+    if (!p) return std::nullopt;
+    return *p;
+  }
+
+  /* Monotonic generation: bumped after every successful snapshot swap
+     (load/overlay/reload).  Subsystem caches keyed by this value become hot
+     without polling the JSON tree. */
+  std::uint64_t generation() const {
+    return generation_.load(std::memory_order_acquire);
   }
 
  private:
   PhoenixConfig() = default;
+
+  struct HotKeySpec {
+    const char* path;
+    enum class Kind { Bool, String, Int, Number } kind;
+  };
+
+  /* Cheap content fingerprint used by the watcher trigger.  The config is
+     small (tens of KiB), so hashing it every poll is cheaper than a missed
+     edit caused by coarse filesystem timestamps. */
+  struct FileState {
+    bool exists{false};
+    std::uintmax_t size{0};
+    std::uint64_t hash{0};
+    bool operator==(const FileState& o) const {
+      return exists == o.exists && size == o.size && hash == o.hash;
+    }
+    bool operator!=(const FileState& o) const { return !(*this == o); }
+  };
+
+  static std::uint64_t hashBytes(const std::string& data) {
+    std::uint64_t h = 1469598103934665603ull;
+    for (unsigned char c : data) {
+      h ^= c;
+      h *= 1099511628211ull;
+    }
+    return h;
+  }
+
+  static FileState fileState(const std::filesystem::path& p) {
+    FileState s;
+    if (p.empty()) return s;
+    std::error_code ec;
+    if (!std::filesystem::exists(p, ec) || ec) return s;
+    s.exists = true;
+    const auto sz = std::filesystem::file_size(p, ec);
+    if (!ec) s.size = sz;
+    std::ifstream f(p, std::ios::binary);
+    if (!f.good()) return s;
+    std::stringstream ss;
+    ss << f.rdbuf();
+    s.hash = hashBytes(ss.str());
+    return s;
+  }
+
+  /* Keys whose JSON type is validated on reload.  A wrong type rejects the
+     whole reload and keeps last-good; unknown keys stay forward-compatible.
+     This is the MVP set of feature flags + their immediate knobs. */
+  static const std::vector<HotKeySpec>& hotKeySchema() {
+    static const std::vector<HotKeySpec> schema = {
+        {"main.configHotReload", HotKeySpec::Kind::Bool},
+        {"io.matrix.enabled", HotKeySpec::Kind::Bool},
+        {"io.matrix.direct", HotKeySpec::Kind::Bool},
+        {"io.matrix.requireDelivery", HotKeySpec::Kind::Bool},
+        {"io.decomp.enabled", HotKeySpec::Kind::Bool},
+        {"io.decomp.graphWindow", HotKeySpec::Kind::Bool},
+        {"io.decomp.send128", HotKeySpec::Kind::Bool},
+        {"io.decomp.unitQueryDim", HotKeySpec::Kind::Int},
+        {"io.decomp.maxHitsPerFrame", HotKeySpec::Kind::Int},
+        {"io.decomp.minWeight", HotKeySpec::Kind::Number},
+        {"io.decomp.graphRadius", HotKeySpec::Kind::Int},
+        {"io.decomp.aliasTable", HotKeySpec::Kind::String},
+        {"io.decomp.audioEnv.enabled", HotKeySpec::Kind::Bool},
+        {"io.decomp.audioEnv.model", HotKeySpec::Kind::String},
+        {"io.lineageHostHook.enabled", HotKeySpec::Kind::Bool},
+        {"io.lineageHostHook.sideTablePath", HotKeySpec::Kind::String},
+        {"io.lineageHostHook.outputDir", HotKeySpec::Kind::String},
+        {"io.lineageHostHook.observedInApplication", HotKeySpec::Kind::Bool},
+        {"io.lineageHostHook.allowRuntimeStoreWrites", HotKeySpec::Kind::Bool},
+    };
+    return schema;
+  }
+
+  static const char* kindName(HotKeySpec::Kind k) {
+    switch (k) {
+      case HotKeySpec::Kind::Bool:
+        return "bool";
+      case HotKeySpec::Kind::String:
+        return "string";
+      case HotKeySpec::Kind::Int:
+        return "integer";
+      case HotKeySpec::Kind::Number:
+        return "number";
+    }
+    return "?";
+  }
+
+  static bool typeMatches(const nlohmann::json& v, HotKeySpec::Kind k) {
+    switch (k) {
+      case HotKeySpec::Kind::Bool:
+        return v.is_boolean();
+      case HotKeySpec::Kind::String:
+        return v.is_string();
+      case HotKeySpec::Kind::Int:
+        return v.is_number_integer();
+      case HotKeySpec::Kind::Number:
+        return v.is_number();
+    }
+    return false;
+  }
+
+  static bool validateHotKeys(const nlohmann::json& candidate,
+                              std::string* error) {
+    if (!candidate.is_object()) {
+      if (error) *error = "config root must be a JSON object";
+      return false;
+    }
+    for (const auto& spec : hotKeySchema()) {
+      const nlohmann::json* p = getPathIn(candidate, spec.path);
+      if (!p) continue;
+      if (!typeMatches(*p, spec.kind)) {
+        if (error) {
+          *error = std::string("invalid type for ") + spec.path +
+                   " (expected " + kindName(spec.kind) + ")";
+        }
+        return false;
+      }
+    }
+    return true;
+  }
+
+  static std::string shortValue(const nlohmann::json* v) {
+    if (!v) return "<missing>";
+    std::string s = v->dump();
+    if (s.size() > 64) s = s.substr(0, 61) + "...";
+    return s;
+  }
+
+  static std::vector<std::string> diffHotKeys(const nlohmann::json& before,
+                                              const nlohmann::json& after) {
+    std::vector<std::string> out;
+    for (const auto& spec : hotKeySchema()) {
+      const nlohmann::json* b = getPathIn(before, spec.path);
+      const nlohmann::json* a = getPathIn(after, spec.path);
+      if (!b && !a) continue;
+      if (b && a && *b == *a) continue;
+      out.push_back(std::string(spec.path) + ":" + shortValue(b) + "->" +
+                    shortValue(a));
+    }
+    return out;
+  }
+
+  /* Read a file only when its size and mtime did not move around the read;
+     retry briefly on a half-written / invalid document.  This is the
+     validation gate for the watcher and SIGHUP paths. */
+  static bool readJsonStable(const std::filesystem::path& path, int attempts,
+                             nlohmann::json* out, std::string* error,
+                             FileState* readState = nullptr) {
+    std::string lastError;
+    for (int attempt = 0; attempt < attempts; ++attempt) {
+      std::error_code ec;
+      const auto sizeBefore = std::filesystem::file_size(path, ec);
+      if (ec) {
+        if (error) *error = "cannot stat file: " + ec.message();
+        return false;
+      }
+      const auto mtimeBefore = std::filesystem::last_write_time(path, ec);
+      if (ec) {
+        if (error) *error = "cannot stat file: " + ec.message();
+        return false;
+      }
+      std::ifstream f(path, std::ios::binary);
+      if (!f.good()) {
+        if (error) *error = "cannot open file";
+        return false;
+      }
+      std::stringstream ss;
+      ss << f.rdbuf();
+      if (f.bad()) {
+        if (error) *error = "read error";
+        return false;
+      }
+      const auto sizeAfter = std::filesystem::file_size(path, ec);
+      if (ec || sizeBefore != sizeAfter) {
+        lastError = "file changed while being read";
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        continue;
+      }
+      const auto mtimeAfter = std::filesystem::last_write_time(path, ec);
+      if (ec || mtimeBefore != mtimeAfter) {
+        lastError = "file changed while being read";
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        continue;
+      }
+      const std::string data = ss.str();
+      try {
+        *out = nlohmann::json::parse(data);
+        if (readState) {
+          readState->exists = true;
+          readState->size = data.size();
+          readState->hash = hashBytes(data);
+        }
+        return true;
+      } catch (const std::exception& e) {
+        lastError = std::string("invalid JSON: ") + e.what();
+        if (attempt + 1 < attempts) {
+          std::this_thread::sleep_for(std::chrono::milliseconds(20));
+          continue;
+        }
+      }
+    }
+    if (error) *error = lastError.empty() ? "file did not stabilize" : lastError;
+    return false;
+  }
+
+  /* Caller holds reloadMu_. */
+  ReloadResult reloadLocked() {
+    ReloadResult result;
+    result.generation = generation_.load(std::memory_order_acquire);
+    if (basePath_.empty()) {
+      result.error = "no base config path loaded";
+      return result;
+    }
+
+    nlohmann::json base;
+    std::string err;
+    FileState baseState;
+    if (!readJsonStable(basePath_, 3, &base, &err, &baseState)) {
+      result.error = "base: " + err;
+      std::cerr << "[config] hot reload rejected: " << result.error
+                << "; keeping generation=" << result.generation
+                << " (last-good)" << std::endl;
+      return result;
+    }
+    if (!base.is_object()) {
+      result.error = "base: config root must be a JSON object";
+      std::cerr << "[config] hot reload rejected: " << result.error
+                << "; keeping generation=" << result.generation
+                << " (last-good)" << std::endl;
+      return result;
+    }
+
+    nlohmann::json prof = profile_;
+    std::filesystem::file_time_type profMtime = profileMtime_;
+    FileState profState;
+    bool profileReadOk = true;
+    if (!profilePath_.empty()) {
+      nlohmann::json candidate;
+      std::string perr;
+      if (readJsonStable(profilePath_, 3, &candidate, &perr, &profState)) {
+        prof = std::move(candidate);
+        profMtime = mtimeOf(profilePath_);
+      } else {
+        profileReadOk = false;
+        std::cerr << "[config] research profile hot reload rejected: " << perr
+                  << "; keeping previous profile" << std::endl;
+      }
+    }
+
+    nlohmann::json merged = base;
+    mergeInto(merged, prof);
+    mergeInto(merged, tabOverlay_);
+    if (!merged.is_object()) merged = nlohmann::json::object();
+
+    std::string verr;
+    if (!validateHotKeys(merged, &verr)) {
+      result.error = verr;
+      std::cerr << "[config] hot reload rejected: " << result.error
+                << "; keeping generation=" << result.generation
+                << " (last-good)" << std::endl;
+      return result;
+    }
+
+    const auto previous = snap_.load();
+    const bool contentChanged = (*previous != merged);
+    result.changedHotKeys = diffHotKeys(*previous, merged);
+
+    base_ = std::move(base);
+    profile_ = std::move(prof);
+    baseMtime_ = mtimeOf(basePath_);
+    profileMtime_ = profMtime;
+    /* Remember the exact bytes we parsed, not a fresh post-swap stat: a
+       write that lands after the read must be picked up by the next poll. */
+    lastSeenBaseState_ = baseState;
+    lastSeenProfileState_ =
+        profileReadOk ? profState : fileState(profilePath_);
+    rebuild();
+
+    result.applied = true;
+    result.contentChanged = contentChanged;
+    result.generation = generation_.load(std::memory_order_acquire);
+
+    std::cout << "[config] hot reload applied generation=" << result.generation
+              << " contentChanged=" << (contentChanged ? "true" : "false")
+              << " changed=[";
+    for (std::size_t i = 0; i < result.changedHotKeys.size(); ++i) {
+      if (i) std::cout << " ";
+      std::cout << result.changedHotKeys[i];
+    }
+    std::cout << "] path=" << basePath_.string() << std::endl;
+    return result;
+  }
+
+  static std::atomic<bool>& reloadRequestFlag() {
+    static std::atomic<bool> flag{false};
+    return flag;
+  }
+
+  static bool takeReloadRequest() {
+    return reloadRequestFlag().exchange(false, std::memory_order_acq_rel);
+  }
 
   static void mergeInto(nlohmann::json& base, const nlohmann::json& ov) {
     if (!ov.is_object() || !base.is_object()) {
@@ -230,16 +588,22 @@ class PhoenixConfig {
     return ec ? std::filesystem::file_time_type{} : t;
   }
 
+  /* Caller holds reloadMu_. */
   void rebuild() {
     nlohmann::json merged = base_;
     mergeInto(merged, profile_);
     mergeInto(merged, tabOverlay_);
     if (!merged.is_object()) merged = nlohmann::json::object();
-    snap_.store(std::make_shared<const nlohmann::json>(std::move(merged)));
+    snap_.store(std::make_shared<const nlohmann::json>(std::move(merged)),
+                std::memory_order_release);
+    generation_.fetch_add(1, std::memory_order_release);
   }
 
   std::atomic<std::shared_ptr<const nlohmann::json>> snap_{
       std::make_shared<const nlohmann::json>(nlohmann::json::object())};
+  std::atomic<std::uint64_t> generation_{0};
+  mutable std::mutex reloadMu_;
+  mutable std::mutex reloadHookMu_;
   nlohmann::json base_ = nlohmann::json::object();
   nlohmann::json profile_ = nlohmann::json::object();
   nlohmann::json tabOverlay_ = nlohmann::json::object();
@@ -247,9 +611,34 @@ class PhoenixConfig {
   std::filesystem::path profilePath_;
   std::filesystem::file_time_type baseMtime_{};
   std::filesystem::file_time_type profileMtime_{};
+  FileState lastSeenBaseState_;
+  FileState lastSeenProfileState_;
   std::function<void()> reloadHook_;
   bool loaded_{false};
 };
+
+/* One watcher loop for the gateway and the hot-reload probe/tests.  It polls
+   the base + research profile every intervalMs, and reloadIfChanged() also
+   drains the SIGHUP request flag, so an explicit signal is handled by the
+   same reload path.  On a successful swap the registered reload hook runs. */
+inline void startConfigReloadWatcher(std::function<bool()> shouldStop,
+                                     int intervalMs = 2000) {
+  PhoenixConfig::instance().installSignalHandler();
+  std::thread([shouldStop = std::move(shouldStop), intervalMs]() {
+    for (;;) {
+      std::this_thread::sleep_for(std::chrono::milliseconds(intervalMs));
+      if (shouldStop && shouldStop()) return;
+      try {
+        const auto r = PhoenixConfig::instance().reloadIfChanged();
+        if (r.applied) PhoenixConfig::instance().fireReloadHook();
+      } catch (const std::exception& e) {
+        std::cerr << "[config] watcher error: " << e.what() << std::endl;
+      } catch (...) {
+        std::cerr << "[config] watcher error" << std::endl;
+      }
+    }
+  }).detach();
+}
 
 template <typename T>
 inline T cfg(const std::string& dotPath) {
@@ -342,7 +731,7 @@ inline T resolveConfig(const std::string& dotPath, const T& fallback,
 // encounter numeric or boolean JSON values at dotPath.
 inline std::string resolveConfigAsString(const std::string& dotPath,
                                          const std::string& fallback) {
-  const nlohmann::json* p = PhoenixConfig::instance().getJsonPtr(dotPath);
+  const auto p = PhoenixConfig::instance().findJson(dotPath);
   if (!p || p->is_null()) return fallback;
   if (p->is_string()) return p->get<std::string>();
   if (p->is_boolean()) return p->get<bool>() ? "true" : "false";
