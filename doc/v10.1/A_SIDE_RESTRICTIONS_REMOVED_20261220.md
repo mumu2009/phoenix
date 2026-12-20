@@ -49,5 +49,6 @@
 - Live test of the removed test ban: `tr-1-1` ran
   `add a test for the empty vector in normalizeVector`; the unrestricted agent
   made 1 edit to `tests/gtest/unit/multimodal/test_semantic_unit.cpp` in 7
-  calls / 158 s (18:15:17) and started the build. A5-ON r2 was valid while
-  this bridge build was active.
+  calls / 158 s (18:15:17). The build completed `edit_and_build_ok` at
+  18:21:55 (559 s, buildOk=true); `adoptElite` stayed `experiment`,
+  `B_EVIDENCE_NOT_RUN`. A5-ON r2 was valid while this bridge build was active.
