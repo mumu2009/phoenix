@@ -124,6 +124,9 @@ void ActiveInferenceController::configure(size_t dim, size_t actionDim, size_t h
   horizon_ = horizon ? horizon : 1;
   w_.assign(dim, 0.0f);
   prefsBootstrapped_ = false;
+  // 0.0 is the "not seeded yet" sentinel for the surprise EMA, so resetting it
+  // here makes the next observe()/observeRewarded() seed the EMA directly with
+  // that step's surprise instead of blending it with the previous average.
   surpriseEma_ = 0.0;
   lastSurprise_ = 0.0;
 }
@@ -199,6 +202,16 @@ double ActiveInferenceController::observe(const std::vector<float> &z,
   const double surpr = model_.surprise(zNext, pred);
   model_.update(z, a, zNext, lr);
   lastSurprise_ = surpr;
+  // surpriseEma_ is a 0.9/0.1 exponential moving average of per-step surprise.
+  // Expected first-step behaviour: 0.0 is the "not seeded yet" sentinel (fresh
+  // controller, after configure(), or a loaded state whose saved surpriseEma
+  // was 0), so the first observation seeds the EMA with its own surprise
+  // verbatim rather than decaying toward zero (0.9*0 + 0.1*surpr would report
+  // a tenth of the first surprise). The test is "<= 0.0" rather than "== 0.0"
+  // because surprise() is non-negative, so any non-positive value can only mean
+  // "no expectation yet". Deliberate consequence: a perfectly predicted step
+  // (surpr == 0.0) leaves the EMA at 0.0, so the next step re-seeds instead of
+  // averaging a run of zeros.
   surpriseEma_ = surpriseEma_ <= 0.0 ? surpr : 0.9 * surpriseEma_ + 0.1 * surpr;
   Episodes_.push_back({z, a, zNext, static_cast<float>(utility(zNext)),
                        static_cast<float>(surpr), 0.0f});
@@ -217,6 +230,12 @@ double ActiveInferenceController::observeRewarded(
   // trains the value head via TD(0).
   learnValue(z, zNext, reward, alpha, gamma);
   lastSurprise_ = surpr;
+  // Same seeding rule as observe(): a non-positive surpriseEma_ sentinel (fresh
+  // controller, after configure(), or a loaded state whose saved surpriseEma was
+  // 0) is replaced by this step's surprise, otherwise blend 0.9/0.1. The test is
+  // "<= 0.0" because surprise() is non-negative, so any non-positive value can
+  // only mean "no expectation yet"; a perfectly predicted step (surpr == 0.0)
+  // leaves the EMA at 0.0, so the next step re-seeds instead of averaging zeros.
   surpriseEma_ = surpriseEma_ <= 0.0 ? surpr : 0.9 * surpriseEma_ + 0.1 * surpr;
   Episodes_.push_back({z, a, zNext, static_cast<float>(utility(zNext)),
                        static_cast<float>(surpr), static_cast<float>(reward)});
@@ -257,6 +276,40 @@ double ActiveInferenceController::consolidate(size_t maxReplays, double alpha,
 }
 
 double ActiveInferenceController::explorationMultiplier() const {
+  // Expected behaviour of surpriseEma_:
+  //  * it is a 0.9/0.1 exponential moving average of per-step surprise; the
+  //    blend weights are hard-coded at both update sites (observe() and
+  //    observeRewarded()) as `0.9 * surpriseEma_ + 0.1 * surpr`, so the EMA
+  //    reacts to ~10 steps of surprise history;
+  //  * it is seeded verbatim by the first observe()/observeRewarded() after
+  //    construction or configure(): those sites re-seed whenever
+  //    `surpriseEma_ <= 0.0`, not only when it is exactly 0.0, so the first step
+  //    does not decay toward zero as 0.9*0.0 + 0.1*surpr (which would report a
+  //    tenth of the first surprise);
+  //  * the sentinel is therefore "no expectation yet", and a step whose surprise
+  //    is exactly 0.0 leaves the EMA at 0.0, so the next step re-seeds again
+  //    instead of averaging a run of perfectly predicted steps;
+  //  * toJson()/fromJson() round-trip surpriseEma_ verbatim (default 0.0 when
+  //    absent), so a reloaded controller whose saved EMA was 0 behaves exactly
+  //    like a fresh one: it re-seeds on the next observe()/observeRewarded();
+  //  * here, 0.0 (never observed / just configured) or numerically
+  //    indistinguishable from 0.0 (<= 1e-6) means "no expectation yet" -> the
+  //    neutral multiplier 1.0 (the 1e-6 guard also covers an EMA that collapsed
+  //    onto a near-zero surprise, where the relative gap below would divide by
+  //    ~0);
+  //  * otherwise the relative gap (surpriseEma_ - lastSurprise_) / surpriseEma_
+  //    is used: a surprise below the EMA (ratio > 0) amplifies exploration, a
+  //    surprise above the EMA (ratio < 0) damps it;
+  //  * the result is always clamped to [0.5, 2.0], so an unseeded or stale EMA
+  //    can never disable or explode the epistemic term;
+  //  This (const) function is the only place that *interprets* surpriseEma_ and
+  //  never mutates it; the only writers are the seed/blend lines in observe()/
+  //  observeRewarded(), configure() (reset to the 0.0 sentinel) and fromJson()
+  //  (loaded verbatim, default 0.0), while toJson()/status() merely report the
+  //  raw value. lastSurprise_ is the raw surprise of the most recent observe()/
+  //  observeRewarded() call -- not the EMA -- and is written at those same two
+  //  sites right before the EMA update, so the ratio below always compares one
+  //  step's surprise against an EMA that already includes that same step.
   if (surpriseEma_ <= 1e-6) return 1.0;
   // Recent surprise below its EMA -> environment getting predictable -> the
   // epistemic term should be amplified to explore; above -> exploit.

@@ -308,11 +308,17 @@ SemanticUnit SemanticUnit::fromJson(const nlohmann::json &j) {
 SemanticUnit::SemanticUnit() : id(generateSemanticId()) {}
 
 std::vector<float> normalizeVector(const std::vector<float> &v) {
+  // Empty input stays empty: an empty vector carries no direction, so the
+  // result is the same empty vector instead of any synthesized value.
+  if (v.empty()) {
+    return {};
+  }
   double sum2 = 0.0;
   for (float x : v) {
     sum2 += static_cast<double>(x) * static_cast<double>(x);
   }
   if (sum2 == 0.0) {
+    // A zero-length (all-zero) vector is returned unchanged.
     return v;
   }
   const float inv = static_cast<float>(1.0 / std::sqrt(sum2));

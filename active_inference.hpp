@@ -197,6 +197,11 @@ class ActiveInferenceController {
       last surprise is below its EMA (getting predictable -> explore), < 1
       when above (chaotic -> exploit).  Bounded to [0.5, 2.0]. */
   double explorationMultiplier() const;
+  /** Exponential moving average of per-step surprise (0.9 old / 0.1 new).
+      0.0 means "not seeded yet": the first observe()/observeRewarded() seeds it
+      with that step's raw surprise, and explorationMultiplier() treats any EMA
+      at or below 1e-6 (unseeded, or collapsed onto a near-zero surprise) as
+      "no expectation yet" and returns the neutral 1.0. */
   double surpriseEma() const { return surpriseEma_; }
 
   size_t episodeCount() const { return Episodes_.size(); }

@@ -46,7 +46,13 @@ param(
     [int]$SelfTestBlockSec = 0,     # simulate a blocking call (writer still beats)
     [int]$SelfTestAgeSec = 0,       # pretend the last main-loop progress was N s ago
     [int]$SelfTestEvalSec = 0,      # run Invoke-BoundedCommand against a sleeping child
-    [string]$SelfTestPhase = 'mmlu'
+    [string]$SelfTestPhase = 'mmlu',
+    # ---- ShortGoal code bridge (off by default; MVP copy only) ------------
+    [switch]$CodeBridge,            # route SELF-MOD shortGoals to the full-copy edit path
+    [string]$CodeBridgeRoot = '',   # bridge harness dir (default tools\code_bridge)
+    [string]$CodeBridgeWorkspace = '', # full-copy tree to edit (default: this repo)
+    [int]$CodeBridgeMaxItems = 1,   # 0 = unlimited; 1 bounds the MVP proof
+    [string]$CodeBridgeBEvaluation = '' # optional B evidence JSON for adoptElite
 )
 # v10.1 SILENT-EXIT FIX (2026-11-30 incident, doc/v10.1/supervisor_silent_exit_20261130.md)
 # --------------------------------------------------------------------------------
@@ -1246,6 +1252,99 @@ function AssignMission($id, $goal) {
     } catch { return $false }
 }
 
+# ---- ShortGoal code bridge + adoptElite (v12.0 MVP) ----------------------
+# The old train loop put SELF-MOD shortGoals into the text mission workspace,
+# where the model had no code tool and wrote suggestions only.  With
+# -CodeBridge, shortGoals go to the A1.4 free-A edit harness against a full
+# physical copy.  The build is real, and adoptElite is evidence-gated: no B
+# evidence means "experiment", never "adopted".  No production merge happens.
+function Get-CodeBridgeRoot {
+    if ($CodeBridgeRoot) {
+        try { return (Resolve-Path -LiteralPath $CodeBridgeRoot -ErrorAction Stop).Path } catch {}
+    }
+    return (Join-Path $repo 'tools\code_bridge')
+}
+function Get-CodeBridgeWorkspace {
+    if ($CodeBridgeWorkspace) {
+        try { return (Resolve-Path -LiteralPath $CodeBridgeWorkspace -ErrorAction Stop).Path } catch {}
+    }
+    return $repo
+}
+function Invoke-ShortGoalCodeBridge {
+    param([string]$Id, [string]$Goal)
+    $bridgeRoot = Get-CodeBridgeRoot
+    $runner = Join-Path $bridgeRoot 'harness\run_shortgoal_bridge.py'
+    if (-not (Test-Path -LiteralPath $runner)) {
+        Log "code-bridge: runner missing at $runner"
+        return $null
+    }
+    $workspace = Get-CodeBridgeWorkspace
+    $pythonExe = Join-Path $repo 'Python314\python.exe'
+    if (-not (Test-Path -LiteralPath $pythonExe)) { $pythonExe = 'python' }
+    $cbRun = Join-Path $runDir ('code_bridge\' + $Id)
+    try { New-Item -ItemType Directory -Force -Path $cbRun -ErrorAction Stop | Out-Null } catch {}
+    $cbArgs = @($runner, '--goal', $Goal, '--workspace', $workspace,
+                '--root', $bridgeRoot, '--run-dir', $cbRun)
+    Log ("code-bridge start id={0} workspace={1}" -f $Id, $workspace)
+    $r = Invoke-BoundedCommand -FilePath $pythonExe -Arguments $cbArgs `
+        -MaxSec 5400 -Phase 'code-bridge' -Tag ('cb-' + $Id)
+    $resultPath = Join-Path $cbRun 'bridge_result.json'
+    if (Test-Path -LiteralPath $resultPath) {
+        try {
+            $br = Get-Content -LiteralPath $resultPath -Raw -ErrorAction Stop | ConvertFrom-Json
+            Log ("code-bridge done id={0} status={1} editFiles={2} buildOk={3} sec={4}" -f `
+                $Id, $br.status, [int]$br.edit.n_files, [bool]$br.build.ok, $r.sec)
+            return $br
+        } catch { Log ("code-bridge result parse failed id={0}: {1}" -f $Id, $_.Exception.Message) }
+    } else {
+        Log ("code-bridge no result id={0} exit={1} timedOut={2} sec={3}" -f `
+            $Id, $r.exitCode, $r.timedOut, $r.sec)
+    }
+    return $null
+}
+function Adopt-EliteCandidate {
+    param([string]$Id, $BridgeResult, [string]$BEvaluation = '')
+    $bridgeRoot = Get-CodeBridgeRoot
+    $adopt = Join-Path $bridgeRoot 'tools\adopt_elite.py'
+    if (-not (Test-Path -LiteralPath $adopt)) {
+        Log "adoptElite: gate missing at $adopt"
+        return $null
+    }
+    if ($null -eq $BridgeResult) { return $null }
+    if (-not $BEvaluation) { $BEvaluation = $CodeBridgeBEvaluation }
+    $buildEvidence = ''
+    if ($BridgeResult.build_evidence) { $buildEvidence = [string]$BridgeResult.build_evidence }
+    if (-not $buildEvidence) {
+        $buildEvidence = Join-Path (Join-Path $runDir ('code_bridge\' + $Id)) 'candidate_build.json'
+    }
+    $adoptOut = Join-Path (Join-Path $runDir ('code_bridge\' + $Id)) 'adoption.json'
+    $pythonExe = Join-Path $repo 'Python314\python.exe'
+    if (-not (Test-Path -LiteralPath $pythonExe)) { $pythonExe = 'python' }
+    $adoptArgs = @($adopt, '--build', $buildEvidence, '--out', $adoptOut)
+    if ($BEvaluation) { $adoptArgs += @('--b-eval', $BEvaluation) }
+    $r = Invoke-BoundedCommand -FilePath $pythonExe -Arguments $adoptArgs `
+        -MaxSec 300 -Phase 'adopt-elite' -Tag ('adopt-' + $Id)
+    if (Test-Path -LiteralPath $adoptOut) {
+        try {
+            $ad = Get-Content -LiteralPath $adoptOut -Raw -ErrorAction Stop | ConvertFrom-Json
+            $ledger = Join-Path $runDir 'code_bridge\adoption_ledger.jsonl'
+            try {
+                $line = @{ ts = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'); id = $Id;
+                           status = $ad.status; adopted = [bool]$ad.adopted;
+                           reasons = $ad.reasons; build_sha256 = $ad.build_exe_sha256;
+                           production_merge = $false } | ConvertTo-Json -Compress -Depth 6
+                Add-Content -LiteralPath $ledger -Value $line -Encoding utf8 -ErrorAction SilentlyContinue
+            } catch {}
+            Log ("adoptElite id={0} status={1} adopted={2} reasons={3}" -f `
+                $Id, $ad.status, [bool]$ad.adopted, (@($ad.reasons) -join ','))
+            return $ad
+        } catch { Log ("adoptElite parse failed id={0}: {1}" -f $Id, $_.Exception.Message) }
+    } else {
+        Log ("adoptElite no decision id={0} exit={1}" -f $Id, $r.exitCode)
+    }
+    return $null
+}
+
 # ---- parent-side 8B self-test (ops verification; never touches :8082) -----
 # Mirrors Start8B exactly, including the file redirection (the case where
 # Process.ExitCode is null on PowerShell 5.1 - the whole point of the helper).
@@ -1383,6 +1482,8 @@ $phase = 'train'
 $phaseDone = 0
 $round = 0
 $trainItems = 60
+$script:CodeBridgeDone = 0
+$script:CodeBridgeAdopted = 0
 # 2026-12-11: the 40-item MMLU phase was 51.7% of wall time and had produced ZERO scores since
 # 2026-12-08 (178 consecutive timeout cycles, 14.1 GPU-hours wasted); even 8 items still timed out at
 # 900 s because the eval queues behind the exclusive /phx gate.
@@ -1451,6 +1552,24 @@ while ($true) {
                         $n = $phaseDone + $b
                         $isLong = ($n % 5 -eq 4)   # every fifth item is a long mission
                         $goal = if ($isLong) { $longGoals[$n % $longGoals.Count] } else { $shortGoals[$n % $shortGoals.Count] }
+                        # ShortGoal code bridge (opt-in): the text mission path has
+                        # no code tool, so route short SELF-MOD work to a real full
+                        # copy with the A1.4 edit harness, then run the evidence-gated
+                        # adoptElite step.  If max items is reached, fall through to
+                        # the historical mission assignment.
+                        if ($CodeBridge -and -not $isLong -and `
+                            ($CodeBridgeMaxItems -le 0 -or $script:CodeBridgeDone -lt $CodeBridgeMaxItems)) {
+                            $script:CodeBridgeDone++
+                            $cb = Invoke-ShortGoalCodeBridge -Id "tr-$round-$n" -Goal $goal
+                            if ($null -ne $cb -and $cb.status -eq 'edit_and_build_ok') {
+                                $ad = Adopt-EliteCandidate -Id "tr-$round-$n" -BridgeResult $cb
+                                if ($null -ne $ad -and $ad.adopted) {
+                                    $script:CodeBridgeAdopted++
+                                }
+                                $oks++
+                            }
+                            continue
+                        }
                         # The iteration tag changes the field text so the expert
                         # re-arms (it trains on a CHANGED goal, throttled 5 min).
                         if (AssignMission "tr-$round-$n" "SELF-MOD: $goal [iter $round-$n]") { $oks++ }
