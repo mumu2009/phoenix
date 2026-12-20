@@ -25,6 +25,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -186,7 +187,7 @@ def call_model(base_url: str, messages, timeout: float):
 def run_b_eval(build_path: Path, out_path: Path, *, shim_url: str, pairs: int,
                seed: int, timeout: float, run_dir: Path | None,
                shim_log: Path | None, root: Path | None, shim_port: int,
-               run_id: str | None = None):
+               run_id: str | None = None, workers: int = 4):
     out_path = out_path.resolve()
     build = load_json(build_path)
     if build.get("kind") != "code_bridge_candidate_build":
@@ -251,56 +252,80 @@ def run_b_eval(build_path: Path, out_path: Path, *, shim_url: str, pairs: int,
     model_violations = 0
     valid = 0
     candidate_wins = 0
+    workers = max(1, min(int(workers or 1), max(1, pairs)))
     started_shim = ensure_shim(shim_url, root, shim_port)
+
+    def run_pair(i, order):
+        if order == "candidate_first":
+            option_a, option_b = candidate_text, baseline_text
+            cand_pos = "A"
+        else:
+            option_a, option_b = baseline_text, candidate_text
+            cand_pos = "B"
+        msgs = build_messages(goal, head, option_a, option_b)
+        prompt_sha = sha256_text(json.dumps(msgs, ensure_ascii=False))
+        rec = {"pair": i + 1, "order": order, "candidate_position": cand_pos,
+               "prompt_sha256": prompt_sha, "ok": False}
+        raw_rec = {"pair": i + 1, "order": order, "candidate_position": cand_pos,
+                   "endpoint": shim_url.rstrip("/") + "/chat/completions",
+                   "model_requested": MODEL, "prompt_sha256": prompt_sha,
+                   "raw_response": None}
+        provider_error = model_violation = valid_pair = candidate_win = False
+        try:
+            resp, raw = call_model_with_raw(shim_url, msgs, timeout)
+            raw_rec["raw_response"] = raw
+            ch0 = (resp.get("choices") or [{}])[0]
+            content = str((ch0.get("message") or {}).get("content") or "")
+            model = str(resp.get("model") or "")
+            rec["response_model"] = model
+            rec["response_content"] = content[:500]
+            if model != MODEL:
+                model_violation = True
+                rec["error"] = "model_violation"
+            else:
+                choice = parse_choice(content)
+                rec["choice"] = choice
+                if choice is None:
+                    rec["error"] = "unparseable_choice"
+                else:
+                    rec["ok"] = True
+                    valid_pair = True
+                    candidate_win = (choice == cand_pos)
+                    rec["candidate_win"] = candidate_win
+        except Exception as exc:  # provider/network/timeout failure is evidence
+            provider_error = True
+            rec["error"] = f"{type(exc).__name__}: {exc}"
+            raw_rec["error"] = rec["error"]
+        return rec, raw_rec, provider_error, model_violation, valid_pair, candidate_win
+
     try:
         if preflight:
             raw_records.append({"pair": 0, "phase": "preflight",
                                 "error": "preflight rejected before provider calls",
                                 "preflight_reasons": preflight})
         else:
-            for i in range(pairs):
-                order = orders[i]
-                if order == "candidate_first":
-                    option_a, option_b = candidate_text, baseline_text
-                    cand_pos = "A"
-                else:
-                    option_a, option_b = baseline_text, candidate_text
-                    cand_pos = "B"
-                msgs = build_messages(goal, head, option_a, option_b)
-                prompt_sha = sha256_text(json.dumps(msgs, ensure_ascii=False))
-                rec = {"pair": i + 1, "order": order, "candidate_position": cand_pos,
-                       "prompt_sha256": prompt_sha, "ok": False}
-                raw_rec = {"pair": i + 1, "order": order, "candidate_position": cand_pos,
-                           "endpoint": shim_url.rstrip("/") + "/chat/completions",
-                           "model_requested": MODEL, "prompt_sha256": prompt_sha,
-                           "raw_response": None}
-                try:
-                    resp, raw = call_model_with_raw(shim_url, msgs, timeout)
-                    raw_rec["raw_response"] = raw
-                    ch0 = (resp.get("choices") or [{}])[0]
-                    content = str((ch0.get("message") or {}).get("content") or "")
-                    model = str(resp.get("model") or "")
-                    rec["response_model"] = model
-                    rec["response_content"] = content[:500]
-                    if model != MODEL:
-                        model_violations += 1
-                        rec["error"] = "model_violation"
-                    else:
-                        choice = parse_choice(content)
-                        rec["choice"] = choice
-                        if choice is None:
-                            rec["error"] = "unparseable_choice"
-                        else:
-                            rec["ok"] = True
-                            valid += 1
-                            win = (choice == cand_pos)
-                            rec["candidate_win"] = win
-                            if win:
-                                candidate_wins += 1
-                except Exception as exc:  # provider/network/timeout failure is evidence
+            # The pairs are independent blind samples.  Running them in
+            # parallel keeps the same balanced order protocol and evidence
+            # shape while removing N-1 provider round-trip latencies.  The
+            # shim call log is checked only after every worker has joined, so
+            # the no-A-calls-during-B invariant is unchanged.
+            if workers == 1:
+                pair_results = [run_pair(i, order)
+                                for i, order in enumerate(orders)]
+            else:
+                with ThreadPoolExecutor(max_workers=workers) as pool:
+                    pair_results = list(pool.map(
+                        lambda item: run_pair(*item), enumerate(orders)))
+            for rec, raw_rec, provider_error, model_violation, valid_pair, \
+                    candidate_win in pair_results:
+                if provider_error:
                     provider_errors += 1
-                    rec["error"] = f"{type(exc).__name__}: {exc}"
-                    raw_rec["error"] = rec["error"]
+                if model_violation:
+                    model_violations += 1
+                if valid_pair:
+                    valid += 1
+                if candidate_win:
+                    candidate_wins += 1
                 records.append(rec)
                 raw_records.append(raw_rec)
     finally:
@@ -369,6 +394,7 @@ def run_b_eval(build_path: Path, out_path: Path, *, shim_url: str, pairs: int,
         "shim_url": shim_url,
         "goal": goal,
         "target_pairs": pairs,
+        "pair_workers": workers,
         "valid_pairs": valid,
         "candidate_wins": candidate_wins,
         "baseline_wins": valid - candidate_wins,
@@ -405,6 +431,8 @@ def main():
     ap.add_argument("--shim-url", default="")
     ap.add_argument("--shim-port", type=int, default=8197)
     ap.add_argument("--pairs", type=int, default=4)
+    ap.add_argument("--workers", type=int, default=4,
+                    help="max independent B pairs in flight (1 = serial)")
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--timeout", type=float, default=120.0)
     ap.add_argument("--run-dir", default="")
@@ -434,7 +462,7 @@ def main():
         Path(a.build), out, shim_url=shim_url, pairs=a.pairs, seed=seed,
         timeout=a.timeout, run_dir=run_dir,
         shim_log=shim_log, root=root, shim_port=a.shim_port,
-        run_id=a.run_id or None)
+        run_id=a.run_id or None, workers=a.workers)
     print(json.dumps({k: res[k] for k in (
         "kind", "run_id", "model", "target_pairs", "valid_pairs", "candidate_wins",
         "order_control", "no_a_calls_during_b", "no_provider_error",

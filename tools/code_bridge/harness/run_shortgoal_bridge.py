@@ -12,6 +12,7 @@ so tests and isolated copies never touch production or another lane.
 from __future__ import annotations
 
 import argparse
+import atexit
 import hashlib
 import json
 import os
@@ -19,6 +20,7 @@ import subprocess
 import sys
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 # This file lives at <bridge_root>/harness/run_shortgoal_bridge.py.  The lane
@@ -50,6 +52,30 @@ def git(ws: Path, *args):
     return p.returncode, p.stdout, p.stderr
 
 
+def stop_shim(proc, fh):
+    if proc is not None:
+        try:
+            proc.terminate()
+            proc.wait(timeout=10)
+        except Exception:
+            try:
+                proc.kill()
+            except Exception:
+                pass
+    if fh is not None:
+        try:
+            fh.close()
+        except Exception:
+            pass
+
+
+def git_reads(ws: Path, *commands):
+    """Run independent read-only git queries concurrently, preserving order."""
+    with ThreadPoolExecutor(max_workers=len(commands)) as pool:
+        futures = [pool.submit(git, ws, *cmd) for cmd in commands]
+        return [f.result() for f in futures]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--goal", required=True)
@@ -67,6 +93,8 @@ def main():
     ap.add_argument("--skip-b", action="store_true",
                     help="do not run the automatic B evaluation after the build")
     ap.add_argument("--b-pairs", type=int, default=4)
+    ap.add_argument("--b-workers", type=int, default=4,
+                    help="max independent B pairs in flight (1 = serial)")
     ap.add_argument("--b-seed", type=int, default=None)
     a = ap.parse_args()
     root = Path(a.root).resolve()
@@ -91,10 +119,11 @@ def main():
     if not (ws / "replica_trace.hpp").is_file():
         raise SystemExit("workspace does not look like a Phoenix full copy")
 
-    _, head, _ = git(ws, "rev-parse", "HEAD")
-    _, before_status, _ = git(ws, "status", "--porcelain")
-    _, before_diff, _ = git(ws, "diff", "--name-only")
+    (_, head, _), (_, before_status, _), (_, before_diff, _) = git_reads(
+        ws, ("rev-parse", "HEAD"), ("status", "--porcelain"),
+        ("diff", "--name-only"))
     before_files = {ln.strip() for ln in before_diff.splitlines() if ln.strip()}
+    shim_started = shim_fh = None
     result = {
         "kind": "shortgoal_code_bridge_mvp",
         "run_id": run_dir.name,
@@ -144,6 +173,13 @@ def main():
                 cwd=str(root), env=shim_env, stdout=shim_fh,
                 stderr=subprocess.STDOUT,
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            # Keep this shim alive through the build and the automatic B hook:
+            # restarting the same shim for B costs a cold Python start + health
+            # poll for no isolation benefit (no A call is in flight after the
+            # agent exits, and the build runs in between).  atexit is a safety
+            # net for early returns/exceptions; the normal path stops it after
+            # B evidence is written.
+            atexit.register(stop_shim, shim_started, shim_fh)
             for _ in range(60):
                 time.sleep(0.5)
                 try:
@@ -197,17 +233,6 @@ def main():
                 a_lock.unlink()
             except OSError:
                 pass
-            if shim_started:
-                try:
-                    shim_started.terminate()
-                    shim_started.wait(timeout=10)
-                except Exception:
-                    try:
-                        shim_started.kill()
-                    except Exception:
-                        pass
-            if shim_fh:
-                shim_fh.close()
         result["agent"] = {
             "cmd": [sys.executable, str(agent)],
             "rc": p.returncode,
@@ -221,8 +246,8 @@ def main():
             result["agent"]["final"] = json.loads(
                 (run_dir / "a1_final.json").read_text(encoding="utf-8"))
 
-        _, after_status, _ = git(ws, "status", "--porcelain")
-        _, after_diff_names, _ = git(ws, "diff", "--name-only")
+        (_, after_status, _), (_, after_diff_names, _) = git_reads(
+            ws, ("status", "--porcelain"), ("diff", "--name-only"))
         after_files = {ln.strip() for ln in after_diff_names.splitlines() if ln.strip()}
         # A file may already be dirty from an earlier bridge run.  The agent's
         # successful edit records, not the changed-file set, are authoritative
@@ -235,10 +260,14 @@ def main():
         except Exception:
             recorded_edits = []
         agent_files = sorted(set(after_files - before_files) | set(recorded_edits))
-        _, diff, _ = git(ws, "diff", "--", *agent_files) if agent_files else (0, "", "")
         patch = run_dir / "agent_edit.patch"
+        if agent_files:
+            (_, diff, _), (_, numstat, _) = git_reads(
+                ws, ("diff", "--", *agent_files),
+                ("diff", "--numstat", "--", *agent_files))
+        else:
+            diff = numstat = ""
         patch.write_text(diff, encoding="utf-8")
-        _, numstat, _ = git(ws, "diff", "--numstat", "--", *agent_files) if agent_files else (0, "", "")
         added = deleted = 0
         for line in numstat.splitlines():
             parts = line.split("\t")
@@ -265,6 +294,7 @@ def main():
             result["finished"] = time.strftime("%Y-%m-%dT%H:%M:%S")
             (run_dir / "bridge_result.json").write_text(
                 json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            stop_shim(shim_started, shim_fh)
             print(json.dumps(result, ensure_ascii=False), flush=True)
             return 0
     else:
@@ -322,7 +352,7 @@ def main():
                  "--root", str(root), "--shim-port", str(a.shim_port),
                  "--shim-url", f"http://127.0.0.1:{a.shim_port}/v1",
                  "--run-dir", str(run_dir), "--run-id", run_dir.name,
-                 "--pairs", str(a.b_pairs)]
+                 "--pairs", str(a.b_pairs), "--workers", str(a.b_workers)]
         if a.b_seed is not None:
             b_cmd += ["--seed", str(a.b_seed)]
         try:
@@ -336,6 +366,7 @@ def main():
                     "verdict": bj.get("verdict"), "passed": bool(bj.get("passed")),
                     "valid_pairs": bj.get("valid_pairs"),
                     "target_pairs": bj.get("target_pairs"),
+                    "pair_workers": bj.get("pair_workers"),
                     "candidate_wins": bj.get("candidate_wins"),
                     "no_provider_error": bj.get("no_provider_error"),
                     "no_a_calls_during_b": bj.get("no_a_calls_during_b"),
@@ -359,6 +390,7 @@ def main():
     if build_evidence:
         (evidence / "mvp_candidate_build.json").write_bytes(
             build_evidence.read_bytes())
+    stop_shim(shim_started, shim_fh)
     print(json.dumps({"status": result["status"], "edit": result.get("edit"),
                       "build": build, "run_dir": str(run_dir)}, ensure_ascii=False),
           flush=True)

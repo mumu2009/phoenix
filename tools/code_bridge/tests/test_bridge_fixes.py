@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import socket
 import subprocess
 import sys
 import tempfile
@@ -35,10 +36,14 @@ SENTINEL = "CANDIDATE_SENTINEL_XYZ"
 class MockShim:
     """Minimal OpenAI-compatible shim with switchable failure modes."""
 
-    def __init__(self, log_path: Path | None = None):
+    def __init__(self, log_path: Path | None = None, delay: float = 0.0):
         self.mode = "keep"       # keep | reject | model_violation | provider_error | extra_log
         self.requests = []
         self.log_path = log_path
+        self.delay = delay
+        self.active = 0
+        self.max_active = 0
+        self.lock = threading.Lock()
         outer = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -63,33 +68,43 @@ class MockShim:
             def do_POST(self):
                 n = int(self.headers.get("Content-Length") or 0)
                 body = json.loads(self.rfile.read(n).decode("utf-8", "replace") or "{}")
-                outer.requests.append(body)
-                if outer.log_path is not None:
-                    outer.log_path.parent.mkdir(parents=True, exist_ok=True)
-                    with outer.log_path.open("a", encoding="utf-8") as fh:
-                        fh.write(json.dumps({"path": self.path}) + "\n")
-                        if outer.mode == "extra_log":
-                            fh.write(json.dumps({"path": "unexpected-extra"}) + "\n")
-                if outer.mode == "provider_error":
-                    return self._json(500, {"error": "mock provider failure"})
-                prompt = "\n".join(str(m.get("content", "")) for m in body.get("messages", []))
-                a_part = prompt.split("Option A:", 1)[-1].split("Option B:", 1)[0]
-                if outer.mode == "model_violation":
-                    model = "some-other-model"
-                else:
-                    model = MODEL
-                if outer.mode == "reject":
-                    choice = "B" if SENTINEL in a_part else "A"
-                else:
-                    choice = "A" if SENTINEL in a_part else "B"
-                content = json.dumps({"choice": choice})
-                return self._json(200, {
-                    "id": "mock", "object": "chat.completion", "model": model,
-                    "choices": [{"index": 0, "message": {
-                        "role": "assistant", "content": content},
-                        "finish_reason": "stop"}],
-                    "usage": {"prompt_tokens": 10, "completion_tokens": 3,
-                              "total_tokens": 13}})
+                with outer.lock:
+                    outer.requests.append(body)
+                    outer.active += 1
+                    outer.max_active = max(outer.max_active, outer.active)
+                try:
+                    if outer.log_path is not None:
+                        outer.log_path.parent.mkdir(parents=True, exist_ok=True)
+                        with outer.lock:
+                            with outer.log_path.open("a", encoding="utf-8") as fh:
+                                fh.write(json.dumps({"path": self.path}) + "\n")
+                                if outer.mode == "extra_log":
+                                    fh.write(json.dumps({"path": "unexpected-extra"}) + "\n")
+                    if outer.delay:
+                        time.sleep(outer.delay)
+                    if outer.mode == "provider_error":
+                        return self._json(500, {"error": "mock provider failure"})
+                    prompt = "\n".join(str(m.get("content", "")) for m in body.get("messages", []))
+                    a_part = prompt.split("Option A:", 1)[-1].split("Option B:", 1)[0]
+                    if outer.mode == "model_violation":
+                        model = "some-other-model"
+                    else:
+                        model = MODEL
+                    if outer.mode == "reject":
+                        choice = "B" if SENTINEL in a_part else "A"
+                    else:
+                        choice = "A" if SENTINEL in a_part else "B"
+                    content = json.dumps({"choice": choice})
+                    return self._json(200, {
+                        "id": "mock", "object": "chat.completion", "model": model,
+                        "choices": [{"index": 0, "message": {
+                            "role": "assistant", "content": content},
+                            "finish_reason": "stop"}],
+                        "usage": {"prompt_tokens": 10, "completion_tokens": 3,
+                                  "total_tokens": 13}})
+                finally:
+                    with outer.lock:
+                        outer.active -= 1
 
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
@@ -286,6 +301,30 @@ class BridgeFixTests(unittest.TestCase):
         finally:
             shim.close()
 
+    def test_b_eval_runs_blind_pairs_concurrently(self):
+        """Independent B pairs overlap, but evidence stays ordered and gated."""
+        shim = MockShim(delay=0.25)
+        try:
+            with tempfile.TemporaryDirectory(prefix="b_eval_parallel_") as td:
+                d = Path(td)
+                res, bp = self._run_b_eval(shim, d)
+                self.assertEqual(res["verdict"], "KEEP")
+                self.assertEqual(res["pair_workers"], 4)
+                self.assertEqual(len(shim.requests), 4)
+                self.assertGreaterEqual(shim.max_active, 2)
+                pair_rows = [json.loads(line) for line in
+                             Path(res["evidence_files"][0]).read_text(
+                                 encoding="utf-8").splitlines()]
+                self.assertEqual([r["pair"] for r in pair_rows], [1, 2, 3, 4])
+                self.assertEqual({r["order"] for r in pair_rows},
+                                 {"candidate_first", "baseline_first"})
+                self.assertEqual(
+                    sum(r["candidate_position"] == "A" for r in pair_rows), 2)
+                dec = adopt_elite.evaluate(bp, d / "run" / "b_evaluation.json")
+                self.assertTrue(dec["adopted"], dec)
+        finally:
+            shim.close()
+
     def test_b_eval_rejects_on_lock_model_violation_and_provider_error(self):
         shim = MockShim()
         try:
@@ -388,6 +427,94 @@ class BridgeFixTests(unittest.TestCase):
                 self.assertTrue(dec["adopted"], dec)
         finally:
             shim.close()
+
+    def test_runner_keeps_owned_shim_alive_for_auto_b(self):
+        """One runner-owned shim serves A and B; B must not cold-start another."""
+        import shutil
+        with tempfile.TemporaryDirectory(prefix="runner_shim_reuse_") as td:
+            d = Path(td)
+            ws = d / "ws"
+            ws.mkdir()
+            (ws / "replica_trace.hpp").write_text("// fixture\n", encoding="utf-8")
+            subprocess.run(["git", "init", "-q"], cwd=ws, check=True)
+            subprocess.run(["git", "add", "replica_trace.hpp"], cwd=ws, check=True)
+            subprocess.run(
+                ["git", "-c", "user.email=test@example.invalid",
+                 "-c", "user.name=test", "commit", "-qm", "init"],
+                cwd=ws, check=True)
+            root = d / "bridge"
+            (root / "harness").mkdir(parents=True)
+            (root / "tools").mkdir()
+            shutil.copy2(BRIDGE_ROOT / "tools" / "b_eval.py",
+                         root / "tools" / "b_eval.py")
+            (root / "harness" / "shortgoal_agent.py").write_text(
+                "import json, os\n"
+                "from pathlib import Path\n"
+                "ws = Path(os.environ['BRIDGE_WORKSPACE'])\n"
+                "run = Path(os.environ['BRIDGE_RUN_DIR'])\n"
+                "p = ws / 'replica_trace.hpp'\n"
+                "p.write_text(p.read_text() + "
+                "'// CANDIDATE_SENTINEL_XYZ\\n')\n"
+                "(run / 'a1_final.json').write_text("
+                "json.dumps({'edits': [{'path': 'replica_trace.hpp'}]}))\n",
+                encoding="utf-8")
+            (root / "harness" / "build_candidate.py").write_text(
+                "import sys, pathlib\n"
+                "tree = pathlib.Path(sys.argv[sys.argv.index('--tree') + 1])\n"
+                "(tree / 'phoenix_main.exe').write_bytes(b'stub-exe')\n"
+                "print('BUILD OK stub')\n", encoding="utf-8")
+            (root / "harness" / "bridge_shim.py").write_text(
+                "import argparse, json, os, threading\n"
+                "from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\n"
+                "from pathlib import Path\n"
+                "ap = argparse.ArgumentParser(); ap.add_argument('--port', type=int)\n"
+                "a = ap.parse_args()\n"
+                "ev = Path(os.environ['BRIDGE_EVIDENCE_DIR']); ev.mkdir(parents=True, exist_ok=True)\n"
+                "with (ev / 'shim_starts.txt').open('a', encoding='utf-8') as fh:\n"
+                "    fh.write(str(os.getpid()) + '\\n')\n"
+                "log = ev / 'shim_calls.jsonl'; lock = threading.Lock()\n"
+                "class H(BaseHTTPRequestHandler):\n"
+                "    protocol_version = 'HTTP/1.1'\n"
+                "    def log_message(self, *a): pass\n"
+                "    def _json(self, obj):\n"
+                "        b = json.dumps(obj).encode(); self.send_response(200)\n"
+                "        self.send_header('Content-Type', 'application/json')\n"
+                "        self.send_header('Content-Length', str(len(b)))\n"
+                "        self.end_headers(); self.wfile.write(b)\n"
+                "    def do_GET(self):\n"
+                "        self._json({'status': 'ok', 'shim': 'shortgoal-bridge'})\n"
+                "    def do_POST(self):\n"
+                "        n = int(self.headers.get('Content-Length') or 0)\n"
+                "        body = json.loads(self.rfile.read(n) or b'{}')\n"
+                "        with lock:\n"
+                "            with log.open('a', encoding='utf-8') as fh:\n"
+                "                fh.write(json.dumps({'path': self.path}) + '\\n')\n"
+                "        prompt = '\\n'.join(str(m.get('content', '')) for m in body.get('messages', []))\n"
+                "        a_part = prompt.split('Option A:', 1)[-1].split('Option B:', 1)[0]\n"
+                "        choice = 'A' if 'CANDIDATE_SENTINEL_XYZ' in a_part else 'B'\n"
+                "        self._json({'model': 'deepseek-v4.1-flash-1214', 'choices': [\n"
+                "            {'message': {'content': json.dumps({'choice': choice})}}]})\n"
+                "ThreadingHTTPServer(('127.0.0.1', a.port), H).serve_forever()\n",
+                encoding="utf-8")
+            sock = socket.socket()
+            sock.bind(("127.0.0.1", 0))
+            port = sock.getsockname()[1]
+            sock.close()
+            run_dir = d / "run"
+            p = subprocess.run(
+                [sys.executable, str(BRIDGE_ROOT / "harness" / "run_shortgoal_bridge.py"),
+                 "--goal", "make the comment exact", "--workspace", str(ws),
+                 "--root", str(root), "--run-dir", str(run_dir),
+                 "--shim-port", str(port), "--b-seed", "7"],
+                capture_output=True, text=True, timeout=120)
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            starts = (root / "evidence" / "shim_starts.txt").read_text(
+                encoding="utf-8").splitlines()
+            self.assertEqual(len(starts), 1, starts)
+            br = json.loads((run_dir / "bridge_result.json").read_text(encoding="utf-8"))
+            self.assertEqual(br["shim"]["mode"], "started-by-runner")
+            self.assertEqual(br["b"]["verdict"], "KEEP", br.get("b"))
+            self.assertEqual(br["b"]["pair_workers"], 4)
 
     def test_b_eval_derives_url_from_shim_port_and_checks_shim_log(self):
         """Regression: --shim-port must drive the HTTP URL, and the shim call
