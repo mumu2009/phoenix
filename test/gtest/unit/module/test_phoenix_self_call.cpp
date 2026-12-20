@@ -19,6 +19,7 @@
 #include "autonomy_stack.hpp"
 #include "module_mount.hpp"
 #include "phoenix_self_call.hpp"
+#include "phoenix_self_call_gateway.hpp"
 
 using json = nlohmann::json;
 using phoenix::selfcall::SelfCallRequest;
@@ -756,9 +757,12 @@ TEST_F(PhoenixSelfCallTest, AddonNeverSelfOffersAndReportsHandlerErrors) {
 
   auto mgr = addon::createDefaultAddons();
   ASSERT_TRUE(mgr);
+  /* Use the production offer threshold (default 0.35), not 0.0: at 0.0
+     AddonManager::collectOffers() also calls contribute() on every zero-score
+     addon, which runs the search addon's real network path (~8 s).  The
+     property under test is that the phoenix addon never produces an offer. */
   const auto offers = mgr->collectOffers(
-      json{{"text", "call phoenix self-call"}, {"goal", "call phoenix"}}, 0.0f,
-      50);
+      json{{"text", "call phoenix self-call"}, {"goal", "call phoenix"}});
   for (const auto &offer : offers)
     EXPECT_NE(offer.name, "phoenix");
 
@@ -831,4 +835,76 @@ TEST_F(PhoenixSelfCallTest, RepeatedNestedCognitionCallsUseDistinctScopes) {
   EXPECT_NE(scope2, "chat:outer-shared");
   EXPECT_NE(first.meta.value("isolatedSessionId", std::string()),
             second.meta.value("isolatedSessionId", std::string()));
+}
+
+/* ---------------------------------------------------------------------------
+ * v3 integration / credential-cache tests
+ * ------------------------------------------------------------------------- */
+
+TEST(PhoenixSelfCallGateway, CredentialCacheReusesTokenAndFailsClosed) {
+  using phoenix::selfcall::gateway::SelfCallCredential;
+  SelfCallCredential credential;
+  credential.configure("unit-test-secret");
+
+  std::string first;
+  std::string second;
+  ASSERT_TRUE(credential.mint(first));
+  ASSERT_TRUE(credential.mint(second));
+  EXPECT_FALSE(first.empty());
+  EXPECT_EQ(first, second); /* reused while inside the refresh window */
+  EXPECT_TRUE(credential.verify(first));
+
+  std::string tampered = first;
+  const char replacement = tampered.back() == 'A' ? 'B' : 'A';
+  tampered.back() = replacement;
+  EXPECT_FALSE(credential.verify(tampered));
+
+  /* A secret change invalidates the cached credential (fail closed). */
+  credential.configure("different-secret");
+  EXPECT_FALSE(credential.verify(first));
+
+  /* Caller-supplied credentials are stripped before minting. */
+  addon::AddonResult result;
+  json payload{{"__selfCallToken", "caller-token"},
+               {"authToken", "caller-auth"},
+               {"sessionId", "s1"}};
+  ASSERT_TRUE(credential.prepareAddonTool("phoenix", payload, result));
+  EXPECT_FALSE(payload.contains("authToken"));
+  EXPECT_NE(payload.value("__selfCallToken", std::string()), "caller-token");
+  EXPECT_TRUE(credential.verify(payload["__selfCallToken"].get<std::string>()));
+
+  /* Non-self-call addon types are untouched. */
+  json mathPayload{{"x", 1}};
+  addon::AddonResult mathResult;
+  EXPECT_TRUE(credential.prepareAddonTool("math", mathPayload, mathResult));
+  EXPECT_EQ(mathPayload, (json{{"x", 1}}));
+
+  /* Empty secret: no mint, hook denies with token-mint-failed. */
+  credential.clear();
+  std::string unused;
+  EXPECT_FALSE(credential.mint(unused));
+  addon::AddonResult denied;
+  json deniedPayload{{"__selfCallToken", "caller-token"}};
+  EXPECT_FALSE(credential.prepareAddonTool("self", deniedPayload, denied));
+  EXPECT_EQ(denied.meta.value("error", std::string()), "token-mint-failed");
+  EXPECT_FALSE(deniedPayload.contains("__selfCallToken"));
+}
+
+TEST(PhoenixSelfCallGateway, BindingInstallsAndClearsRegistration) {
+  autonomy::CognitionAutonomyManager cognition;
+  phoenix::selfcall::gateway::GatewaySelfCallBinding binding;
+  binding.install("binding-secret", cognition);
+  EXPECT_TRUE(phoenix::selfcall::phoenixSelfCallHandlerInstalled());
+  EXPECT_TRUE(phoenix::selfcall::phoenixSelfCallAuthorizerInstalled());
+
+  auto module = module_mount::createPhoenixSelfCall();
+  ASSERT_NE(module, nullptr);
+  SelfCallRequest bad;
+  bad.text = "hello";
+  bad.authToken = "not-a-gateway-token";
+  EXPECT_FALSE(module->authorized(bad));
+
+  binding.clear();
+  EXPECT_FALSE(phoenix::selfcall::phoenixSelfCallHandlerInstalled());
+  EXPECT_FALSE(phoenix::selfcall::phoenixSelfCallAuthorizerInstalled());
 }

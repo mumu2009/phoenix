@@ -10356,10 +10356,6 @@ int main(int argc, char **argv) {
               std::move(p), std::move(snapshots), std::move(redis),
               std::move(rotation), std::move(study), std::move(db), cfg);
         });
-    registry.installDefaultPhoenixSelfCallFactory(
-        []() -> std::shared_ptr<phoenix::selfcall::IPhoenixSelfCall> {
-          return phoenix::selfcall::sharedPhoenixSelfCall();
-        });
     std::cout << "[module_mount] factoryPresence="
               << registry.factoryPresence().dump() << std::endl;
   }

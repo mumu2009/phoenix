@@ -13,15 +13,16 @@ POST /api/phoenix/self-call            (gateway route, authOK required)
      -> RuntimeState::runAddonTool(text, payload{__addonType="phoenix",
                                                  __selfCallToken=<HS256 JWT>})
         -> addon::AddonManager::run
-           -> addons/phoenix_self_addon.cpp :: PhoenixSelfAddon::handle
+           -> addons/phoenix_self_addon.hpp :: PhoenixSelfAddon::handle
               -> module_mount::createPhoenixSelfCall()
                  -> ModuleRegistry::phoenixSelfCallFactory()
                     -> phoenix::selfcall::sharedPhoenixSelfCall()
                        -> PhoenixSelfCallModule::invoke
-                          -> authorizer(request)  (GatewayServer lambda:
-                             verifyInternalToken(token, jwtSecret_, aud="internal"))
-                          -> handler(request, options)  (GatewayServer::
-                             handlePhoenixSelfCall)
+                          -> authorizer(request)  (gateway binding lambda:
+                             SelfCallCredential::verify -> verifyInternalToken(
+                               token, jwtSecret_, aud="internal"))
+                          -> handler(request, options)  (gateway binding:
+                             cognitionSelfCallHandler)
                              -> CognitionAutonomyManager::observe(...)
                              -> CognitionAutonomyManager::iterate(...)
                                 on scope "selfcall:<callerSession>:<seq>"
@@ -40,14 +41,15 @@ The model-facing tool path uses the same chain: an addon tool call with type
 
 | File | Role |
 | --- | --- |
-| `phoenix_self_call.hpp/.cpp` | `IPhoenixSelfCall`, request/result types, handler + authorizer registration, default module, fail-closed invoke, depth guard, isolated scope id, factory registration |
-| `addons/phoenix_self_addon.hpp/.cpp` | builtin addon of type `phoenix`; explicit-request only (`consider()` always 0, so it never self-offers); bridges addon payload to `module_mount::createPhoenixSelfCall()` |
-| `module_mount.hpp` | new `PhoenixSelfCallFactory` slot, `registerPhoenixSelfCallFactory`, `installDefaultPhoenixSelfCallFactory`, `createPhoenixSelfCall`, `factoryPresence()["phoenixSelfCall"]`; install-if-absent defaults for every existing factory slot |
+| `phoenix_self_call.hpp` | header-only `IPhoenixSelfCall`, request/result types, handler + authorizer registration, default module, fail-closed invoke, depth guard, isolated scope id |
+| `addons/phoenix_self_addon.hpp` | header-only builtin addon of type `phoenix`; explicit-request only (`consider()` always 0, so it never self-offers); bridges addon payload to `module_mount::createPhoenixSelfCall()` |
+| `phoenix_self_call_gateway.hpp` | additive gateway hook: `GatewaySelfCallBinding` (handler/authorizer RAII install + clear), `SelfCallCredential` (gateway-minted token + small cache), and the `observe()`/`iterate()` nested handler |
+| `module_mount.hpp` | new `PhoenixSelfCallFactory` slot, `registerPhoenixSelfCallFactory`, `installDefaultPhoenixSelfCallFactory`, `createPhoenixSelfCall`, `factoryPresence()["phoenixSelfCall"]`; inline install-if-absent default registration for the self-call slot; install-if-absent defaults for every existing factory slot |
 | `addons/builtin_registry.cpp` | registers `phoenix` in the builtin registry and default addon set |
-| `main_hub_parts/111_class_gatewayserver.inc` | installs handler/authorizer, mints short-lived internal token, allow-lists `phoenix` in `invokeAddonTool`, implements `handlePhoenixSelfCall` |
+| `main_hub_parts/111_class_gatewayserver.inc` | only additive hooks: include the gateway header, own one `GatewaySelfCallBinding`, install it in the constructor, and call `prepareAddonTool()` from `invokeAddonTool()` |
 | `main_hub_parts/116_section_tail.inc` | `POST /api/phoenix/self-call` route; startup registration of default factories for all slots |
 | `config/phoenix.json` | `addons.phoenixSelfCall.maxDepth` (default 1) |
-| `test/gtest/unit/module/test_phoenix_self_call.cpp` | 7 gtests: factory presence, install-if-absent, auth fail-closed, isolated nested result, recursion bound, real cognition pipeline result, addon routing |
+| `test/gtest/unit/module/test_phoenix_self_call.cpp` | 16 gtests: factory presence/install-if-absent, auth fail-closed, isolated nested result, recursion bound, real cognition pipeline, addon routing, credential cache/verification, gateway binding install/clear |
 
 ## Factory registry improvements
 
@@ -58,9 +60,10 @@ persona forest, spark array, gateway server and the self-call module; the three
 learner slots are supplied by static registrations in `module_overrides/*`
 (their TUs are linked by every build list).  Static registrations therefore win
 over the built-in defaults, and the registry no longer silently falls back with
-null slots.  The self-call factory's own static registrar also uses
-install-if-absent, so a future `module_overrides` registration cannot lose to
-static-initialization order.  Runtime presence is exposed by:
+null slots.  The self-call default is registered by an inline variable in
+`module_mount.hpp` (install-if-absent), so a future `module_overrides`
+registration cannot lose to static-initialization order and no build-list entry
+is needed.  Runtime presence is exposed by:
 
 * `module_mount::ModuleRegistry::instance().factoryPresence()` (adds
   `phoenixSelfCall`), and
@@ -166,3 +169,61 @@ configured JWT secret, `aud=internal`) returned HTTP 200 with:
   `inferenceOptions`, `studyLearn` fields from the nested cycle
 * the same request without a token returned HTTP 401; the candidate process was
   stopped afterwards, production processes were not touched.
+
+## v3: header-only integration, credential cache, and runtime
+
+The third variant keeps the same fail-closed authorization boundary but removes
+the integration flashpoints that made the self-call and blocker-repair lanes
+collide:
+
+* `phoenix_self_call.hpp` and `addons/phoenix_self_addon.hpp` are header-only;
+  `phoenix_self_call.cpp` and `addons/phoenix_self_addon.cpp` were deleted.
+  `compile.bat`, `compile_gtest.bat`, and `tools/build_rdk_x5.sh` therefore need
+  no self-call source entries and are identical to merge base `da1b2e1`.
+* The default factory is registered by an inline install-if-absent variable in
+  `module_mount.hpp`.  `116_section_tail.inc` no longer installs the self-call
+  default explicitly, so the default survives even if the startup registration
+  block is reordered or replaced by another lane.
+* All gateway self-call logic lives in the additive
+  `phoenix_self_call_gateway.hpp`.  `111_class_gatewayserver.inc` only includes
+  it, owns one `GatewaySelfCallBinding`, calls `install()` in the constructor,
+  and calls `prepareAddonTool()` from `invokeAddonTool()`.  The explicit
+  destructor and the old per-member registration token fields are gone; the
+  binding clears generation-checked registrations on destruction.
+* `SelfCallCredential` reuses one minted token for 30 s of its 60 s TTL.  Cache
+  hits require the exact cached token and at least 2 s of remaining validity;
+  every other token goes through the full `verifyInternalToken` path.  Cache
+  state is cleared on `configure`/`clear`, an empty secret fails closed, and the
+  caller's `__selfCallToken`/`authToken` fields are still stripped before mint.
+
+Tests (v3 build, same toolchain as v2):
+
+* `build/tester_v3/runner_v3.exe`: **50/50 passed**, 1.04 s wall / 0.56 s gtest.
+  This includes the two new `PhoenixSelfCallGateway` tests and the previously
+  slow `AddonNeverSelfOffersAndReportsHandlerErrors`, now 0 ms because the test
+  uses the production offer threshold instead of forcing `collectOffers` to
+  call `contribute()` on a score-0 search addon.
+* `build/tester_v3/adv_runner_v3.exe` (independent adversarial suite, rebuilt
+  against v3 headers): **9/9 passed**, 0.56 s wall.
+* Live smoke: `build/v3/phoenix_v3.exe` on port 5193 / study-port 5194 with
+  `--base-dir build/smoke_runtime_v3 --frontend-enabled=false` and a scratch pid
+  file.  No-token/malformed/expired requests returned 401; a valid
+  `aud=internal` token returned HTTP 200 with `meta.addon=phoenix`,
+  `meta.module=phoenix-self-call`, `depth=1`, `nestedOk=true`, isolated scope
+  `selfcall:live-smoke-session:1`, memory scope
+  `chat:selfcall:live-smoke-session:1`, and live `agiPlan`, `emotionTensor`,
+  `inferenceOptions`, and `studyLearn` fields.  A second call produced scope
+  `selfcall:live-smoke-session:2`.  Missing text, non-string text, array body,
+  and too-large text returned 400.  The candidate process was stopped; the
+  production listener on 5081 was not touched.
+
+Independent verification (module-v3 tester, separate scratch build): rebuilt the
+11 test translation units from v3 source in 44.5 s, linked, and ran **50/50**
+tests twice (0.65 s and 0.11 s wall); a separate 7/7 runtime suite covered token
+rejection shapes, cache/config invalidation, credential stripping, stale-binding
+generation checks, isolated scopes, and depth restoration.  Merge check against
+blocker-repair `FETCH_HEAD` (`8b527bf`) with true merge base `da1b2e1`:
+`git merge-tree` exits 0 with **zero conflicts** for the v3 file set (v2 had a
+`compile_gtest.bat` conflict).  The only conflicts seen with the full working
+tree are the pre-existing unrelated dirty `build/tmp/supervisor.ps1` and
+`tools/supervisor_longrun.ps1`.

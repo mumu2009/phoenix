@@ -264,6 +264,24 @@ createPhoenixSelfCall() {
     return f ? f() : nullptr;
 }
 
+/* Default self-call factory registration (header-only, like the module
+   itself): install-if-absent, so a module_overrides static registration wins
+   regardless of static-initialization order.  Because this is an inline
+   variable in a header every TU that includes module_mount.hpp shares the one
+   instance, and the self-call module needs no entry in the shared
+   compile.bat / compile_gtest.bat source list. */
+namespace detail {
+inline bool registerDefaultPhoenixSelfCallFactory() {
+    ModuleRegistry::instance().installDefaultPhoenixSelfCallFactory(
+        []() -> std::shared_ptr<phoenix::selfcall::IPhoenixSelfCall> {
+            return phoenix::selfcall::sharedPhoenixSelfCall();
+        });
+    return true;
+}
+inline const bool g_defaultPhoenixSelfCallFactoryRegistered =
+    registerDefaultPhoenixSelfCallFactory();
+} // namespace detail
+
 } // namespace module_mount
 
 /* json convenience alias for test files that use bare 'json' */

@@ -14,6 +14,11 @@
 extern "C" void __gcov_dump(void);
 #endif
 
+/* Additive self-call integration hook (handler/authorizer binding + addon
+   credential helper).  Kept in its own header so the self-call changes do not
+   overlap the blocker-repair lane's edits in this file. */
+#include "phoenix_self_call_gateway.hpp"
+
 class GatewayServer : public IGatewayServer {
 public:
   /* Forward decl only - definition is out-of-line after GatewayServer closes
@@ -114,12 +119,6 @@ public:
     return r;
   }
 
-  ~GatewayServer() override {
-    phoenix::selfcall::clearPhoenixSelfCallHandler(selfCallHandlerToken_);
-    phoenix::selfcall::clearPhoenixSelfCallAuthorizer(
-        selfCallAuthorizerToken_);
-  }
-
   GatewayServer(std::shared_ptr<ControllerPoolBase> pool,
                 std::shared_ptr<ISnapshotManager> snapshots,
                 std::shared_ptr<IRedisSynchronizer> redisSync,
@@ -152,19 +151,7 @@ public:
     /* Phoenix self-call module: the handler performs a real nested Phoenix
        cognition cycle (observe + iterate) on the isolated self-call scope; the
        authorizer verifies the gateway-minted internal token. */
-    selfCallHandlerToken_ = phoenix::selfcall::setPhoenixSelfCallHandler(
-        [this](const phoenix::selfcall::SelfCallRequest &request,
-               const json &options) {
-          return this->handlePhoenixSelfCall(request, options);
-        });
-    selfCallAuthorizerToken_ = phoenix::selfcall::setPhoenixSelfCallAuthorizer(
-        [this](const phoenix::selfcall::SelfCallRequest &request) {
-          std::string subject;
-          std::string error;
-          return phoenix::auth::verifyInternalToken(
-              request.authToken, jwtSecret_, phoenix::auth::kInternalAudience,
-              &subject, &error);
-        });
+    selfCallBinding_.install(jwtSecret_, cognitionManager_);
     cognitionAutonomyEnabled_ =
         phoenix::resolveConfig<bool>("main.cognitionAutonomyEnabled", true, "AI_ENABLE_COGNITION_AUTONOMY");
     /* v7.0 active inference / MPC: load agi.* config and configure the
@@ -5395,8 +5382,9 @@ private:
   bool authEnabled_{true};
   bool acceptLocalToken_{true};
   std::string jwtSecret_;
-  phoenix::selfcall::RegistrationToken selfCallHandlerToken_{0};
-  phoenix::selfcall::RegistrationToken selfCallAuthorizerToken_{0};
+  /* Self-call handler/authorizer binding: installs on construction and clears
+     on destruction (generation-checked); see phoenix_self_call_gateway.hpp. */
+  phoenix::selfcall::gateway::GatewaySelfCallBinding selfCallBinding_;
   std::shared_ptr<MemeBarrier> barrier_;
   LoggerCXX &logger_{LoggerCXX::instance()};
   bool rlDisabled_{false};
@@ -5853,42 +5841,6 @@ private:
     return out;
   }
 
-  /* Nested Phoenix operation behind IPhoenixSelfCall.  Runs the same
-     observe -> iterate cognition pipeline the chat path uses, but on the
-     module-generated isolated session/scope, so the caller's memory scope is
-     never touched.  Returns the real iterate result plus a text reply. */
-  json handlePhoenixSelfCall(const phoenix::selfcall::SelfCallRequest &request,
-                             const json &options) {
-    (void)options;
-    const std::string scope = request.isolatedSessionId;
-    if (scope.empty())
-      return json{{"ok", false}, {"error", "missing-isolated-session"}};
-    json observePayload{{"sessionId", scope},
-                        {"contextTag", scope},
-                        {"memoryKind", "chat"},
-                        {"reply", request.text},
-                        {"autonomySource", "phoenix-self-call"}};
-    json worldState{{"graphContext", ""}};
-    json observed = cognitionManager_.observe(observePayload, worldState);
-    json iteratePayload{{"sessionId", scope},
-                        {"contextTag", scope},
-                        {"memoryKind", "chat"},
-                        {"userPrompt", request.text},
-                        {"graphContext", ""}};
-    json iterated = cognitionManager_.iterate(iteratePayload, worldState);
-    json nestedResult = iterated.value("result", json::object());
-    const bool ok =
-        observed.value("ok", false) && iterated.value("ok", false);
-    json out{{"ok", ok},
-             {"result", nestedResult},
-             {"reply", nestedResult.dump()}};
-    if (!ok)
-      out["error"] = iterated.value(
-          "error", observed.value("error", std::string("self-call failed")));
-    out["handler"] = "gateway-cognition";
-    return out;
-  }
-
   bool invokeAddonTool(const AddonToolCall &call, const json &payload,
                        addon::AddonResult &result) const {
     result = addon::AddonResult{};
@@ -5914,25 +5866,11 @@ private:
     json toolPayload = payload;
     if (!typeLower.empty())
       toolPayload["__addonType"] = typeLower;
-    if (typeLower == "phoenix" || typeLower == "phoenix-self" ||
-        typeLower == "self") {
-      /* Credentials are gateway-minted only: drop anything the caller put in
-         the payload, then mint the short-lived internal token the self-call
-         module's authorizer verifies.  If minting fails (e.g. empty secret)
-         the call is denied rather than falling back to caller-supplied data. */
-      toolPayload.erase("__selfCallToken");
-      toolPayload.erase("authToken");
-      std::string selfCallToken;
-      std::string tokenError;
-      if (!phoenix::auth::createInternalToken(
-              jwtSecret_, 60, "gateway-self-call", selfCallToken, &tokenError)) {
-        result.meta = json{{"addon", "phoenix"},
-                           {"ok", false},
-                           {"error", "token-mint-failed"}};
-        return false;
-      }
-      toolPayload["__selfCallToken"] = selfCallToken;
-    }
+    /* Self-call credential hook: strips caller-supplied token fields, mints
+       (or reuses) the gateway internal token, and fails closed on mint error.
+       Non-self-call addon types pass through untouched. */
+    if (!selfCallBinding_.prepareAddonTool(typeLower, toolPayload, result))
+      return false;
     result = runtime->runAddonTool(call.input, toolPayload);
     addon::sealAddonResultUnits(result);
     if (result.handled && logger_.enabled()) {
