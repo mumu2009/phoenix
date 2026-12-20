@@ -1,0 +1,32 @@
+Phoenix hot-reload MVP - build checks
+Date: 2026-12-20 (Asia/Shanghai)
+Workspace: E:\079\phoenix_hot_reload_mvp
+Compiler: g++.exe (Rev5, Built by MSYS2 project) 16.1.0
+
+Focused build
+  powershell -NoProfile -ExecutionPolicy Bypass -File tools\build_hot_reload_mvp.ps1
+  -> build OK, exit 0
+  -> build/hot_reload_probe.exe, build/hot_reload_gtest.exe
+
+Gateway translation unit syntax check
+  g++ -std=c++20 -fsyntax-only <production defines/includes> main.cpp
+  -> exit 0, elapsed 35.9 s, no diagnostics
+
+Security addon syntax check
+  g++ -std=c++20 -fsyntax-only <production defines/includes> addons/ThePlugInForSecurity/security_addon.cpp
+  -> exit 0, no diagnostics
+
+Unit tests
+  build/hot_reload_gtest.exe --gtest_color=no
+  -> 4 tests from ConfigHotReloadMvpTest, 4 passed (183 ms)
+
+Full gateway link (bonus)
+  Production g++ command redirected to the copy, -O0, with
+  build/hot_reload_mvp/compile_sources_with_hook.txt
+  (build/compile_sources.txt + meme_lineage_host_hook.cpp)
+  -> FULL_BUILD2_EXIT=0 elapsed_sec=1002.9
+  -> build/hot_reload_mvp/phoenix_main_mvp.exe (111,644,489 bytes)
+
+  First attempt failed only at link because the copied build/compile_sources.txt
+  is a stale generated file that omits meme_lineage_host_hook.cpp. The current
+  compile.bat COMMON_SOURCES includes it; the retry linked successfully.
