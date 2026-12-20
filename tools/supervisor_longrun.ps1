@@ -999,7 +999,18 @@ function ChatMsg($msg, $sid) {
 }
 function AssignMission($id, $goal) {
     try {
-        $body = @{ id = $id; goal = $goal } | ConvertTo-Json
+        # Supervisor-RSI missions are deliberately long-horizon and low-pressure:
+        # the old 300 s deadline / 2.78e-5 linear gain made short work look urgent
+        # and never let large goals accumulate.  These values are explicit per
+        # goal, independent of the gateway default.
+        $body = @{
+            id = $id; goal = $goal
+            deadlineSec = 86400
+            painGainPerSec = 0.00001
+            pressureMode = 'linear'
+            pressureHorizonSec = 86400
+            pressureTauSec = 86400
+        } | ConvertTo-Json
         Invoke-RestMethod "$script:base/api/mission/assign" -Method POST -Headers (AuthHeaders) `
             -ContentType 'application/json' -Body $body -TimeoutSec 20 | Out-Null
         return $true
@@ -1042,7 +1053,7 @@ function Invoke-ShortGoalCodeBridge {
                 '--root', $bridgeRoot, '--run-dir', $cbRun)
     Log ("code-bridge start id={0} workspace={1}" -f $Id, $workspace)
     $r = Invoke-BoundedCommand -FilePath $pythonExe -Arguments $cbArgs `
-        -MaxSec 5400 -Phase 'code-bridge' -Tag ('cb-' + $Id)
+        -MaxSec 14400 -Phase 'code-bridge' -Tag ('cb-' + $Id)
     $resultPath = Join-Path $cbRun 'bridge_result.json'
     if (Test-Path -LiteralPath $resultPath) {
         try {
@@ -1212,16 +1223,16 @@ if ($ProbeEverySec -gt 0) {
 # The long missions complete during the train phase and drive adoptElite
 # (the evolution), so evolution is exercised inside the train phase.
 $shortGoals = @(
-    'clarify the surpriseema expected behaviour in active_inference.cpp',
-    'add a test for the empty vector in normalizeVector',
-    'fix the mission pressure comment in mission_layer.md',
-    'make tokenizeText reserve its token vector in emotion_system.cpp',
-    'make the plannedEditCount lround comment exact',
-    'add a guard for n<=0 in plannedEditCount'
+    'make all Phoenix runtime_store paths independent of process cwd (self-mind corpus, study corpus, expert weights) and verify from a non-project cwd',
+    'complete the module factory registry (gateway/study/snapshot/redis/spark/persona) and expose factory presence as a runtime check',
+    'implement a Phoenix self-call path: let a Phoenix agent invoke a nested Phoenix instance through a registered module/addon and return a real result',
+    'make long SELF-MOD missions complete and make study expert training persist updated weights',
+    'make code bridge candidates B-evidence gated and add a completed-goal ledger so satisfied goals do not repeat',
+    'remove duplicate llama-server/granite ownership and make model server startup deterministic'
 )
 $longGoals = @(
-    'write a detailed 1500-character analysis of the active inference loop and its failure modes',
-    'write a 2000-character tutorial on the replica trace format and the force identification'
+    'write a 6000-character architecture and validation plan for Phoenix calling Phoenix as a module, including in-process vs cross-process, auth, isolation, failure, and measurable acceptance criteria',
+    'write a 6000-character research plan for a 24-hour continuously self-evolving Phoenix: long-horizon goals, pressure schedule, B evidence, rollback, and safety boundaries'
 )
 
 Log 'quantity-based supervisor starting'
