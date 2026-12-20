@@ -17,7 +17,8 @@ import time
 from pathlib import Path
 
 # This file lives at <bridge_root>/tools/adopt_elite.py; never hardcode a
-# bridge root or a production path here.
+# bridge root here.  PRODUCTION_ROOT is only a refusal guard: evidence pointing
+# into the production tree is rejected, never read as a candidate.
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = "deepseek-v4.1-flash-1214"
 PRODUCTION_ROOT = Path(r"E:\079\v6.0Alixander")

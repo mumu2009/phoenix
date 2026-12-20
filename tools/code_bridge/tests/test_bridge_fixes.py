@@ -9,6 +9,7 @@ path in b_eval.py.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -34,9 +35,10 @@ SENTINEL = "CANDIDATE_SENTINEL_XYZ"
 class MockShim:
     """Minimal OpenAI-compatible shim with switchable failure modes."""
 
-    def __init__(self):
-        self.mode = "keep"       # keep | reject | model_violation | provider_error
+    def __init__(self, log_path: Path | None = None):
+        self.mode = "keep"       # keep | reject | model_violation | provider_error | extra_log
         self.requests = []
+        self.log_path = log_path
         outer = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -62,6 +64,12 @@ class MockShim:
                 n = int(self.headers.get("Content-Length") or 0)
                 body = json.loads(self.rfile.read(n).decode("utf-8", "replace") or "{}")
                 outer.requests.append(body)
+                if outer.log_path is not None:
+                    outer.log_path.parent.mkdir(parents=True, exist_ok=True)
+                    with outer.log_path.open("a", encoding="utf-8") as fh:
+                        fh.write(json.dumps({"path": self.path}) + "\n")
+                        if outer.mode == "extra_log":
+                            fh.write(json.dumps({"path": "unexpected-extra"}) + "\n")
                 if outer.mode == "provider_error":
                     return self._json(500, {"error": "mock provider failure"})
                 prompt = "\n".join(str(m.get("content", "")) for m in body.get("messages", []))
@@ -86,7 +94,8 @@ class MockShim:
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
-        self.url = f"http://127.0.0.1:{self.server.server_address[1]}/v1"
+        self.port = self.server.server_address[1]
+        self.url = f"http://127.0.0.1:{self.port}/v1"
 
     def close(self):
         self.server.shutdown()
@@ -268,7 +277,6 @@ class BridgeFixTests(unittest.TestCase):
         """build-only run with a stub compiler: runner must auto-run B and
         record b_evaluation.json (real b_eval.py against the local mock shim)."""
         import shutil
-        import os
         shim = MockShim()
         try:
             with tempfile.TemporaryDirectory(prefix="runner_b_test_") as td:
@@ -300,13 +308,13 @@ class BridgeFixTests(unittest.TestCase):
                     "edit": {"has_real_edit": True, "patch": str(patch)},
                 }), encoding="utf-8")
                 run_dir = d / "run"
-                env = dict(os.environ, BRIDGE_SHIM_URL=shim.url)
                 p = subprocess.run(
                     [sys.executable, str(BRIDGE_ROOT / "harness" / "run_shortgoal_bridge.py"),
                      "--goal", "make the comment exact", "--workspace", str(ws),
                      "--root", str(root), "--run-dir", str(run_dir),
-                     "--reuse-agent-run", str(prev), "--b-seed", "7"],
-                    capture_output=True, text=True, timeout=120, env=env)
+                     "--reuse-agent-run", str(prev), "--b-seed", "7",
+                     "--shim-port", str(shim.port)],
+                    capture_output=True, text=True, timeout=120)
                 self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
                 br = json.loads((run_dir / "bridge_result.json").read_text(encoding="utf-8"))
                 self.assertEqual(br["status"], "edit_and_build_ok")
@@ -321,6 +329,50 @@ class BridgeFixTests(unittest.TestCase):
                 self.assertTrue(dec["adopted"], dec)
         finally:
             shim.close()
+
+    def test_b_eval_derives_url_from_shim_port_and_checks_shim_log(self):
+        """Regression: --shim-port must drive the HTTP URL, and the shim call
+        log under <root>/evidence/shim_calls.jsonl must be observed (D1/D2)."""
+        with tempfile.TemporaryDirectory(prefix="b_eval_d1_") as td:
+            d = Path(td)
+            root = d / "bridge"
+            log_path = root / "evidence" / "shim_calls.jsonl"
+            log_path.parent.mkdir(parents=True)
+            log_path.write_text("", encoding="utf-8")
+            shim = MockShim(log_path=log_path)
+            try:
+                bp, _ = make_build_fixture(d)
+                out = d / "run" / "b_evaluation.json"
+                env = {k: v for k, v in os.environ.items()
+                       if k != "BRIDGE_SHIM_URL"}
+                # no --shim-url: URL must be derived from --shim-port
+                p = subprocess.run(
+                    [sys.executable, str(BRIDGE_ROOT / "tools" / "b_eval.py"),
+                     "--build", str(bp), "--out", str(out), "--root", str(root),
+                     "--shim-port", str(shim.port), "--run-dir", str(out.parent),
+                     "--pairs", "4", "--seed", "7", "--timeout", "20"],
+                    capture_output=True, text=True, timeout=90, env=env)
+                self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+                res = json.loads(out.read_text(encoding="utf-8"))
+                self.assertEqual(res["shim_url"], f"http://127.0.0.1:{shim.port}/v1")
+                self.assertEqual(res["verdict"], "KEEP")
+                self.assertTrue(res["no_a_calls_during_b"])
+
+                # unexpected extra shim calls during B must be detected
+                shim.mode = "extra_log"
+                out2 = d / "run2" / "b_evaluation.json"
+                p = subprocess.run(
+                    [sys.executable, str(BRIDGE_ROOT / "tools" / "b_eval.py"),
+                     "--build", str(bp), "--out", str(out2), "--root", str(root),
+                     "--shim-port", str(shim.port), "--run-dir", str(out2.parent),
+                     "--pairs", "4", "--seed", "7", "--timeout", "20"],
+                    capture_output=True, text=True, timeout=90, env=env)
+                self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+                res2 = json.loads(out2.read_text(encoding="utf-8"))
+                self.assertFalse(res2["no_a_calls_during_b"])
+                self.assertEqual(res2["verdict"], "REJECT")
+            finally:
+                shim.close()
 
     def test_b_eval_reject_verdict_is_not_adopted(self):
         shim = MockShim()

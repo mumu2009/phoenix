@@ -307,9 +307,11 @@ def main():
     ap.add_argument("--build", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--root", default=str(ROOT))
-    ap.add_argument("--shim-url", default=os.environ.get(
-        "BRIDGE_SHIM_URL", "http://127.0.0.1:8097/v1"))
-    ap.add_argument("--shim-port", type=int, default=8097)
+    # Default to a lane-private port so a healthy shim owned by another
+    # tree (e.g. production on 8097) is not silently reused.  --shim-url is
+    # derived from --shim-port unless explicitly provided.
+    ap.add_argument("--shim-url", default="")
+    ap.add_argument("--shim-port", type=int, default=8197)
     ap.add_argument("--pairs", type=int, default=4)
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--timeout", type=float, default=120.0)
@@ -318,11 +320,19 @@ def main():
     a = ap.parse_args()
     out = Path(a.out)
     run_dir = Path(a.run_dir) if a.run_dir else out.parent
-    shim_log = Path(a.shim_log) if a.shim_log else (run_dir / "shim_calls.jsonl")
     root = Path(a.root) if a.root else None
+    shim_url = a.shim_url or os.environ.get("BRIDGE_SHIM_URL") or \
+        f"http://127.0.0.1:{a.shim_port}/v1"
+    if a.shim_log:
+        shim_log = Path(a.shim_log)
+    else:
+        # bridge_shim.py writes to $BRIDGE_EVIDENCE_DIR/shim_calls.jsonl
+        # (root/evidence by default), not into the run dir.
+        ev = os.environ.get("BRIDGE_EVIDENCE_DIR")
+        shim_log = (Path(ev) if ev else (root / "evidence")) / "shim_calls.jsonl"
     seed = a.seed if a.seed is not None else int(time.time_ns() % (2 ** 31))
     res = run_b_eval(
-        Path(a.build), out, shim_url=a.shim_url, pairs=a.pairs, seed=seed,
+        Path(a.build), out, shim_url=shim_url, pairs=a.pairs, seed=seed,
         timeout=a.timeout, run_dir=run_dir,
         shim_log=shim_log if shim_log.is_file() else None,
         root=root, shim_port=a.shim_port)

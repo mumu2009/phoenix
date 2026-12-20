@@ -59,7 +59,7 @@ def main():
     ap.add_argument("--incremental", action="store_true",
                     help="use build_candidate incremental mode instead of --full")
     ap.add_argument("--build-timeout", type=int, default=5400)
-    ap.add_argument("--shim-port", type=int, default=8097)
+    ap.add_argument("--shim-port", type=int, default=8197)
     ap.add_argument("--run-dir", default="")
     ap.add_argument("--build-only", action="store_true")
     ap.add_argument("--reuse-agent-run", default="",
@@ -319,6 +319,7 @@ def main():
         b_cmd = [sys.executable, str(root / "tools" / "b_eval.py"),
                  "--build", str(build_evidence), "--out", str(b_out),
                  "--root", str(root), "--shim-port", str(a.shim_port),
+                 "--shim-url", f"http://127.0.0.1:{a.shim_port}/v1",
                  "--run-dir", str(run_dir), "--pairs", str(a.b_pairs)]
         if a.b_seed is not None:
             b_cmd += ["--seed", str(a.b_seed)]
