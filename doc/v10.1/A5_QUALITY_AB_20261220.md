@@ -60,11 +60,24 @@ ramp. No 8B.
 - Evidence:
   `E:\phx_data\research\side1_ab_20261219\a5_quality_ab_20261220\LEGACY-r3\arm_verify.json`.
 
-## Current state
+## A5-OFF r3 — valid (last arm)
 
-- Valid arms so far: `LEGACY-r1`, `A5-OFF-r1`, `A5-ON-r1`, `A5-OFF-r2`,
-  `A5-ON-r2`, `LEGACY-r2`, `A5-ON-r3`, `LEGACY-r3`.
-- `A5-OFF r3` started at 19:01:58 on port 5183.
+- Started 19:01:58, completed 19:18:07 (16 min), exit 0.
+- `assigned=8/8`, `outline_ok=8/8`, `a5_gate=0`, `producer=159`,
+  `outline_in_prompt=72`, `outline_marker=51`, `delivered_parents=8/8`.
+- VERDICT: `valid dryRun=False`.
+- Evidence:
+  `E:\phx_data\research\side1_ab_20261219\a5_quality_ab_20261220\A5-OFF-r3\arm_verify.json`.
+
+## Final state
+
+- All nine arms are valid (3 × LEGACY/A5-OFF/A5-ON); all delivered 8/8.
+- Primary A5-ON − A5-OFF rubric difference: **−0.042**, 95% CI [-0.208, 0.125],
+  sign p=1.0; benefit criterion not met. Decision: keep
+  `mission.outlineInPrompt` default false.
+- Final analysis: [A5_QUALITY_AB_RESULT_20261220.md](A5_QUALITY_AB_RESULT_20261220.md);
+  full JSON at
+  `E:\phx_data\research\side1_ab_20261219\a5_quality_ab_20261220\summary_a5_delivered.json`.
 - The pre-existing independent partials/contaminated arms remain archived and
   are not counted.
 - No 8B; no production default/enable change.
