@@ -15,10 +15,19 @@ ramp. No 8B.
 - This ran while the supervisor was in `code-bridge tr-2-2` and the 3h
   stability run was active; production remained healthy.
 
+## A5-OFF r2 — valid
+
+- Started 17:41:22, completed 17:57:27 (16 min), exit 0.
+- `assigned=8/8`, `outline_ok=8/8`, `a5_gate=0` (expected OFF), `producer=220`,
+  `outline_in_prompt=109`, `outline_marker=81`, `delivered_parents=8/8`.
+- VERDICT: `valid dryRun=False`.
+- Evidence:
+  `E:\phx_data\research\side1_ab_20261219\a5_quality_ab_20261220\A5-OFF-r2\arm_verify.json`.
+
 ## Current state
 
-- Prior valid arms retained: `LEGACY-r1`, `A5-OFF-r1`.
-- `A5-OFF r2` started at 17:41:22 on port 5183.
+- Valid arms so far: `LEGACY-r1`, `A5-OFF-r1`, `A5-ON-r1`, `A5-OFF-r2`.
+- `A5-ON r2` started at 17:57:27 on port 5185 and was running at 18:02.
 - The pre-existing independent partials/contaminated arms remain archived and
   are not counted.
 - No 8B; no production default/enable change.
