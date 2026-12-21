@@ -61,3 +61,11 @@ does not create production-observed lineage by itself. The remaining blockers
 are (a) a real host event handoff from the RSI/C17 side-table owner and (b) the
 unfinished human review of 1,576 entries. The human gate should stay closed
 until both are satisfied.
+
+To make the human review tractable without pretending it is done, a focused
+3-event packet was written read-only to
+`E:\phx_data\research\meme_ai_core_20261219\c18\human_review_packet_20261221.json`.
+It contains the 3 C18 research-producer events, their C17 rows, lineage
+chains, selection/provenance and a review checklist. It marks `human_verified`
+false for all 3 and reports 0 production-observed joins; a human still has to
+review and sign it.
