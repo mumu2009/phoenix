@@ -41,3 +41,20 @@ Verification target after rebuild: change `selfMind.name` (or
 and confirm the value through the autonomy/selfMind status route. The A5
 `mission.outlineInPrompt` toggle is read live and should appear in the change
 list; no restart.
+
+## Same-PID smoke result (new binary)
+
+The rebuilt binary was first run in an isolated scratch root (port 5393, own
+runtime/base-dir) using `smoke_selfmind_hotreload.ps1`. It passed:
+
+- `/api/self/status` before change: `"name":"self"`;
+- change `selfMind.name` on disk: after ~5s the same PID reported
+  `self-hot-test-20261221`;
+- restore on disk: after ~3s the same PID reported `self`;
+- stdout: `[config] hot reload applied generation=2 ... changed=[selfMind.name:
+  "self"->"self-hot-test-20261221"]` and generation=3 for the restore, followed
+  by `[config] hot reload applied (agi/subconscious/study/selfMind/autonomyLoop/
+  C21)`.
+
+The isolated health and `/api/phoenix/self-call` checks also passed (401 without
+token, 400 with missing text, 200 with a real nested self-call).
