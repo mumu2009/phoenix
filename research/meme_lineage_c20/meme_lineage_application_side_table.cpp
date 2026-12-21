@@ -792,10 +792,20 @@ static Json humanGateJson(const Json* manifest, long long human_verified_events)
            Json::makeNumber(std::to_string(human_verified_events)));
   gate.set("promotion_allowed_events", Json::makeNumber(std::to_string(
       (human_required && human_verified_manifest) ? human_verified_events : 0)));
+  const bool any_eligible =
+      human_required && human_verified_manifest && human_verified_events > 0;
   gate.set("note", Json::makeString(
-      "Promotion requires both manifest verification and per-event human_verified; "
-      "this research package has neither, so no event is promotion-eligible. "
-      "The side table/evidence seam has no promotion wiring."));
+      any_eligible
+          ? (std::string("Promotion requires both manifest verification and "
+                         "per-event human_verified; ") +
+             std::to_string(human_verified_events) +
+             " event(s) are eligible in this signed application side table. "
+             "The side table/evidence seam still has no production promotion "
+             "wiring, and production-observed joins remain 0.")
+          : std::string("Promotion requires both manifest verification and "
+                        "per-event human_verified; this research package has "
+                        "neither, so no event is promotion-eligible. "
+                        "The side table/evidence seam has no promotion wiring.")));
   return gate;
 }
 

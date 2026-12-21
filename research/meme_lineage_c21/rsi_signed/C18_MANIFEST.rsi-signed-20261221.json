@@ -1,0 +1,142 @@
+{
+ "schema_version": "meme-lineage-research-producer/c18-manifest",
+ "research_only": true,
+ "created": "2026-12-19T21:09:34.1808457+08:00",
+ "new_copy": "E:\\phx_data\\research\\meme_ai_lineage_app_c18_20261219\\repo",
+ "new_copy_is_physical_clone": true,
+ "new_copy_commit": "a5a103635d884f128dca008e7daaf35ba4539878",
+ "production_modified": false,
+ "api_calls": 0,
+ "a_b_runs": 0,
+ "host_integration": false,
+ "live_writes": 0,
+ "new_macro_gates": 0,
+ "human_verification_gate_preserved": true,
+ "retroactive_injection": false,
+ "fixture_records_reclassified": false,
+ "evidence_kind": "research_producer_artifact",
+ "observed_in_application": false,
+ "side_table": {
+  "path": "E:\\phx_data\\research\\meme_ai_core_20261219\\c17\\full_graph_side_table.jsonl",
+  "sha256": "bd7c6015240dc757f656e3721eef46905617274c128339fecf8ebf6bae58bd64",
+  "entry_count": 1576
+ },
+ "producer": {
+  "path": "E:\\phx_data\\research\\meme_ai_core_20261219\\c18\\meme_lineage_research_producer.py",
+  "sha256": "5e620945d5a27b97f1c8f84e71fe2d8c39954eeea1ca4bb2223766d4eacc1910"
+ },
+ "valid_join_counts": {
+  "valid_producer_evidence_records": 3,
+  "joined_c17_style": 3,
+  "binding_verified": 3,
+  "full_verified": 3,
+  "fixture_only": 0,
+  "observed_in_application": 0,
+  "production_observed_joins": 0
+ },
+ "new_copy_tool": {
+  "path": "E:\\phx_data\\research\\meme_ai_lineage_app_c18_20261219\\repo\\tools\\meme_lineage_research_producer.py",
+  "sha256": "5e620945d5a27b97f1c8f84e71fe2d8c39954eeea1ca4bb2223766d4eacc1910"
+ },
+ "artifacts": [
+  {
+   "path": "E:\\phx_data\\research\\meme_ai_core_20261219\\REPORT_C18.md",
+   "bytes": 11423,
+   "sha256": "54dbe6229b2b55c803c0807abaad187ae9f8c7d728dd21c44d132743e27301a4"
+  },
+  {
+   "path": "E:\\phx_data\\research\\meme_ai_core_20261219\\C18_RESEARCH_PRODUCER_CONTRACT.md",
+   "bytes": 12641,
+   "sha256": "b2354471eb009e67bd2d045f608aa7f14a4542d12b814f7dbc3eeea8058fe89e"
+  },
+  {
+   "path": "E:\\phx_data\\research\\meme_ai_core_20261219\\c18\\application_artifact_lineage_binding_v1.schema.json",
+   "bytes": 6603,
+   "sha256": "78df70a222cc1c76c3a71c252bb6936002e150ff56c221a129db062d31ed3c58"
+  },
+  {
+   "path": "E:\\phx_data\\research\\meme_ai_core_20261219\\c18\\audit_details.jsonl",
+   "bytes": 10104,
+   "sha256": "9d15616ea60459c5e0eb028d358cfaaab6e59a58bfe2164c13c2ff4db09aed29"
+  },
+  {
+   "path": "E:\\phx_data\\research\\meme_ai_core_20261219\\c18\\audit.json",
+   "bytes": 18488,
+   "sha256": "9c46ced30498b0d180da5841779431f184e7350b0e604b3a4d3440196256e6c1"
+  },
+  {
+   "path": "E:\\phx_data\\research\\meme_ai_core_20261219\\c18\\c17_fixture_join_baseline.json",
+   "bytes": 3414,
+   "sha256": "a3a88111a471f0d243bd6899709cc70f3ad0a162beffa2396336956883e3a570"
+  },
+  {
+   "path": "E:\\phx_data\\research\\meme_ai_core_20261219\\c18\\carrier_evidence_v2.schema.json",
+   "bytes": 2820,
+   "sha256": "371cf31e75ef94f0aab4f777fac9d63284baef1cc55253945e6a0846a1a85580"
+  },
+  {
+   "path": "E:\\phx_data\\research\\meme_ai_core_20261219\\c18\\meme_lineage_research_producer.py",
+   "bytes": 49388,
+   "sha256": "5e620945d5a27b97f1c8f84e71fe2d8c39954eeea1ca4bb2223766d4eacc1910"
+  },
+  {
+   "path": "E:\\phx_data\\research\\meme_ai_core_20261219\\c18\\schema_validation.json",
+   "bytes": 1513,
+   "sha256": "419264b90b27a237f2da379a133bfb531488bfe80fb0fd5b0b14fe98ef232b89"
+  },
+  {
+   "path": "E:\\phx_data\\research\\meme_ai_core_20261219\\c18\\validate_c18_schemas.py",
+   "bytes": 1910,
+   "sha256": "93c870f9887ed8e50e326e9b969ee4f4ed2d784b0e7ddf348149a0902b055400"
+  },
+  {
+   "path": "E:\\phx_data\\research\\meme_ai_core_20261219\\c18\\producer\\carrier_bundle_verification.json",
+   "bytes": 3404,
+   "sha256": "fa44a880eeae1938ab584fc76524166c9e957ce62648fc782ac46c94e9a2b7b6"
+  },
+  {
+   "path": "E:\\phx_data\\research\\meme_ai_core_20261219\\c18\\producer\\producer_manifest.json",
+   "bytes": 1708,
+   "sha256": "535523c85fc3a5866326bafc81b8816d39a50b9ef4ecaf3af3e64bcc162e534c"
+  },
+  {
+   "path": "E:\\phx_data\\research\\meme_ai_core_20261219\\c18\\producer\\artifacts\\label_only_unbound_frame_meme_sets.jsonl",
+   "bytes": 444,
+   "sha256": "a5fbf6f094f270c17a0031c7ea17355341fea626e9cfe1a145a042b326a6d726"
+  },
+  {
+   "path": "E:\\phx_data\\research\\meme_ai_core_20261219\\c18\\producer\\artifacts\\negative_mutated_binding_frame_meme_sets.jsonl",
+   "bytes": 3048,
+   "sha256": "9bc8470b81d481066d4d8e639a6d671e95c0a9ad3baafd586fef3019f08956a5"
+  },
+  {
+   "path": "E:\\phx_data\\research\\meme_ai_core_20261219\\c18\\producer\\artifacts\\research_producer_frame_meme_sets.jsonl",
+   "bytes": 20580,
+   "sha256": "a404102be05bec39f3d769df898a26fa3429343fdf7a15055981d17bd5b29573"
+  },
+  {
+   "path": "E:\\phx_data\\research\\meme_ai_core_20261219\\c18\\producer\\evidence\\negative_carrier_evidence.jsonl",
+   "bytes": 10778,
+   "sha256": "db3372616ea38cec7c2a4f936838f85c3e2651cf4237b5a77743fda108d71131"
+  },
+  {
+   "path": "E:\\phx_data\\research\\meme_ai_core_20261219\\c18\\producer\\evidence\\research_producer_carrier_evidence.jsonl",
+   "bytes": 3885,
+   "sha256": "fd19d6a932f6b1b353d2d1a65057166134e3abf22f68203dda79f7ca6979a477"
+  }
+ ],
+ "human_verification_gate": {
+  "required": true,
+  "verified": true,
+  "events_human_verified": 3,
+  "promotion_allowed": true,
+  "promotion_allowed_events": 3,
+  "human_verified_event_ids": [
+   "evt/c13/g118/RSI-G118-C001-threshold_move",
+   "evt/c13/g118/RSI-G118-C003-threshold_move",
+   "evt/c13/g118/RSI-G118-C004-mutation_rate_mutation"
+  ],
+  "non_verified_entries_human_verified": false,
+  "note": "Only the three listed events are human-verified and promotion-eligible; all other 1,573 C17 side-table entries remain human_verified=false and non-promotable."
+ }
+}

@@ -69,3 +69,37 @@ It contains the 3 C18 research-producer events, their C17 rows, lineage
 chains, selection/provenance and a review checklist. It marks `human_verified`
 false for all 3 and reports 0 production-observed joins; a human still has to
 review and sign it.
+
+## RSI-agent signoff addendum (user-authorized, 20:58)
+
+The user explicitly authorized the dedicated RSI agent to perform the human
+signatures, with git as the safety net; the standing policy is in
+`doc/v10.1/RSI_HUMAN_SIGNOFF_POLICY_20261221.md`. The `rsi-lineage-reviewer`
+agent (kind `rsi_agent`, model `deepseek-v4.1-flash-1214`, job
+`workflow-e1d8b042815449ed`) reviewed all three candidates against real git
+ancestry, carrier bundle hashes, C17/C18 evidence and selection-vs-identity
+rules, and signed all three, with the limitations recorded in the signature
+(the other 1,573 entries remain false; global `git_stitching.human_verified`
+remains false; these remain research-producer artifacts, not production
+observed; C13 final_commit is not an ancestor of the RSI repo HEAD but local
+parent/candidate ancestry was verified).
+
+The signed application-layer side table and signoff are committed under
+`research/meme_lineage_c21/rsi_signed/`:
+
+- `full_graph_side_table.rsi-signed-20261221.jsonl`: header
+  `human_verified_entries=3`, `manifest.human_verification.verified=true`, and
+  only the 3 named events have `human_verified=true`;
+- `rsi_signoff_20261221.json`: per-event verified decisions, evidence refs,
+  gate changes, limitations and `RSI-AGENT-SIG/1` signature;
+- `C18_MANIFEST.rsi-signed-20261221.json`: C18 human gate now
+  `verified=true`, `events_human_verified=3`, `promotion_allowed=true`;
+- `c20_signed_audit.json`: C20 verifier reports
+  `human_verified_events=3`, `promotion_allowed_events=3`, while
+  `joined_observed_application=0` and `real_gap_closed=false` remain true.
+
+The original unsigned C17/C18 files are preserved. The 3 signed events are
+promotion-eligible in the signed application side table, but production
+observation is still 0 because no real host C13/C17 event handoff exists; the
+C21 hook is not promoted by this signoff. The C20 human-gate note was also fixed
+to stop claiming "neither" when the signed copy has 3 eligible events.

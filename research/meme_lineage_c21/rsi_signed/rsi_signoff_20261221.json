@@ -1,0 +1,79 @@
+{
+ "schema": "phoenix.rsi-lineage-signoff/1",
+ "reviewer": {
+  "id": "rsi-lineage-reviewer",
+  "kind": "rsi_agent",
+  "model": "deepseek-v4.1-flash-1214"
+ },
+ "reviewed_at": "2026-12-21T20:58:26+08:00",
+ "packet_sha256": "877526f63d643914330af574b912fc3a13d09b0dbf160be2b5fd7f88cab1f4d0",
+ "review_record_sha256": "6a7b0e62e615a90850cfcc59d79b2756afa3b4a2c2d9826438552eef179a2817",
+ "full_review_job": "workflow-e1d8b042815449ed",
+ "decisions": [
+  {
+   "event_id": "evt/c13/g118/RSI-G118-C001-threshold_move",
+   "decision": "verified",
+   "rationale": "Git parent/candidate ancestry, LF-normalized carrier bundle hash, artifact/evidence hashes, admitted lineage identity, selection-vs-identity separation, and variant/frame annotation boundaries verified against real C13/C17/C18 data.",
+   "evidence_refs": [
+    "c18/human_review_packet_20261221.json",
+    "c17/full_graph_side_table.jsonl#L28",
+    "c18/producer/artifacts/research_producer_frame_meme_sets.jsonl#L1",
+    "c18/producer/evidence/research_producer_carrier_evidence.jsonl#L1",
+    "git:e5efcfaf8f1afa72c21c064205d312f1bdfe00f0:config/rsi_mutable/prompt_budget.json"
+   ]
+  },
+  {
+   "event_id": "evt/c13/g118/RSI-G118-C003-threshold_move",
+   "decision": "verified",
+   "rationale": "Git parent d789582f... and sole diff verified; distinct event/carrier IDs despite shared bundle/frame label; all carrier and artifact hashes match; selection remains separate from identity.",
+   "evidence_refs": [
+    "c17/full_graph_side_table.jsonl",
+    "c18/producer/artifacts/research_producer_frame_meme_sets.jsonl",
+    "c18/producer/evidence/research_producer_carrier_evidence.jsonl",
+    "git:d789582f498cb06acf123d6a09a00b808e367578"
+   ]
+  },
+  {
+   "event_id": "evt/c13/g118/RSI-G118-C004-mutation_rate_mutation",
+   "decision": "verified",
+   "rationale": "Git ancestry and carrier bundle of the mutation_rate_mutation event verified; recorded lineage identity admitted; frame labels/variant evidence remain annotation-only; research_producer artifact is not production-observed.",
+   "evidence_refs": [
+    "c17/full_graph_side_table.jsonl",
+    "c18/producer/artifacts/research_producer_frame_meme_sets.jsonl",
+    "c18/producer/evidence/research_producer_carrier_evidence.jsonl",
+    "c18/human_review_packet_20261221.json"
+   ]
+  }
+ ],
+ "gate_changes": {
+  "header_manifest_verified": true,
+  "header_human_verified_entries": 3,
+  "human_verified_event_ids": [
+   "evt/c13/g118/RSI-G118-C001-threshold_move",
+   "evt/c13/g118/RSI-G118-C003-threshold_move",
+   "evt/c13/g118/RSI-G118-C004-mutation_rate_mutation"
+  ],
+  "c18_manifest_fields": {
+   "required": true,
+   "verified": true,
+   "events_human_verified": 3,
+   "promotion_allowed": true,
+   "promotion_allowed_events": 3,
+   "human_verified_event_ids": [
+    "evt/c13/g118/RSI-G118-C001-threshold_move",
+    "evt/c13/g118/RSI-G118-C003-threshold_move",
+    "evt/c13/g118/RSI-G118-C004-mutation_rate_mutation"
+   ],
+   "non_verified_entries_human_verified": false
+  }
+ },
+ "limitations": [
+  "Only the 3 named C18 candidate events are human-verified; the other 1,573 C17 entries remain human_verified=false and non-promotable.",
+  "The global 850-transition C13 manifest.git_stitching.human_verified remains false; no whole-graph human verification is claimed.",
+  "snapshot_path=null is legitimate for source_kind=git_commit; no missing carrier was found.",
+  "The packet embedded C18 artifact hash caveat is noted; the full C18 artifact file hash a404102be05bec39f3d769df898a26fa3429343fdf7a15055981d17bd5b29573 was used and matched.",
+  "This is an RSI agent signature (rsi_agent), explicitly authorized by the user, not a human signature.",
+  "C13 source_lineage final_commit 4d4f608834fdd8f1770a836ae360b677e9ac756d is not an ancestor of the RSI repo current HEAD b3a5f95bfc15db695f5698632424d2670f4d4e83; local parent/candidate ancestry for the three events was independently verified."
+ ],
+ "signature": "RSI-AGENT-SIG/1 reviewer=rsi-lineage-reviewer kind=rsi_agent model=deepseek-v4.1-flash-1214 reviewed_at=2026-12-21T20:58:26+08:00 packet_sha256=877526f63d643914330af574b912fc3a13d09b0dbf160be2b5fd7f88cab1f4d0 review_record_sha256=6a7b0e62e615a90850cfcc59d79b2756afa3b4a2c2d9826438552eef179a2817"
+}
