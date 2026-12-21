@@ -1160,6 +1160,25 @@ function Get-Sample([int]$seq) {
   }
   $notes = @()
 
+  # --- follow the wrapper's deliberate port rotation -----------------------
+  # gateway_loop re-picks a free port on every respawn and publishes it in
+  # runtime_store/long_run/port.txt; the supervisor follows that file.  The
+  # stability sampler must follow it too or a healthy rotated gateway looks
+  # like a permanent outage (observed 2026-12-22 04:41, 5096 -> 5097).
+  if (-not $GatewayUrl) {
+    try {
+      $pf = Join-Path $G.Repo 'runtime_store\long_run\port.txt'
+      if (Test-Path -LiteralPath $pf) {
+        $np = (Get-Content -LiteralPath $pf -Raw -ErrorAction Stop).Trim()
+        if ($np -match '^\d+$' -and ([int]$np -ne [int]$G.LivePort)) {
+          $G.LiveUrl = "http://127.0.0.1:$np"
+          $G.LivePort = [int]$np
+          $notes += "port-rotated-$np"
+        }
+      }
+    } catch { }
+  }
+
   # --- gateway liveness + latency -----------------------------------------
   $h = Invoke-Get "$($G.LiveUrl)/api/health" $HealthTimeoutSec
   $s.httpMs = $h.ms
