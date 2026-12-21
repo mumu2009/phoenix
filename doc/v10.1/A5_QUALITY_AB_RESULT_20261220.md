@@ -1,5 +1,13 @@
 # A5 delivered-outline quality A/B — final result (2026-12-20 19:18)
 
+> **2026-12-21 correction (see `SIDE1_AB_DIAGNOSIS_20261221.md`).** The profile
+> used `mission.plainTextOnly=true`, so all heading components were unreachable
+> and the rubric varied only between 6 and 7; the −0.042 result is not a valid
+> quality test. The 0.219 vs 0.049 “outline overlap” below is an outline-side
+> goal-keyword manipulation check, not deliverable adherence. The official
+> verdict remains A5 off; a v2 profile with headings enabled and matched radius
+> is prepared but not yet run.
+
 The isolated A5 quality batch completed at 19:18:07 with exit 0. All nine
 planned arms are valid (three reps × LEGACY/A5-OFF/A5-ON); every arm delivered
 8/8 missions. The prior A5 source merge remains an opt-in path; no production

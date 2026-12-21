@@ -100,7 +100,8 @@ std::string sanitizeScope(const std::string &scope) {
    Records the full fused FrameMemeSet (top `maxHits`), not just the top id. */
 void appendArtifact(const std::string &dir, const std::string &scope,
                     std::size_t tick, const SignalMatrixView &view,
-                    const FrameMemeSet &set, std::size_t maxHits) {
+                    const FrameMemeSet &set, std::size_t maxHits,
+                    const nlohmann::json *lineage_binding) {
   if (dir.empty() || scope.empty()) return;
   try {
     std::filesystem::create_directories(dir);
@@ -125,6 +126,18 @@ void appendArtifact(const std::string &dir, const std::string &scope,
                                          {"spanEnd", h.spanEnd},
                                          {"extractorId", h.extractorId}});
     }
+    /* Optional caller-owned provenance (C20/C21 seam).  It is copied
+       verbatim only when a real event source supplies it; this writer never
+       derives event_id/lineage_identity from scope, tick, labels or hashes.
+       Core artifact keys are never overwritten. */
+    if (lineage_binding && lineage_binding->is_object()) {
+      static const std::unordered_set<std::string> core = {
+          "scope", "tick", "tsMs", "frameIndex", "timeMs", "modality",
+          "rows", "dim", "hits"};
+      for (auto &kv : lineage_binding->items()) {
+        if (!core.count(kv.key())) j[kv.key()] = kv.value();
+      }
+    }
     const std::filesystem::path p =
         std::filesystem::path(dir) / (sanitizeScope(scope) + ".jsonl");
     const std::string line = j.dump();
@@ -137,7 +150,7 @@ void appendArtifact(const std::string &dir, const std::string &scope,
          that writes a NEW C18-bound artifact through this writer gets a
          separate carrier-evidence record; the artifact itself is not edited,
          and MemeHit is untouched. */
-      if (j.contains("lineage_binding") || j.contains("event_id")) {
+      if (lineage_binding && lineage_binding->is_object()) {
         std::string detail;
         phoenix::memetic::lineage_host::lineageHostHook()
             .observeNewArtifactLine(p.string(), line, &detail);
@@ -571,10 +584,10 @@ FrameMemeSet MemeProducerService::produce(const SignalMatrixView &view,
   return produce(view, text, usedText, usedSignal, std::string());
 }
 
-FrameMemeSet MemeProducerService::produce(const SignalMatrixView &view,
-                                          const TextCompanion &text,
-                                          bool *usedText, bool *usedSignal,
-                                          const std::string &scope) {
+FrameMemeSet MemeProducerService::produce(
+    const SignalMatrixView &view, const TextCompanion &text, bool *usedText,
+    bool *usedSignal, const std::string &scope,
+    const nlohmann::json *lineage_binding) {
   if (usedText) *usedText = false;
   if (usedSignal) *usedSignal = false;
   std::size_t maxHits = 24;
@@ -647,7 +660,8 @@ FrameMemeSet MemeProducerService::produce(const SignalMatrixView &view,
                                        : fused.hits.front().memeId)
                 << std::endl;
     }
-    appendArtifact(artifactDir, scope, tick, view, fused, artifactMaxHits);
+    appendArtifact(artifactDir, scope, tick, view, fused, artifactMaxHits,
+                   lineage_binding);
     {
       std::lock_guard<std::mutex> lock(mu_);
       ++artifactWrites_;

@@ -299,6 +299,21 @@ public:
                    {"vocab", phoenix::cfgOr<int>("study.expert.vocab", 32)},
                    {"epochs", phoenix::cfgOr<int>("study.expert.epochs", 8)}};
           cognitionManager_.configureStudy(studyCfg);
+          /* selfMind settings were cached only at startup before v10.2.x;
+             re-apply the same live keys on every accepted reload. */
+          json selfCfg;
+          selfCfg["enabled"] = phoenix::cfgOr<bool>("selfMind.enabled", true);
+          selfCfg["name"] =
+              phoenix::cfgOr<std::string>("selfMind.name", std::string("self"));
+          selfCfg["learningRate"] =
+              phoenix::cfgOr<double>("selfMind.learningRate", 0.35);
+          selfCfg["corpusPath"] = phoenix::cfgOr<std::string>(
+              "selfMind.corpusPath", std::string());
+          selfCfg["learnFromLiveTurns"] =
+              phoenix::cfgOr<bool>("selfMind.learnFromLiveTurns", false);
+          selfCfg["holdoutEvery"] =
+              phoenix::cfgOr<int>("selfMind.holdoutEvery", 4);
+          cognitionManager_.configureSelfMind(selfCfg);
           cognitionManager_.configureAutonomyLoop(
               json{{"intervalSec", phoenix::cfgOr<int>("autonomyLoop.intervalSec", 3)},
                    {"maxMissionsPerTick",
@@ -313,7 +328,7 @@ public:
             std::cout << "[config] C21 host hook settings refreshed" << std::endl;
           }
           std::cout << "[config] hot reload applied (agi/subconscious/study/"
-                       "autonomyLoop/C21)" << std::endl;
+                       "selfMind/autonomyLoop/C21)" << std::endl;
         } catch (const std::exception &ex) {
           std::cout << "[config] hot reload apply failed: " << ex.what()
                     << std::endl;

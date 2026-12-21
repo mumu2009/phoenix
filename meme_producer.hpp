@@ -38,6 +38,8 @@
 #include <utility>
 #include <vector>
 
+#include <nlohmann/json.hpp>
+
 #include "memetic_frame.hpp"
 
 namespace phoenix {
@@ -257,7 +259,8 @@ class MemeProducerService {
                        bool *usedSignal);
   FrameMemeSet produce(const SignalMatrixView &view,
                        const TextCompanion &text, bool *usedText,
-                       bool *usedSignal, const std::string &scope);
+                       bool *usedSignal, const std::string &scope,
+                       const nlohmann::json *lineage_binding = nullptr);
   std::vector<std::string> producerIds() const;
   std::size_t artifactWrites() const;
 

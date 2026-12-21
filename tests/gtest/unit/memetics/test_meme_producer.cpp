@@ -310,6 +310,64 @@ TEST(MemeProducerTest, ScopedCallPersistsBoundedFrameSet) {
   svc.clearForTest();
 }
 
+/* C20/C21 seam: provenance is copied verbatim only when a caller supplies a
+   real binding; the writer never synthesizes event_id/lineage_binding, and
+   the core artifact keys cannot be overwritten by provenance. */
+TEST(MemeProducerTest, ProvenanceSeamCopiesOnlyCallerBinding) {
+  namespace fs = std::filesystem;
+  const fs::path dir = fs::temp_directory_path() / "phx_meme_provenance_test";
+  std::error_code ec;
+  fs::remove_all(dir, ec);
+
+  auto src = std::make_shared<FakeSource>();
+  src->addLattice("alpha", {"m1"}, 1);
+  src->resolvable("m1");
+  auto settings = textSettings(true);
+  settings.base.artifactDir = dir.string();
+  auto &svc = MemeProducerService::instance();
+  svc.configure(settings, signalSettings(false), src);
+  ASSERT_TRUE(svc.enabled());
+
+  TextCompanion text;
+  text.prompt = "alpha";
+  const nlohmann::json binding = {
+      {"scope", "must-not-overwrite"},
+      {"event_id", "evt/real/1"},
+      {"parent_event_id", "evt/real/0"},
+      {"lineage_binding", {{"new_artifact_only", true},
+                            {"retroactive_injection", false}}}};
+  const auto set = svc.produce(SignalMatrixView{}, text, nullptr, nullptr,
+                               "mab-100", &binding);
+  EXPECT_FALSE(set.empty());
+  const fs::path file = dir / "mab-100.jsonl";
+  ASSERT_TRUE(fs::exists(file));
+  std::ifstream in(file);
+  std::string line;
+  ASSERT_TRUE(std::getline(in, line));
+  const auto j = nlohmann::json::parse(line);
+  EXPECT_EQ(j.value("scope", std::string()), "mab-100");
+  EXPECT_EQ(j.value("event_id", std::string()), "evt/real/1");
+  EXPECT_EQ(j.value("parent_event_id", std::string()), "evt/real/0");
+  ASSERT_TRUE(j.contains("lineage_binding"));
+  EXPECT_TRUE(j["lineage_binding"].value("new_artifact_only", false));
+  in.close();
+
+  /* Null provenance keeps the legacy schema and never invents an event_id. */
+  const auto legacy = svc.produce(SignalMatrixView{}, text, nullptr, nullptr,
+                                  "mab-101");
+  EXPECT_FALSE(legacy.empty());
+  std::ifstream lin(dir / "mab-101.jsonl");
+  std::string legacyLine;
+  ASSERT_TRUE(std::getline(lin, legacyLine));
+  const auto lj = nlohmann::json::parse(legacyLine);
+  EXPECT_FALSE(lj.contains("event_id"));
+  EXPECT_FALSE(lj.contains("lineage_binding"));
+  lin.close();
+
+  fs::remove_all(dir, ec);
+  svc.clearForTest();
+}
+
 /* service: producers registered through ExtractorRegistry; enabled/disabled
    gates the whole path; configured producers are addressable by id. */
 TEST(MemeProducerTest, ServiceRegistersProducersAndGatesOnFlag) {

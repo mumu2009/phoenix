@@ -9319,6 +9319,30 @@ inline std::string GatewayServer::buildMissionOutline(const std::string &goal) {
       std::ostringstream oss;
       oss << "[OUTLINE - stable key-meme skeleton from long-term memory]\n";
       int cnt = 0;
+      /* A5 outline quality guard: graph node word lists can contain English
+         function words ("from", "the", "once").  They are useless as section
+         headings and inflated the A5-ON stopword rate (82/288 items) in the
+         delivered-outline A/B.  Keep the filter local to outline rendering;
+         it changes no retrieval/ranking path. */
+      auto outlineWordAllowed = [](const std::string &w) {
+        if (w.size() < 2) return false;
+        std::string l;
+        l.reserve(w.size());
+        for (unsigned char c : w)
+          l.push_back(static_cast<char>(std::tolower(c)));
+        static const std::unordered_set<std::string> stop = {
+            "a", "an", "and", "are", "as", "at", "be", "but", "by", "can",
+            "could", "did", "do", "does", "for", "from", "had", "has", "have",
+            "he", "her", "here", "him", "his", "how", "i", "if", "in", "into",
+            "is", "it", "its", "just", "may", "me", "might", "more", "most",
+            "my", "no", "not", "of", "on", "once", "only", "or", "other", "our",
+            "out", "over", "she", "should", "so", "some", "such", "than", "that",
+            "the", "their", "them", "then", "there", "these", "they", "this",
+            "those", "to", "up", "us", "very", "was", "we", "were", "what",
+            "when", "where", "which", "who", "why", "will", "with", "would",
+            "you", "your"};
+        return !stop.count(l);
+      };
       for (const auto &id : ordered) {
         if (cnt >= outlineSize)
           break;
@@ -9397,7 +9421,7 @@ inline std::string GatewayServer::buildMissionOutline(const std::string &goal) {
         std::string kws;
         int kc = 0;
         for (auto &w : orderedWords) {
-          if (w.empty())
+          if (!outlineWordAllowed(w))
             continue;
           if (kc++)
             kws += ",";

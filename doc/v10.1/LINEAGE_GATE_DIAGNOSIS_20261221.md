@@ -1,0 +1,63 @@
+# C20/C21 lineage: why production effect is zero, and what was repaired (2026-12-21)
+
+## Root causes (real evidence)
+
+1. **The only production artifact writer cannot produce a C21 input.** In
+   `meme_producer.cpp::appendArtifact` the JSON line was built from the fixed
+   9-key schema (`scope`, `tick`, `tsMs`, `frameIndex`, `timeMs`, `modality`,
+   `rows`, `dim`, `hits`) and the hook was guarded by
+   `if (j.contains("lineage_binding") || j.contains("event_id"))`. That condition
+   was evaluated on the freshly built object, which never had either key; the
+   branch was unreachable. The only other caller of the hook is the isolated
+   `c21_hook_probe` test.
+2. **No production event identity is available to the writer.** The real C13
+   event identity lives in the RSI candidate/side-table world; normal runtime
+   memes come from KVMStore text. There is no live handoff of a recorded C13/C17
+   event into `MemeProducerService`. Generating an `event_id` from mission id,
+   scope, tick, hash, labels or selection would be synthetic identity and is
+   explicitly forbidden.
+3. **“3/1576” is a deliberate three-event research sample, not a production
+   conversion rate.** The C17 side table has 1,576 entries. The C18 producer was
+   invoked with an explicit list of three events:
+   `evt/c13/g118/RSI-G118-C001-threshold_move`,
+   `...C003-threshold_move`, `...C004-mutation_rate_mutation`. The C18 manifest
+   reports 3 valid producer evidence records, 3 binding-verified, 0
+   observed-in-application, 0 production-observed joins.
+4. **The 608 production artifact lines / 4,434 hits are lineage-blind.** A real
+   runtime scan found 32 artifact files, 608 artifact lines, 4,434 hits, 0 lines
+   with carrier/lineage fields and 0 hits with lineage fields. Production
+   `config/phoenix.json` has no `io.lineageHostHook` or `io.memeProducer` keys;
+   the example defaults are off. The live gateway is not producing lineage
+   artifacts.
+5. **The human gate is not waiting on a code switch; it is waiting on human
+   review.** The C17 side-table header declares `human_verification.required=true,
+   verified=false` and its notes explicitly require human review of git-ancestry
+   stitching, carrier bundle/hash reconstruction, missing carriers, selection
+   vs identity semantics, and variant labels. `human_verified_entries=0/1576`.
+   The C20 verifier therefore reports `promotion_allowed_events=0`. No code fix
+   can truthfully flip that number; it requires a human reviewing the 1,576
+   events (or an authorized human-review workflow).
+6. **C21 only emits separate research evidence.** Even when enabled, it writes a
+   `carrier-evidence/2` record under its output directory, never edits
+   artifacts/MemeHit, and never promotes. `observedInApplication` remains false
+   by default; the C21 test reaches the hook only through the hook probe and the
+   three C18 research artifacts.
+
+## Repairs made
+
+- `meme_producer.{hpp,cpp}`: `MemeProducerService::produce(..., scope,
+  const nlohmann::json *lineage_binding = nullptr)` now has an explicit optional
+  caller-owned provenance seam. The writer copies only non-core provenance keys
+  verbatim, never generates an identity, and calls the C21 hook only when a
+  binding object was supplied. Null preserves the legacy 9-key artifact.
+- `tests/gtest/unit/memetics/test_meme_producer.cpp`: added
+  `ProvenanceSeamCopiesOnlyCallerBinding` — verifies verbatim binding copy,
+  core-key protection, and that a null binding never invents `event_id`.
+- No production event supplier was fabricated. The seam is intentionally inert
+  until the host has a real recorded C13/C17 event handoff.
+
+This fixes the unreachable seam and gives a real supplier a typed path, but it
+does not create production-observed lineage by itself. The remaining blockers
+are (a) a real host event handoff from the RSI/C17 side-table owner and (b) the
+unfinished human review of 1,576 entries. The human gate should stay closed
+until both are satisfied.

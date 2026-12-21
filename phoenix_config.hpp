@@ -315,6 +315,16 @@ class PhoenixConfig {
         {"io.lineageHostHook.outputDir", HotKeySpec::Kind::String},
         {"io.lineageHostHook.observedInApplication", HotKeySpec::Kind::Bool},
         {"io.lineageHostHook.allowRuntimeStoreWrites", HotKeySpec::Kind::Bool},
+        /* A5 outline opt-in is read live by the mission prompt path. */
+        {"mission.outlineInPrompt", HotKeySpec::Kind::Bool},
+        /* selfMind is cached in CognitionAutonomyManager; the gateway reload
+           hook re-applies these keys through configureSelfMind(). */
+        {"selfMind.enabled", HotKeySpec::Kind::Bool},
+        {"selfMind.name", HotKeySpec::Kind::String},
+        {"selfMind.learningRate", HotKeySpec::Kind::Number},
+        {"selfMind.corpusPath", HotKeySpec::Kind::String},
+        {"selfMind.learnFromLiveTurns", HotKeySpec::Kind::Bool},
+        {"selfMind.holdoutEvery", HotKeySpec::Kind::Int},
     };
     return schema;
   }

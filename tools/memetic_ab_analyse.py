@@ -281,7 +281,9 @@ def arm_metrics(arm):
         if len(fm.get("deliverable") or "") > len(text):
             text = fm["deliverable"]
         r = rubric(text, GOALS[i])
-        # outline metrics (result.outline is a numbered string)
+        # outline metrics (result.outline is a numbered string).  o_overlap is
+        # an OUTLINE-SIDE goal-keyword manipulation check, not deliverable
+        # adherence; keep the old key as an alias for older JSON consumers.
         o_items, o_overlap = 0, None
         try:
             o = arm.get("outlines", {}).get(i, {})
@@ -316,6 +318,7 @@ def arm_metrics(arm):
             "state": fm.get("state"),
             "outline_items": o_items,
             "outline_overlap": o_overlap,
+            "outline_goal_keyword_overlap": o_overlap,
         })
     return rows
 
@@ -335,7 +338,9 @@ def summarise(arm, rows):
         "headings": agg("headings"), "repetition": agg("repetition"),
         "kw_coverage": agg("kw_coverage"), "done_rate": round(sum(1 for r in rows if r["done"]) / len(rows), 3),
         "chars_per_tick": agg("chars_per_tick"), "outline_items": agg("outline_items"),
-        "outline_overlap": agg("outline_overlap"), "workMs": agg("workMs"),
+        "outline_overlap": agg("outline_overlap"),
+        "outline_goal_keyword_overlap": agg("outline_goal_keyword_overlap"),
+        "workMs": agg("workMs"),
     }
 
 
@@ -476,7 +481,8 @@ def main():
         complete[name] = ok
     keys = ["ticks", "hits_mean", "rows_mean", "distinct_top", "top1_jaccard",
             "chars", "chars_per_tick", "score", "paras", "headings", "repetition",
-            "kw_coverage", "outline_items", "outline_overlap"]
+            "kw_coverage", "outline_items", "outline_overlap",
+            "outline_goal_keyword_overlap"]
     comp = (paired(rows["ON"], rows["OFF"], keys)
             if ("ON" in rows and "OFF" in rows and complete.get("ON") and complete.get("OFF")) else {})
     supp_paired = {}

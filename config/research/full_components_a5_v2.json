@@ -1,0 +1,48 @@
+{
+  "_comment": "A5 v2 delivered-outline A/B profile (2026-12-21). Corrects the saturated v1 measurement: plainTextOnly=false so markdown-heading rubric components are reachable; graphRadius is held at 1 in both arms so A5-ON vs A5-OFF differs only by graphWindow plus the A5 outline treatment. Still opt-in research; io.decomp.graphWindow stays default off in production.",
+  "emotion": {
+    "modulationMatrixPath": "runtime_store/emotion_modulation_matrix.json"
+  },
+  "mission": {
+    "temperature": 0.0,
+    "plainTextOnly": false,
+    "autoChildDoneChars": 1200,
+    "childFreshTask": true,
+    "aliasProbe": true,
+    "maxReplicas": 4,
+    "evolution": {
+      "enabled": true,
+      "annealPerGen": 0.15,
+      "earlyStop": true
+    },
+    "outlineInPrompt": true
+  },
+  "autonomyLoop": {
+    "intervalSec": 3
+  },
+  "main": {
+    "inference": {
+      "llamaUseSplitBackend": false
+    }
+  },
+  "research": {
+    "hotPath": {
+      "prefixSlots": true
+    },
+    "force": {
+      "enabled": false
+    },
+    "deterministicCarriers": false,
+    "forceLive": {
+      "enabled": false
+    }
+  },
+  "io": {
+    "decomp": {
+      "enabled": false,
+      "graphWindow": false,
+      "send128": false,
+      "graphRadius": 1
+    }
+  }
+}
