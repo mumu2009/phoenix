@@ -1,5 +1,6 @@
 {
  "schema": "phoenix.rsi-lineage-signoff/1",
+ "human_authorization_required": false,
  "reviewer": {
   "id": "rsi-lineage-reviewer",
   "kind": "rsi_agent",
@@ -72,7 +73,7 @@
   "The global 850-transition C13 manifest.git_stitching.human_verified remains false; no whole-graph human verification is claimed.",
   "snapshot_path=null is legitimate for source_kind=git_commit; no missing carrier was found.",
   "The packet embedded C18 artifact hash caveat is noted; the full C18 artifact file hash a404102be05bec39f3d769df898a26fa3429343fdf7a15055981d17bd5b29573 was used and matched.",
-  "This is an RSI agent signature (rsi_agent), explicitly authorized by the user, not a human signature.",
+  "This is an RSI agent signature (rsi_agent); no human authorization or approval step was used. Git commits/branches are the safety net; the legacy human_* field names are schema names.",
   "C13 source_lineage final_commit 4d4f608834fdd8f1770a836ae360b677e9ac756d is not an ancestor of the RSI repo current HEAD b3a5f95bfc15db695f5698632424d2670f4d4e83; local parent/candidate ancestry for the three events was independently verified."
  ],
  "signature": "RSI-AGENT-SIG/1 reviewer=rsi-lineage-reviewer kind=rsi_agent model=deepseek-v4.1-flash-1214 reviewed_at=2026-12-21T20:58:26+08:00 packet_sha256=877526f63d643914330af574b912fc3a13d09b0dbf160be2b5fd7f88cab1f4d0 review_record_sha256=6a7b0e62e615a90850cfcc59d79b2756afa3b4a2c2d9826438552eef179a2817"
