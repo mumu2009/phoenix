@@ -58,3 +58,16 @@ runtime/base-dir) using `smoke_selfmind_hotreload.ps1`. It passed:
 
 The isolated health and `/api/phoenix/self-call` checks also passed (401 without
 token, 400 with missing text, 200 with a real nested self-call).
+
+## Production overlay nuance (20:57 check)
+
+The production gateway runs the base `config/phoenix.json` plus
+`config/research/w5_production_armed.json`. A same-PID test that changed only
+`selfMind.name` in the base was correctly shadowed by the profile's
+`selfMind.name="self"`; the activation was not a failure. Editing the active
+profile produced the same-PID transition `self` → `self-prod-profile-hotcheck-
+20261221` → `self` on PID 113840, health stayed true, and the generation
+advanced. Both files were restored byte-for-byte and health checked. Operational
+rule: for production hot reload, edit the active overlay (the watcher tracks
+both base and profile); a base value that the profile supplies will not take
+effect.
