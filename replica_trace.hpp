@@ -291,10 +291,15 @@ inline std::vector<double> replicatorStep(const std::vector<double> &frequency,
 /* How many of n carriers edit on the next round when the decision rule
    is one of the three maps (or a constant frequency). frequency is the
    measured share from the previous round. parameter is B, D, or w.
-   The count is std::lround(n * p'): lround rounds to the nearest integer
-   and rounds halfway cases away from zero (0.5 -> 1, 2.5 -> 3), never to
-   even. This is the explicit bias term; it does not read a hand-written
-   schedule. */
+   The rule term is clamped to [0, 1] first, then the count is
+   std::lround(n * p'): lround rounds to the nearest integer and rounds
+   halfway cases away from zero regardless of the current rounding mode
+   (0.5 -> 1, 2.5 -> 3), never to even. lround returns long, so the value
+   is cast to int and clamped to [0, n]; with n > 0 and p' in [0, 1] the
+   product already lies in [0, n] and the clamp only trims floating-point
+   noise. This is the explicit bias term; it does not read a hand-written
+   schedule. A carrier count of n <= 0 is guarded first and returns 0,
+   before any rule term is evaluated. */
 inline int plannedEditCount(const std::string &rule, double frequency, int n,
                             double parameter) {
   if (n <= 0) return 0;

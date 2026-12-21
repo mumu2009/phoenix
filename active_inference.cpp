@@ -296,12 +296,35 @@ double ActiveInferenceController::explorationMultiplier() const {
   //    indistinguishable from 0.0 (<= 1e-6) means "no expectation yet" -> the
   //    neutral multiplier 1.0 (the 1e-6 guard also covers an EMA that collapsed
   //    onto a near-zero surprise, where the relative gap below would divide by
-  //    ~0);
-  //  * otherwise the relative gap (surpriseEma_ - lastSurprise_) / surpriseEma_
-  //    is used: a surprise below the EMA (ratio > 0) amplifies exploration, a
-  //    surprise above the EMA (ratio < 0) damps it;
-  //  * the result is always clamped to [0.5, 2.0], so an unseeded or stale EMA
-  //    can never disable or explode the epistemic term;
+  //    ~0). Note the deliberate asymmetry with the two writer sites: they
+  //    re-seed on `surpriseEma_ <= 0.0` (exact zero / non-positive), while this
+  //    reader is more conservative and also treats tiny positive EMAs as
+  //    "no expectation yet". So an EMA in (0.0, 1e-6] still blends normally at
+  //    the writers (0.9*ema + 0.1*surpr) and is not re-seeded, yet here it
+  //    returns exactly neutral 1.0 until enough steps lift it above 1e-6; that
+  //    only happens in the degenerate run of near-zero surprises the guard
+  //    exists to protect, and it never throws, divides by ~0 or disables the
+  //    epistemic term;
+  //  * otherwise the relative gap `ratio = (surpriseEma_ - lastSurprise_) /
+  //    surpriseEma_` is used, i.e. the returned value is
+  //    `1.0 + ratio == 2.0 - lastSurprise_ / surpriseEma_`: a surprise below the
+  //    EMA (ratio > 0) amplifies exploration, reaching the 2.0 ceiling when the
+  //    step's surprise is 0; a surprise equal to the EMA (ratio == 0) returns
+  //    the neutral 1.0; a surprise above the EMA (ratio < 0) damps exploration
+  //    until the 0.5 floor is hit as soon as the step's surprise reaches 1.5
+  //    times the EMA (ratio == -0.5);
+  //  * the blended result is always clamped to [0.5, 2.0], so a stale EMA can
+  //    never disable or explode the epistemic term; the early 1.0 return above
+  //    already lies inside that range, so "no expectation yet" means exactly
+  //    neutral amplification;
+  //  * worked example (surprise sequence 4.0, 1.0, ...): step 1 seeds, so
+  //    surpriseEma_ = lastSurprise_ = 4.0 and ratio == 0 -> multiplier 1.0;
+  //    step 2 sets lastSurprise_ = 1.0 and surpriseEma_ = 0.9*4.0 + 0.1*1.0 =
+  //    3.7, so ratio = (3.7 - 1.0)/3.7 ~= 0.73 -> multiplier ~= 1.73 (a
+  //    surprise well below its EMA amplifies exploration). A loaded state with
+  //    a negative "surpriseEma" is handled like 0.0 at the writer sites
+  //    (`<= 0.0` re-seeds on the next step) and also yields 1.0 here because
+  //    the `<= 1e-6` guard holds for any non-positive value;
   //  This (const) function is the only place that *interprets* surpriseEma_ and
   //  never mutates it; the only writers are the seed/blend lines in observe()/
   //  observeRewarded(), configure() (reset to the 0.0 sentinel) and fromJson()

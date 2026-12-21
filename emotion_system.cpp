@@ -21,7 +21,14 @@ namespace {
     /* Lightweight word tokenizer used for the emotion vocabulary table. */
     std::vector<std::string> tokenizeText(const std::string& text) {
         std::vector<std::string> tokens;
+        /* Reserve the token vector up front. Each emitted token needs at least
+         * one alnum char plus a following separator, so text.size() / 2 is a
+         * reasonable estimate for prose; the estimate is capped so a very long
+         * input cannot make us over-allocate before we know the real count. */
+        constexpr std::size_t kMaxTokenReserve = 4096;
+        tokens.reserve(std::min(kMaxTokenReserve, text.size() / 2 + 1));
         std::string cur;
+        cur.reserve(16);
         for (char ch : text) {
             if (std::isalnum(static_cast<unsigned char>(ch)) || ch == '\'') {
                 cur.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(ch))));
