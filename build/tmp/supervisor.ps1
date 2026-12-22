@@ -1458,7 +1458,7 @@ while ($true) {
                 if ($running -lt 6) {
                     for ($b = 0; $b -lt 2; $b++) {
                         $n = $phaseDone + $b
-                        $isLong = ($n % 5 -eq 4)   # every fifth item is a long mission
+                        $isLong = $false   # long bridge work runs outside the training loop; never block training on it
                         # Completed-goal ledger: never blindly repeat a goal that
                         # is already satisfied; also avoid assigning a goal that
                         # is currently Running in another mission slot.
