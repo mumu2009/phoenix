@@ -250,7 +250,11 @@ function Get-GatewayIdentity([int]$port) {
     cpuMs = $null; exe = ''; listenerZombie = $false; zombies = @(); startTime = $null; uptimeHours = $null
   }
   # zombie census: images with no threads / ~0 RSS are leftover dead handles
-  $all = @(Get-Process phoenix_main -ErrorAction SilentlyContinue)
+  # Another full-copy line may run phoenix_main from a different repo. Never
+  # let the stability sampler fall back to that line's gateway.
+  $all = @(Get-Process phoenix_main -ErrorAction SilentlyContinue | Where-Object {
+    try { $_.Path -and $_.Path.StartsWith($script:G.Repo, [System.StringComparison]::OrdinalIgnoreCase) } catch { $false }
+  })
   $zombies = @()
   foreach ($p in $all) {
     $isZombie = ($p.WorkingSet64 -lt 100MB -and $p.Threads.Count -eq 0)
