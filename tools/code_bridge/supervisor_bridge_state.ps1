@@ -155,8 +155,14 @@ function Initialize-BridgeRunState {
                 $dest = Join-Path $paths.ArchiveRoot ($base + '_' + $n)
                 $n++
             }
-            Move-Item -LiteralPath $paths.BridgeDir -Destination $dest -ErrorAction Stop
-            $archivePath = $dest
+            try {
+                Move-Item -LiteralPath $paths.BridgeDir -Destination $dest -ErrorAction Stop
+                $archivePath = $dest
+            } catch {
+                # An independently running CodeBridge may still hold the bridge
+                # directory. Do not make supervisor startup fail because of it.
+                $archivePath = $null
+            }
         }
     }
     if (-not (Test-Path -LiteralPath $paths.BridgeDir)) {
