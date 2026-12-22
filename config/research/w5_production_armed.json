@@ -604,9 +604,7 @@
       "enabled": true,
       "annealPerGen": 0.0,
       "earlyStop": false
-    },
-    "plainTextOnly": false,
-    "outlineInPrompt": true
+    }
   },
   "featureTabs": {
     "active": "default",
@@ -1195,12 +1193,7 @@
       "softPositions": 16,
       "send128": false,
       "_projPathWhy": "A4 width bridge artifact (128 -> 4096). Loaded only when io.decomp.send128=true; missing/invalid file keeps 128-d rows dropped. Trained from the paired live128/frame_means data; held-out centred cosine 0.21 / residual R2 -0.22 means the current data is NOT yet enough for a quality claim (see config/io/unit_proj_128_4096.json).",
-      "projPath": "config/io/unit_proj_128_4096.f32",
-      "graphWindow": true,
-      "graphRadius": 1
-    },
-    "memeProducer": {
-      "enabled": true
+      "projPath": "config/io/unit_proj_128_4096.f32"
     }
   }
 }
