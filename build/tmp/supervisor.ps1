@@ -1483,7 +1483,7 @@ while ($true) {
                         # copy with the A1.4 edit harness, then run the evidence-gated
                         # adoptElite step.  If max items is reached, fall through to
                         # the historical mission assignment.
-                        if ($CodeBridge -and -not $isLong -and `
+                        if ($CodeBridge -and `
                             ($CodeBridgeMaxItems -le 0 -or $script:CodeBridgeDone -lt $CodeBridgeMaxItems)) {
                             $script:CodeBridgeDone++
                             $cbId = "tr-$round-$n"
