@@ -1200,7 +1200,7 @@
       "graphRadius": 1
     },
     "memeProducer": {
-      "enabled": false
+      "enabled": true
     }
   }
 }
